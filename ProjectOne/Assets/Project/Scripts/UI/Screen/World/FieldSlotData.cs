@@ -6,7 +6,7 @@
 		public int fieldId;
 		public int order;		// 액트 안에서의 순번 — Text_Num 에 그대로 쓴다
 		public string name;
-		public bool cleared;	// 이동 가능한가 (ReqQuestID 클리어)
+		public bool cleared;	// 이동 가능한가 (FieldProgress.IsOpen)
 		public bool current;	// 지금 서 있는 필드인가
 	}
 }

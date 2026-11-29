@@ -293,11 +293,11 @@ namespace EDT {
             }
             #endregion
 
-            #region Table - Zone
+            #region Table - Field
             {
-                CurrentFile = Table_Zone.Filename;
+                CurrentFile = Table_Field.Filename;
                 reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_Zone._parser ) == false ) {
+                if( Load( reader, Table_Field._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

@@ -206,7 +206,7 @@ namespace ProjectOne.EditorTools
 			for (int i = 0; i < blockers.Length; i++)
 			{
 				MapBlocker blocker = blockers[i];
-				if (blocker.gameObject.activeInHierarchy == false || blocker.GetComponentInParent<ZoneGate>(true) != null)
+				if (blocker.gameObject.activeInHierarchy == false)
 				{
 					continue;
 				}

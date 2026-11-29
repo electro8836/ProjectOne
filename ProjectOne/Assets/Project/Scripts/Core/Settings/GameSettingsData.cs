@@ -12,5 +12,7 @@ namespace ProjectOne.Settings
 		public bool useFloatingJoystick = true;
 		// 궁극기 자동 사용 — true 면 히어로 AI 가 전투 중(평타 사거리 안에 적) 궁극기를 쿨타임마다 쓴다
 		public bool useUltimateAuto = false;
+		// 자동전투 — true 면 조이스틱을 놓은 동안 히어로가 스스로 적에게 다가가고, 방을 비우면 가까운 문으로 간다
+		public bool useAutoBattle = true;
 	}
 }

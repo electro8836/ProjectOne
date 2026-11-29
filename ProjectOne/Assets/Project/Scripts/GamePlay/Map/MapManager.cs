@@ -11,8 +11,7 @@ namespace ProjectOne.Map
 {
 	// 맵 로드/수명/플로우필드 질의를 전담하는 전투 수명 매니저.
 	//
-	// 맵은 전부 Addressable 프리팹이다. 마을·던전은 맵 하나(LoadMapAsync),
-	// 월드는 이어진 월드 맵 하나(LoadWorldAsync)이고 구역 단위 질의는 그 맵의 ZoneArea 가 답한다.
+	// 맵은 전부 Addressable 프리팹이다. 마을·던전은 맵 하나(LoadMapAsync), 필드는 방 모듈 하나(LoadMapByAddressAsync)다.
 	//
 	// 플로우필드 계산(좌표/통행/BFS)만 담당 — "누구를 향해 베이크할지"는 호출자(전투 규칙)가 정한다.
 	public class MapManager : MonoSingleton<MapManager>
@@ -40,9 +39,6 @@ namespace ProjectOne.Map
 
 		// 씬에 배치된 컨테이너. 없으면 ensureContainerRoot 가 **활성 씬에** 만든다(매니저 자식이 아니다).
 		private MapContainer _container;
-
-		// 로드된 월드 맵. 월드에 있을 때만 있다 — 구역 단위 질의가 이것을 본다.
-		private WorldMap _world;
 
 		public bool HasMap => _ordered.Count > 0;
 
@@ -75,45 +71,6 @@ namespace ProjectOne.Map
 			UnloadAll();
 			return await instantiateAsync(address, Vector3.zero, 0, ct);
 		}
-
-		// 월드 맵 로드 — Table_World.MapPrefab 의 월드 맵 프리팹 하나를 띄운다. 기존 맵은 전부 언로드한다.
-		// 월드 씬은 하나이고 다른 월드로 갈 때 이 프리팹만 갈아끼운다.
-		// 구역 질의(스폰·NPC·시작 지점·좌표→구역)는 이후 _world 의 ZoneArea 로 답한다.
-		public async UniTask<bool> LoadWorldAsync(int worldId, CancellationToken ct = default)
-		{
-			UnloadAll();
-
-			Table_World.Row row = Table_World.Get(worldId);
-			if (row == null || string.IsNullOrEmpty(row.MapPrefab) == true)
-			{
-				Debug.LogError($"[MapManager] 월드 {worldId} 의 MapPrefab 이 없습니다.");
-				return false;
-			}
-
-			if (await instantiateAsync(row.MapPrefab, Vector3.zero, 0, ct) == false)
-			{
-				return false;
-			}
-
-			WorldMap world = _ordered[0].instance.GetComponent<WorldMap>();
-			if (world == null)
-			{
-				Debug.LogError($"[MapManager] 월드 맵 프리팹에 WorldMap 이 없습니다: {row.MapPrefab}");
-				UnloadAll();
-				return false;
-			}
-
-			if (world.WorldId != worldId)
-			{
-				Debug.LogError($"[MapManager] 프리팹 {row.MapPrefab} 의 WorldMap({world.WorldId}) 과 월드 {worldId} 가 다릅니다.");
-			}
-
-			_world = world;
-			return true;
-		}
-
-		// 현재 로드된 월드 맵. 월드가 아니면 null.
-		public WorldMap World => _world;
 
 		private async UniTask<bool> loadOneAsync(int mapId, Vector3 origin, CancellationToken ct)
 		{
@@ -275,7 +232,6 @@ namespace ProjectOne.Map
 			_ordered.Clear();
 			_byMapId.Clear();
 			_lastHit = null;
-			_world = null;
 		}
 
 		// 하위 호환 — 던전 종료 시 호출된다.
@@ -359,38 +315,13 @@ namespace ProjectOne.Map
 		// 구 GetSpawnPoint(mapId, name) 은 이름 문자열 재귀 탐색이었다. 설계가 그 방식을
 		// 폐기했고(복제 시 유니티가 "(1)" 을 붙여 조용히 깨진다) 호출자도 없어 삭제했다.
 
-		private static readonly List<MonsterSpawnPoint> _emptySpawnPoints = new List<MonsterSpawnPoint>();
 		private static readonly List<DungeonSpawnSlot> _emptySlots = new List<DungeonSpawnSlot>();
 		private static readonly List<DungeonWaypoint> _emptyWaypoints = new List<DungeonWaypoint>();
 		private static readonly List<NpcSpawnPoint> _emptyNpcPoints = new List<NpcSpawnPoint>();
 
-		// 필드 스폰 포인트. 맵이 없으면 빈 목록(널 아님).
-		public IReadOnlyList<MonsterSpawnPoint> GetSpawnPoints(int mapId)
-		{
-			if (_world != null)
-			{
-				ZoneArea zone = _world.GetZone(mapId);
-				return zone != null ? zone.SpawnPoints : _emptySpawnPoints;
-			}
-
-			Entry entry;
-			if (_byMapId.TryGetValue(mapId, out entry) == false || entry.grid == null)
-			{
-				return _emptySpawnPoints;
-			}
-
-			return entry.grid.SpawnPoints;
-		}
-
 		// NPC 배치 마커. 맵이 없으면 빈 목록(널 아님).
 		public IReadOnlyList<NpcSpawnPoint> GetNpcSpawnPoints(int mapId)
 		{
-			if (_world != null)
-			{
-				ZoneArea zone = _world.GetZone(mapId);
-				return zone != null ? zone.NpcPoints : _emptyNpcPoints;
-			}
-
 			Entry entry;
 			if (_byMapId.TryGetValue(mapId, out entry) == false || entry.grid == null)
 			{
@@ -400,21 +331,10 @@ namespace ProjectOne.Map
 			return entry.grid.NpcPoints;
 		}
 
-		// 현재 로드된 맵 ID 목록 — NPC 배치가 맵 단위로 순회한다. 월드면 구역 ID 목록이다.
+		// 현재 로드된 맵 ID 목록 — NPC 배치가 맵 단위로 순회한다.
 		public void CollectLoadedMapIds(List<int> buffer)
 		{
 			buffer.Clear();
-			if (_world != null)
-			{
-				IReadOnlyList<ZoneArea> zones = _world.Zones;
-				for (int i = 0; i < zones.Count; i++)
-				{
-					buffer.Add(zones[i].ZoneId);
-				}
-
-				return;
-			}
-
 			for (int i = 0; i < _ordered.Count; i++)
 			{
 				if (_ordered[i].mapId > 0)
@@ -424,16 +344,9 @@ namespace ProjectOne.Map
 			}
 		}
 
-		// 좌표가 속한 맵의 ID. 월드면 구역 ID(= Map.ID)다. 어디에도 안 들어가면 0.
-		//
-		// 퀘스트의 지역 한정 처치와 히어로의 현재 구역 판정이 쓴다.
+		// 좌표가 속한 맵의 ID. 어디에도 안 들어가면 0. 퀘스트의 지역 한정 처치가 쓴다.
 		public int GetMapIdAt(Vector2 worldPos)
 		{
-			if (_world != null)
-			{
-				return _world.FindZoneIdAt(worldPos);
-			}
-
 			if (_lastHit != null && _lastHit.grid != null && _lastHit.grid.ContainsWorldPos(worldPos) == true)
 			{
 				return _lastHit.mapId;
@@ -500,18 +413,6 @@ namespace ProjectOne.Map
 
 		public Vector3 GetAnchorPosition(int mapId)
 		{
-			if (_world != null)
-			{
-				ZoneArea zone = _world.GetZone(mapId);
-				if (zone == null)
-				{
-					Debug.LogError($"[MapManager] 월드 {_world.WorldId} 에 구역 {mapId} 가 없습니다.");
-					return Vector3.zero;
-				}
-
-				return zone.AnchorPosition;
-			}
-
 			Entry entry;
 			if (_byMapId.TryGetValue(mapId, out entry) == false || entry.grid == null)
 			{
@@ -526,26 +427,6 @@ namespace ProjectOne.Map
 
 			Vector2 center = entry.grid.WorldCenter;
 			return new Vector3(center.x, center.y, 0f);
-		}
-
-		// 다른 월드에서 관문으로 넘어온 히어로의 도착 위치 — 출발 구역으로 돌아가는 관문의 ArrivalPoint.
-		// 역방향 관문이 없으면 그 구역의 시작 지점으로 폴백한다.
-		public Vector3 GetArrivalPosition(int zoneId, int fromZoneId)
-		{
-			TilemapGrid grid = Current;
-			if (fromZoneId > 0 && grid != null)
-			{
-				IReadOnlyList<ZoneGate> gates = grid.Gates;
-				for (int i = 0; i < gates.Count; i++)
-				{
-					if (gates[i] != null && gates[i].TargetZoneId == fromZoneId)
-					{
-						return gates[i].ArrivalPosition;
-					}
-				}
-			}
-
-			return GetAnchorPosition(zoneId);
 		}
 
 		// 스폰 위치를 통행 가능한 자리로 보정한다 — 벽 속 스폰을 막는다.

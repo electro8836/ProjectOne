@@ -84,6 +84,9 @@ namespace ProjectOne.UI
 			new ContextGroup(HudContext.Town | HudContext.Field | HudContext.Dungeon, "map-info")
 		};
 
+		[Tooltip("등급 색상 SO — 필드 문 보상 원의 테 색")]
+		[SerializeField] private ItemGradeColorTable _gradeColors;
+
 		// 메뉴 팝업 요청 — 어떻게 여는지는 Presenter 가 정한다.
 		public event Action OnMenuRequested;
 
@@ -101,6 +104,9 @@ namespace ProjectOne.UI
 		private HudBossBanner _bossBanner;
 		private HudUltimateButton _ultimateButton;
 		private HudMinimap _minimap;
+		private HudFieldInfo _fieldInfo;
+		private HudAutoBattleButton _autoBattle;
+		private HudDoorMarkers _doorMarkers;
 
 		// 보스 배너 — 던전 HUD 가 자리를 비켜줄지 판단할 때 UIManager 를 거쳐 읽는다.
 		public HudBossBanner BossBanner
@@ -123,6 +129,9 @@ namespace ProjectOne.UI
 			_bossBanner = new HudBossBanner(root);
 			_ultimateButton = new HudUltimateButton(root, _icons, ct);
 			_minimap = new HudMinimap(root, _icons, ct);
+			_fieldInfo = new HudFieldInfo(root);
+			_autoBattle = new HudAutoBattleButton(root);
+			_doorMarkers = new HudDoorMarkers(root, _icons, _gradeColors, ct);
 
 			_presenter.Initialize(this);
 		}
@@ -140,6 +149,9 @@ namespace ProjectOne.UI
 				_bossBanner.Dispose();
 				_ultimateButton.Dispose();
 				_minimap.Dispose();
+				_fieldInfo.Dispose();
+				_autoBattle.Dispose();
+				_doorMarkers.Dispose();
 				_icons.ReleaseAll();
 			}
 
@@ -159,6 +171,7 @@ namespace ProjectOne.UI
 			_bossBanner.Tick();
 			_ultimateButton.Tick(deltaTime);
 			_minimap.Tick(deltaTime);
+			_doorMarkers.Tick();
 		}
 
 		// ── 표시 (Presenter 가 지시) ───────────────────────────────────

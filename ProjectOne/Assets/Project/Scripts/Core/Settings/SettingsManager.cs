@@ -24,6 +24,9 @@ namespace ProjectOne.Settings
 		// 궁극기 자동 사용 여부 변경 알림
 		public event System.Action<bool> UltimateAutoChanged;
 
+		// 자동전투 여부 변경 알림
+		public event System.Action<bool> AutoBattleChanged;
+
 		public SettingsManager()
 		{
 		}
@@ -127,6 +130,31 @@ namespace ProjectOne.Settings
 			if (UltimateAutoChanged != null)
 			{
 				UltimateAutoChanged(enabled);
+			}
+		}
+
+		public bool UseAutoBattle
+		{
+			get
+			{
+				EnsureLoaded();
+				return _data.useAutoBattle;
+			}
+		}
+
+		public void SetUseAutoBattle(bool enabled)
+		{
+			EnsureLoaded();
+			if (_data.useAutoBattle == enabled)
+			{
+				return;
+			}
+
+			_data.useAutoBattle = enabled;
+			Save();
+			if (AutoBattleChanged != null)
+			{
+				AutoBattleChanged(enabled);
 			}
 		}
 

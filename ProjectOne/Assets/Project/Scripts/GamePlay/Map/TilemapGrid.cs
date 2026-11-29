@@ -43,16 +43,12 @@ namespace ProjectOne.Map
 		//
 		// 이름 문자열 탐색 대신 컴포넌트로 수집한다. 프리팹 인스턴스화 직후 1회만 훑으면 되고,
 		// 유니티가 복제 시 이름에 "(1)" 을 붙여도 아무 영향이 없다.
-		private MonsterSpawnPoint[] _spawnPoints;
 		private DungeonSpawnSlot[] _slots;
 		private NpcSpawnPoint[] _npcPoints;
 		private MapAnchor _anchor;
 
 		// 타일이 아니라 오브젝트로 놓인 장애물 — InitializeFlowField 가 사각형을 캐시한다.
 		private MapBlocker[] _blockers;
-
-		// 구역 관문(장막) — 월드 간 관문의 도착 위치를 역방향 관문에서 찾는다.
-		private ZoneGate[] _gates;
 
 		// 균열 던전 몬스터 이동 경로 — Index 오름차순.
 		private DungeonWaypoint[] _waypoints;
@@ -63,15 +59,6 @@ namespace ProjectOne.Map
 			{
 				ensureMarkers();
 				return _waypoints;
-			}
-		}
-
-		public IReadOnlyList<MonsterSpawnPoint> SpawnPoints
-		{
-			get
-			{
-				ensureMarkers();
-				return _spawnPoints;
 			}
 		}
 
@@ -95,15 +82,6 @@ namespace ProjectOne.Map
 			}
 		}
 
-		public IReadOnlyList<ZoneGate> Gates
-		{
-			get
-			{
-				ensureMarkers();
-				return _gates;
-			}
-		}
-
 		// 히어로 시작/부활 지점. 마커가 없으면 null — 호출자가 그리드 중심으로 폴백한다.
 		public MapAnchor Anchor
 		{
@@ -116,17 +94,15 @@ namespace ProjectOne.Map
 
 		private void ensureMarkers()
 		{
-			if (_spawnPoints != null)
+			if (_slots != null)
 			{
 				return;
 			}
 
-			_spawnPoints = this.GetComponentsInChildren<MonsterSpawnPoint>(true);
 			_slots = this.GetComponentsInChildren<DungeonSpawnSlot>(true);
 			_npcPoints = this.GetComponentsInChildren<NpcSpawnPoint>(true);
 			_anchor = this.GetComponentInChildren<MapAnchor>(true);
 			_blockers = this.GetComponentsInChildren<MapBlocker>(true);
-			_gates = this.GetComponentsInChildren<ZoneGate>(true);
 			_waypoints = this.GetComponentsInChildren<DungeonWaypoint>(true);
 
 			System.Array.Sort(_slots, compareSlotIndex);
@@ -187,7 +163,7 @@ namespace ProjectOne.Map
 			_boundsReady = true;
 		}
 
-		// 장막(ZoneGate) 개폐 후 호출한다 — 활성 블로커를 다시 모으고 경로탐색 통행 배열을 새로 만든다.
+		// 장막(미궁 트리거 등) 개폐 후 호출한다 — 활성 블로커를 다시 모으고 경로탐색 통행 배열을 새로 만든다.
 		// 타일 셀 캐시(_walkable)는 바뀌지 않으므로 그대로 둔다.
 		public void RefreshBlockers()
 		{

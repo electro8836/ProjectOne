@@ -657,6 +657,7 @@
 /* 보스 배너 자리를 쓰는 동안 숨기는 것들 — 미니맵·맵 이름·퀘스트. 입력도 받지 않는다 */
 .hud--boss .minimap,
 .hud--boss .map-info,
+.hud--boss .field-info,
 .hud--boss .quest-info {
 	visibility: hidden;
 }
@@ -1017,4 +1018,378 @@
 	background-color: #7C4DFF;
 	border-color: #000000;
 	color: #FFFFFF;
+}
+
+/* ── 필드 ─────────────────────────────────────────────── */
+
+/* 방 교체 페이드 — 전환 시간은 FieldDirector.FadeSeconds 와 같다 */
+.field-fade {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	background-color: #000000;
+	opacity: 0;
+	transition-property: opacity;
+	transition-duration: 0.25s;
+}
+
+.field-fade--dark {
+	opacity: 1;
+}
+
+/* 필드에서는 맵 이름 판 대신 필드 정보 패널을 쓴다 */
+.map-info--field {
+	visibility: hidden;
+}
+
+/* 필드 정보 패널 — 미니맵 자리(메뉴 버튼 아래) */
+.field-info {
+	position: absolute;
+	right: 24px;
+	top: 144px;
+	width: 284px;
+	padding: 14px 18px 16px 18px;
+	border-width: 4px;
+	border-radius: 22px;
+	border-color: #0A0814;
+	background-color: rgba(20, 17, 34, 0.9);
+	display: none;
+}
+
+.field-info--shown {
+	display: flex;
+}
+
+.field-info__head {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.field-info__name {
+	font-size: 30px;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 2px;
+}
+
+.field-info__difficulty {
+	padding: 2px 12px;
+	border-width: 2px;
+	border-radius: 14px;
+	border-color: #0A0814;
+	background-color: #96681E;
+	font-size: 18px;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 1px;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.field-info__row {
+	margin-top: 12px;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.field-info__label {
+	margin: 0;
+	padding: 0;
+	font-size: 20px;
+	color: #B4AAC8;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+.field-info__value {
+	font-size: 24px;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 2px;
+}
+
+/* 자동전투 버튼 — 궁극기 바로 아래 */
+.auto-battle {
+	margin: 14px 0 0 0;
+	padding: 0;
+	width: 96px;
+	height: 96px;
+	border-width: 5px;
+	border-radius: 48px;
+	border-color: #000000;
+	background-color: #26223A;
+	align-items: center;
+	justify-content: center;
+}
+
+.auto-battle:hover:enabled {
+	background-color: #26223A;
+	border-color: #000000;
+}
+
+.auto-battle:active {
+	scale: 0.95 0.95;
+}
+
+.auto-battle--on,
+.auto-battle--on:hover:enabled {
+	background-color: #7C4DFF;
+}
+
+.auto-battle__text {
+	font-size: 26px;
+	color: #968FAA;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 2px;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.auto-battle--on .auto-battle__text {
+	color: #FFFFFF;
+}
+
+/* 문 보상 원 — 위치(left/top)는 코드가 쓴다. 원 중심이 그 점에 오도록 크기 절반만큼 당긴다 */
+.door-markers {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+}
+
+/* 문 하나의 원 묶음 — 크기 0 점, 원들이 이 점을 중심으로 놓인다 */
+.door-offer {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.door-orb {
+	position: absolute;
+	width: 104px;
+	height: 104px;
+	margin-left: -52px;
+	margin-top: -52px;
+}
+
+/* 등급색 원 프레임 — 테 색은 코드가 등급으로 쓴다 */
+.door-orb__ring {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	border-width: 7px;
+	border-radius: 52px;
+	border-color: #FFFFFF;
+	background-color: #1A1626;
+	align-items: center;
+	justify-content: center;
+}
+
+.door-orb__icon {
+	width: 64px;
+	height: 64px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+/* 수량 꼬리표 — 원 아래 테에 걸친다 */
+.door-orb__count {
+	position: absolute;
+	left: 50%;
+	bottom: -14px;
+	translate: -50% 0;
+	padding: 0 10px;
+	height: 30px;
+	border-width: 3px;
+	border-radius: 15px;
+	border-color: #0A0814;
+	background-color: #14111F;
+	font-size: 20px;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 2px;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* 방 종류 표시 — 원 위쪽 테에 걸치는 작은 원(어두운 백판 + 방 종류 색 테 + 흰 아이콘). 테 색은 코드가 쓴다 */
+.door-orb__badge {
+	position: absolute;
+	left: 50%;
+	top: -30px;
+	width: 46px;
+	height: 46px;
+	margin-left: -23px;
+	border-width: 5px;
+	border-radius: 23px;
+	border-color: #C43A46;
+	background-color: #14101E;
+	align-items: center;
+	justify-content: center;
+	display: none;
+}
+
+.door-orb__badge--shown {
+	display: flex;
+}
+
+.door-orb__badge-icon {
+	width: 30px;
+	height: 30px;
+	-unity-background-scale-mode: scale-to-fit;
+	-unity-background-image-tint-color: #FFFFFF;
+}
+
+/* 화면 밖 문 — 가장자리에 붙고 방향 화살표가 문 쪽을 가리킨다. 회전은 코드가 쓴다 */
+.door-orb__arrow {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 0;
+	height: 0;
+	display: none;
+}
+
+.door-offer--edge .door-orb__arrow {
+	display: flex;
+}
+
+.door-orb__arrow-head {
+	position: absolute;
+	left: 62px;
+	top: -14px;
+	width: 0;
+	height: 0;
+	border-top-width: 14px;
+	border-bottom-width: 14px;
+	border-left-width: 20px;
+	border-top-color: rgba(0, 0, 0, 0);
+	border-bottom-color: rgba(0, 0, 0, 0);
+	border-left-color: #FFFFFF;
+}
+
+/* 필드 정보 패널 — 보스 소환 */
+.field-info__line {
+	margin-top: 12px;
+	height: 2px;
+	background-color: rgba(255, 255, 255, 0.16);
+}
+
+.field-info__summon-icon {
+	width: 26px;
+	height: 26px;
+	margin-right: 8px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_crown_1.png");
+	-unity-background-scale-mode: scale-to-fit;
+	-unity-background-image-tint-color: #FF7882;
+}
+
+.field-info__summon-label {
+	flex-grow: 1;
+}
+
+.field-info__gauge {
+	margin-top: 10px;
+	height: 28px;
+	border-width: 2px;
+	border-radius: 14px;
+	border-color: #0A0814;
+	background-color: #08060E;
+	overflow: hidden;
+	justify-content: center;
+}
+
+/* 채움 폭은 코드가 % 로 쓴다 */
+.field-info__gauge-fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 0;
+	background-color: #D63A4E;
+}
+
+.field-info__ticks {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	flex-direction: row;
+	justify-content: space-evenly;
+}
+
+.field-info__tick {
+	width: 2px;
+	background-color: rgba(0, 0, 0, 0.45);
+}
+
+.field-info__gauge-text {
+	font-size: 18px;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 2px;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* 소환 버튼 — 기본(재화 부족)은 회색·비활성 */
+.field-summon {
+	margin: 12px 0 0 0;
+	padding: 0;
+	height: 52px;
+	border-width: 3px;
+	border-radius: 16px;
+	border-color: #0A0814;
+	background-color: #3C364A;
+	align-items: center;
+	justify-content: center;
+}
+
+.field-summon:hover:enabled {
+	background-color: #3C364A;
+	border-color: #0A0814;
+}
+
+.field-summon:active {
+	scale: 0.96 0.96;
+}
+
+.field-summon__text {
+	font-size: 22px;
+	color: #9690A0;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 2px;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.field-summon--ready,
+.field-summon--ready:hover:enabled {
+	background-color: #C4283C;
+}
+
+.field-summon--ready .field-summon__text {
+	color: #FFFFFF;
+}
+
+/* 소환 예약됨 — 어두운 빨강 + 밝은 빨강 테 */
+.field-summon--reserved,
+.field-summon--reserved:hover:enabled {
+	background-color: #46101A;
+	border-color: #E6465A;
+}
+
+.field-summon--reserved .field-summon__text {
+	color: #FFBEBE;
+}
+
+/* 보스 문 보상 3개 — 위 1 · 아래 2 (오프셋은 원 중심 기준) */
+.door-orb--boss-top {
+	translate: 0 -64px;
+}
+
+.door-orb--boss-left {
+	translate: -58px 30px;
+}
+
+.door-orb--boss-right {
+	translate: 58px 30px;
 }

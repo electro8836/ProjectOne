@@ -407,18 +407,6 @@ namespace ProjectOne.Event
 		{
 		}
 
-		// 히어로가 있는 구역이 바뀜 (월드 진입 / 구역 경계 통과 / 구역 이동).
-		// 같은 상태 안에서의 이동이라 GameStateChangedEvent 로는 잡히지 않는다.
-		public readonly struct ZoneChangedEvent
-		{
-				public readonly int ZoneId;
-
-				public ZoneChangedEvent(int zoneId)
-				{
-						this.ZoneId = zoneId;
-				}
-		}
-
 		// 던전 단계 시작 (첫 입장 / 결과창에서 재도전·다음 단계).
 		// 재진입은 씬·상태를 유지한 채 단계만 바꾸므로 GameStateChangedEvent 로는 잡히지 않는다.
 		public readonly struct DungeonStageStartedEvent
@@ -504,6 +492,49 @@ namespace ProjectOne.Event
 				public MailChangedEvent(bool hasUnread)
 				{
 						this.HasUnread = hasUnread;
+				}
+		}
+
+		// 필드 입장 완료 (첫 방에 히어로가 선 뒤). 필드 정보 패널이 이름을 채운다.
+		public readonly struct FieldEnteredEvent
+		{
+				public readonly int FieldId;
+
+				public FieldEnteredEvent(int fieldId)
+				{
+						this.FieldId = fieldId;
+				}
+		}
+
+		// 필드 방 클리어. ClearedCount 는 이번 입장에서 클리어한 방 수다.
+		public readonly struct FieldRoomClearedEvent
+		{
+				public readonly int ClearedCount;
+
+				public FieldRoomClearedEvent(int clearedCount)
+				{
+						this.ClearedCount = clearedCount;
+				}
+		}
+
+		// 열린 문 목록이 바뀜 (클리어로 열림 / 다음 방으로 넘어가며 비워짐). 목록은 FieldDirector.OpenOffers 에서 읽는다.
+		public readonly struct FieldDoorsChangedEvent
+		{
+		}
+
+		// 필드 보스 소환 상태가 바뀜 — 소환 재화 양 / 소환 예약 / 보스방 입장·퇴장. 값은 FieldDirector·FieldSummonWallet 에서 읽는다.
+		public readonly struct FieldSummonChangedEvent
+		{
+		}
+
+		// 방 교체 페이드. Dark 가 true 면 어두워지고 false 면 밝아진다.
+		public readonly struct FieldFadeEvent
+		{
+				public readonly bool Dark;
+
+				public FieldFadeEvent(bool dark)
+				{
+						this.Dark = dark;
 				}
 		}
 }

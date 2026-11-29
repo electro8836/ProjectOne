@@ -2,6 +2,7 @@
 using UnityEngine.InputSystem;
 using ProjectOne.Unit.Input;
 using ProjectOne.CameraSystem;
+using ProjectOne.Settings;
 
 namespace ProjectOne.Unit
 {
@@ -67,6 +68,12 @@ namespace ProjectOne.Unit
 			if (move.sqrMagnitude < 0.01f)
 			{
 				move = readTestKeyboardMove();
+			}
+
+			// 조이스틱을 놓은 동안은 자동전투가 이동을 맡는다 — 잡으면 바로 직접 이동으로 돌아온다.
+			if (move.sqrMagnitude < 0.01f && SettingsManager.Instance.UseAutoBattle == true)
+			{
+				move = HeroAutoMover.GetMove(_hero);
 			}
 
 			if (move.sqrMagnitude < 0.01f)

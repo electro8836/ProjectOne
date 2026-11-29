@@ -2792,10 +2792,6 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.BGM": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
     "Dungeon.DungeonType": {
       "IsArray": false,
       "IsAllowEmpty": true
@@ -4816,27 +4812,31 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Zone.ID": {
+    "Field.WorldID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Zone.WorldID": {
+    "Field.RoomPrefabs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "Field.MonsterLevel": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Zone.Order": {
+    "Field.NormalSpawnGroupIDs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "Field.EliteSpawnGroupIDs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "Field.NormalRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Zone.Name": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "Zone.ReqQuestID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "World.MapPrefab": {
+    "Field.EliteRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
@@ -4953,6 +4953,26 @@
       "IsAllowEmpty": true
     },
     "ForgeReforge.Cur2_Count": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.BossRoomPrefab": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.BossSpawnGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.BossRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.SummonPerNormalKill": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.SummonPerEliteKill": {
       "IsArray": false,
       "IsAllowEmpty": true
     }

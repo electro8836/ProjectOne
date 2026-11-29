@@ -24,13 +24,6 @@ namespace ProjectOne.Dungeon
 			public int highestStage;	// 클리어한 최고 단계. 0이면 아직 하나도 못 깼다
 		}
 
-		// 맵 하나로 지목되는 던전 단계 — 개발용 이동 버튼이 쓴다.
-		private struct MapTarget
-		{
-			public EDT.Dungeon type;
-			public int stage;
-		}
-
 		private static readonly Dictionary<EDT.Dungeon, Entry> _byDungeon = new Dictionary<EDT.Dungeon, Entry>();
 
 		// Stage → 골드던전 행. 테이블이 ID 키라 매번 순회하지 않도록 캐시한다.
@@ -49,10 +42,6 @@ namespace ProjectOne.Dungeon
 		private static readonly Dictionary<int, Table_RuinsDungeon.Row> _ruinsIndex = new Dictionary<int, Table_RuinsDungeon.Row>();
 		private static int _ruinsLastStage;
 
-
-		// MapID → 단계. 맵 하나로 던전 단계를 지목하는 경로(개발용 이동 버튼)가 쓴다.
-		private static readonly Dictionary<int, MapTarget> _byMapId = new Dictionary<int, MapTarget>();
-
 		private static bool _built;
 
 		// 테이블 로드 이후 1회. StatCatalog / SkillParamCatalog 와 같은 패턴이다.
@@ -62,7 +51,6 @@ namespace ProjectOne.Dungeon
 			_riftIndex.Clear();
 			_labyrinthIndex.Clear();
 			_ruinsIndex.Clear();
-			_byMapId.Clear();
 			_goldLastStage = 0;
 			_riftLastWave = 0;
 			_labyrinthLastStage = 0;
@@ -93,8 +81,6 @@ namespace ProjectOne.Dungeon
 				{
 					_goldLastStage = row.Stage;
 				}
-
-				registerMapId(row.MapID, EDT.Dungeon.Gold, row.Stage);
 			}
 		}
 
@@ -126,8 +112,6 @@ namespace ProjectOne.Dungeon
 				{
 					Debug.LogError($"[DungeonProgress] RiftDungeon 보상 재화가 행마다 다릅니다 — Wave {row.Wave}: {row.RewardCurrency} (기준 {currency})");
 				}
-
-				registerMapId(row.MapID, EDT.Dungeon.Rift, row.Wave);
 			}
 		}
 
@@ -147,8 +131,6 @@ namespace ProjectOne.Dungeon
 				{
 					_labyrinthLastStage = row.Stage;
 				}
-
-				registerMapId(row.MapID, EDT.Dungeon.Labyrinth, row.Stage);
 			}
 		}
 
@@ -168,8 +150,6 @@ namespace ProjectOne.Dungeon
 				{
 					_ruinsLastStage = row.Stage;
 				}
-
-				registerMapId(row.MapID, EDT.Dungeon.Ruins, row.Stage);
 			}
 		}
 
@@ -251,55 +231,6 @@ namespace ProjectOne.Dungeon
 			}
 
 			return 0;
-		}
-
-		// 맵으로 단계를 되찾는다. 없으면 false.
-		public static bool TryFindStageByMapId(int mapId, out EDT.Dungeon type, out int stage)
-		{
-			MapTarget target;
-			if (_byMapId.TryGetValue(mapId, out target) == false)
-			{
-				type = EDT.Dungeon.None;
-				stage = 0;
-				return false;
-			}
-
-			type = target.type;
-			stage = target.stage;
-			return true;
-		}
-
-		// 두 단계가 같은 맵을 쓰면 MapID 만으로는 단계를 특정할 수 없다 — 먼저 등록된 단계로 고정한다.
-		// 균열은 모든 웨이브가 한 맵을 공유하는 게 정상이라 경고하지 않는다.
-		private static void registerMapId(int mapId, EDT.Dungeon type, int stage)
-		{
-			if (mapId <= 0)
-			{
-				return;
-			}
-
-			MapTarget exist;
-			if (_byMapId.TryGetValue(mapId, out exist) == true)
-			{
-				if (exist.type != type || type != EDT.Dungeon.Rift)
-				{
-					Debug.LogWarning($"[DungeonProgress] Map {mapId} 를 여러 단계가 공유합니다 — {exist.type} {exist.stage} 단계로 고정합니다 (무시: {type} {stage}).");
-				}
-
-				// 균열은 가장 낮은 웨이브(= 1웨이브)로 지목한다.
-				if (exist.type == EDT.Dungeon.Rift && type == EDT.Dungeon.Rift && stage < exist.stage)
-				{
-					exist.stage = stage;
-					_byMapId[mapId] = exist;
-				}
-
-				return;
-			}
-
-			MapTarget target;
-			target.type = type;
-			target.stage = stage;
-			_byMapId[mapId] = target;
 		}
 
 		// ── 서버 반영 ─────────────────────────────────────────────────

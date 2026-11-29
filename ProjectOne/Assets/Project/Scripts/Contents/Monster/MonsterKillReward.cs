@@ -49,7 +49,7 @@ namespace ProjectOne.Monsters
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
-			// 필드보스는 FieldBossReward 가 서버 즉시 정산으로 처리한다 — 경험치·드랍·원장 모두 여기서 빠진다.
+			// 필드보스 표시가 붙은 개체는 배치 정산에서 뺀다 — 서버 즉시 정산 대상이다(지금은 표시를 붙이는 곳이 없다).
 			if (e.FieldBossSpawnID != 0)
 			{
 				return;
@@ -170,7 +170,7 @@ namespace ProjectOne.Monsters
 			}
 		}
 
-		// 살아있는 히어로의 경험치 획득량 보너스(퍼밀). 필드보스 정산(FieldBossReward)도 같은 값을 보낸다.
+		// 살아있는 히어로의 경험치 획득량 보너스(퍼밀).
 		public static int GetExpBonusPermille()
 		{
 			return Mathf.RoundToInt(getExpBonus() * 1000f);

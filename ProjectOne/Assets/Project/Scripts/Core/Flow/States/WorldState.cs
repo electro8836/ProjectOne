@@ -8,25 +8,20 @@ using ProjectOne.Skill;
 
 namespace ProjectOne.Flow
 {
-	// 월드 상태 — 월드 씬을 띄우고 그 안의 이어진 구역을 돌아다닌다.
+	// 필드 상태 — 필드 씬을 띄우고 방을 하나씩 이어 가며 사냥한다 (월드진행 설계 3장).
 	//
-	// **클리어 개념이 없다.** 몬스터를 잡으면 일정 시간 후 재스폰되고, 마을 복귀는 UI 로 한다.
-	// 월드 씬은 하나다. 월드마다 맵 프리팹(Table_World.MapPrefab)이 따로 있다.
-	// 다른 월드로 갈 때도 이 상태로 다시 들어와 씬째 새로 띄운다 — 이전 월드의 상태를 남기지 않는다.
+	// **클리어 개념이 없다.** 방 진행은 끝없이 이어지고, 마을 복귀는 UI 로 한다.
+	// 필드 씬은 하나다. 다른 필드로 갈 때도 이 상태로 다시 들어와 씬째 새로 띄운다 — 이전 필드의 상태를 남기지 않는다.
 	public class WorldState : IGameState
 	{
 		public const string SceneName = "4.World";
 
-		// 진입할 구역 (Table_Zone.ID = Map.ID)
-		private readonly int _zoneId;
+		// 진입할 필드 (Table_Field.ID)
+		private readonly int _fieldId;
 
-		// 관문으로 넘어왔으면 출발 구역 — 도착 위치를 역방향 관문에서 찾는다. 0 이면 구역 시작 지점.
-		private readonly int _fromZoneId;
-
-		public WorldState(int zoneId, int fromZoneId = 0)
+		public WorldState(int fieldId)
 		{
-			_zoneId = zoneId;
-			_fromZoneId = fromZoneId;
+			_fieldId = fieldId;
 		}
 
 		public async UniTask EnterAsync(CancellationToken ct)
@@ -42,8 +37,8 @@ namespace ProjectOne.Flow
 			await SceneManager.LoadSceneAsync(SceneName).ToUniTask(Progress.Create<float>(onSceneLoadProgress), cancellationToken: ct);
 
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.SceneReady, 0f);
-			WorldDirector director = WorldDirector.EnsureInstance();
-			await director.Begin(_zoneId, _fromZoneId, ct);
+			FieldDirector director = FieldDirector.EnsureInstance();
+			await director.Begin(_fieldId, ct);
 
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.SceneReady, 1f);
 			await LoadingManager.Instance.HideAsync();

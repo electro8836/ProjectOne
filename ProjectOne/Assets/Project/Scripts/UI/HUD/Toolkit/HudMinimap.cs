@@ -7,7 +7,6 @@ using ProjectOne.Event;
 using ProjectOne.Map;
 using ProjectOne.Unit;
 using ProjectOne.UserData;
-using ProjectOne.Utils;
 
 namespace ProjectOne.UI
 {
@@ -24,9 +23,6 @@ namespace ProjectOne.UI
 		private static readonly float[] ZoomLevels = { 6f, 10f, 16f };
 		private const int DefaultZoomIndex = 1;
 
-		// 필드보스 남은 시간 글자 갱신 간격
-		private const float BossRefreshInterval = 1f;
-
 		private readonly VisualElement _slot;
 		private readonly VisualElement _mapInfo;
 		private readonly Button _zoomIn;
@@ -39,7 +35,6 @@ namespace ProjectOne.UI
 		private bool _visible;
 		private int _zoomIndex = DefaultZoomIndex;
 		private UnitBase _hero;
-		private IntervalTimer _bossTimer;
 
 		// 표시를 모을 때의 완료 퀘스트 — NPC 등장 조건이 바뀌었는지 비교한다.
 		private int _clearedQuestId;
@@ -73,8 +68,10 @@ namespace ProjectOne.UI
 
 		public void Tick(float deltaTime)
 		{
+			// 참조로 비교한다 — 이전 맵의 이미지는 씬과 함께 파괴되는데, 유니티의 == 는 파괴된 오브젝트를 null 로 봐서
+			// 지도가 없는 맵(필드 방)으로 넘어가도 바뀐 것으로 잡히지 않는다.
 			MinimapImage image = MapMarkerCollector.FindCurrentImage();
-			if (image != _image)
+			if (ReferenceEquals(image, _image) == false)
 			{
 				_image = image;
 				_hero = null;
@@ -91,11 +88,6 @@ namespace ProjectOne.UI
 			{
 				_view.SetHero(hero.CachedPos);
 				_view.SetCenter(hero.CachedPos);
-			}
-
-			if (_bossTimer.Tick(deltaTime, BossRefreshInterval) > 0 && MapMarkerCollector.RefreshBosses(_markers) == true)
-			{
-				_view.RefreshTexts(_markers);
 			}
 		}
 

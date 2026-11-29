@@ -6,6 +6,12 @@
 	<!-- 메인 HUD — 화면 전체를 덮지만 빈 곳은 클릭을 통과시킨다(아래 조이스틱이 받는다) -->
 	<ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
 
+		<!-- 필드 방 교체 페이드 — HUD 맨 뒤에 깔아 월드만 가린다 -->
+		<ui:VisualElement name="field-fade" class="field-fade" picking-mode="Ignore" />
+
+		<!-- 필드 문 보상 원 — 열린 문 위(화면 밖이면 가장자리)에 코드가 하나씩 만든다. 다른 HUD 요소 뒤에 깔린다 -->
+		<ui:VisualElement name="door-markers" class="door-markers" picking-mode="Ignore" />
+
 		<!-- 왼쪽 위: 히어로 정보 — 레벨 원(테두리 고리가 경험치)이 체력바 왼쪽 끝을 덮고, 체력바 아래 탭에 전투력 -->
 		<ui:VisualElement name="hero-info" class="hero-info" picking-mode="Ignore">
 			<ui:VisualElement class="hero-info__bars" picking-mode="Ignore">
@@ -102,6 +108,37 @@
 			</ui:VisualElement>
 		</ui:VisualElement>
 
+		<!-- 필드 정보 패널 — 필드에서 미니맵·맵 이름 판 자리에 뜬다. 필드 이름 + 월드 난이도 배지 / 클리어한 방 수 -->
+		<ui:VisualElement name="field-info" class="field-info" picking-mode="Ignore">
+			<ui:VisualElement class="field-info__head" picking-mode="Ignore">
+				<ui:Label name="field-name" class="field-info__name hud-text" picking-mode="Ignore" />
+				<ui:Label name="field-difficulty" class="field-info__difficulty hud-text" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:VisualElement class="field-info__row" picking-mode="Ignore">
+				<ui:Label text="클리어한 방" class="field-info__label" picking-mode="Ignore" />
+				<ui:Label name="field-cleared" class="field-info__value hud-text" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<!-- 보스 소환 재화 게이지(최대 5,000, 1,000마다 눈금) + 소환 버튼(재화 부족 / 소환 가능 / 소환 예약됨) -->
+			<ui:VisualElement class="field-info__line" picking-mode="Ignore" />
+			<ui:VisualElement class="field-info__row" picking-mode="Ignore">
+				<ui:VisualElement class="field-info__summon-icon" picking-mode="Ignore" />
+				<ui:Label text="보스 소환 재화" class="field-info__label field-info__summon-label" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:VisualElement class="field-info__gauge" picking-mode="Ignore">
+				<ui:VisualElement name="field-summon-fill" class="field-info__gauge-fill" picking-mode="Ignore" />
+				<ui:VisualElement class="field-info__ticks" picking-mode="Ignore">
+					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:Label name="field-summon-text" class="field-info__gauge-text hud-text" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:Button name="field-summon" class="field-summon">
+				<ui:Label name="field-summon-label" class="field-summon__text hud-text" picking-mode="Ignore" />
+			</ui:Button>
+		</ui:VisualElement>
+
 		<!-- 보스 배너 — 가운데 위(윗줄 바로 아래). 보스가 나오면 뜨고 죽으면 잠시 뒤 사라진다.
 		     모서리 깎은 남색 판(체력 게이지 + 번개 아이콘 브레이크 게이지) 위쪽 가운데에 탭(보스 아이콘 + 이름 + 레벨)이 걸치고,
 		     무적·브레이크 기절 중에는 판 아래에 아이콘 칩으로 상태 설명이 뜬다 -->
@@ -146,6 +183,10 @@
 				</ui:VisualElement>
 			</ui:Button>
 			<ui:Label name="ultimate-auto" text="AUTO" class="ultimate-slot__auto hud-text" picking-mode="Ignore" />
+			<!-- 자동전투 버튼 — 궁극기 바로 아래. 켜짐은 보라, 꺼짐은 어두운 회색 -->
+			<ui:Button name="auto-battle" class="auto-battle">
+				<ui:Label text="자동" class="auto-battle__text hud-text" picking-mode="Ignore" />
+			</ui:Button>
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

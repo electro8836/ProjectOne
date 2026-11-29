@@ -189,12 +189,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5462798226f3899478dce84b56ac9ffa
-    m_Address: edt_zone.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5bdb93a9e87c65f4290732d621d6d601
     m_Address: edt_heropassexpinfo.bytes
     m_ReadOnly: 0
@@ -263,6 +257,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b3a6dbb5e9145a44a5860cbd607f9e1
     m_Address: edt_npc.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a53af98f5bbaaaf448bd402d9117696e
+    m_Address: edt_field.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

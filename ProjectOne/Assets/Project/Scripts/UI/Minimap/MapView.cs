@@ -190,16 +190,6 @@ namespace ProjectOne.UI
 			_hero.BringToFront();
 		}
 
-		// 글자·생사만 다시 쓴다 — 필드보스 남은 시간이 1초마다 바뀐다.
-		public void RefreshTexts(IReadOnlyList<MapMarker> markers)
-		{
-			int count = Mathf.Min(markers.Count, _markers.Count);
-			for (int i = 0; i < count; i++)
-			{
-				applyText(_markers[i], markers[i]);
-			}
-		}
-
 		private static void applyText(MarkerElement element, MapMarker marker)
 		{
 			string text = marker.Label != null ? marker.Label : string.Empty;
@@ -218,10 +208,7 @@ namespace ProjectOne.UI
 				element.label.style.display = StyleKeyword.Null;
 			}
 
-			element.root.EnableInClassList("map-marker--dead", marker.Dead);
-			element.root.EnableInClassList("map-marker--boss", marker.Kind == MapMarkerKind.Boss);
 			element.root.EnableInClassList("map-marker--npc", marker.Kind == MapMarkerKind.Npc);
-			element.root.EnableInClassList("map-marker--portal", marker.Kind == MapMarkerKind.Gate);
 		}
 
 		private MarkerElement getOrCreateMarker(int index)

@@ -884,7 +884,7 @@ namespace EDT {
         TableItem,
         TableMap,
         TableWorld,
-        TableZone,
+        TableField,
         TableDungeon,
         TableGoldDungeon,
         TableRiftDungeon,
