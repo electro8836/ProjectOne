@@ -163,9 +163,11 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 
 ### 6.2 글꼴
 
-- 갈무리11 Bold 하나만 쓴다. 영어·숫자·기호도 같은 글꼴(도트)로 나온다.
-- 글자 크기는 12 의 배수(36·48·60·72)만 쓴다. 최소 36px.
-- 외곽선은 획을 안쪽으로 깎으므로 얇게 쓴다: 36px → 1px, 48px → 2px, 72px → 4px.
+- **Pretendard** 하나만 쓴다. 본문은 SemiBold(`:root` 기본), 제목·버튼·중요 정보는 ExtraBold.
+- 외곽선은 `:root` 공통 2px(#0A0814) 한 곳에서 정한다. 외곽선을 켠 글자에는 `-unity-font-style: bold` 를 같이 건다.
+- 외곽선 없이 그릴 글자 클래스는 `-unity-text-outline-width: 0` 을 명시한다(넣지 않으면 2px 가 상속된다).
+- 30px 보다 작은 글자는 ExtraBold. 그림자는 아래로 글자 크기의 약 1/12.
+- 월드 UI(TextMeshPro)는 `Pretendard-ExtraBold SDF` + `Pretendard-ExtraBold SDF Outline Shadow` 재질을 쓴다.
 - 레벨·수치 강조는 배경 칩 없이 숫자만 크게 금색, 단위·접두어(`Lv.`, `/ 최대`)는 작은 기본색으로 쓴다.
 
 ---
