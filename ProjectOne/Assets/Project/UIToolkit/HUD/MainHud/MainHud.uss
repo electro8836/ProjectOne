@@ -1147,37 +1147,42 @@
 	color: #FFFFFF;
 }
 
-/* 문 보상 원 — 위치(left/top)는 코드가 쓴다. 원 중심이 그 점에 오도록 크기 절반만큼 당긴다 */
+/* 문 위 보상 원(월드 UI)이 보이는 것으로 치는 영역 — 이 밖이면 히어로 둘레에 문 방향 마커가 뜬다.
+   위는 상단 바(재화·메뉴), 아래는 하단 네비 높이만큼 비운다. 마커 위치(left/top)는 코드가 이 영역 기준으로 쓴다 */
 .door-markers {
 	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
+	left: 16px;
+	right: 16px;
+	top: 120px;
+	bottom: 176px;
 }
 
-/* 문 하나의 원 묶음 — 크기 0 점, 원들이 이 점을 중심으로 놓인다 */
+/* 문 하나의 마커 — 크기 0 점, 원이 이 점을 중심으로 놓인다. 문 위 보상 원(월드 UI)보다 작게 */
 .door-offer {
 	position: absolute;
 	width: 0;
 	height: 0;
+	scale: 0.75 0.75;
 }
 
+/* 바깥 검정 원 프레임 — 등급색 테를 4px 둘러싼다 */
 .door-orb {
 	position: absolute;
-	width: 104px;
-	height: 104px;
-	margin-left: -52px;
-	margin-top: -52px;
+	width: 112px;
+	height: 112px;
+	margin-left: -56px;
+	margin-top: -56px;
+	border-radius: 56px;
+	background-color: #0A0814;
 }
 
 /* 등급색 원 프레임 — 테 색은 코드가 등급으로 쓴다 */
 .door-orb__ring {
 	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
+	left: 4px;
+	right: 4px;
+	top: 4px;
+	bottom: 4px;
 	border-width: 7px;
 	border-radius: 52px;
 	border-color: #FFFFFF;
@@ -1192,79 +1197,32 @@
 	-unity-background-scale-mode: scale-to-fit;
 }
 
-/* 수량 꼬리표 — 원 아래 테에 걸친다 */
-.door-orb__count {
-	position: absolute;
-	left: 50%;
-	bottom: -14px;
-	translate: -50% 0;
-	padding: 0 10px;
-	height: 30px;
-	border-width: 3px;
-	border-radius: 15px;
-	border-color: #0A0814;
-	background-color: #14111F;
-	font-size: 20px;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-align: middle-center;
-	-unity-text-outline-width: 2px;
-	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-
-/* 방 종류 표시 — 원 위쪽 테에 걸치는 작은 원(어두운 백판 + 방 종류 색 테 + 흰 아이콘). 테 색은 코드가 쓴다 */
-.door-orb__badge {
-	position: absolute;
-	left: 50%;
-	top: -30px;
-	width: 46px;
-	height: 46px;
-	margin-left: -23px;
-	border-width: 5px;
-	border-radius: 23px;
-	border-color: #C43A46;
-	background-color: #14101E;
-	align-items: center;
-	justify-content: center;
-	display: none;
-}
-
-.door-orb__badge--shown {
-	display: flex;
-}
-
-.door-orb__badge-icon {
-	width: 30px;
-	height: 30px;
-	-unity-background-scale-mode: scale-to-fit;
-	-unity-background-image-tint-color: #FFFFFF;
-}
-
-/* 화면 밖 문 — 가장자리에 붙고 방향 화살표가 문 쪽을 가리킨다. 회전은 코드가 쓴다 */
+/* 방향 화살표 — 문 쪽을 가리킨다. 회전은 코드가 쓴다 */
 .door-orb__arrow {
 	position: absolute;
 	left: 50%;
 	top: 50%;
 	width: 0;
 	height: 0;
-	display: none;
 }
 
-.door-offer--edge .door-orb__arrow {
-	display: flex;
-}
-
-.door-orb__arrow-head {
+/* 화살촉 — 안쪽 변이 보상 원과 같은 중심의 호로 휜 모양. 채움은 등급색(코드가 tint), 테는 검정 */
+.door-orb__arrow-fill,
+.door-orb__arrow-outline {
 	position: absolute;
-	left: 62px;
-	top: -14px;
-	width: 0;
-	height: 0;
-	border-top-width: 14px;
-	border-bottom-width: 14px;
-	border-left-width: 20px;
-	border-top-color: rgba(0, 0, 0, 0);
-	border-bottom-color: rgba(0, 0, 0, 0);
-	border-left-color: #FFFFFF;
+	left: 55px;
+	top: -26px;
+	width: 46px;
+	height: 52px;
+	-unity-background-scale-mode: stretch-to-fill;
+}
+
+.door-orb__arrow-fill {
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Fill.png");
+}
+
+.door-orb__arrow-outline {
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Outline.png");
 }
 
 /* 필드 정보 패널 — 보스 소환 */
@@ -1379,17 +1337,4 @@
 
 .field-summon--reserved .field-summon__text {
 	color: #FFBEBE;
-}
-
-/* 보스 문 보상 3개 — 위 1 · 아래 2 (오프셋은 원 중심 기준) */
-.door-orb--boss-top {
-	translate: 0 -64px;
-}
-
-.door-orb--boss-left {
-	translate: -58px 30px;
-}
-
-.door-orb--boss-right {
-	translate: 58px 30px;
 }

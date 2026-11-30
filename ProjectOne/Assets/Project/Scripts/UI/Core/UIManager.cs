@@ -1001,6 +1001,12 @@ namespace ProjectOne.UI
 		// 기믹 게이지만 프리팹을 들고 있는다 — 코어마다 하나씩 찍어야 해서 인스턴스가 여럿이다.
 		private GameObject _bossGimmickGaugePrefab;
 
+		// 월드 UI 를 붙일 부모 — 비어 있으면 null.
+		public Transform WorldCanvas
+		{
+			get { return (_worldCanvas != null) ? _worldCanvas.transform : null; }
+		}
+
 		// 상호작용 진행 게이지 접근점 — 기믹 파훼·상자 개봉·자원 수집이 공용으로 쓴다.
 		// 아직 로드 전이면 null 이므로 호출부가 확인해야 한다.
 		public InteractionGauge InteractionGauge

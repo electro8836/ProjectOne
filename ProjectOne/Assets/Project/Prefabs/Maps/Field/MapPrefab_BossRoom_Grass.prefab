@@ -3711,37 +3711,6 @@ TilemapRenderer:
   m_SortOrder: 0
   m_Mode: 0
   m_DetectChunkCullingBounds: 0
---- !u!1 &434248337066247768
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3456249409529443446}
-  m_Layer: 0
-  m_Name: Marker
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3456249409529443446
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 434248337066247768}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.7000003, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6252027636787106918}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &882392618587864099
 GameObject:
   m_ObjectHideFlags: 0
@@ -5192,37 +5161,6 @@ MonoBehaviour:
   - {fileID: 2708166020112986997}
   - {fileID: 4470280482930058294}
   _entry: {fileID: 5015212710871856674}
---- !u!1 &2913374229889739111
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7761129883461691267}
-  m_Layer: 0
-  m_Name: Marker
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7761129883461691267
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2913374229889739111}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.2000003, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1125226656362364529}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2959731864212803198
 GameObject:
   m_ObjectHideFlags: 0
@@ -5524,7 +5462,6 @@ Transform:
   - {fileID: 7653169082867648275}
   - {fileID: 6938436653685643453}
   - {fileID: 254951955178256073}
-  - {fileID: 7761129883461691267}
   m_Father: {fileID: 6995732060718768421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2708166020112986997
@@ -5543,7 +5480,6 @@ MonoBehaviour:
   _closedVisual: {fileID: 8556147164023805651}
   _openVisual: {fileID: 7020643157862558304}
   _arrival: {fileID: 254951955178256073}
-  _marker: {fileID: 7761129883461691267}
   _enterRadius: 1.6
 --- !u!1 &7020643157862558304
 GameObject:
@@ -5669,7 +5605,6 @@ Transform:
   - {fileID: 4130485548521350256}
   - {fileID: 5255700730985401873}
   - {fileID: 616593881963432118}
-  - {fileID: 3456249409529443446}
   m_Father: {fileID: 6995732060718768421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4470280482930058294
@@ -5688,7 +5623,6 @@ MonoBehaviour:
   _closedVisual: {fileID: 7795811647920770407}
   _openVisual: {fileID: 1130891634566726161}
   _arrival: {fileID: 616593881963432118}
-  _marker: {fileID: 3456249409529443446}
   _enterRadius: 1.6
 --- !u!1 &7557306979414404195
 GameObject:

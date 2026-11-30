@@ -31,12 +31,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			Sprite sprite = AtlasManager.Instance.Get(address);
-			if (sprite == null)
-			{
-				_loaded.TryGetValue(address, out sprite);
-			}
-
+			Sprite sprite = getCached(address);
 			if (sprite != null)
 			{
 				target.style.backgroundImage = new StyleBackground(sprite);
@@ -46,13 +41,41 @@ namespace ProjectOne.UI
 			// 로드 전까지 비워 둔다 — 이전 아이콘이 잠깐 남아 보이는 것을 막는다.
 			target.style.backgroundImage = new StyleBackground(StyleKeyword.None);
 
-			(bool cancelled, Sprite icon) = await ResourceManager.Instance.AcquireAsync<Sprite>(address, ct).SuppressCancellationThrow();
-			if (cancelled == true || icon == null)
+			Sprite icon = await LoadAsync(address, ct);
+			if (icon == null)
 			{
 				return;
 			}
 
-			// 같은 주소를 두 요소가 동시에 요청했으면 두 번째 Acquire 는 바로 돌려준다.
+			string current;
+			if (_requested.TryGetValue(target, out current) == true && current == address)
+			{
+				target.style.backgroundImage = new StyleBackground(icon);
+			}
+		}
+
+		// 스프라이트만 받는다 — UGUI 월드 UI 처럼 배경이 아닌 곳에 입힐 때. 수명은 SetAsync 와 같이 ReleaseAll 로 묶인다.
+		// 취소되거나 없는 주소면 null.
+		public async UniTask<Sprite> LoadAsync(string address, CancellationToken ct)
+		{
+			if (string.IsNullOrEmpty(address) == true)
+			{
+				return null;
+			}
+
+			Sprite sprite = getCached(address);
+			if (sprite != null)
+			{
+				return sprite;
+			}
+
+			(bool cancelled, Sprite icon) = await ResourceManager.Instance.AcquireAsync<Sprite>(address, ct).SuppressCancellationThrow();
+			if (cancelled == true || icon == null)
+			{
+				return null;
+			}
+
+			// 같은 주소를 두 곳이 동시에 요청했으면 두 번째 Acquire 는 바로 돌려준다.
 			if (_loaded.ContainsKey(address) == true)
 			{
 				ResourceManager.Instance.Release(address);
@@ -63,11 +86,18 @@ namespace ProjectOne.UI
 				_loadedAddresses.Add(address);
 			}
 
-			string current;
-			if (_requested.TryGetValue(target, out current) == true && current == address)
+			return icon;
+		}
+
+		private Sprite getCached(string address)
+		{
+			Sprite sprite = AtlasManager.Instance.Get(address);
+			if (sprite == null)
 			{
-				target.style.backgroundImage = new StyleBackground(icon);
+				_loaded.TryGetValue(address, out sprite);
 			}
+
+			return sprite;
 		}
 
 		public void ReleaseAll()

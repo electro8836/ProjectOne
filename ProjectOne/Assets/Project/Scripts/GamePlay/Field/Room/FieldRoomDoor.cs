@@ -20,9 +20,6 @@ namespace ProjectOne.Field
 		[Tooltip("이 문으로 들어온 히어로가 서는 자리 (방 안쪽)")]
 		[SerializeField] private Transform _arrival;
 
-		[Tooltip("보상 표시가 뜨는 자리")]
-		[SerializeField] private Transform _marker;
-
 		[Tooltip("열린 문으로 들어가는 판정 반경 — 히어로는 벽 충돌로 문 중심에서 1.5 안팎에서 멈추므로 그보다 커야 한다")]
 		[SerializeField] private float _enterRadius = 1.6f;
 
@@ -43,9 +40,10 @@ namespace ProjectOne.Field
 			get { return (_arrival != null) ? _arrival.position : transform.position; }
 		}
 
-		public Vector3 MarkerPosition
+		// 다음 방으로 넘어가는 판정 원의 중심 — 보상 표시도 이 자리를 기준으로 뜬다.
+		public Vector3 EnterPosition
 		{
-			get { return (_marker != null) ? _marker.position : transform.position; }
+			get { return transform.position; }
 		}
 
 		public void SetOpen(bool open)

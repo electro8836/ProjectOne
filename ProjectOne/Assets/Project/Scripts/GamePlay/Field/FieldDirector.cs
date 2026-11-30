@@ -89,6 +89,9 @@ namespace ProjectOne.Field
 
 		public bool InBossRoom => _roomType == FieldRoomType.Boss;
 
+		// 아직 스폰 전이면 null
+		public Hero Hero => _hero;
+
 		public static FieldDirector EnsureInstance()
 		{
 			if (_instance != null)

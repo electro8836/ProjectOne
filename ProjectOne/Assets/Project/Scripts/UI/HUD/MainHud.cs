@@ -171,7 +171,6 @@ namespace ProjectOne.UI
 			_bossBanner.Tick();
 			_ultimateButton.Tick(deltaTime);
 			_minimap.Tick(deltaTime);
-			_doorMarkers.Tick();
 		}
 
 		// ── 표시 (Presenter 가 지시) ───────────────────────────────────
