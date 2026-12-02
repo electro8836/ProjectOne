@@ -1,7 +1,7 @@
 # UI 구조 설계 (UI Toolkit)
 
 > 2D 탑다운 방치형 핵앤슬래시 (Unity 6.4, 세로 1080 x 1920)
-> 관련 문서: `무기마스터리시스템_설계.md`, `아이템시스템_설계.md`
+> 관련 문서: `스킬성장시스템_설계.md`, `아이템시스템_설계.md`
 > **이 문서는 UI 전체를 UI Toolkit 으로 옮긴 뒤의 목표 구조와 전환 순서를 정의한다.** 월드 공간 UI(머리 위 게이지·피해 숫자)는 범위 밖이다.
 
 ---
@@ -33,7 +33,7 @@
 | 층 | PanelSettings | 정렬 | 내용 |
 |---|---|---|---|
 | HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 던전 HUD, 던전 메시지, 타이틀 |
-| Window | `PanelSettings_Window` | 200 | 전체 창(장비·마스터리·상점 …) |
+| Window | `PanelSettings_Window` | 200 | 전체 창(장비·스킬·상점 …) |
 | Navigation | `PanelSettings_Navigation` | 300 | 하단 네비게이션 바 |
 | Popup | `PanelSettings_Popup` | 350 | 팝업, 툴팁 |
 | System | `PanelSettings_System` | 400 | 알림 메시지, 획득 로그, 네트워크 딤 |
@@ -145,7 +145,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 | `HoldRepeatManipulator` | 누르고 있으면 반복 클릭 | 수량 증감 버튼 |
 | `ScrollDragManipulator` | 드래그 스크롤 + 드래그 뒤 클릭 막기 | 스크롤 목록 |
 | `…Cell` / `…Row` | 화면 전용 목록 칸(상점 상품·코스튬·펫·우편·랭킹·퀘스트·출석·패스) | 각 화면 |
-| `Hud…` | 메인 HUD 위젯(재화·히어로 정보·맵·퀘스트·버프·보스 배너·궁극기) | 메인 HUD |
+| `Hud…` | 메인 HUD 위젯(재화·히어로 정보·맵·퀘스트·버프·보스 배너·장비 스킬) | 메인 HUD |
 
 - 아이콘은 `ToolkitIconLoader` 로 Addressable 스프라이트를 개별 로드하고, 화면이 닫힐 때 일괄 Release 한다. 화면 하나가 로더 하나를 갖고 컴포넌트에 넘긴다.
 - 컴포넌트 안에서 매 프레임 갱신하지 않는다. 값이 바뀔 때만 다시 그린다.
@@ -177,7 +177,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 | 경우 | 방식 |
 |---|---|
 | 개수가 적고 고정(장착 칸, 스킬 칸) | UXML 에 미리 배치 |
-| 수십 개 이하(스킬 목록, 무기별 마스터리) | 요소를 만들어 두고 재사용(풀) |
+| 수십 개 이하(스킬 목록) | 요소를 만들어 두고 재사용(풀) |
 | 많아질 수 있음(가방, 우편, 랭킹) | `ListView` 가상화. 격자는 한 줄에 N 칸씩 묶은 행을 항목으로 쓴다 |
 
 - 스크롤은 `ScrollDragManipulator` 로 드래그 스크롤을 붙인다. 모든 ScrollView 가 이것을 쓴다.
@@ -192,7 +192,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 - `Q()` 는 `OnBind` 에서 한 번만 한다.
 - 글자·너비는 값이 바뀔 때만 쓴다. HUD 처럼 자주 갱신되는 값은 이전 값을 들고 비교한다.
 - 매 프레임 스타일을 바꾸지 않는다. 애니메이션(접기·사라짐·팝업 열림)은 USS 전환을 쓰고, 코드는 클래스만 붙이고 뗀다.
-- HUD 의 폴링 위젯(버프·궁극기)은 0.1초 간격으로 읽고, 남은 시간 글자는 정수 초가 바뀔 때만 쓴다.
+- HUD 의 폴링 위젯(버프·장비 스킬)은 0.1초 간격으로 읽고, 남은 시간 글자는 정수 초가 바뀔 때만 쓴다.
 - 프로파일러로 HUD 의 UI Toolkit 갱신 비용(Layout·Repaint)을 확인한다.
 
 ---
@@ -204,7 +204,7 @@ Assets/Project/UIToolkit/
   Common/       Theme.tss · Theme.uss · PanelSettings_* (층 5종 + Loading)
   Components/   ItemCell.uss
   Pixel/        도트 9-slice 부품 (pixelui 생성)
-  Equipment/ · Mastery/   장비·마스터리 화면
+  Equipment/ · Skill/     장비·스킬 화면
   Screens/      Title/ · Shop/ · Craft/ · Costume/ · Pet/ · Map/
   Popups/       Popups.uss(공통) · Common/ · Reward/ · ItemInfo/ · Mail/ · Ranking/ · Quest/ · Dungeon/ …
   HUD/          MainHud/ · Joystick/ · Dungeon/ · Navigation/ · Notice/ · SystemLog/ · Loading/
@@ -232,7 +232,7 @@ Assets/Project/Scripts/UI/
 
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
-| 0. 기반 | 층 UIDocument 5개, `ToolkitScreen`, `UIPopup` + `ShowPopupAsync`, 공통 컴포넌트. 장비·마스터리 화면을 이 구조로 이전 | UGUI 창과 UI Toolkit 창이 섞여 열려도 그리는 순서·입력·뒤로가기가 정상 |
+| 0. 기반 | 층 UIDocument 5개, `ToolkitScreen`, `UIPopup` + `ShowPopupAsync`, 공통 컴포넌트. 장비·스킬 화면을 이 구조로 이전 | UGUI 창과 UI Toolkit 창이 섞여 열려도 그리는 순서·입력·뒤로가기가 정상 |
 | 1. 창 | 상점 · 월드 · 제작 · 코스튬 · 펫 | 화면별 플레이 확인 |
 | 2. 팝업 | 공통 → 보상 → 아이템 정보 → 나머지 | 팝업별 플레이 확인 |
 | 3. 상시 UI | 네비게이션 바 · 알림 메시지 · 로딩 · 네트워크 딤 | 층 정렬 확인 |
