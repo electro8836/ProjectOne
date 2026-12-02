@@ -719,7 +719,7 @@ namespace ProjectOne.Skill
 		}
 
 		// 영구 StatChange(패시브)는 그 스킬을 등록한 출처로 태깅한다 — 출처가 스킬을 걷어낼 때
-		// (MasteryAspect.RemoveFrom → Stats.RemoveAllFromSource) 스탯도 함께 빠져야 한다.
+		// (SkillAspect.RemoveFrom → Stats.RemoveAllFromSource) 스탯도 함께 빠져야 한다.
 		// 효과 ID 로 태깅하면 무기를 바꿔도 이전 패시브의 스탯이 남는다.
 		// 시한부·버프 부여분은 각자 회수 경로가 있으므로 효과 ID 그대로 둔다.
 		static string resolveStatSource(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, BuffRuntime buffOwner, float duration)

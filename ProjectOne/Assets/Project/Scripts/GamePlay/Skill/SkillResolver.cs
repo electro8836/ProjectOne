@@ -4,13 +4,14 @@ using EDT;
 using UnityEngine;
 using ProjectOne.Items;
 using ProjectOne.Shared;
+using ProjectOne.SkillBooks;
 using ProjectOne.UserData;
 
 namespace ProjectOne.Skill
 {
 	// 스킬 리졸브 파이프라인 (설계 11.1) — 히어로 1명이 소유하는 캐시.
 	//
-	// 모디파이어의 출처는 스킬 트리와 장비뿐이고 둘 다 계정에 있으므로, 유닛별로 하나만 있으면 된다.
+	// 모디파이어의 출처는 장비와 공용 스킬 성장(레벨·승급)이고 둘 다 계정에 있으므로, 유닛별로 하나만 있으면 된다.
 	// 몬스터·소환물은 모디파이어 출처가 없어 리졸브하지 않는다 — UnitBase 가 테이블 패스스루를 돌려준다.
 	//
 	// 캐시 무효화 조건은 설계 11.4 를 따른다. 스탯 캐시(StatContainer 의 dirty)와는 별개다 —
@@ -437,11 +438,63 @@ namespace ProjectOne.Skill
 
 			_collected.Clear();
 			collectFromEquipment();
+			collectFromCommonSkills();
 			_collectedDirty = false;
 		}
 
-		// [3] 장비. 부착처의 Value 를 그대로 쓴다. 모디파이어의 출처는 장비뿐이다 (스킬 설계 11.1).
-		// WeaponMastery.LevelBonusOption 은 Stat 전용이라 여기 들어오지 않는다 (설계 11.1 주석).
+		// [3] 공용 스킬 — 슬롯에 낀 스킬의 레벨·승급 모디파이어 (스킬성장 설계 8.2~8.4).
+		//   레벨   CommonSkillLevel        값 = PerLevel × (Level - 1)
+		//   승급   CommonSkillGradeBonus   값 = Value, 현재 등급 이하 누적
+		// 대상이 그 스킬 자신과 그 효과뿐임은 CommonSkillCatalog 가 부팅 때 걸러 두었다.
+		private void collectFromCommonSkills()
+		{
+			SkillBook book = Account.Instance.Skills;
+			for (int slot = 0; slot < SkillRules.SlotCount; slot++)
+			{
+				OwnedSkillDto owned = book.Find(book.GetSlot(slot));
+				if (owned == null)
+				{
+					continue;
+				}
+
+				IReadOnlyList<Table_CommonSkillLevel.Row> levels = CommonSkillCatalog.GetLevelRows(owned.skillId);
+				for (int i = 0; i < levels.Count; i++)
+				{
+					float value = levels[i].PerLevel * (owned.level - 1);
+					if (value != 0f)
+					{
+						addModifier(levels[i].ModifierID, value);
+					}
+				}
+
+				IReadOnlyList<Table_CommonSkillGradeBonus.Row> grades = CommonSkillCatalog.GetGradeRows(owned.skillId);
+				for (int i = 0; i < grades.Count; i++)
+				{
+					if ((int)grades[i].Grade > owned.grade)
+					{
+						break;
+					}
+
+					addModifier(grades[i].ModifierID, grades[i].Value);
+				}
+			}
+		}
+
+		private void addModifier(EDT.SkillModifier id, float value)
+		{
+			BakedModifier mod = SkillModifierCatalog.Get(id);
+			if (mod == null)
+			{
+				return;
+			}
+
+			Entry collected;
+			collected.mod = mod;
+			collected.value = value;
+			_collected.Add(collected);
+		}
+
+		// [3] 장비. 부착처의 Value 를 그대로 쓴다.
 		private void collectFromEquipment()
 		{
 			Loadout loadout = Account.Instance.Loadout;
@@ -471,7 +524,7 @@ namespace ProjectOne.Skill
 			OptionCatalog.Entry entry;
 			if (OptionCatalog.TryGet(option, out entry) == false || entry.type != OptionTypes.Modifier)
 			{
-				return;		// Stat / SkillGrant 는 MasteryAspect·EquipmentAspect 가 처리한다
+				return;		// Stat / SkillGrant 는 EquipmentAspect 가 처리한다
 			}
 
 			BakedModifier mod = SkillModifierCatalog.Get(entry.modifier);

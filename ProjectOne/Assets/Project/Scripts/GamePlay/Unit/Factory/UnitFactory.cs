@@ -25,7 +25,7 @@ namespace ProjectOne.Unit
 
 		// 장비 장착 Aspect — 무상태이므로 단일 인스턴스 재사용 (Register 는 중복 방지됨)
 		private readonly EquipmentAspect _equipmentAspect = new EquipmentAspect();
-		private readonly MasteryAspect _masteryAspect = new MasteryAspect();
+		private readonly SkillAspect _skillAspect = new SkillAspect();
 		private readonly HeroAvatarAspect _avatarAspect = new HeroAvatarAspect();
 		private readonly PetAspect _petAspect = new PetAspect();
 
@@ -70,13 +70,13 @@ namespace ProjectOne.Unit
 			}
 
 			HeroAspectRegistry.Instance.Register(_equipmentAspect);
-			HeroAspectRegistry.Instance.Register(_masteryAspect);
+			HeroAspectRegistry.Instance.Register(_skillAspect);
 			HeroAspectRegistry.Instance.Register(_avatarAspect);
 			HeroAspectRegistry.Instance.Register(_petAspect);
 			HeroAspectRegistry.Instance.ApplyAll(hero);
 
 			// 마을·필드 이동으로 새로 만든 히어로면 이전 히어로의 쿨타임을 이어받는다(던전 입장은 보관분이 비어 있다).
-			// 보유 스킬은 MasteryAspect 가 등록하므로 ApplyAll 이후여야 한다.
+			// 보유 스킬은 SkillAspect 가 등록하므로 ApplyAll 이후여야 한다.
 			HeroCooldownCarry.Restore(hero.SkillContainer);
 
 			// 장비/레벨 등 최대치 변동 스탯이 모두 적용된 뒤 현재 게이지를 최대치로 재충전
@@ -88,7 +88,7 @@ namespace ProjectOne.Unit
 			// 장착한 펫을 이 히어로에 붙인다. 씬이 바뀌면 펫도 함께 사라지므로 히어로를 만들 때마다 다시 세운다.
 			PetSpawner.Instance.Refresh();
 
-			// 보유 스킬은 MasteryAspect 가 등록하므로 인디케이터 갱신은 ApplyAll 이후여야 한다.
+			// 보유 스킬은 SkillAspect 가 등록하므로 인디케이터 갱신은 ApplyAll 이후여야 한다.
 			RefreshSkillIndicator(hero);
 
 			hero.RefreshAnimationStats();
@@ -269,12 +269,12 @@ namespace ProjectOne.Unit
 			RefreshSkillIndicator(unit);
 		}
 
-		// 히어로 구성 — 고정 기본 스탯 + 자동전투 두뇌(옵션). 캐릭터 레벨은 없다.
+		// 히어로 구성 — 캐릭터 레벨 기본 스탯 + 자동전투 두뇌(옵션).
 		private void ComposeHero(UnitBase unit, Faction faction, bool autoControl)
 		{
-			ComposeBase(unit, 0, 1, StatContainerFactory.ForCharacter(), faction);
+			ComposeBase(unit, 0, 1, StatContainerFactory.ForCharacter(UserData.Account.Instance.Character.Level), faction);
 
-			// 보유 스킬(평타 + 트리 습득분)은 MasteryAspect 가 등록한다.
+			// 보유 스킬(평타 + 장비 스킬 + 공용 스킬 슬롯)은 SkillAspect 가 등록한다.
 			// Aspect 는 CreateHeroAsync 의 ApplyAll 에서 돌기 때문에 여기서는 아무것도 하지 않는다.
 
 			if (autoControl == true)

@@ -24,7 +24,7 @@ namespace ProjectOne.UI
 		UniTask RenderGridAsync(IReadOnlyList<ItemSlotData> data, CancellationToken ct);
 		UniTask RenderStashGridAsync(IReadOnlyList<ItemSlotData> data, CancellationToken ct);
 		UniTask RenderEquippedAsync(IReadOnlyList<EquippedSlotData> data, CancellationToken ct);
-		void RenderLevel(string weaponName, int masteryLevel);
+		void RenderLevel(int level);
 		void RenderBattlePower(int power);
 		void SetNickname(string nickname);
 		void RenderInventoryCapacity(string text);

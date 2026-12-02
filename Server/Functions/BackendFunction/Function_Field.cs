@@ -104,7 +104,7 @@ namespace BackendFunction
 
 				if (result.leveledUp == true)
 				{
-					RankOps.Refresh(null, null, null, null, null);
+					RankOps.Refresh(null, null, null, null, null, null);
 				}
 
 				return succeed(field.nextKillIndex);
@@ -174,7 +174,7 @@ namespace BackendFunction
 
 				if (result.status == SettleStatus.Settled && result.leveledUp == true)
 				{
-					RankOps.Refresh(null, null, null, null, null);
+					RankOps.Refresh(null, null, null, null, null, null);
 				}
 
 				FieldRotateResponse response = new FieldRotateResponse();
@@ -269,9 +269,9 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, curErr);
 			}
 
-			if (MyData.Load("USER_MASTERY", out MasteryDto mastery, out string masteryErr) == false)
+			if (MyData.Load("USER_CHARACTER", out CharacterDto character, out string characterErr) == false)
 			{
-				return new SettleResult(SettleStatus.Error, masteryErr);
+				return new SettleResult(SettleStatus.Error, characterErr);
 			}
 
 			if (HeroPassOps.Load(out HeroPassDto heroPass, out string heroPassErr) == false)
@@ -279,15 +279,15 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, heroPassErr);
 			}
 
-			int levelKeyBefore = RankOps.LevelKey(mastery);
+			int levelKeyBefore = RankOps.LevelKey(character);
 
 			// 4. 처치별 검증 → 재현 → 주운 것만 지급
 			RewardApplier applier = new RewardApplier(inventory, currency);
 			applier.AutoDecompose = true;
 			List<RolledReward> rolled = new List<RolledReward>();
 
-			// 마스터리별 경험치 — 처치 시점의 장착 무기 마스터리에 같은 값이 들어간다(마스터리 설계 5.2).
-			Dictionary<int, int> masteryExp = new Dictionary<int, int>();
+			// 처치 경험치 합 — 캐릭터에 적립한다(스킬성장 설계 2.4).
+			int expSum = 0;
 
 			for (int i = 0; i < kills.Count; i++)
 			{
@@ -327,23 +327,13 @@ namespace BackendFunction
 
 				int exp = MonsterExp.Calc(kill.monsterId, kill.level, kill.expBonusPermille);
 
-				if (kill.masteryId != 0 && exp > 0)
+				if (exp > 0)
 				{
-					masteryExp.TryGetValue(kill.masteryId, out int sum);
-					masteryExp[kill.masteryId] = sum + exp;
+					expSum += exp;
 				}
 			}
 
-			// 마스터리 대상은 그 무기를 실제로 가졌는지 본다 — 이번 배치에서 주운 무기까지 포함해 판단한다.
-			// 못 찾으면 그 마스터리 적립만 건너뛴다. 아직 정산 전인 처치에서 주운 무기일 수 있어 배치 전체를 버리지 않는다.
-			Dictionary<int, int>.Enumerator me = masteryExp.GetEnumerator();
-			while (me.MoveNext() == true)
-			{
-				if (MasteryFunctions.OwnsWeaponFor(inventory, me.Current.Key) == true)
-				{
-					MasteryRules.AddExp(mastery, (WeaponMastery)me.Current.Key, me.Current.Value);
-				}
-			}
+			CharacterRules.AddExp(character, expSum);
 
 			// 히어로패스 활동 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
 			for (int i = 0; i < kills.Count; i++)
@@ -355,10 +345,10 @@ namespace BackendFunction
 			field.lastSettleUnixMs = nowMs;
 
 			SettleResult result = new SettleResult(SettleStatus.Settled, null);
-			result.leveledUp = RankOps.LevelKey(mastery) != levelKeyBefore;
+			result.leveledUp = RankOps.LevelKey(character) != levelKeyBefore;
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), toParam(inventory)));
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), toParam(currency)));
-			result.dataTx.Add(TransactionValue.SetUpdate("USER_MASTERY", new Where(), toParam(mastery)));
+			result.dataTx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), toParam(character)));
 			result.dataTx.Add(HeroPassOps.ToUpdate(heroPass));
 			return result;
 		}

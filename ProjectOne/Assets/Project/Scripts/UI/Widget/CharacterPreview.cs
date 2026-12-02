@@ -62,7 +62,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<CostumeChangeEvent>(onCostumeChanged);
 			EventManager.Instance.Unsubscribe<EquipmentChangeEvent>(onEquipmentChanged);
 			EventManager.Instance.Unsubscribe<PresetChangeEvent>(onPresetChanged);
-			EventManager.Instance.Unsubscribe<MasteryChangeEvent>(onMasteryChanged);
+
 
 			if (_rig != null)
 			{
@@ -185,7 +185,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<CostumeChangeEvent>(onCostumeChanged);
 			EventManager.Instance.Subscribe<EquipmentChangeEvent>(onEquipmentChanged);
 			EventManager.Instance.Subscribe<PresetChangeEvent>(onPresetChanged);
-			EventManager.Instance.Subscribe<MasteryChangeEvent>(onMasteryChanged);
+
 		}
 
 		// 슬롯을 계속 밀기만 한다 — 반납하지 않아도 float 정밀도 안에서 한참 쓸 수 있고,
@@ -213,10 +213,6 @@ namespace ProjectOne.UI
 			refresh();
 		}
 
-		private void onMasteryChanged(MasteryChangeEvent e)
-		{
-			refresh();
-		}
 
 		private void refresh()
 		{

@@ -46,3 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.CraftUI
   _layout: {fileID: 9197481963319205126, guid: 805731cfeae2240428f2aa13f061e618, type: 3}
   _gradeColors: {fileID: 11400000, guid: 9d4f27a1c6b3418e85f0d3c72a91e64b, type: 2}
+  _headerCurrencies: 0100000002000000

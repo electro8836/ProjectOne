@@ -4,7 +4,6 @@ using Cysharp.Threading.Tasks;
 using EDT;
 using UnityEngine;
 using ProjectOne.Costumes;
-using ProjectOne.Mastery;
 using ProjectOne.Network;
 using ProjectOne.UserData;
 
@@ -241,13 +240,13 @@ namespace ProjectOne.UI
 				return text;
 			}
 
-			Table_WeaponMastery.Row mastery = MasteryCatalog.GetByWeaponType(row.WeaponType);
-			if (mastery == null)
+			string weaponName = WeaponTypeNames.Get(row.WeaponType);
+			if (string.IsNullOrEmpty(weaponName) == true)
 			{
 				return text;
 			}
 
-			return $"{text} / {mastery.Name}";
+			return $"{text} / {weaponName}";
 		}
 
 		// ── 정렬 ──────────────────────────────────────────────────────────

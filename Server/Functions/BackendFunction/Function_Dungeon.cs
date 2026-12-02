@@ -73,9 +73,9 @@ namespace BackendFunction
 					return FuncResult.Error(curErr);
 				}
 
-				if (MyData.Load("USER_MASTERY", out MasteryDto mastery, out string masteryErr) == false)
+				if (MyData.Load("USER_CHARACTER", out CharacterDto character, out string characterErr) == false)
 				{
-					return FuncResult.Error(masteryErr);
+					return FuncResult.Error(characterErr);
 				}
 
 				if (HeroPassOps.Load(out HeroPassDto heroPass, out string heroPassErr) == false)
@@ -83,7 +83,7 @@ namespace BackendFunction
 					return FuncResult.Error(heroPassErr);
 				}
 
-				int levelKeyBefore = RankOps.LevelKey(mastery);
+				int levelKeyBefore = RankOps.LevelKey(character);
 
 				EDT.Dungeon type = (EDT.Dungeon)req.dungeonType;
 				DungeonEntryDto entry = DungeonProgressOps.GetEntry(progress, type);
@@ -99,7 +99,7 @@ namespace BackendFunction
 				switch (type)
 				{
 					case EDT.Dungeon.Gold:
-						invalid = settleGold(req, entry, inventory, mastery, clearApplier);
+						invalid = settleGold(req, entry, character, clearApplier);
 						break;
 					case EDT.Dungeon.Rift:
 						invalid = settleRift(req, run, entry, clearApplier);
@@ -138,7 +138,7 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate("USER_DUNGEON", new Where(), DungeonProgressOps.ToParam(progress)));
 				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), DungeonProgressOps.ToParam(inventory)));
 				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), DungeonProgressOps.ToParam(currency)));
-				tx.Add(TransactionValue.SetUpdate("USER_MASTERY", new Where(), DungeonProgressOps.ToParam(mastery)));
+				tx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), DungeonProgressOps.ToParam(character)));
 				tx.Add(HeroPassOps.ToUpdate(heroPass));
 
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
@@ -147,14 +147,14 @@ namespace BackendFunction
 					return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
 				}
 
-				if (RankOps.LevelKey(mastery) != levelKeyBefore)
+				if (RankOps.LevelKey(character) != levelKeyBefore)
 				{
-					RankOps.Refresh(loadout, inventory, mastery, null, null);
+					RankOps.Refresh(loadout, inventory, character, null, null, null);
 				}
 
 				DungeonClearResponse response = new DungeonClearResponse();
 				response.success = true;
-				response.mastery = mastery;
+				response.character = character;
 				response.rewards = clearApplier.Granted;
 				response.equipments = clearApplier.Equipments;
 				response.entry = entry;
@@ -168,10 +168,9 @@ namespace BackendFunction
 
 		// ── 던전별 ────────────────────────────────────────────────────
 
-		// 골드 — 클리어 경험치(장착 무기 마스터리에 적립, 마스터리 설계 5.2) + 보상 그룹. 상자 없음.
-		// 마스터리는 그 무기를 실제로 가졌을 때만 적립한다 — 못 찾으면 클리어는 그대로 두고 적립만 건너뛴다.
+		// 골드 — 클리어 경험치(캐릭터에 적립, 스킬성장 설계 2.4) + 보상 그룹. 상자 없음.
 		private static string settleGold(DungeonClearRequest req, DungeonEntryDto entry,
-			InventoryDto inventory, MasteryDto mastery, RewardApplier clearApplier)
+			CharacterDto character, RewardApplier clearApplier)
 		{
 			if (req.cleared == false)
 			{
@@ -184,10 +183,7 @@ namespace BackendFunction
 				return "invalid stage: " + req.stage;
 			}
 
-			if (MasteryFunctions.OwnsWeaponFor(inventory, req.masteryId) == true)
-			{
-				MasteryRules.AddExp(mastery, (WeaponMastery)req.masteryId, stage.RewardExp);
-			}
+			CharacterRules.AddExp(character, stage.RewardExp);
 
 			// 던전 클리어 보상은 골드 보너스를 받지 않는다(보너스 0‰).
 			List<RolledReward> rolled = new List<RolledReward>();

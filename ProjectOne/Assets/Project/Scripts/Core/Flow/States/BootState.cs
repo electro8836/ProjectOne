@@ -14,13 +14,13 @@ using ProjectOne.DailyBonuses;
 using ProjectOne.Dungeon;
 using ProjectOne.HeroPasses;
 using ProjectOne.Items;
-using ProjectOne.Mastery;
 using ProjectOne.Pets;
 using ProjectOne.Monsters;
 using ProjectOne.Quests;
 using ProjectOne.Reward;
 using ProjectOne.Shop;
 using ProjectOne.Skill;
+using ProjectOne.SkillBooks;
 using ProjectOne.Unit.Stats;
 
 namespace ProjectOne.Flow
@@ -52,8 +52,9 @@ namespace ProjectOne.Flow
 			OptionCatalog.Build();
 			BattlePowerCalculator.Build();	// StatCatalog · OptionCatalog 이후여야 한다 — 둘을 모두 참조한다
 			EquipmentCatalog.Build();
-			MasteryCatalog.Build();
+			WeaponCatalog.Build();
 			SkillModifierCatalog.Build();
+			CommonSkillCatalog.Build();	// SkillModifierCatalog 이후여야 한다 — 레벨·승급 모디파이어의 대상을 검증한다
 			MonsterCatalog.Build();
 			CostumeCatalog.Build();
 			PetCatalog.Build();
@@ -73,7 +74,7 @@ namespace ProjectOne.Flow
 			}
 
 			// 2-1) 무기별 애니메이터 오버라이드 프리로드 — 무기 교체 경로가 동기라 미리 잡아 둔다
-			cancelled = await MasteryCatalog.PreloadAnimControllersAsync(ct).SuppressCancellationThrow();
+			cancelled = await WeaponCatalog.PreloadAnimControllersAsync(ct).SuppressCancellationThrow();
 			if (cancelled)
 			{
 				return;

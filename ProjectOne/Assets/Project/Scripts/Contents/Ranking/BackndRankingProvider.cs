@@ -188,7 +188,7 @@ namespace ProjectOne.Ranking
 			profile.playerId = playerId;
 			profile.playerName = playerName;
 			profile.level = dto.level;
-			profile.masteryLevel = dto.masteryLevel;
+
 			profile.battlePower = dto.battlePower;
 			profile.bestBattlePower = dto.bestBattlePower;
 			profile.weaponCostumeId = dto.weaponCostumeId;

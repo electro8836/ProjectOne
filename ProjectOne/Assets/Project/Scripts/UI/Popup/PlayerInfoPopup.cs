@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Items;
-using ProjectOne.Mastery;
+
 using ProjectOne.Ranking;
 
 namespace ProjectOne.UI
@@ -37,7 +37,7 @@ namespace ProjectOne.UI
 
 		private Label _name;
 		private Label _heroLevel;
-		private Label _masteryLevel;
+
 		private Label _power;
 		private Label _bestPower;
 		private VisualElement _character;
@@ -47,7 +47,7 @@ namespace ProjectOne.UI
 		{
 			_name = root.Q<Label>("name");
 			_heroLevel = root.Q<Label>("hero-level");
-			_masteryLevel = root.Q<Label>("mastery-level");
+
 			_power = root.Q<Label>("power");
 			_bestPower = root.Q<Label>("best-power");
 			_character = root.Q("character");
@@ -86,8 +86,7 @@ namespace ProjectOne.UI
 		public async UniTask ShowAsync(PlayerProfile profile, CancellationToken ct)
 		{
 			_name.text = profile.playerName;
-			_heroLevel.text = profile.level.ToString() + "/" + MasteryCatalog.MasteryMaxLevel.ToString();
-			_masteryLevel.text = profile.masteryLevel.ToString() + "/" + MasteryCatalog.TotalMasteryMaxLevel.ToString();
+			_heroLevel.text = "Lv." + profile.level.ToString();
 			_power.text = profile.battlePower.ToString("N0");
 			_bestPower.text = profile.bestBattlePower.ToString("N0");
 

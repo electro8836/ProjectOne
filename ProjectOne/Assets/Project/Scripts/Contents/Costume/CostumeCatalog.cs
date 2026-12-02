@@ -10,7 +10,7 @@ namespace ProjectOne.Costumes
 	//   기본 바디      착용 ID 가 0일 때 대신 쓸 행 (IsDefault)
 	//   타입/직업 제한  무기 코스튬이 지금 든 무기에 맞는가
 	//
-	// MasteryCatalog / MonsterCatalog 와 같은 패턴 — BootState 가 테이블 로드 직후 Build() 를 호출한다.
+	// WeaponCatalog / MonsterCatalog 와 같은 패턴 — BootState 가 테이블 로드 직후 Build() 를 호출한다.
 	public static class CostumeCatalog
 	{
 		// 착용 ID 0 일 때 쓰는 기본 바디 코스튬. IsDefault 로 지정한다.

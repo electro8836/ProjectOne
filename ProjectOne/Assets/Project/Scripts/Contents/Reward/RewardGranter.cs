@@ -250,6 +250,14 @@ namespace ProjectOne.Reward
 				return;
 			}
 
+			// 공용 스킬은 처음이면 해금, 이미 있으면 수량으로 쌓인다 — 중복 지급이 정상 경로다 (스킬성장 설계 4.3).
+			if (CollectionRules.IsSkill(granted.itemId) == true)
+			{
+				Account.Instance.Skills.Grant(granted.itemId, granted.count);
+				EventManager.Instance.Publish(new RewardAcquiredEvent(granted.type, granted.itemId, EDT.Currency.None, granted.count, ItemGradeType.None, 0, false));
+				return;
+			}
+
 			// 수집품(펫·코스튬)은 인벤토리가 아니라 보유로 간다. 이미 가졌으면 지급도 로그도 없다(서버와 같은 규칙).
 			if (CollectionRules.IsCollection(granted.itemId) == true)
 			{

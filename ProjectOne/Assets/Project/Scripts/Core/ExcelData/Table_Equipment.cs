@@ -18,6 +18,8 @@ namespace EDT {
             public string WeaponFX { get; set; } = string.Empty;
             public string WeaponHold { get; set; } = string.Empty;
             public int Tier { get; set; } = 0;
+            public Skill EquipSkill { get; set; } = Skill.None;
+            public WeaponRangeType RangeType { get; set; } = WeaponRangeType.None;
         }
 
         public const string Filename = "edt_equipment.bytes";
@@ -51,6 +53,8 @@ namespace EDT {
                 row.WeaponFX = reader.ReadString();
                 row.WeaponHold = reader.ReadString();
                 row.Tier = reader.ReadInt32();
+                row.EquipSkill = (Skill)reader.ReadInt32();
+                row.RangeType = (WeaponRangeType)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

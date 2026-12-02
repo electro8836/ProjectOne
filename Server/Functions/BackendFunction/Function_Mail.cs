@@ -95,6 +95,11 @@ namespace BackendFunction
 					return FuncResult.Error(costumeErr);
 				}
 
+				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				{
+					return FuncResult.Error(skillErr);
+				}
+
 				PostType postType = toPostType(req.postType);
 				bool receiveAll = string.IsNullOrEmpty(req.inDate);
 				var receiveResult = receiveAll
@@ -145,6 +150,7 @@ namespace BackendFunction
 				}
 
 				RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
+				applier.Skill = skill;
 				applier.ApplyAll(rolled);
 
 				List<TransactionValue> tx = new List<TransactionValue>();
@@ -161,6 +167,11 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), DungeonProgressOps.ToParam(costume)));
 				}
 
+				if (applier.SkillChanged == true)
+				{
+					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), DungeonProgressOps.ToParam(skill)));
+				}
+
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())
 				{
@@ -171,7 +182,7 @@ namespace BackendFunction
 				// 펫은 보유만으로 스탯이 붙는다.
 				if (applier.PetChanged == true)
 				{
-					RankOps.Refresh(null, inventory, null, pet, costume);
+					RankOps.Refresh(null, inventory, null, null, pet, costume);
 				}
 
 				MailReceiveResponse response = new MailReceiveResponse();

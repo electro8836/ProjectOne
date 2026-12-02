@@ -45,7 +45,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d3e6bf0778a0034597631157cb4c933, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.CharacterPreview
-  _target: {fileID: 0}
 --- !u!114 &1541046399396333370
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -11,7 +11,7 @@ using ProjectOne.UserData;
 
 namespace ProjectOne.Quests
 {
-	// 퀘스트 진행 도메인 모델 — Account 가 소유한다 (Inventory / Loadout / MasteryBook 과 같은 층위).
+	// 퀘스트 진행 도메인 모델 — Account 가 소유한다 (Inventory / Loadout / SkillBook 과 같은 층위).
 	//
 	// 핵심 규칙
 	// - 진행 중 퀘스트는 항상 1개다. 메인/서브 구분이 없고 포기할 수 없다.

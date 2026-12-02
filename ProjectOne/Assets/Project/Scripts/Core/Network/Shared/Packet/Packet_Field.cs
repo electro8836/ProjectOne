@@ -12,7 +12,7 @@ namespace ProjectOne.Shared
 		public int spawnRewardGroupId;		// MonsterSpawn.RewardGroupID (지역 드랍, 0 = 없음)
 		public int expBonusPermille;		// 처치 시점의 Stat_ExpBonus (‰)
 		public int goldBonusPermille;		// 처치 시점의 Stat_GoldDropBonus (‰)
-		public int masteryId;				// 처치 시점 장착 무기의 마스터리(WeaponMastery, 0 = 미착용) — 경험치 적립 대상
+
 		public long pickedMask;				// 획득한 보상 인덱스 비트(추첨 결과 순서 기준)
 	}
 
@@ -26,13 +26,12 @@ namespace ProjectOne.Shared
 		public int level;
 		public int expBonusPermille;
 		public int goldBonusPermille;
-		public int masteryId;
 	}
 
 	[System.Serializable]
 	public class FieldBossKillResponse : ServerResponse
 	{
-		public MasteryDto mastery;				// 정산 후 마스터리 상태(서버값) — 경험치 권위값
+		public CharacterDto character;			// 정산 후 캐릭터 경험치(서버값) — 경험치 권위값
 		public GrantedRewardDto[] rewards;
 		public EquipmentInstanceDto[] equipments;
 		public FieldBossKillDto kill;			// 저장된 처치 기록 — 리스폰 판정에 반영한다

@@ -14,7 +14,9 @@ namespace ProjectOne.Shared
 		public const string SaveStash = "SaveStash";
 		public const string FieldSettle = "FieldSettle";
 		public const string FieldSessionRotate = "FieldSessionRotate";
-		public const string SaveMasterySlots = "SaveMasterySlots";
+		public const string SaveSkillSlots = "SaveSkillSlots";
+		public const string SkillLevelUp = "SkillLevelUp";
+		public const string SkillPromote = "SkillPromote";
 		public const string ShopBuy = "ShopBuy";
 		public const string DungeonEnter = "DungeonEnter";
 		public const string DungeonSweep = "DungeonSweep";

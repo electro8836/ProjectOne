@@ -1,7 +1,7 @@
 using EDT;
 using UnityEngine;
 using ProjectOne.Combat;
-using ProjectOne.Mastery;
+using ProjectOne.Items;
 using ProjectOne.Skill;
 using ProjectOne.UserData;
 
@@ -83,13 +83,13 @@ namespace ProjectOne.Unit
 			return UnitType.Hero;
 		}
 
-		// 장착 무기의 마스터리가 근접/원거리를 결정한다. 무기를 바꾸면 즉시 뒤집힌다 (설계 10.4).
+		// 장착 무기 행이 근접/원거리를 결정한다. 무기를 바꾸면 즉시 뒤집힌다 (스킬 설계 10.4).
 		public override WeaponRangeType RangeType
 		{
 			get
 			{
-				Table_WeaponMastery.Row mastery = Account.Instance.Mastery.CurrentMastery;
-				return mastery != null ? mastery.RangeType : WeaponRangeType.None;
+				EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
+				return (weapon != null && weapon.Equipment != null) ? weapon.Equipment.RangeType : WeaponRangeType.None;
 			}
 		}
 

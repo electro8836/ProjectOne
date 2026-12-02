@@ -40,6 +40,13 @@ namespace BackendFunction
 		public bool PetChanged { get; private set; }
 		public bool CostumeChanged { get; private set; }
 
+		// 공용 스킬 지급 대상 — null 이면 그 경로에서는 공용 스킬을 지급하지 않는다(스킬성장 설계 4.2).
+		// 처음 얻으면 해금, 이미 있으면 수량으로 쌓인다 — 중복 지급이 정상 경로다.
+		public SkillDto Skill { get; set; }
+
+		// 공용 스킬이 들어가 USER_SKILL 을 저장해야 하는지.
+		public bool SkillChanged { get; private set; }
+
 		// 켜면 유저의 자동 분해 설정을 따른다 — 드랍·던전 보상만 켠다.
 		// 상점·퀘스트·우편 등 나머지 경로의 장비는 설정과 무관하게 인벤토리로 들어간다.
 		public bool AutoDecompose { get; set; }
@@ -128,6 +135,19 @@ namespace BackendFunction
 				}
 
 				_inventory.equipments.Add(instance);
+				return;
+			}
+
+			// 공용 스킬 — 보유(첫 획득) 또는 수량(중복)으로 간다.
+			if (CollectionRules.IsSkill(rolled.itemId) == true)
+			{
+				if (Skill != null && SkillRules.Get(rolled.itemId) != null)
+				{
+					SkillRules.ApplyGrant(Skill, rolled.itemId, rolled.count);
+					SkillChanged = true;
+					_granted.Add(makeGranted(rolled.type, rolled.itemId, rolled.count));
+				}
+
 				return;
 			}
 

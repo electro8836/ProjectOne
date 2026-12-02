@@ -4,8 +4,8 @@ using UnityEngine;
 using BackEnd;
 using EDT;
 using ProjectOne.Field;
-using ProjectOne.Mastery;
 using ProjectOne.Shared;
+using ProjectOne.SkillBooks;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
 
@@ -29,7 +29,7 @@ namespace ProjectOne.Network
 		private bool _questProgressFlushing;
 
 		// 스킬트리 저장 전송 중인 트리 — 실패하면 다시 dirty 로 되돌린다. null 이면 전송 중이 아니다.
-		private MasteryProgressDto[] _masteryInFlight;
+		private bool _skillSlotsInFlight;
 
 		// 현재 로그인 성공 상태 — 실패해도 게임은 로컬 데이터로 진행 가능.
 		public bool IsLoggedIn { get; private set; }
@@ -332,18 +332,18 @@ namespace ProjectOne.Network
 			}
 		}
 
-		// ── 마스터리 ──────────────────────────────────────────────────────
+		// ── 공용 스킬 ─────────────────────────────────────────────────────
 
-		// 바뀐 스킬 슬롯의 최종 상태를 저장한다(마스터리 화면 닫기·앱 일시정지/종료 트리거).
-		// 서버는 서버 경험치 기준으로 해금을 검증한다 — 아직 올라가지 않은 필드 경험치로 해금했을 수 있어 배치를 먼저 보낸다.
-		public void FlushMasteryIfDirty()
+		// 바뀐 스킬 슬롯의 최종 상태를 저장한다(스킬 화면 닫기·앱 일시정지/종료 트리거).
+		// 서버는 서버 보유 목록으로 검증한다 — 필드에서 주운 스킬일 수 있어 배치를 먼저 보낸다.
+		public void FlushSkillSlotsIfDirty()
 		{
-			if (IsLoggedIn == false || _masteryInFlight != null)
+			if (IsLoggedIn == false || _skillSlotsInFlight == true)
 			{
 				return;
 			}
 
-			MasteryBook book = Account.Instance.Mastery;
+			SkillBook book = Account.Instance.Skills;
 			if (book.IsSlotDirty == false)
 			{
 				return;
@@ -351,22 +351,46 @@ namespace ProjectOne.Network
 
 			FlushFieldBatch();
 
-			SaveMasterySlotsRequest request = new SaveMasterySlotsRequest();
-			request.masteries = book.TakeDirtySlots();
-			_masteryInFlight = request.masteries;
-			_caller.Invoke<SaveMasterySlotsRequest, SaveMasterySlotsResponse>(FunctionName.SaveMasterySlots, request, onMasteryFlushed, false);
+			SaveSkillSlotsRequest request = new SaveSkillSlotsRequest();
+			request.slots = book.TakeDirtySlots();
+			_skillSlotsInFlight = true;
+			_caller.Invoke<SaveSkillSlotsRequest, SaveSkillSlotsResponse>(FunctionName.SaveSkillSlots, request, onSkillSlotsFlushed, false);
 		}
 
-		// 실패하면(해금 미달 등) 다시 dirty 로 표시해 다음 트리거에 재전송한다 — 필드 경험치가 정산되면 통과한다.
-		private void onMasteryFlushed(bool success, SaveMasterySlotsResponse data, string error)
+		// 실패하면 다시 dirty 로 표시해 다음 트리거에 재전송한다 — 필드 배치가 정산되면 통과한다.
+		private void onSkillSlotsFlushed(bool success, SaveSkillSlotsResponse data, string error)
 		{
 			if (success == false)
 			{
 				Debug.LogWarning($"[NetworkManager] 스킬 슬롯 저장 실패 — 다음에 재전송: {error}");
-				Account.Instance.Mastery.RestoreDirtySlots(_masteryInFlight);
+				Account.Instance.Skills.RestoreDirtySlots();
 			}
 
-			_masteryInFlight = null;
+			_skillSlotsInFlight = false;
+		}
+
+		// 공용 스킬 레벨업 묶음 — SkillLevelUpBatcher 가 보낸다.
+		public void RequestSkillLevelUp(SkillLevelUpRequest request, ResponseCallback<SkillGrowthResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			_caller.Invoke<SkillLevelUpRequest, SkillGrowthResponse>(FunctionName.SkillLevelUp, request, callback, false);
+		}
+
+		// 공용 스킬 승급 — 수량을 소모하므로 묶지 않고, 서버 응답을 받은 뒤 반영한다.
+		public void RequestSkillPromote(SkillPromoteRequest request, ResponseCallback<SkillGrowthResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			_caller.Invoke<SkillPromoteRequest, SkillGrowthResponse>(FunctionName.SkillPromote, request, callback);
 		}
 
 		// 스택 아이템 차감(파괴) — 로컬은 이미 뺐다. 묶음 전송은 ItemSpendSender 가 한다(딤 없음).

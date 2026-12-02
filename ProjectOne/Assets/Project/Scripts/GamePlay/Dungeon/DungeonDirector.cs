@@ -15,7 +15,6 @@ using ProjectOne.Audio;
 using ProjectOne.Utils;
 using ProjectOne.UserData;
 using ProjectOne.Network;
-using ProjectOne.Mastery;
 using ProjectOne.Shared;
 using ProjectOne.Summons;
 
@@ -577,11 +576,10 @@ namespace ProjectOne.Dungeon
 			return next;
 		}
 
-		// 장착 무기 마스터리의 누적 경험치. 무기 미착용이면 0 — 경험치가 쌓이지 않는다.
+		// 캐릭터 누적 경험치.
 		private static int currentExp()
 		{
-			MasteryProgress progress = Account.Instance.Mastery.CurrentProgress;
-			return (progress != null) ? progress.TotalExp : 0;
+			return Account.Instance.Character.TotalExp;
 		}
 
 		// ── 승리 처리 ─────────────────────────────────────────────────
@@ -834,10 +832,6 @@ namespace ProjectOne.Dungeon
 			req.cleared = cleared;
 			req.clearedWave = _riftClearedWave;
 			req.chests = DungeonRunLedger.Instance.GetChests();
-
-			// 서버가 클리어 경험치를 같은 마스터리에 적립한다(마스터리 설계 5.2). 미착용이면 0.
-			Table_WeaponMastery.Row mastery = Account.Instance.Mastery.CurrentMastery;
-			req.masteryId = (mastery != null) ? (int)mastery.ID : 0;
 			return req;
 		}
 
@@ -852,8 +846,8 @@ namespace ProjectOne.Dungeon
 			// 최고 단계 — 서버 정산값으로 맞춘다.
 			DungeonProgress.ApplyEntry(resp.entry);
 
-			// 마스터리 경험치는 서버 권위값으로 맞춘다 (마스터리 설계 5.2). 미정산 필드 처치분은 Account 가 더한다.
-			Account.Instance.SetMasteryAuthoritative(resp.mastery);
+			// 캐릭터 경험치는 서버 권위값으로 맞춘다 (스킬성장 설계 2.4). 미정산 필드 처치분은 Account 가 더한다.
+			Account.Instance.SetCharacterAuthoritative(resp.character);
 
 			// 장비는 서버가 UID·등급·품질까지 확정해 인스턴스로 내려준다 — 그대로 넣는다.
 			if (resp.equipments != null)

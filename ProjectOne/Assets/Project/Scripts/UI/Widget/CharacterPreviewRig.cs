@@ -3,7 +3,6 @@ using UnityEngine;
 using ProjectOne.Avatar;
 using ProjectOne.Costumes;
 using ProjectOne.Items;
-using ProjectOne.Mastery;
 using ProjectOne.Unit;
 using ProjectOne.UserData;
 
@@ -211,7 +210,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			RuntimeAnimatorController controller = MasteryCatalog.GetAnimController(row.AnimControllerName);
+			RuntimeAnimatorController controller = WeaponCatalog.GetAnimController(row.AnimControllerName);
 			if (controller == null)
 			{
 				// 이름이 비었거나 프리로드 누락 — GetAnimController 가 이미 로그를 남겼다.

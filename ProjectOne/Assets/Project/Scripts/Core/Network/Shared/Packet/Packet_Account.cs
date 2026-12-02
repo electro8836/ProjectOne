@@ -19,7 +19,8 @@ namespace ProjectOne.Shared
 		public LoadoutDto loadout;
 		public DungeonProgressDto dungeonProgress;
 		public CostumeDto costume;
-		public MasteryDto mastery;
+		public CharacterDto character;
+		public SkillDto skill;
 		public QuestDto quest;
 		public PetDto pet;
 		public DailyBonusDto dailyBonus;

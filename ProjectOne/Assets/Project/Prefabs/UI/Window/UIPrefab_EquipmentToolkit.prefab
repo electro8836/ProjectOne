@@ -45,7 +45,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d3e6bf0778a0034597631157cb4c933, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.CharacterPreview
-  _target: {fileID: 0}
 --- !u!114 &2145443729203440816
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61,3 +60,4 @@ MonoBehaviour:
   _layout: {fileID: 9197481963319205126, guid: bab5fc64cc5545d44a7f0869d9845b93, type: 3}
   _gradeColors: {fileID: 11400000, guid: 9d4f27a1c6b3418e85f0d3c72a91e64b, type: 2}
   _characterPreview: {fileID: 9048226851162433922}
+  _headerCurrencies: 0100000002000000

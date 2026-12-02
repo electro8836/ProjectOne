@@ -75,7 +75,7 @@
 		public int dungeonType;		// EDT.Dungeon 정수
 		public int stage;
 		public bool cleared;
-		public int masteryId;		// 클리어 시점 장착 무기의 마스터리(WeaponMastery, 0 = 미착용) — 경험치 적립 대상
+
 		public int clearedWave;		// 균열 — 통과한 마지막 웨이브
 		public DungeonChestDto[] chests;
 	}
@@ -85,7 +85,7 @@
 	[System.Serializable]
 	public class DungeonClearResponse : ServerResponse
 	{
-		public MasteryDto mastery;					// 정산 후 마스터리 상태(서버값) — 경험치 권위값
+		public CharacterDto character;				// 정산 후 캐릭터 경험치(서버값) — 경험치 권위값
 		public GrantedRewardDto[] rewards;			// 스택 아이템·재화
 		public EquipmentInstanceDto[] equipments;	// 장비 — 서버가 UID·등급·품질을 확정한 인스턴스
 		public DungeonEntryDto entry;				// 정산 후 진행도(최고 단계)

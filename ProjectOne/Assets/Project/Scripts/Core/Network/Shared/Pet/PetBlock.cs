@@ -3,7 +3,7 @@ namespace ProjectOne.Shared
 	// 강화가 막힌 이유. 선언 순서가 곧 안내 우선순위다.
 	//
 	// 판정을 두 벌 두면 규칙이 바뀔 때 버튼과 실제 동작이 조용히 갈라진다 —
-	// 버튼 잠금도 실행도 PetBook.GetEnhanceBlock 하나만 본다 (MasteryProgress.InvestBlock 과 같은 규약).
+	// 버튼 잠금도 실행도 PetBook.GetEnhanceBlock 하나만 본다.
 	public enum PetEnhanceBlock
 	{
 		None = 0,

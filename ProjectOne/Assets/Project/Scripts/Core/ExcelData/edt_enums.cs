@@ -58,6 +58,12 @@ namespace EDT {
         Rifle,
     }
 
+    public enum WeaponRangeType {
+        None,
+        Melee,
+        Ranged,
+    }
+
     public enum ItemMainCategory {
         None,
         Equipment,
@@ -77,6 +83,7 @@ namespace EDT {
         Usable,
         Costume,
         Pet,
+        Skill,
     }
 
     public enum ItemGradeType {
@@ -116,12 +123,6 @@ namespace EDT {
         Normal,
         Advanced,
         Premium,
-    }
-
-    public enum WeaponRangeType {
-        None,
-        Melee,
-        Ranged,
     }
 
     public enum MonsterType {
@@ -405,6 +406,8 @@ namespace EDT {
         BronzeKey,
         SilverKey,
         GoldKey,
+        SkillScroll,
+        SpiritStone,
     }
 
     public enum Dungeon {
@@ -413,14 +416,6 @@ namespace EDT {
         Rift,
         Labyrinth,
         Ruins,
-    }
-
-    public enum WeaponMastery {
-        None,
-        Mastery_GreatSword,
-        Mastery_Dagger,
-        Mastery_Shuriken,
-        Mastery_Rifle,
     }
 
     public enum Option {
@@ -713,6 +708,17 @@ namespace EDT {
         SKM_GreatSword_Active_01_Ratio,
         SKM_GreatSword_Active_01_AppendAtkSpeedBuff,
         SKM_GreatSword_AtkSpeedBuff_Ratio,
+        SKM_Common_Smash_Level,
+        SKM_Common_Whirlwind_Level,
+        SKM_Common_Bombardment_Level,
+        SKM_Common_PierceShot_Level,
+        SKM_Common_Brawn_Level,
+        SKM_Common_QuickHands_Level,
+        SKM_Common_SteadyAim_Level,
+        SKM_Common_Executioner_Level,
+        SKM_Common_Smash_Cooldown,
+        SKM_Common_Bombardment_HitCount,
+        SKM_Common_PierceShot_Ratio,
     }
 
     public enum Stat {
@@ -867,6 +873,11 @@ namespace EDT {
         TableBattlePower_Option,
         TableBuff,
         TableCharacterStat,
+        TableCharacterLevelExp,
+        TableCommonSkill,
+        TableCommonSkillGrade,
+        TableCommonSkillLevel,
+        TableCommonSkillGradeBonus,
         TableConsumable,
         TableCostume,
         TableItemEnhance,
@@ -893,10 +904,6 @@ namespace EDT {
         TableRuinsDungeon,
         TableRuinsCorePhase,
         TableRuinsHazard,
-        TableWeaponMastery,
-        TableMasteryLevelExp,
-        TableMasteryLevelBonus,
-        TableMasterySkill,
         TableMonster,
         TableMonsterStat,
         TableMonsterSpawn,

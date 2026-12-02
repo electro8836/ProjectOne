@@ -82,7 +82,7 @@ namespace ProjectOne.Shared
 		}
 
 		// 수집품(펫·코스튬) 상품이면 그 아이템 ID 를 돌려준다 — 보유 중이면 살 수 없다.
-		// 보상 그룹의 유효한 Item 행 중 첫 수집품을 본다.
+		// 보상 그룹의 유효한 Item 행 중 첫 수집품을 본다. 공용 스킬은 중복 획득이 승급 재료라 막지 않는다.
 		public static bool TryGetCollectible(Table_ShopGoods.Row row, out int itemId)
 		{
 			itemId = 0;
@@ -95,7 +95,8 @@ namespace ProjectOne.Shared
 			for (int i = 0; i < entries.Count; i++)
 			{
 				RewardTable.RewardEntry entry = entries[i];
-				if (entry.isValid == true && entry.row.RewardType == RewardType.Item && CollectionRules.IsCollection(entry.itemId) == true)
+				if (entry.isValid == true && entry.row.RewardType == RewardType.Item && CollectionRules.IsCollection(entry.itemId) == true
+					&& CollectionRules.IsSkill(entry.itemId) == false)
 				{
 					itemId = entry.itemId;
 					return true;

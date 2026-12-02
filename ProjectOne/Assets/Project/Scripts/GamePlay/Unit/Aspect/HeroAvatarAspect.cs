@@ -12,7 +12,7 @@ namespace ProjectOne.Unit
 	// ResetAll 로 시작해 파츠를 프리팹 원본으로 되돌린 뒤 다시 얹는다 —
 	// 이전 장비의 스프라이트가 남는 잔상을 원천적으로 없앤다.
 	//
-	// 되돌리기를 RemoveFrom 이 아니라 여기서 하는 이유는 MasteryAspect 와 같다:
+	// 되돌리기를 RemoveFrom 이 아니라 여기서 하는 이유는 SkillAspect 와 같다:
 	// Reapply 는 RemoveFrom → ApplyTo 를 연달아 부르므로, 양쪽에서 건드리면 한 사이클에 두 번 바뀐다.
 	public sealed class HeroAvatarAspect : IHeroAspect
 	{

@@ -172,9 +172,14 @@ namespace ProjectOne.Flow
 					Account.Instance.SetCostume(data.costume);
 				}
 
-				if (data.mastery != null)
+				if (data.character != null)
 				{
-					Account.Instance.SetMastery(data.mastery);
+					Account.Instance.SetCharacter(data.character);
+				}
+
+				if (data.skill != null)
+				{
+					Account.Instance.SetSkills(data.skill);
 				}
 
 				if (data.quest != null)

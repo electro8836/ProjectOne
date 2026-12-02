@@ -6,17 +6,16 @@ namespace ProjectOne.Shared
 {
 	// 전투력 계산 — 저장 데이터(DTO)와 테이블만으로 계산한다. 서버가 랭킹 점수를 매기는 데 쓴다.
 	//
-	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point)
+	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + Σ(장착 공용 스킬 점수)
 	// 스탯 합성: (Base + ΣAdd) × (1 + ΣRatio) × (1 + ΣAmp) → Table_Stat Min/Max 클램프 1회.
 	// Percent 스탯은 기본값 초과분만 점수화한다.
 	//
 	// 화면에 보이는 전투력(BattlePowerCalculator — 살아 있는 히어로의 StatContainer)과 **같은 값이 나와야 한다.**
-	// 영구 출처는 네 갈래다. 새 출처(IHeroAspect)를 추가하면 여기에도 넣는다.
-	//   1. 기본 스탯   Table_CharacterStat.BaseValue (고정)       (StatContainerFactory.ApplyCharacterBase)
+	// 영구 출처는 세 갈래다. 새 출처(IHeroAspect)를 추가하면 여기에도 넣는다.
+	//   1. 기본 스탯   CharacterStat — 캐릭터 레벨 반영          (StatContainerFactory.ForCharacter)
 	//   2. 장비        장착 장비의 기본·해금 옵션                 (EquipmentAspect / EquipmentOptionCalculator)
-	//   3. 마스터리    레벨 보너스 + 총합 보너스                  (MasteryAspect) — 슬롯 스킬은 세지 않는다
-	//   4. 펫          보유 펫의 옵션                             (PetAspect)
-	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다.
+	//   3. 펫          보유 펫의 옵션                             (PetAspect)
+	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 공용 스킬은 장착한 4칸만 등급·레벨 점수로 센다(SkillRules.GetBattlePower).
 	public static class BattlePowerRules
 	{
 		// 스탯 하나의 레이어 누적.
@@ -47,24 +46,23 @@ namespace ProjectOne.Shared
 		private static readonly Dictionary<Stat, float> _baselines = new Dictionary<Stat, float>();
 		private static readonly Dictionary<Option, OptionEntry> _options = new Dictionary<Option, OptionEntry>();
 		private static readonly Dictionary<long, Table_EquipOption.Row> _equipOptions = new Dictionary<long, Table_EquipOption.Row>();
-		private static readonly Dictionary<WeaponType, Table_WeaponMastery.Row> _masteryByWeapon = new Dictionary<WeaponType, Table_WeaponMastery.Row>();
 
 		private static bool _built;
 
-		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, MasteryDto mastery, PetDto pet)
+		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet)
 		{
 			ensureBuilt();
 
 			Dictionary<Stat, Bucket> buckets = new Dictionary<Stat, Bucket>();
 			HashSet<EDT.Skill> skills = new HashSet<EDT.Skill>();
 
-			applyCharacterBase(buckets);
+			applyCharacterBase(buckets, Level(character));
 
 			EquipmentInstanceDto weapon = applyEquipment(buckets, skills, loadout, inventory);
-			applyMastery(buckets, skills, mastery, weapon);
+			applyWeapon(skills, weapon);
 			applyPets(buckets, pet);
 
-			float total = sumStats(buckets) + sumOptions(skills);
+			float total = sumStats(buckets) + sumOptions(skills) + SumEquippedSkills(skill);
 			if (total < 0f)
 			{
 				total = 0f;
@@ -74,38 +72,39 @@ namespace ProjectOne.Shared
 			return (int)Math.Round(total);
 		}
 
-		// 전 마스터리의 레벨 합 — 기록이 없는 마스터리는 1레벨이다(클라 MasteryBook.TotalLevel 과 같은 규칙).
-		public static int TotalMasteryLevel(MasteryDto mastery)
+		// 캐릭터 레벨 — 저장값이 없으면 1레벨.
+		public static int Level(CharacterDto character)
 		{
-			int sum = 0;
-			Dictionary<WeaponMastery, Table_WeaponMastery.Row>.Enumerator e = Table_WeaponMastery.All().GetEnumerator();
-			while (e.MoveNext() == true)
+			return character != null ? CharacterRules.LevelFromExp(character.totalExp) : 1;
+		}
+
+		// 슬롯에 장착한 공용 스킬의 점수 합 (전투력 설계 3.4). 화면 전투력도 같은 함수를 쓴다.
+		public static int SumEquippedSkills(SkillDto skill)
+		{
+			if (skill == null || skill.slots == null)
 			{
-				sum += getMasteryLevel(mastery, e.Current.Key);
+				return 0;
+			}
+
+			int sum = 0;
+			for (int i = 0; i < skill.slots.Count; i++)
+			{
+				OwnedSkillDto owned = SkillRules.Find(skill, skill.slots[i]);
+				if (owned == null)
+				{
+					continue;
+				}
+
+				sum += SkillRules.GetBattlePower((ItemGradeType)owned.grade, owned.level);
 			}
 
 			return sum;
 		}
 
-		// 대표 레벨 — 장착 무기의 마스터리 레벨. 무기 미착용이면 0 (마스터리 설계 3.3, 클라 MasteryBook.RepresentativeLevel).
-		public static int RepresentativeLevel(LoadoutDto loadout, InventoryDto inventory, MasteryDto mastery)
-		{
-			ensureBuilt();
-
-			if (loadout == null || loadout.slots == null || inventory == null || (int)EquipSlotTypes.Weapon >= loadout.slots.Length)
-			{
-				return 0;
-			}
-
-			EquipmentInstanceDto weapon = findEquipment(inventory, loadout.slots[(int)EquipSlotTypes.Weapon]);
-			Table_WeaponMastery.Row current = getCurrentMastery(weapon);
-			return (current != null) ? getMasteryLevel(mastery, current.ID) : 0;
-		}
-
 		// ── 출처별 적용 ───────────────────────────────────────────────
 
-		// 캐릭터 레벨이 없으므로 BaseValue 가 그대로 기본값이다.
-		private static void applyCharacterBase(Dictionary<Stat, Bucket> buckets)
+		// 캐릭터 기본값 = BaseValue + PerLevel × (Level - 1) (스킬성장 설계 2.3).
+		private static void applyCharacterBase(Dictionary<Stat, Bucket> buckets, int level)
 		{
 			Dictionary<int, Table_CharacterStat.Row>.Enumerator e = Table_CharacterStat.All().GetEnumerator();
 			while (e.MoveNext() == true)
@@ -119,11 +118,11 @@ namespace ProjectOne.Shared
 				}
 
 				// SetBase 는 절대 대입이다 — 같은 StatDetail 행이 둘이면 마지막 값이 남는다.
-				getBucket(buckets, part.stat).baseValue = row.BaseValue;
+				getBucket(buckets, part.stat).baseValue = CharacterRules.GetBaseValue(row, level);
 			}
 		}
 
-		// 장착 장비의 옵션. 손에 든 무기(없으면 null)를 돌려준다 — 현재 마스터리를 정한다.
+		// 장착 장비의 옵션. 손에 든 무기(없으면 null)를 돌려준다 — 평타를 정한다.
 		private static EquipmentInstanceDto applyEquipment(Dictionary<Stat, Bucket> buckets, HashSet<EDT.Skill> skills, LoadoutDto loadout, InventoryDto inventory)
 		{
 			EquipmentInstanceDto weapon = null;
@@ -180,58 +179,18 @@ namespace ProjectOne.Shared
 			return weapon;
 		}
 
-		private static void applyMastery(Dictionary<Stat, Bucket> buckets, HashSet<EDT.Skill> skills, MasteryDto mastery, EquipmentInstanceDto weapon)
+		// 현재 무기의 평타 — 무기가 없으면 기본공격이 없다. 장비 스킬은 위력이 고정이라 세지 않는다.
+		private static void applyWeapon(HashSet<EDT.Skill> skills, EquipmentInstanceDto weapon)
 		{
-			// 1. 무기별 레벨 보너스 — 전 마스터리 합산, 들고 있는 무기와 무관하다.
-			int totalLevel = 0;
-			Dictionary<WeaponMastery, Table_WeaponMastery.Row>.Enumerator e = Table_WeaponMastery.All().GetEnumerator();
-			while (e.MoveNext() == true)
-			{
-				Table_WeaponMastery.Row row = e.Current.Value;
-				int level = getMasteryLevel(mastery, e.Current.Key);
-				totalLevel += level;
-
-				if (row.ID == WeaponMastery.None || row.LevelBonusOption == Option.None)
-				{
-					continue;
-				}
-
-				applyStatOnly(buckets, row.LevelBonusOption, row.LevelBonusPerLevel * level);
-			}
-
-			// 2. 총합 레벨 보너스.
-			Dictionary<int, Table_MasteryLevelBonus.Row>.Enumerator be = Table_MasteryLevelBonus.All().GetEnumerator();
-			while (be.MoveNext() == true)
-			{
-				Table_MasteryLevelBonus.Row row = be.Current.Value;
-				if (row.LevelBonusOption == Option.None)
-				{
-					continue;
-				}
-
-				applyStatOnly(buckets, row.LevelBonusOption, row.LevelBonusPerLevel * totalLevel);
-			}
-
-			// 3. 현재 무기의 평타 — 무기가 없으면 기본공격이 없다. 슬롯 스킬은 선택의 영역이라 세지 않는다.
-			Table_WeaponMastery.Row current = getCurrentMastery(weapon);
-			if (current == null)
+			if (weapon == null)
 			{
 				return;
 			}
 
-			// 평타는 무기가 갖는다 — 같은 마스터리라도 무기마다 다르다.
 			Table_Equipment.Row weaponRow = Table_Equipment.Get(weapon.itemId);
-			if (weaponRow != null)
+			if (weaponRow != null && weaponRow.WeaponType != WeaponType.None)
 			{
 				addSkill(skills, weaponRow.NormalAttackSkill);
-			}
-
-			if (current.Dev_SkillIDs != null)
-			{
-				for (int i = 0; i < current.Dev_SkillIDs.Length; i++)
-				{
-					addSkill(skills, current.Dev_SkillIDs[i]);
-				}
 			}
 		}
 
@@ -464,50 +423,6 @@ namespace ProjectOne.Shared
 			return ((long)groupId << 32) | (uint)grade;
 		}
 
-		private static Table_WeaponMastery.Row getCurrentMastery(EquipmentInstanceDto weapon)
-		{
-			if (weapon == null)
-			{
-				return null;
-			}
-
-			Table_Equipment.Row equipment = Table_Equipment.Get(weapon.itemId);
-			if (equipment == null || equipment.WeaponType == WeaponType.None)
-			{
-				return null;
-			}
-
-			Table_WeaponMastery.Row row;
-			_masteryByWeapon.TryGetValue(equipment.WeaponType, out row);
-			return row;
-		}
-
-		private static MasteryProgressDto findProgress(MasteryDto mastery, int masteryId)
-		{
-			if (mastery == null || mastery.masteries == null)
-			{
-				return null;
-			}
-
-			for (int i = 0; i < mastery.masteries.Count; i++)
-			{
-				MasteryProgressDto progress = mastery.masteries[i];
-				if (progress != null && progress.masteryId == masteryId)
-				{
-					return progress;
-				}
-			}
-
-			return null;
-		}
-
-		// 한 번도 들지 않은 무기도 1레벨로 센다.
-		private static int getMasteryLevel(MasteryDto mastery, WeaponMastery id)
-		{
-			MasteryProgressDto progress = findProgress(mastery, (int)id);
-			return (progress != null) ? MasteryRules.LevelFromExp(progress.totalExp) : 1;
-		}
-
 		// ── 인덱스 구축 ───────────────────────────────────────────────
 
 		private static void ensureBuilt()
@@ -521,7 +436,6 @@ namespace ProjectOne.Shared
 			buildBaselines();
 			buildOptions();
 			buildEquipOptions();
-			buildMasteries();
 
 			_built = true;
 		}
@@ -619,25 +533,6 @@ namespace ProjectOne.Shared
 				}
 
 				_equipOptions[equipOptionKey(row.GroupID, (int)row.ItemGrade)] = row;
-			}
-		}
-
-		private static void buildMasteries()
-		{
-			Dictionary<WeaponMastery, Table_WeaponMastery.Row>.Enumerator e = Table_WeaponMastery.All().GetEnumerator();
-			while (e.MoveNext() == true)
-			{
-				Table_WeaponMastery.Row row = e.Current.Value;
-				if (row.ID == WeaponMastery.None || row.WeaponType == WeaponType.None)
-				{
-					continue;
-				}
-
-				// WeaponType 하나당 마스터리 하나 — 중복이면 먼저 나온 행을 쓴다.
-				if (_masteryByWeapon.ContainsKey(row.WeaponType) == false)
-				{
-					_masteryByWeapon.Add(row.WeaponType, row);
-				}
 			}
 		}
 	}

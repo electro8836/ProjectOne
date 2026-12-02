@@ -37,7 +37,7 @@ namespace BackendFunction
 		// 이미 읽은 DTO 는 넘기고 없는 것은 null 로 준다 — 없는 것만 서버에서 읽는다.
 		// 본래 행동은 이미 저장된 뒤라, 실패해도 호출한 펑션은 성공이다. 원인만 돌려준다(성공이면 null).
 		// 어긋난 값은 다음 갱신 때 다시 맞춰진다.
-		public static string Refresh(LoadoutDto loadout, InventoryDto inventory, MasteryDto mastery, PetDto pet, CostumeDto costume)
+		public static string Refresh(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, CostumeDto costume)
 		{
 			try
 			{
@@ -57,7 +57,12 @@ namespace BackendFunction
 					return "rank: " + err;
 				}
 
-				if (mastery == null && MyData.Load("USER_MASTERY", out mastery, out err) == false)
+				if (character == null && MyData.Load("USER_CHARACTER", out character, out err) == false)
+				{
+					return "rank: " + err;
+				}
+
+				if (skill == null && MyData.Load("USER_SKILL", out skill, out err) == false)
 				{
 					return "rank: " + err;
 				}
@@ -72,12 +77,12 @@ namespace BackendFunction
 					return "rank: " + err;
 				}
 
-				int power = BattlePowerRules.Calculate(loadout, inventory, mastery, pet);
+				int power = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet);
 
 				// 점수가 먼저다 — 최고 전투력이 프로필에도 실린다. 점수 저장이 실패해도 프로필은 쓴다.
 				int best;
 				string scoreErr = submitScore(BattlePowerBoard, BattlePowerColumn, power, out best);
-				string profileErr = saveProfile(buildProfile(power, best, loadout, inventory, mastery, costume));
+				string profileErr = saveProfile(buildProfile(power, best, inventory, character, costume));
 
 				if (scoreErr != null)
 				{
@@ -92,11 +97,10 @@ namespace BackendFunction
 			}
 		}
 
-		// 마스터리 레벨 합 — 경험치를 주는 펑션이 앞뒤를 비교해 레벨이 올랐을 때만 갱신한다.
-		// 대표 레벨(장착 무기 마스터리)이 오르면 합도 반드시 오르므로 이 값 하나로 충분하다. 캐릭터 레벨은 없다.
-		public static int LevelKey(MasteryDto mastery)
+		// 캐릭터 레벨 — 경험치를 주는 펑션이 앞뒤를 비교해 레벨이 올랐을 때만 갱신한다(레벨이 기본 스탯을 바꾼다).
+		public static int LevelKey(CharacterDto character)
 		{
-			return BattlePowerRules.TotalMasteryLevel(mastery);
+			return BattlePowerRules.Level(character);
 		}
 
 		public static bool ResolveLeaderboardUuid(string title, out string uuid, out string err)
@@ -151,13 +155,14 @@ namespace BackendFunction
 
 			if (MyData.Load("USER_LOADOUT", out LoadoutDto loadout, out err) == false
 				|| MyData.Load("USER_INVENTORY", out InventoryDto inventory, out err) == false
-				|| MyData.Load("USER_MASTERY", out MasteryDto mastery, out err) == false
+				|| MyData.Load("USER_CHARACTER", out CharacterDto character, out err) == false
+				|| MyData.Load("USER_SKILL", out SkillDto skill, out err) == false
 				|| MyData.Load("USER_PET", out PetDto pet, out err) == false)
 			{
 				return false;
 			}
 
-			best = BattlePowerRules.Calculate(loadout, inventory, mastery, pet);
+			best = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet);
 
 			var getResult = Backend.GameData.GetMyData(RankTable, new Where());
 			if (!getResult.IsSuccess())
@@ -278,11 +283,10 @@ namespace BackendFunction
 			return updateResult.IsSuccess() ? null : ProfileTable + " Update Failed: " + updateResult.GetErrorCode();
 		}
 
-		private static PlayerProfileDto buildProfile(int battlePower, int bestBattlePower, LoadoutDto loadout, InventoryDto inventory, MasteryDto mastery, CostumeDto costume)
+		private static PlayerProfileDto buildProfile(int battlePower, int bestBattlePower, InventoryDto inventory, CharacterDto character, CostumeDto costume)
 		{
 			PlayerProfileDto profile = new PlayerProfileDto();
-			profile.level = BattlePowerRules.RepresentativeLevel(loadout, inventory, mastery);
-			profile.masteryLevel = BattlePowerRules.TotalMasteryLevel(mastery);
+			profile.level = BattlePowerRules.Level(character);
 			profile.battlePower = battlePower;
 			profile.bestBattlePower = bestBattlePower;
 			profile.weaponCostumeId = costume.equippedWeaponId;
@@ -327,7 +331,7 @@ namespace BackendFunction
 				string refreshErr = null;
 				if (offset == 0)
 				{
-					refreshErr = RankOps.Refresh(null, null, null, null, null);
+					refreshErr = RankOps.Refresh(null, null, null, null, null, null);
 				}
 
 				if (RankOps.ResolveLeaderboardUuid(RankOps.BattlePowerBoard, out string uuid, out string uuidErr) == false)

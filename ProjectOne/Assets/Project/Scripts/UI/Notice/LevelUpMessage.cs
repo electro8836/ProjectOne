@@ -1,17 +1,17 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using EDT;
 using ProjectOne.Event;
 
 namespace ProjectOne.UI
 {
 	// 레벨업 알림(UIPrefab_LevelUpMessage, UI Toolkit). 레이아웃은 UIToolkit/HUD/Notice/LevelUpMessage.uxml.
-	// 숙련도 레벨업 이벤트를 스스로 구독해 띄운다. 작게 시작해 튀어나온 뒤 잠시 머물다 사라진다(USS 전환).
+	// 캐릭터 레벨업 이벤트를 스스로 구독해 띄운다. 작게 시작해 튀어나온 뒤 잠시 머물다 사라진다(USS 전환).
 	//
 	// 같은 프레임에 여러 번 오면(한 번에 여러 레벨) 마지막 것만 남겨 이어서 보여 준다.
 	public class LevelUpMessage : ToolkitScreen
 	{
-		private const string MasteryDesc = "숙련도 능력이 강화되었습니다!";
+		private const string LevelUpTitle = "레벨업!";
+		private const string LevelUpDesc = "기본 능력치가 강화되었습니다!";
 
 		private const long PopMs = 250;
 		private const long HoldMs = 2000;
@@ -42,32 +42,25 @@ namespace ProjectOne.UI
 			_level = root.Q<Label>("level-text");
 			_desc = root.Q<Label>("desc-text");
 
-			EventManager.Instance.Subscribe<MasteryLevelUpEvent>(onMasteryLevelUp);
+			EventManager.Instance.Subscribe<CharacterLevelUpEvent>(onCharacterLevelUp);
 		}
 
 		protected override void OnDestroy()
 		{
 			if (IsBound == true)
 			{
-				EventManager.Instance.Unsubscribe<MasteryLevelUpEvent>(onMasteryLevelUp);
+				EventManager.Instance.Unsubscribe<CharacterLevelUpEvent>(onCharacterLevelUp);
 			}
 
 			base.OnDestroy();
 		}
 
-		private void onMasteryLevelUp(MasteryLevelUpEvent evt)
+		private void onCharacterLevelUp(CharacterLevelUpEvent evt)
 		{
-			Table_WeaponMastery.Row row = Table_WeaponMastery.Get(evt.Mastery);
-			if (row == null)
-			{
-				Debug.LogError($"[LevelUpMessage] WeaponMastery 테이블에 없는 마스터리입니다: {evt.Mastery}");
-				return;
-			}
-
 			Entry entry = new Entry();
-			entry.levelUp = row.Name + " 숙련도 레벨업!";
+			entry.levelUp = LevelUpTitle;
 			entry.level = evt.Level;
-			entry.desc = MasteryDesc;
+			entry.desc = LevelUpDesc;
 			request(entry);
 		}
 

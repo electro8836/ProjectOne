@@ -4975,6 +4975,106 @@
     "Field.SummonPerEliteKill": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "CommonSkill.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkill.SkillID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkill.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkill.MaxGrade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.MaxLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.LevelUpCost": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.LevelUpCostStep": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.PromoteStone": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.PromoteCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.BattlePower": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGrade.BattlePowerPerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillLevel.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillLevel.CommonSkillID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillLevel.ModifierID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillLevel.PerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGradeBonus.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGradeBonus.CommonSkillID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGradeBonus.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGradeBonus.ModifierID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGradeBonus.Value": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillGradeBonus.Desc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.EquipSkill": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.RangeType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

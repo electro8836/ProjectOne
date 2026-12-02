@@ -1,23 +1,40 @@
 using System.Collections.Generic;
 using EDT;
+using ProjectOne.Shared;
 
 namespace ProjectOne.Unit.Stats
 {
 	// 캐릭터/몬스터의 Base 레이어를 테이블에서 읽어 StatContainer 를 만든다.
-	// 캐릭터는 레벨이 없어 BaseValue 그대로, 몬스터는 BaseValue + PerLevel × (Level - 1) 이다.
+	// 둘 다 1레벨 기준값이며 BaseValue + PerLevel × (Level - 1) 이다.
 	// (CharacterStat 은 캐릭터가 하나뿐이라 그룹 키가 없고, MonsterStat 만 GroupID 로 묶인다)
 	public static class StatContainerFactory
 	{
-		public static StatContainer ForCharacter()
+		public static StatContainer ForCharacter(int level)
 		{
 			StatContainer c = new StatContainer();
-			List<Table_CharacterStat.Row> all = new List<Table_CharacterStat.Row>(Table_CharacterStat.All().Values);
-			for (int i = 0; i < all.Count; i++)
+			ApplyCharacterLevel(c, level);
+			return c;
+		}
+
+		// 캐릭터 레벨이 바뀌면 Base 레이어를 다시 쓴다 (스킬성장 설계 2.3). SetBase 는 절대 대입이라 몇 번 불러도 같다.
+		public static void ApplyCharacterLevel(StatContainer c, int level)
+		{
+			if (c == null)
 			{
-				applyRow(c, all[i].StatDetailID, all[i].BaseValue, 0f, 1);
+				return;
 			}
 
-			return c;
+			Dictionary<int, Table_CharacterStat.Row>.Enumerator e = Table_CharacterStat.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_CharacterStat.Row row = e.Current.Value;
+				if (row.StatDetailID == StatDetail.None)
+				{
+					continue;
+				}
+
+				c.SetBase(row.StatDetailID, CharacterRules.GetBaseValue(row, level));
+			}
 		}
 
 		public static StatContainer ForMonster(int statGroupId, int level)

@@ -1,0 +1,449 @@
+/* 스킬 화면 — 바이올렛 카드형 (기준 해상도 1080 x 1920, 세로).
+   제목 판만 보라(Violet.uss), 바탕은 남색 회색, 카드는 남색. 칸·아이콘 테두리는 등급색(코드가 ItemGradeColorTable 로 칠한다).
+   종류 꼬리표: 액티브 파랑 · 패시브 초록. */
+
+.theme-violet.screen.skill {
+	background-color: #1F2333;
+}
+
+/* 목록만 늘고 줄어든다 — 나머지는 내용보다 작아지지 않게(UI Toolkit 기본 flex-shrink 는 1) */
+.s-section,
+.s-slots {
+	flex-shrink: 0;
+}
+
+/* 강조 글자 — Pretendard ExtraBold */
+.s-section__title,
+.s-chip,
+.skill-row__name,
+.skill-row__state,
+.s-hint-cancel,
+.slot__label,
+.popup__grade,
+.popup__level {
+	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.s-page {
+	padding: 0 18px;
+	margin-top: 12px;
+}
+
+/* ── 카드 ── */
+
+.s-card {
+	border-width: 3px;
+	border-color: #3D4566;
+	border-radius: 22px;
+	background-color: #2A3048;
+}
+
+/* ── 구역 제목 — 금색 막대 + 흰 글자 ── */
+
+.s-section {
+	flex-direction: row;
+	align-items: center;
+	height: 80px;
+	margin: 22px 0 6px 8px;
+}
+
+.s-section__bar {
+	width: 8px;
+	height: 36px;
+	border-radius: 4px;
+	background-color: #FFC94A;
+}
+
+.s-section__title {
+	margin-left: 16px;
+	font-size: 36px;
+	color: #FFFFFF;
+}
+
+/* 정렬 버튼 — 구역 제목 줄 오른쪽 (펫 목록의 정렬 버튼과 같은 모양) */
+.skill .s-sort {
+	margin-left: auto;
+	min-width: 200px;
+	font-size: 32px;
+	color: #FFFFFF;
+}
+
+/* 칸 고르기 안내 — 구역 제목 줄 오른쪽 */
+.slot-hint {
+	display: none;
+	flex-direction: row;
+	align-items: center;
+	margin-left: auto;
+}
+
+.slot-hint--visible {
+	display: flex;
+}
+
+.slot-hint__text {
+	margin-right: 14px;
+	font-size: 30px;
+	color: #FFD447;
+}
+
+.s-hint-cancel {
+	height: 56px;
+	margin: 0;
+	padding: 0 24px;
+	border-width: 3px;
+	border-color: #0A0814;
+	border-radius: 28px;
+	background-color: #D2463C;
+	font-size: 28px;
+	color: #FFFFFF;
+}
+
+/* ── 장착 스킬 4칸 ── */
+
+.s-slots {
+	flex-direction: row;
+	align-items: flex-start;
+	justify-content: space-around;
+	padding: 26px 18px 20px 18px;
+}
+
+.slot {
+	width: 200px;
+	align-items: center;
+}
+
+.slot__frame {
+	width: 172px;
+	height: 172px;
+	padding: 8px;
+	border-width: 6px;
+	border-color: #3D4566;
+	border-radius: 20px;
+	background-color: #121422;
+	transition-property: scale, translate;
+	transition-duration: 0.12s;
+}
+
+.slot__empty {
+	display: none;
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #6E7496;
+	-unity-text-align: middle-center;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.slot--empty .slot__empty {
+	display: flex;
+}
+
+.slot__label {
+	margin-top: 10px;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-text-align: middle-center;
+}
+
+.slot:active .slot__frame {
+	translate: 0 4px;
+}
+
+/* 선택한 스킬이 들어 있는 칸 */
+.slot--selected .slot__frame {
+	border-color: #FFFFFF;
+}
+
+/* 선택한 스킬을 넣을 수 있는 칸 — 누르면 장착 */
+.slot--target .slot__frame {
+	border-color: #FFD447;
+	scale: 1.1;
+	translate: 0 -6px;
+}
+
+.slot--target .slot__label {
+	color: #FFD447;
+}
+
+/* ── 목록 ── */
+
+.s-list {
+	flex-grow: 1;
+	flex-shrink: 1;
+	min-height: 200px;
+}
+
+/* 종류 꼬리표 — 액티브 파랑 · 패시브 초록 */
+.s-chip {
+	align-self: flex-start;
+	padding: 2px 14px 4px 14px;
+	border-width: 3px;
+	border-color: #0A0814;
+	border-radius: 14px;
+	background-color: #5496FF;
+	font-size: 22px;
+	color: #FFFFFF;
+	text-shadow: 0 3px 0 #0A0814;
+}
+
+.s-chip--passive {
+	background-color: #5CC85A;
+}
+
+/* 스킬 행 */
+.skill-row {
+	flex-direction: row;
+	align-items: center;
+	height: 128px;
+	margin-bottom: 14px;
+	padding: 0 26px 0 32px;
+	border-width: 3px;
+	border-color: #3D4566;
+	border-radius: 22px;
+	background-color: #2A3048;
+	transition-property: translate;
+	transition-duration: 0.06s;
+}
+
+.skill-row:active {
+	translate: 0 4px;
+}
+
+.skill-row__bar {
+	display: none;
+	position: absolute;
+	left: -3px;
+	top: -3px;
+	bottom: -3px;
+	width: 12px;
+	border-top-left-radius: 22px;
+	border-bottom-left-radius: 22px;
+	background-color: #5CC85A;
+}
+
+.skill-row__icon-frame {
+	width: 100px;
+	height: 100px;
+	padding: 4px;
+	border-width: 5px;
+	border-color: #3D4566;
+	border-radius: 14px;
+	background-color: #121422;
+}
+
+.skill-row__body {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin-left: 26px;
+	justify-content: center;
+}
+
+.skill-row__name {
+	font-size: 38px;
+	color: #FFFFFF;
+}
+
+.skill-row__meta {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 6px;
+}
+
+.skill-row__info {
+	margin-left: 14px;
+	font-size: 28px;
+	color: #C8C9CF;
+}
+
+/* 오른쪽 상태 — 장착 중(초록 알약) / 미보유 일 때만 보인다 */
+.skill-row__state {
+	display: none;
+	padding: 6px 22px 8px 22px;
+	border-width: 3px;
+	border-color: #0A0814;
+	border-radius: 26px;
+	font-size: 28px;
+	color: #FFFFFF;
+	-unity-text-align: middle-center;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.skill-row--equipped {
+	border-color: #42784F;
+}
+
+.skill-row--equipped .skill-row__bar {
+	display: flex;
+}
+
+.skill-row--equipped .skill-row__state {
+	display: flex;
+	background-color: #3CB45A;
+	text-shadow: 0 3px 0 #0A0814;
+}
+
+/* 미보유 — 어두운 카드 + 흐린 그림·이름 */
+.skill-row--locked {
+	background-color: #1E2232;
+}
+
+.skill-row--locked .icon {
+	-unity-background-image-tint-color: #5A5A64;
+}
+
+.skill-row--locked .skill-row__name {
+	color: #8C90AA;
+}
+
+.skill-row--locked .s-chip {
+	background-color: #50546C;
+}
+
+.skill-row--locked .skill-row__state {
+	display: flex;
+	background-color: #141624;
+	color: #8C90AA;
+}
+
+.skill-row--selected {
+	border-color: #FFFFFF;
+}
+
+/* ── 스킬 상세 팝업 ── */
+
+.popup__summary {
+	flex-direction: row;
+	align-items: center;
+	margin: 0 40px 26px 40px;
+}
+
+.popup__icon-frame {
+	width: 192px;
+	height: 192px;
+	padding: 10px;
+	border-width: 6px;
+	border-color: #3D4566;
+	border-radius: 20px;
+	background-color: #121422;
+}
+
+.popup__meta {
+	flex-grow: 1;
+	margin-left: 30px;
+}
+
+.popup__chips {
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.popup__chip {
+	font-size: 30px;
+	padding: 4px 20px 6px 20px;
+	margin: 0;
+	border-radius: 18px;
+}
+
+.popup__grade {
+	margin-left: 16px;
+	font-size: 36px;
+}
+
+.popup__level {
+	font-size: 44px;
+	color: #FFD447;
+}
+
+.popup__state {
+	font-size: 32px;
+	color: #C8C9CF;
+}
+
+.popup__desc-box {
+	min-height: 220px;
+	margin: 0 40px 22px 40px;
+	padding: 30px 32px;
+}
+
+.popup__desc {
+	font-size: 38px;
+	color: #F2F2F5;
+	white-space: normal;
+}
+
+.popup__growth {
+	margin-top: 18px;
+	font-size: 32px;
+	color: #96F596;
+	white-space: normal;
+}
+
+.popup__hint {
+	margin: 0 40px 22px 40px;
+	font-size: 34px;
+	color: #FFD447;
+	white-space: normal;
+	-unity-text-align: middle-center;
+}
+
+/* 팝업 버튼 — 장착 · 레벨업 · 승급 (펫 화면의 버튼 줄과 같은 구운 버튼) */
+.skill .s-action {
+	flex-grow: 1;
+	flex-basis: 0;
+	height: 112px;
+	margin: 0 8px;
+	background-image: url("../Violet/btn_face_large.png");
+	color: #FFFFFF;
+	-unity-text-outline-width: 2px;
+	-unity-font-style: bold;
+}
+
+.skill .s-action--equip {
+	font-size: 46px;
+	background-image: url("../Violet/btn_active_large.png");
+}
+
+.skill .s-action--equip.s-action--unequip {
+	background-image: url("../Violet/btn_danger_large.png");
+}
+
+/* 비용 버튼 — 위 이름, 아래 아이콘 x 금액 */
+.skill .s-cost {
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 0 24px;
+}
+
+.s-cost__label {
+	margin: 0;
+	padding: 0;
+	font-size: 36px;
+	color: #FFFFFF;
+}
+
+.s-cost__row {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 2px;
+}
+
+.s-cost__icon {
+	width: 40px;
+	height: 40px;
+	margin-right: 8px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.s-cost__amount {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #FFFFFF;
+}

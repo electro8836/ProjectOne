@@ -1,21 +1,22 @@
 ﻿using ProjectOne.DailyBonuses;
 using ProjectOne.Field;
 using ProjectOne.HeroPasses;
-using ProjectOne.Mastery;
 using ProjectOne.Pets;
 using ProjectOne.Quests;
 using ProjectOne.Shared;
+using ProjectOne.SkillBooks;
 using ProjectOne.Utils;
 
 namespace ProjectOne.UserData
 {
-	// 유저 계정 — 도메인 모델(Inventory/Loadout/MasteryBook 등)을 소유하는 단일 진입점.
+	// 유저 계정 — 도메인 모델(Inventory/Loadout/SkillBook 등)을 소유하는 단일 진입점.
 	// 스스로 로드하지 않고 DataLoadState 가 도메인별 Set 으로 DTO 를 주입한다(서버 수신 대비).
 	public sealed class Account : Singleton<Account>
 	{
 		public Inventory Inventory { get; private set; }
 		public Loadout Loadout { get; private set; }
-		public MasteryBook Mastery { get; private set; }
+		public CharacterProgress Character { get; private set; }
+		public SkillBook Skills { get; private set; }
 		public QuestBook Quests { get; private set; }
 		public CostumeBook Costume { get; private set; }
 		public PetBook Pet { get; private set; }
@@ -27,7 +28,8 @@ namespace ProjectOne.UserData
 		{
 			Inventory = new Inventory(null);
 			Loadout = new Loadout(null);
-			Mastery = new MasteryBook(null);
+			Character = new CharacterProgress(null);
+			Skills = new SkillBook(null);
 			Quests = new QuestBook(null);
 			Costume = new CostumeBook(null);
 			Pet = new PetBook(null);
@@ -49,9 +51,14 @@ namespace ProjectOne.UserData
 			Loadout = new Loadout(data);
 		}
 
-		public void SetMastery(MasteryDto data)
+		public void SetCharacter(CharacterDto data)
 		{
-			Mastery = new MasteryBook(data);
+			Character = new CharacterProgress(data);
+		}
+
+		public void SetSkills(SkillDto data)
+		{
+			Skills = new SkillBook(data);
 		}
 
 		public void SetQuests(QuestDto data)
@@ -84,11 +91,9 @@ namespace ProjectOne.UserData
 			HeroPass = new HeroPassBook(data);
 		}
 
-		// 경험치 적립 단일 진입점 (마스터리 설계 5.2).
+		// 경험치 적립 단일 진입점 (스킬성장 설계 2.4).
 		//
-		// 모든 경험치는 **현재 장착 무기의 마스터리**에 들어간다. 출처를 가리지 않는다. 캐릭터 레벨은 없다.
-		// 무기를 들지 않았으면 버려진다.
-		//
+		// 모든 경험치는 캐릭터에 들어간다. 무기 장착 여부와 무관하다.
 		// Stat_ExpBonus 는 적 처치분에만 곱하며 그 곱셈은 보상 지급기가 소유한다 — 여기는 이미 곱해진 값을 받는다.
 		public void AddExp(int amount)
 		{
@@ -97,21 +102,25 @@ namespace ProjectOne.UserData
 				return;
 			}
 
-			// 마스터리 레벨이 오르면 레벨 보너스 스탯과 슬롯(자동 장착)이 달라진다 — 즉시 다시 굽지 않으면
-			// 다음 장비 교체 때까지 옛 스탯으로 싸운다.
-			if (Mastery.AddExpToCurrent(amount) == true)
+			// 레벨이 오르면 기본 스탯이 달라진다 — 즉시 다시 굽지 않으면 다음 장비 교체 때까지 옛 스탯으로 싸운다.
+			if (Character.AddExp(amount) == true)
 			{
-				Loadout.ReapplyMastery();
+				Loadout.ReapplyHero();
 			}
 		}
 
-		// 서버가 정산 후 내려준 마스터리 상태로 경험치를 덮는다(던전 클리어·필드보스).
-		// 아직 서버에 올라가지 않은 필드 처치 경험치를 마스터리별로 더한다 — 빼면 그만큼 경험치가 줄어든다.
-		public void SetMasteryAuthoritative(MasteryDto server)
+		// 서버가 정산 후 내려준 캐릭터 경험치로 덮는다(던전 클리어·필드보스).
+		// 아직 서버에 올라가지 않은 필드 처치 경험치를 더한다 — 빼면 그만큼 경험치가 줄어든다.
+		public void SetCharacterAuthoritative(CharacterDto server)
 		{
-			if (Mastery.ApplyAuthoritative(server, FieldKillLedger.Instance.UnsettledExpByMastery()) == true)
+			if (server == null)
 			{
-				Loadout.ReapplyMastery();
+				return;
+			}
+
+			if (Character.SetExp(server.totalExp + FieldKillLedger.Instance.UnsettledExp()) == true)
+			{
+				Loadout.ReapplyHero();
 			}
 		}
 	}

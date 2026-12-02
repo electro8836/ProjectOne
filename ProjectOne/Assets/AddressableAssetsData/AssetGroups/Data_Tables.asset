@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Data_Tables
   m_GUID: 88287288cd5ded24a84cae653a803aa0
   m_SerializeEntries:
+  - m_GUID: 008daecc2ccaacb48b600bb29be519f5
+    m_Address: edt_commonskill.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0415015953e509047804dbde86140bc0
     m_Address: edt_monsterstat.bytes
     m_ReadOnly: 0
@@ -107,12 +113,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3479154d0e84fde4fb2a2ad7167cb5a7
     m_Address: edt_currency.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 358c762f3d31251448554ed910b13ef7
-    m_Address: edt_masterylevelexp.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -273,6 +273,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: afb2601d638ccf24f9309f3ac3b1dadc
+    m_Address: edt_characterlevelexp.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b0420e7654411894c9a5d01c49a7fb93
     m_Address: edt_equipgradeweight.bytes
     m_ReadOnly: 0
@@ -315,14 +321,8 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c8180e78885e1004d80bf55af20537a1
-    m_Address: edt_masteryskill.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d19dfbe5b36223e4587af2a4cc6fef62
-    m_Address: edt_weaponmastery.bytes
+  - m_GUID: c8425f7ede9283d439a6cd3273f18a94
+    m_Address: edt_commonskilllevel.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -345,6 +345,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de6c6331af96eca489d2c98996b8ab7c
+    m_Address: edt_commonskillgrade.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e5cfda93a3730f343bdb2635569ba219
     m_Address: edt_monsterspawn.bytes
     m_ReadOnly: 0
@@ -363,12 +369,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: ecee14f5caf77034086c313c18aec75a
-    m_Address: edt_masterylevelbonus.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eec0e8a094d4c5c409f79f0fc131b9e2
     m_Address: edt_itemenhance.bytes
     m_ReadOnly: 0
@@ -383,6 +383,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f199db3362b507942ac9491b5fff56e2
     m_Address: edt_golddungeon.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f2c1035d98911334691cc99627d26d01
+    m_Address: edt_commonskillgradebonus.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

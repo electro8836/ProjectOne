@@ -2,14 +2,14 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
-using ProjectOne.Mastery;
+using ProjectOne.Shared;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
 using ProjectOne.UserData;
 
 namespace ProjectOne.UI
 {
-	// 메인 HUD 왼쪽 위 히어로 정보 — 체력 / 숙련도 경험치 / 레벨(장착 무기의 숙련도) / 전투력.
+	// 메인 HUD 왼쪽 위 히어로 정보 — 체력 / 캐릭터 경험치 / 캐릭터 레벨 / 전투력.
 	// 경험치는 레벨 원 테두리의 고리로 그린다(12시에서 시계 방향).
 	//
 	// 자기 이벤트를 직접 구독하는 HUD 위젯이다. 체력·레벨·경험치는 이벤트로, 전투력은 스탯 버전 폴링(Tick)으로 갱신한다.
@@ -27,7 +27,7 @@ namespace ProjectOne.UI
 
 		private float _lastHp = -1f;
 		private float _lastMaxHp = -1f;
-		private int _lastMasteryLevel = -1;
+		private int _lastLevel = -1;
 		private float _lastExpRatio = -1f;
 
 		// 경험치 고리 — 원 테두리(진한 3px) 안쪽 10px 띠. 바탕 띠 위에 경험치만큼 칠한다.
@@ -51,9 +51,7 @@ namespace ProjectOne.UI
 			_powerText = root.Q<Label>("power-text");
 
 			EventManager.Instance.Subscribe<UnitSpawnedEvent>(onUnitSpawned);
-			EventManager.Instance.Subscribe<MasteryExpChangeEvent>(onMasteryExpChanged);
-			EventManager.Instance.Subscribe<MasteryChangeEvent>(onMasteryChanged);
-			EventManager.Instance.Subscribe<PresetChangeEvent>(onPresetChanged);
+			EventManager.Instance.Subscribe<CharacterExpChangeEvent>(onCharacterExpChanged);
 
 			refreshLevel();
 			refreshExp();
@@ -63,9 +61,7 @@ namespace ProjectOne.UI
 		{
 			_levelRing.generateVisualContent -= onDrawLevelRing;
 			EventManager.Instance.Unsubscribe<UnitSpawnedEvent>(onUnitSpawned);
-			EventManager.Instance.Unsubscribe<MasteryExpChangeEvent>(onMasteryExpChanged);
-			EventManager.Instance.Unsubscribe<MasteryChangeEvent>(onMasteryChanged);
-			EventManager.Instance.Unsubscribe<PresetChangeEvent>(onPresetChanged);
+			EventManager.Instance.Unsubscribe<CharacterExpChangeEvent>(onCharacterExpChanged);
 
 			if (_hero != null)
 			{
@@ -119,31 +115,26 @@ namespace ProjectOne.UI
 
 		// ── 레벨 · 경험치 ─────────────────────────────────────────────
 
-		// 대표 레벨 = 장착 무기의 숙련도 레벨. 무기를 착용하지 않았으면 비운다.
 		private void refreshLevel()
 		{
-			int masteryLevel = Account.Instance.Mastery.RepresentativeLevel;
-			if (masteryLevel == _lastMasteryLevel)
+			int level = Account.Instance.Character.Level;
+			if (level == _lastLevel)
 			{
 				return;
 			}
 
-			_lastMasteryLevel = masteryLevel;
-			_levelText.text = (masteryLevel > 0) ? masteryLevel.ToString() : string.Empty;
+			_lastLevel = level;
+			_levelText.text = level.ToString();
 		}
 
 		// 레벨이 같아도 경험치는 계속 오르므로 레벨과 따로 비교한다.
 		private void refreshExp()
 		{
-			float ratio = 0f;
-			MasteryProgress progress = Account.Instance.Mastery.CurrentProgress;
-			if (progress != null)
-			{
-				int level = progress.Level;
-				ratio = bandRatio(progress.TotalExp,
-					MasteryCatalog.GetMasteryTotalExp(level),
-					MasteryCatalog.GetMasteryTotalExp(level + 1));
-			}
+			CharacterProgress character = Account.Instance.Character;
+			int level = character.Level;
+			float ratio = bandRatio(character.TotalExp,
+				CharacterRules.GetTotalExp(level),
+				CharacterRules.GetTotalExp(level + 1));
 
 			if (Mathf.Approximately(_lastExpRatio, ratio) == true)
 			{
@@ -256,20 +247,7 @@ namespace ProjectOne.UI
 			refreshExp();
 		}
 
-		private void onMasteryExpChanged(MasteryExpChangeEvent e)
-		{
-			refreshLevel();
-			refreshExp();
-		}
-
-		private void onMasteryChanged(MasteryChangeEvent e)
-		{
-			refreshLevel();
-			refreshExp();
-		}
-
-		// 무기 교체가 마스터리 대상을 통째로 갈아치우는 유일한 경로다.
-		private void onPresetChanged(PresetChangeEvent e)
+		private void onCharacterExpChanged(CharacterExpChangeEvent e)
 		{
 			refreshLevel();
 			refreshExp();

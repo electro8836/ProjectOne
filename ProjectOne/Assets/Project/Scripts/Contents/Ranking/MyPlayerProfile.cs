@@ -95,8 +95,7 @@ namespace ProjectOne.Ranking
 			profile.playerName = PlayerName;
 			profile.battlePower = BattlePower;
 			profile.bestBattlePower = BestBattlePower;
-			profile.masteryLevel = Account.Instance.Mastery.TotalLevel;
-			profile.level = Account.Instance.Mastery.RepresentativeLevel;
+			profile.level = Account.Instance.Character.Level;
 
 			Loadout loadout = Account.Instance.Loadout;
 			if (loadout != null)

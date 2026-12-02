@@ -80,12 +80,19 @@ namespace BackendFunction
 
 				response.dungeonProgress = JsonConvert.DeserializeObject<DungeonProgressDto>(dungeonJson);
 
-				if (ensureDomainRow("USER_MASTERY", JsonConvert.SerializeObject(new MasteryDto()), out string masteryJson, out string masteryErr) == false)
+				if (ensureDomainRow("USER_CHARACTER", JsonConvert.SerializeObject(new CharacterDto()), out string characterJson, out string characterErr) == false)
 				{
-					return FuncResult.Error(masteryErr);
+					return FuncResult.Error(characterErr);
 				}
 
-				response.mastery = JsonConvert.DeserializeObject<MasteryDto>(masteryJson);
+				response.character = JsonConvert.DeserializeObject<CharacterDto>(characterJson);
+
+				if (ensureDomainRow("USER_SKILL", JsonConvert.SerializeObject(new SkillDto()), out string skillJson, out string skillErr) == false)
+				{
+					return FuncResult.Error(skillErr);
+				}
+
+				response.skill = JsonConvert.DeserializeObject<SkillDto>(skillJson);
 
 				if (ensureDomainRow("USER_QUEST", JsonConvert.SerializeObject(new QuestDto()), out string questJson, out string questErr) == false)
 				{
@@ -157,7 +164,7 @@ namespace BackendFunction
 				// 신규 계정은 가입 경로를 늘리지 않도록 건너뛴다 — 첫 장착·강화나 랭킹 조회 때 올라간다.
 				if (isNewAccount == false)
 				{
-					RankOps.Refresh(response.loadout, response.inventory, response.mastery, response.pet, response.costume);
+					RankOps.Refresh(response.loadout, response.inventory, response.character, response.skill, response.pet, response.costume);
 				}
 
 				// 5. 닉네임 — 없으면 Player + 8자리 숫자로 부여. 실패해도 로그인은 막지 않고 원인만 error 로 알린다(다음 로그인에 재시도).

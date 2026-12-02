@@ -75,7 +75,7 @@ namespace ProjectOne.Combat
 
 			// [4] 피해 보너스 — 합연산 레이어.
 			//
-			// 근접/원거리는 장착 무기의 WeaponMastery.RangeType 이 결정하며 스킬별 구분은 없다 (설계 10.4).
+			// 근접/원거리는 장착 무기 행의 Equipment.RangeType 이 결정하며 스킬별 구분은 없다 (설계 10.4).
 			// 원거리 무기로 근접 모션 스킬을 써도 원거리 보너스를 받는다.
 			// 몬스터는 두 스탯을 쓰지 않으므로 RangeType 이 None 이고 이 항이 0이다.
 			float bonus = a.GetStat(Stat.Stat_DamageBonus);

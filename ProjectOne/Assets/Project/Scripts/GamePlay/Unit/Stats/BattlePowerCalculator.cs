@@ -2,11 +2,14 @@ using System.Collections.Generic;
 using EDT;
 using UnityEngine;
 using ProjectOne.Items;
+using ProjectOne.Shared;
 using ProjectOne.Skill;
+using ProjectOne.SkillBooks;
+using ProjectOne.UserData;
 
 namespace ProjectOne.Unit.Stats
 {
-	// 전투력 계산 — 전투력 = Σ(최종스탯 × Weight) + Σ(활성 스킬옵션 Point)
+	// 전투력 계산 — 전투력 = Σ(최종스탯 × Weight) + Σ(활성 스킬옵션 Point) + Σ(장착 공용 스킬 점수)
 	//
 	// Stat 축 (Table_BattlePower_Stat)
 	//   Weight 는 "기준 빌드에서의 한계 기여도"다. 실제 피해식은 곱연산(DamageCalculator)이지만
@@ -107,11 +110,16 @@ namespace ProjectOne.Unit.Stats
 				return 0;
 			}
 
+			// 공용 스킬 패시브가 붙인 스탯은 스킬 효과다 — 스탯 점수가 아니라 장착 스킬 점수로만 센다(서버와 같은 규칙).
+			_sources.Remove(SkillAspect.Source);
+
 			float total = sumStats(stats);
 			if (skills != null)
 			{
 				total += sumOptions(skills);
 			}
+
+			total += sumEquippedSkills();
 
 			if (total < 0f)
 			{
@@ -122,6 +130,25 @@ namespace ProjectOne.Unit.Stats
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
+
+		// 슬롯에 장착한 공용 스킬의 등급·레벨 점수 (전투력 설계 3.4). 서버 BattlePowerRules.SumEquippedSkills 와 같은 계산.
+		private static int sumEquippedSkills()
+		{
+			SkillBook book = Account.Instance.Skills;
+			int sum = 0;
+			for (int i = 0; i < SkillRules.SlotCount; i++)
+			{
+				OwnedSkillDto owned = book.Find(book.GetSlot(i));
+				if (owned == null)
+				{
+					continue;
+				}
+
+				sum += SkillRules.GetBattlePower((ItemGradeType)owned.grade, owned.level);
+			}
+
+			return sum;
+		}
 
 		private static float sumStats(StatContainer stats)
 		{

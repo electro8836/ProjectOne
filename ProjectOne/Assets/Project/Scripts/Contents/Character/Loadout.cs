@@ -4,10 +4,11 @@ using ProjectOne.Event;
 using ProjectOne.Items;
 using ProjectOne.Shared;
 using ProjectOne.Unit;
+using ProjectOne.Unit.Stats;
 
 namespace ProjectOne.UserData
 {
-	// 로드아웃 도메인 모델 — 단일 캐릭터의 8슬롯 장착(인메모리). 캐릭터 레벨은 없다.
+	// 로드아웃 도메인 모델 — 단일 캐릭터의 8슬롯 장착(인메모리).
 	//
 	// 슬롯이 담는 값은 아이템 ID 가 아니라 **장비 인스턴스 UID** 다. 같은 아이템이라도
 	// 등급·강화·순도·품질이 다른 개체가 여럿 있을 수 있어 ID 로는 어느 것인지 특정할 수 없다.
@@ -15,10 +16,9 @@ namespace ProjectOne.UserData
 	// 영속은 서버(Backnd 함수)가 담당, 변경 시 알림만 발행.
 	public sealed class Loadout
 	{
-		// EquipmentAspect / MasteryAspect 와 동일한 source 태그
+		// EquipmentAspect / SkillAspect 와 동일한 source 태그
 		private const string EquipmentSource = "Equipment";
 		private const string AvatarSource = "Avatar";
-		private const string MasterySource = "Mastery";
 
 		// 인덱스 = EquipSlotTypes 정수값. 0번(None)은 사용하지 않는다. 0 = 미장착.
 		private readonly long[] _slots = new long[LoadoutDto.SlotCount];
@@ -128,9 +128,9 @@ namespace ProjectOne.UserData
 			}
 		}
 
-		// 마스터리(레벨업·슬롯 변경)가 바뀌었을 때 활성 Hero 를 다시 굽는다.
+		// 캐릭터 레벨업·공용 스킬(슬롯·레벨·등급)이 바뀌었을 때 활성 Hero 를 다시 굽는다.
 		// 히어로 참조를 들고 있는 곳이 여기뿐이라 진입점을 함께 둔다.
-		public void ReapplyMastery()
+		public void ReapplyHero()
 		{
 			reapplyHero();
 		}
@@ -207,8 +207,8 @@ namespace ProjectOne.UserData
 
 		// 활성 Hero 의 Aspect 즉시 갱신 (없으면 다음 스폰 시 ApplyAll 에서 반영).
 		//
-		// 무기를 바꾸면 마스터리가 통째로 교체되므로 장비 Aspect 만으로는 부족하다 —
-		// 평타·슬롯 스킬·근접성향이 전부 마스터리 소유다 (마스터리 설계 4.3).
+		// 무기를 바꾸면 평타·장비 스킬·애니메이터가 바뀌므로 장비 Aspect 만으로는 부족하다 (스킬성장 설계 3장).
+		// 캐릭터 레벨 기본 스탯도 여기서 다시 쓴다 — Base 레이어는 출처가 없어 Aspect 가 아니라 직접 대입한다.
 		// 리졸브 캐시도 함께 버린다 (스킬 설계 11.5 — 무기 교체는 가장 무거운 무효화 이벤트다).
 		// 영구 능력치가 바뀌었으므로 전투력 기준 판정(퀘스트 등)을 위해 CharacterChangeEvent 를 발행한다.
 		private void reapplyHero()
@@ -223,11 +223,12 @@ namespace ProjectOne.UserData
 				}
 
 				hero.SkillResolver.Invalidate();
+				StatContainerFactory.ApplyCharacterLevel(hero.Stats, Account.Instance.Character.Level);
 				HeroAspectRegistry.Instance.Reapply(hero, EquipmentSource);
-				HeroAspectRegistry.Instance.Reapply(hero, MasterySource);
+				HeroAspectRegistry.Instance.Reapply(hero, SkillAspect.Source);
 				HeroAspectRegistry.Instance.Reapply(hero, AvatarSource);
 
-				// Mastery 출처가 아닌 스킬(장비 SkillGrant 등)의 사이클 값도 다시 읽어야 한다.
+				// SkillBook 출처가 아닌 스킬(장비 SkillGrant 등)의 사이클 값도 다시 읽어야 한다.
 				if (hero.SkillContainer != null)
 				{
 					hero.SkillContainer.RefreshFromResolve();

@@ -75,7 +75,6 @@ namespace ProjectOne.Monsters
 				dto.spawnRewardGroupId = e.SpawnRewardGroupID;
 				dto.expBonusPermille = expBonusPermille;
 				dto.goldBonusPermille = goldBonusPermille;
-				dto.masteryId = CurrentMasteryId();
 				ledger.Register(dto, _granted.Count, exp);
 			}
 
@@ -91,7 +90,7 @@ namespace ProjectOne.Monsters
 				return 0;		// BaseExp 미입력 — MonsterCatalog 가 별도로 경고하지 않는 값이라 조용히 넘긴다
 			}
 
-			// 캐릭터와 현재 장착 무기의 마스터리에 같은 값이 들어간다 (마스터리 설계 5.2).
+			// 캐릭터 경험치로 들어간다 (스킬성장 설계 2.4).
 			Account.Instance.AddExp(exp);
 			return exp;
 		}
@@ -176,12 +175,6 @@ namespace ProjectOne.Monsters
 			return Mathf.RoundToInt(getExpBonus() * 1000f);
 		}
 
-		// 처치 시점 장착 무기의 마스터리 — 서버가 같은 마스터리에 경험치를 적립한다. 미착용이면 0.
-		public static int CurrentMasteryId()
-		{
-			Table_WeaponMastery.Row current = Account.Instance.Mastery.CurrentMastery;
-			return (current != null) ? (int)current.ID : 0;
-		}
 
 		// 살아있는 히어로의 경험치 획득량 보너스. 없으면 0.
 		private static float getExpBonus()

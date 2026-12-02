@@ -218,11 +218,11 @@ namespace ProjectOne.UI
 			await UniTask.WhenAll(_iconTasks).SuppressCancellationThrow();
 		}
 
-		// "대검 레벨 12" — 장착 무기의 마스터리 레벨. 무기가 없으면 감춘다.
-		public void RenderLevel(string weaponName, int masteryLevel)
+		// "Lv.12" — 캐릭터 레벨.
+		public void RenderLevel(int level)
 		{
-			_level.text = (masteryLevel > 0) ? weaponName + " 레벨 " + masteryLevel.ToString() : string.Empty;
-			_level.style.display = (masteryLevel > 0) ? DisplayStyle.Flex : DisplayStyle.None;
+			_level.text = "Lv." + level.ToString();
+			_level.style.display = DisplayStyle.Flex;
 		}
 
 		public void RenderBattlePower(int power)

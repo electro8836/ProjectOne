@@ -286,38 +286,29 @@ namespace ProjectOne.Event
 			}
 		}
 
-		// 마스터리 변경 알림 (노드 투자 / 트리 초기화 / 레벨업).
-		// 리졸브 캐시와 스탯 캐시를 함께 무효화해야 하는 지점이다 (스킬 설계 11.4).
-		public readonly struct MasteryChangeEvent
+		// 공용 스킬 변경 알림 (지급·슬롯·레벨업·승급). Id 는 바뀐 공용 스킬(CommonSkill.ID), 슬롯 비우기면 0.
+		public readonly struct SkillBookChangeEvent
 		{
-				public readonly WeaponMastery Mastery;
+			public readonly int Id;
 
-				public MasteryChangeEvent(WeaponMastery mastery)
-				{
-						this.Mastery = mastery;
-				}
-		}
-
-		// 마스터리 경험치 변경 알림 (적립·서버 권위값 반영). 레벨이 안 바뀌어도 발행한다 — 경험치 게이지용.
-		public readonly struct MasteryExpChangeEvent
-		{
-			public readonly WeaponMastery Mastery;
-
-			public MasteryExpChangeEvent(WeaponMastery mastery)
+			public SkillBookChangeEvent(int id)
 			{
-				this.Mastery = mastery;
+				this.Id = id;
 			}
 		}
 
-		// 마스터리 레벨업 알림. 한 번에 여러 레벨이 올라도 최종 레벨로 1회만 발행한다.
-		public readonly struct MasteryLevelUpEvent
+		// 캐릭터 경험치 변경 알림 (적립·서버 권위값 반영). 레벨이 안 바뀌어도 발행한다 — 경험치 게이지용.
+		public readonly struct CharacterExpChangeEvent
 		{
-			public readonly WeaponMastery Mastery;
+		}
+
+		// 캐릭터 레벨업 알림. 한 번에 여러 레벨이 올라도 최종 레벨로 1회만 발행한다.
+		public readonly struct CharacterLevelUpEvent
+		{
 			public readonly int Level;
 
-			public MasteryLevelUpEvent(WeaponMastery mastery, int level)
+			public CharacterLevelUpEvent(int level)
 			{
-				this.Mastery = mastery;
 				this.Level = level;
 			}
 		}

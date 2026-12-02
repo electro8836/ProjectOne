@@ -286,10 +286,6 @@ namespace ProjectOne.UI
 		{
 			_pendingPopSlot = e.Slot;
 			rebuild();
-
-			// 무기 교체가 마스터리 대상을 통째로 갈아치우는 유일한 경로다 (Loadout.setSlotValue).
-			// Loadout 의 슬롯 배열은 이 이벤트 발행 전에 이미 갱신되므로 여기서 읽어도 최신이다.
-			refreshLevel();
 		}
 
 		// 레벨업·경험치 적립 통지. 레벨업 팝업이 이 창 위에 열릴 수 있어 함께 본다.
@@ -300,12 +296,10 @@ namespace ProjectOne.UI
 
 		// ── 렌더 ──────────────────────────────────────────────────────────
 
-		// 대표 레벨 = 장착 무기의 마스터리 레벨. Account 만 보므로 이벤트 발행 순서와 무관하다.
+		// 캐릭터 레벨. Account 만 보므로 이벤트 발행 순서와 무관하다.
 		private void refreshLevel()
 		{
-			Table_WeaponMastery.Row mastery = Account.Instance.Mastery.CurrentMastery;
-			string weaponName = (mastery != null) ? mastery.Name : string.Empty;
-			view.RenderLevel(weaponName, Account.Instance.Mastery.RepresentativeLevel);
+			view.RenderLevel(Account.Instance.Character.Level);
 		}
 
 		// 살아있는 히어로. 장비창은 마을에서 주로 열리지만 MainHUD 의 화면 열기 버튼으로

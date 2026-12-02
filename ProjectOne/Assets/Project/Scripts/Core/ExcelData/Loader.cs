@@ -106,6 +106,61 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - CharacterLevelExp
+            {
+                CurrentFile = Table_CharacterLevelExp.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CharacterLevelExp._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - CommonSkill
+            {
+                CurrentFile = Table_CommonSkill.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CommonSkill._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - CommonSkillGrade
+            {
+                CurrentFile = Table_CommonSkillGrade.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CommonSkillGrade._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - CommonSkillLevel
+            {
+                CurrentFile = Table_CommonSkillLevel.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CommonSkillLevel._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - CommonSkillGradeBonus
+            {
+                CurrentFile = Table_CommonSkillGradeBonus.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CommonSkillGradeBonus._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Consumable
             {
                 CurrentFile = Table_Consumable.Filename;
@@ -386,50 +441,6 @@ namespace EDT {
                 CurrentFile = Table_RuinsHazard.Filename;
                 reader = open_file_functor( CurrentFile );
                 if( Load( reader, Table_RuinsHazard._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - WeaponMastery
-            {
-                CurrentFile = Table_WeaponMastery.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_WeaponMastery._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - MasteryLevelExp
-            {
-                CurrentFile = Table_MasteryLevelExp.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_MasteryLevelExp._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - MasteryLevelBonus
-            {
-                CurrentFile = Table_MasteryLevelBonus.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_MasteryLevelBonus._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - MasterySkill
-            {
-                CurrentFile = Table_MasterySkill.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_MasterySkill._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

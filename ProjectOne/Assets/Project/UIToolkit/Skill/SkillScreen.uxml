@@ -1,0 +1,106 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../Common/Theme.uss" />
+	<Style src="../Common/Violet.uss" />
+	<Style src="SkillScreen.uss" />
+
+	<ui:VisualElement name="screen" class="screen theme-violet skill">
+
+		<!-- 제목 판: 장비·상점과 같은 보라 판 + 번짐 (닫기는 네비게이션 바 탭을 다시 누른다) -->
+		<ui:VisualElement class="header">
+			<ui:VisualElement class="header__frame">
+				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
+				<ui:Label text="스킬" class="header__title" />
+			</ui:VisualElement>
+		</ui:VisualElement>
+
+		<ui:VisualElement class="page s-page">
+
+			<!-- 장착 스킬 4칸 -->
+			<ui:VisualElement class="s-section">
+				<ui:VisualElement class="s-section__bar" />
+				<ui:Label text="장착 스킬" class="s-section__title" />
+				<!-- [장착] 했는데 빈 칸이 없을 때만 보인다 — 바꿀 칸을 고르는 중 -->
+				<ui:VisualElement name="slot-hint" class="slot-hint">
+					<ui:Label text="바꿀 칸을 누르세요" class="slot-hint__text" />
+					<ui:Button name="slot-hint-cancel" text="취소" class="s-hint-cancel" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+			<ui:VisualElement class="s-card s-slots">
+				<ui:VisualElement name="slot-0" class="slot">
+					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:Label text="" class="slot__label" />
+				</ui:VisualElement>
+				<ui:VisualElement name="slot-1" class="slot">
+					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:Label text="" class="slot__label" />
+				</ui:VisualElement>
+				<ui:VisualElement name="slot-2" class="slot">
+					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:Label text="" class="slot__label" />
+				</ui:VisualElement>
+				<ui:VisualElement name="slot-3" class="slot">
+					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:Label text="" class="slot__label" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+
+			<!-- 스킬 목록 — 정렬 버튼(기본 → 등급순 → 레벨순) + 행(SkillRow.uxml) -->
+			<ui:VisualElement class="s-section">
+				<ui:VisualElement class="s-section__bar" />
+				<ui:Label name="list-title" text="스킬 목록" class="s-section__title" />
+				<ui:Button name="sort-button" text="" class="btn btn--small s-sort" />
+			</ui:VisualElement>
+			<ui:ScrollView name="skill-list" class="s-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+		</ui:VisualElement>
+
+		<!-- 스킬 상세 팝업 (목록·칸을 누르면 뜬다) — 다른 팝업과 같은 회색 제목 줄 틀 -->
+		<ui:VisualElement name="popup" class="popup theme-violet">
+			<ui:VisualElement name="popup-dim" class="popup__dim" />
+			<ui:VisualElement class="px-paper popup__window">
+				<ui:VisualElement class="px-wood popup__head item-head">
+					<ui:Label name="popup-name" text="" class="popup__name item-head__name" />
+					<ui:Button name="popup-close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+				</ui:VisualElement>
+
+				<ui:VisualElement class="popup__summary">
+					<ui:VisualElement name="popup-frame" class="popup__icon-frame">
+						<ui:VisualElement name="popup-icon" class="icon" />
+					</ui:VisualElement>
+					<ui:VisualElement class="popup__meta">
+						<ui:VisualElement class="popup__chips">
+							<ui:Label name="popup-category" text="" class="s-chip popup__chip" />
+							<ui:Label name="popup-grade" text="" class="popup__grade" />
+						</ui:VisualElement>
+						<ui:Label name="popup-level" text="" class="popup__level" />
+						<ui:Label name="popup-state" text="" class="popup__state" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<ui:VisualElement class="px-inset popup__desc-box">
+					<ui:Label name="popup-desc" text="" class="popup__desc" />
+					<ui:Label name="popup-growth" text="" class="popup__growth" />
+				</ui:VisualElement>
+
+				<ui:Label name="popup-hint" text="" class="popup__hint" />
+
+				<ui:VisualElement name="popup-buttons" class="popup__buttons">
+					<ui:Button name="equip-button" text="장착" class="btn s-action s-action--equip" />
+					<ui:Button name="level-up" text="" class="btn s-action s-cost">
+						<ui:Label text="레벨업" class="s-cost__label" picking-mode="Ignore" />
+						<ui:VisualElement class="s-cost__row" picking-mode="Ignore">
+							<ui:VisualElement class="s-cost__icon" picking-mode="Ignore" />
+							<ui:Label text="" class="s-cost__amount" picking-mode="Ignore" />
+						</ui:VisualElement>
+					</ui:Button>
+					<ui:Button name="promote" text="" class="btn s-action s-cost">
+						<ui:Label text="승급" class="s-cost__label" picking-mode="Ignore" />
+						<ui:VisualElement class="s-cost__row" picking-mode="Ignore">
+							<ui:VisualElement class="s-cost__icon" picking-mode="Ignore" />
+							<ui:Label text="" class="s-cost__amount" picking-mode="Ignore" />
+						</ui:VisualElement>
+					</ui:Button>
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

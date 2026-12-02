@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Prefabs_UI
   m_GUID: 4078d5fd7a9395644a832aeb1ad820f7
   m_SerializeEntries:
+  - m_GUID: 0338ee0305bc58e498d94f854ad1ee1a
+    m_Address: UIPrefab_SkillToolkit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 03f064b53dcf9f84781472dce3207ef1
     m_Address: UIPrefab_ConsumablePopup
     m_ReadOnly: 0
@@ -293,12 +299,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ce48805683dfe7449b0c6013f25d21bc
     m_Address: UIPrefab_RiftDungeon
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d65d173813276104399750e5c4fa7a0e
-    m_Address: UIPrefab_MasteryToolkit
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

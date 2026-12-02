@@ -49,4 +49,4 @@ MonoBehaviour:
   - contexts: 7
     elementNames:
     - map-info
-  _gradeColors: {fileID: 11400000, guid: 9d4f27a1c6b3418e85f0d3c72a91e64b, type: 2}
+  _gradeColors: {fileID: 0}

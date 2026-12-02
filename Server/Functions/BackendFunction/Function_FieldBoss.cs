@@ -102,9 +102,14 @@ namespace BackendFunction
 					return FuncResult.Error(curErr);
 				}
 
-				if (MyData.Load("USER_MASTERY", out MasteryDto mastery, out string masteryErr) == false)
+				if (MyData.Load("USER_CHARACTER", out CharacterDto character, out string characterErr) == false)
 				{
-					return FuncResult.Error(masteryErr);
+					return FuncResult.Error(characterErr);
+				}
+
+				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				{
+					return FuncResult.Error(skillErr);
 				}
 
 				if (HeroPassOps.Load(out HeroPassDto heroPass, out string heroPassErr) == false)
@@ -123,13 +128,10 @@ namespace BackendFunction
 					return FuncResult.Error(costumeErr);
 				}
 
-				// 3. 경험치 — 장착 무기 마스터리에 적립한다(마스터리 설계 5.2). 무기가 없으면 적립하지 않는다.
-				int levelKeyBefore = RankOps.LevelKey(mastery);
+				// 3. 경험치 — 캐릭터에 적립한다(스킬성장 설계 2.4).
+				int levelKeyBefore = RankOps.LevelKey(character);
 				int exp = MonsterExp.Calc(req.monsterId, req.level, req.expBonusPermille);
-				if (exp > 0 && MasteryFunctions.OwnsWeaponFor(inventory, req.masteryId) == true)
-				{
-					MasteryRules.AddExp(mastery, (WeaponMastery)req.masteryId, exp);
-				}
+				CharacterRules.AddExp(character, exp);
 
 				// 4. 보상 — 잡몹과 같은 순서(고유 드랍 → 지역 드랍). 적 처치분이라 골드 보너스를 받는다.
 				List<RolledReward> rolled = new List<RolledReward>();
@@ -139,6 +141,7 @@ namespace BackendFunction
 
 				RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 				applier.AutoDecompose = true;
+				applier.Skill = skill;
 				applier.ApplyAll(rolled);
 
 				// 히어로패스 활동 — 필드보스는 배치에서 빠지므로 여기서 센다.
@@ -149,7 +152,7 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field)));
 				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), DungeonProgressOps.ToParam(inventory)));
 				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), DungeonProgressOps.ToParam(currency)));
-				tx.Add(TransactionValue.SetUpdate("USER_MASTERY", new Where(), DungeonProgressOps.ToParam(mastery)));
+				tx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), DungeonProgressOps.ToParam(character)));
 				tx.Add(HeroPassOps.ToUpdate(heroPass));
 
 				if (applier.PetChanged == true)
@@ -162,6 +165,11 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), DungeonProgressOps.ToParam(costume)));
 				}
 
+				if (applier.SkillChanged == true)
+				{
+					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), DungeonProgressOps.ToParam(skill)));
+				}
+
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())
 				{
@@ -169,14 +177,14 @@ namespace BackendFunction
 				}
 
 				// 레벨이 올랐거나 펫을 얻었으면 전투력이 바뀐다.
-				if (applier.PetChanged == true || RankOps.LevelKey(mastery) != levelKeyBefore)
+				if (applier.PetChanged == true || RankOps.LevelKey(character) != levelKeyBefore)
 				{
-					RankOps.Refresh(loadout, inventory, mastery, pet, costume);
+					RankOps.Refresh(loadout, inventory, character, skill, pet, costume);
 				}
 
 				FieldBossKillResponse response = new FieldBossKillResponse();
 				response.success = true;
-				response.mastery = mastery;
+				response.character = character;
 				response.rewards = applier.Granted;
 				response.equipments = applier.Equipments;
 				response.kill = kill;

@@ -445,7 +445,7 @@ namespace BackendFunction
 				return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
 			}
 
-			RankOps.Refresh(null, inventory, null, null, null);
+			RankOps.Refresh(null, inventory, null, null, null, null);
 
 			return respond(costs, changedA, changedB);
 		}

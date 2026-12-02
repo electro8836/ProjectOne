@@ -1,0 +1,149 @@
+using EDT;
+using UnityEngine;
+using ProjectOne.Items;
+using ProjectOne.SkillBooks;
+using ProjectOne.Shared;
+using ProjectOne.UserData;
+
+namespace ProjectOne.Unit
+{
+	// 히어로의 보유 스킬과 무기 애니메이터를 굽는 Aspect (스킬성장 설계 8.1).
+	//
+	//   장착 무기의 NormalAttackSkill   평타
+	//   장착 무기의 EquipSkill          장비 스킬 (없을 수 있다)
+	//   공용 스킬 슬롯 4칸              무기와 무관하다 — 무기를 벗어도 남는다 (설계 3.3)
+	//
+	// 공용 스킬의 레벨·승급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4).
+	public sealed class SkillAspect : IHeroAspect
+	{
+		public const string Source = "SkillBook";
+
+		public HeroAspectStage Stage => HeroAspectStage.Skill;
+
+		public string SourceKey => Source;
+
+		public void ApplyTo(Hero hero)
+		{
+			if (hero == null || hero.Stats == null)
+			{
+				return;
+			}
+
+			Table_Equipment.Row weapon = getEquippedWeapon();
+
+			// 애니메이터 오버라이드는 무기를 벗은 경우도 되돌려야 하므로 무기 판정보다 먼저 끝낸다.
+			applyAnimController(hero, weapon);
+
+			if (weapon != null)
+			{
+				registerSkill(hero, weapon.NormalAttackSkill);
+				registerSkill(hero, weapon.EquipSkill);
+			}
+
+			registerSlots(hero, Account.Instance.Skills);
+		}
+
+		public void RemoveFrom(Hero hero)
+		{
+			if (hero == null)
+			{
+				return;
+			}
+
+			// 스탯과 스킬을 함께 지운다.
+			// SkillContainer.Unregister 는 Passive 가 남긴 StatChange 를 되돌리지 않으므로,
+			// 스탯 쪽을 따로 지우지 않으면 슬롯을 바꿔도 이전 패시브 스탯이 남는다.
+			if (hero.Stats != null)
+			{
+				hero.Stats.RemoveAllFromSource(Source);
+			}
+
+			if (hero.SkillContainer != null)
+			{
+				hero.SkillContainer.RemoveAllFromSource(Source);
+			}
+		}
+
+		// ── 내부 ──────────────────────────────────────────────────────
+
+		// 무기별 애니메이터 오버라이드 교체.
+		//
+		// AC_Root 의 ATTACK/SKILL 은 빈 클립(EMPTY_*)이며, 실제 모션은 AOC 가 갈아끼운다.
+		// 되돌리기를 RemoveFrom 이 아니라 여기서 하는 이유 — Reapply 는 RemoveFrom → ApplyTo 를
+		// 연달아 부르므로, 양쪽에서 건드리면 한 사이클에 컨트롤러가 두 번 바뀌고 트리거 리셋도 중복된다.
+		private void applyAnimController(Hero hero, Table_Equipment.Row weapon)
+		{
+			UnitAnimator animator = hero.GetComponent<UnitAnimator>();
+			if (animator == null)
+			{
+				return;
+			}
+
+			if (weapon == null)
+			{
+				animator.RestoreBaseController();
+				return;
+			}
+
+			RuntimeAnimatorController controller = WeaponCatalog.GetAnimController(weapon.AnimControllerName);
+			if (controller == null)
+			{
+				// 이름이 비었거나 프리로드 누락 — GetAnimController 가 이미 로그를 남겼다.
+				animator.RestoreBaseController();
+				return;
+			}
+
+			animator.SetController(controller);
+		}
+
+		// 장착 무기의 장비 행. 미착용이거나 무기가 아니면 null.
+		private Table_Equipment.Row getEquippedWeapon()
+		{
+			Loadout loadout = Account.Instance.Loadout;
+			if (loadout == null)
+			{
+				return null;
+			}
+
+			EquipmentInstance weapon = loadout.GetEquipped(EquipSlotTypes.Weapon);
+			if (weapon == null || weapon.Equipment == null || weapon.Equipment.WeaponType == WeaponType.None)
+			{
+				return null;
+			}
+
+			return weapon.Equipment;
+		}
+
+		// 슬롯 4칸에 낀 공용 스킬만 등록한다. 보유만 한 스킬은 작동하지 않는다 (설계 7.1).
+		private void registerSlots(Hero hero, SkillBook book)
+		{
+			for (int i = 0; i < SkillRules.SlotCount; i++)
+			{
+				int id = book.GetSlot(i);
+				if (id == 0)
+				{
+					continue;
+				}
+
+				Table_CommonSkill.Row row = CommonSkillCatalog.Get(id);
+				if (row == null)
+				{
+					Debug.LogWarning($"[SkillAspect] 테이블에 없는 공용 스킬이 슬롯에 있습니다 — 등록하지 않음: slot:{i} id:{id}");
+					continue;
+				}
+
+				registerSkill(hero, row.SkillID);
+			}
+		}
+
+		private void registerSkill(Hero hero, EDT.Skill skill)
+		{
+			if (skill == EDT.Skill.None || hero.SkillContainer == null)
+			{
+				return;
+			}
+
+			hero.SkillContainer.Register(skill, Source);
+		}
+	}
+}

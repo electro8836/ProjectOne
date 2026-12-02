@@ -7,7 +7,6 @@ using ProjectOne.Currency;
 using ProjectOne.Event;
 using ProjectOne.Items;
 using ProjectOne.Mail;
-using ProjectOne.Mastery;
 using ProjectOne.Quests;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
@@ -48,21 +47,14 @@ namespace ProjectOne.Boot
 			public int amount;
 		}
 
-		// 마스터리 1종의 개발 진행도 — 레벨만 지정하면 누적 경험치를 역산해 넣는다.
-		// 스킬 칸을 하나라도 지정하면 6칸을 그대로 쓰고(None = 빈 칸), 전부 None 이면 해금된 스킬로 자동 채운다.
+		// 공용 스킬 1종의 개발 상태. 등급이 None 이면 CommonSkill 의 시작 등급을 쓴다.
 		[System.Serializable]
-		public struct DevMastery
+		public struct DevSkill
 		{
-			public WeaponMastery mastery;
+			public int skillId;
+			public ItemGradeType grade;
 			public int level;
-
-			[Header("스킬 칸 (전부 None = 자동 장착)")]
-			public EDT.Skill passive;
-			public EDT.Skill tactical1;
-			public EDT.Skill tactical2;
-			public EDT.Skill tactical3;
-			public EDT.Skill tactical4;
-			public EDT.Skill core;
+			public int count;
 		}
 
 		// 펫 1마리의 개발 상태. 등급이 None 이면 Pet 테이블의 기본 등급을 쓴다.
@@ -117,8 +109,14 @@ namespace ProjectOne.Boot
 		[Header("보유 재화 (재화 종류 + 수량)")]
 		[SerializeField] private List<DevCurrency> _currencies = new List<DevCurrency>();
 
-		[Header("마스터리 진행도 (무기 + 레벨)")]
-		[SerializeField] private List<DevMastery> _masteries = new List<DevMastery>();
+		[Header("캐릭터 레벨 (0 = 저장 데이터 그대로)")]
+		[SerializeField] private int _characterLevel;
+
+		[Header("공용 스킬 보유 (공용 스킬 ID + 등급 + 레벨 + 중복 수량)")]
+		[SerializeField] private List<DevSkill> _skills = new List<DevSkill>();
+
+		[Header("공용 스킬 슬롯 4칸 (공용 스킬 ID, 0 = 빈 칸)")]
+		[SerializeField] private int[] _skillSlots = new int[SkillRules.SlotCount];
 
 		[Header("코스튬 보유 ID 목록")]
 		[SerializeField] private List<int> _ownedCostumes = new List<int>();
@@ -143,8 +141,8 @@ namespace ProjectOne.Boot
 
 		[Header("런타임 조회 (읽기 전용)")]
 		[SerializeField] private float _viewRefreshInterval = 0.5f;
-		[SerializeField] private int _viewMasteryLevel;
-		[SerializeField] private int _viewMasteryExp;
+		[SerializeField] private int _viewCharacterLevel;
+		[SerializeField] private int _viewCharacterExp;
 		[SerializeField] private List<CurrencyView> _viewCurrencies = new List<CurrencyView>();
 		[SerializeField] private List<ItemView> _viewItems = new List<ItemView>();
 		[SerializeField] private List<EquipmentView> _viewEquipments = new List<EquipmentView>();
@@ -211,7 +209,12 @@ namespace ProjectOne.Boot
 
 			Account.Instance.SetInventory(buildInventory());
 			Account.Instance.SetLoadout(buildLoadout());
-			Account.Instance.SetMastery(buildMastery());
+			if (_characterLevel > 0)
+			{
+				Account.Instance.SetCharacter(buildCharacter());
+			}
+
+			Account.Instance.SetSkills(buildSkills());
 			Account.Instance.SetCostume(buildCostume());
 			Account.Instance.SetPet(buildPet());
 			Account.Instance.SetCurrency(buildCurrency());
@@ -392,97 +395,62 @@ namespace ProjectOne.Boot
 			return null;
 		}
 
-		// 마스터리 레벨은 누적 경험치에서 파생되므로, 원하는 레벨의 누적값을 역으로 넣는다.
-		private MasteryDto buildMastery()
+		// 캐릭터 레벨은 누적 경험치에서 파생되므로, 원하는 레벨의 누적값을 역으로 넣는다.
+		private CharacterDto buildCharacter()
 		{
-			MasteryDto dto = new MasteryDto();
-			for (int i = 0; i < _masteries.Count; i++)
-			{
-				DevMastery src = _masteries[i];
-				if (src.mastery == WeaponMastery.None || src.level <= 0)
-				{
-					continue;
-				}
-
-				MasteryProgressDto entry = new MasteryProgressDto();
-				entry.masteryId = (int)src.mastery;
-				entry.level = src.level;
-				entry.totalExp = MasteryCatalog.GetMasteryTotalExp(src.level);
-				fillDevSlots(entry, src);
-				dto.masteries.Add(entry);
-			}
-
+			CharacterDto dto = new CharacterDto();
+			dto.level = _characterLevel;
+			dto.totalExp = CharacterRules.GetTotalExp(_characterLevel);
 			return dto;
 		}
 
-		// 인스펙터 스킬 칸을 슬롯 6칸([0] 패시브 · [1~4] 전술 · [5] 코어)으로 옮긴다.
-		// 전부 None 이면 slots 를 비워 두어 MasteryBook 이 해금된 스킬로 자동 채우게 한다.
-		private static void fillDevSlots(MasteryProgressDto entry, DevMastery src)
+		// 테이블에 없는 스킬·중복은 버리고, 등급·레벨은 그 스킬이 가질 수 있는 범위로 맞춘다.
+		private SkillDto buildSkills()
 		{
-			EDT.Skill[] skills = new EDT.Skill[MasteryRules.SlotCount];
-			skills[0] = src.passive;
-			skills[1] = src.tactical1;
-			skills[2] = src.tactical2;
-			skills[3] = src.tactical3;
-			skills[4] = src.tactical4;
-			skills[5] = src.core;
-
-			bool any = false;
-			for (int i = 0; i < skills.Length; i++)
+			SkillDto dto = new SkillDto();
+			for (int i = 0; i < _skills.Count; i++)
 			{
-				if (skills[i] != EDT.Skill.None)
+				DevSkill src = _skills[i];
+				Table_CommonSkill.Row row = SkillRules.Get(src.skillId);
+				if (row == null || SkillRules.Find(dto, src.skillId) != null)
 				{
-					any = true;
-					break;
-				}
-			}
-
-			if (any == false)
-			{
-				return;
-			}
-
-			for (int i = 0; i < skills.Length; i++)
-			{
-				EDT.Skill skill = skills[i];
-				if (skill != EDT.Skill.None && isDevSlotValid(entry, src, i, skill) == false)
-				{
-					skill = EDT.Skill.None;
+					Debug.LogWarning("[DevTester] 공용 스킬이 없거나 중복 — 건너뜁니다: " + src.skillId);
+					continue;
 				}
 
-				entry.slots.Add((int)skill);
-			}
-		}
+				ItemGradeType grade = src.grade == ItemGradeType.None ? row.Grade : src.grade;
+				if (grade < row.Grade)
+				{
+					grade = row.Grade;
+				}
 
-		// 다른 무기의 스킬·칸 분류 불일치·미해금·앞 칸과 중복은 빈 칸으로 바꾸고 경고한다.
-		private static bool isDevSlotValid(MasteryProgressDto entry, DevMastery src, int index, EDT.Skill skill)
-		{
-			int unlockLevel = MasteryCatalog.GetUnlockLevel(src.mastery, skill);
-			if (unlockLevel <= 0)
+				if (grade > row.MaxGrade)
+				{
+					grade = row.MaxGrade;
+				}
+
+				int maxLevel = SkillRules.GetMaxLevel(grade);
+				OwnedSkillDto owned = new OwnedSkillDto();
+				owned.skillId = src.skillId;
+				owned.grade = (int)grade;
+				owned.level = Mathf.Clamp(src.level, 1, maxLevel > 0 ? maxLevel : 1);
+				owned.count = src.count > 0 ? src.count : 0;
+				dto.owned.Add(owned);
+			}
+
+			for (int i = 0; i < SkillRules.SlotCount; i++)
 			{
-				Debug.LogWarning("[DevTester] " + src.mastery + " 의 스킬이 아님 — " + index + "번 칸을 비웁니다: " + skill);
-				return false;
+				int id = (_skillSlots != null && i < _skillSlots.Length) ? _skillSlots[i] : 0;
+				if (id != 0 && (SkillRules.Find(dto, id) == null || dto.slots.Contains(id) == true))
+				{
+					Debug.LogWarning("[DevTester] 보유하지 않았거나 앞 칸과 중복된 스킬 — " + i + "번 칸을 비웁니다: " + id);
+					id = 0;
+				}
+
+				dto.slots.Add(id);
 			}
 
-			if (MasteryRules.FitsSlot(index, skill) == false)
-			{
-				Debug.LogWarning("[DevTester] 칸 분류가 맞지 않음 — " + index + "번 칸을 비웁니다: " + skill);
-				return false;
-			}
-
-			if (src.level < unlockLevel)
-			{
-				Debug.LogWarning("[DevTester] 미해금 스킬(Lv." + unlockLevel + ") — " + index + "번 칸을 비웁니다: " + skill);
-				return false;
-			}
-
-			if (entry.slots.Contains((int)skill) == true)
-			{
-				Debug.LogWarning("[DevTester] 같은 스킬이 앞 칸에 이미 있음 — " + index + "번 칸을 비웁니다: " + skill);
-				return false;
-			}
-
-			return true;
+			return dto;
 		}
 
 		private InventoryDto buildInventory()
@@ -616,12 +584,10 @@ namespace ProjectOne.Boot
 			rebuildInventory();
 		}
 
-		// 장착 무기의 마스터리 — 캐릭터 레벨은 없다.
 		private void rebuildCharacter()
 		{
-			MasteryProgress progress = Account.Instance.Mastery.CurrentProgress;
-			_viewMasteryLevel = (progress != null) ? progress.Level : 0;
-			_viewMasteryExp = (progress != null) ? progress.TotalExp : 0;
+			_viewCharacterLevel = Account.Instance.Character.Level;
+			_viewCharacterExp = Account.Instance.Character.TotalExp;
 		}
 
 		private void rebuildCurrencies()

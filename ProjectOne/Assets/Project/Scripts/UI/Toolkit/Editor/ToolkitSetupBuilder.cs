@@ -30,7 +30,7 @@ namespace ProjectOne.Editor
 				return;
 			}
 
-			buildMastery();
+			buildSkill();
 			buildViews();
 
 			AssetDatabase.SaveAssets();
@@ -253,17 +253,17 @@ namespace ProjectOne.Editor
 			savePrefab(go, prefabPath);
 		}
 
-		private static void buildMastery()
+		private static void buildSkill()
 		{
-			GameObject go = new GameObject("UIPrefab_MasteryToolkit");
-			UI.MasteryToolkitUI view = go.AddComponent<UI.MasteryToolkitUI>();
+			GameObject go = new GameObject("UIPrefab_SkillToolkit");
+			UI.SkillToolkitUI view = go.AddComponent<UI.SkillToolkitUI>();
 			SerializedObject so = new SerializedObject(view);
-			so.FindProperty("_layout").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Mastery/MasteryScreen.uxml");
-			so.FindProperty("_skillRowTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Mastery/MasterySkillRow.uxml");
-			so.FindProperty("_masteryRowTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Mastery/MasteryListRow.uxml");
+			so.FindProperty("_layout").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Skill/SkillScreen.uxml");
+			so.FindProperty("_skillRowTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Skill/SkillRow.uxml");
+			so.FindProperty("_gradeColors").objectReferenceValue = loadGradeColors();
 			so.ApplyModifiedPropertiesWithoutUndo();
 
-			savePrefab(go, "Assets/Project/Prefabs/UI/Window/UIPrefab_MasteryToolkit.prefab");
+			savePrefab(go, "Assets/Project/Prefabs/UI/Window/UIPrefab_SkillToolkit.prefab");
 		}
 
 		private static UI.ItemGradeColorTable loadGradeColors()

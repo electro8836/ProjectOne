@@ -6,7 +6,7 @@
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 }
 
-/* 바탕 — 숙련도 화면과 같은 남색(.theme-violet.screen 보다 우선하려고 두 클래스) */
+/* 바탕 — 스킬 화면과 같은 남색(.theme-violet.screen 보다 우선하려고 두 클래스) */
 .theme-violet.costume {
 	background-color: #1F2333;
 }

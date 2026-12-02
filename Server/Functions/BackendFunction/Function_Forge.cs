@@ -130,7 +130,7 @@ namespace BackendFunction
 				// 착용 중인 장비의 티어가 오르면 전투력이 바뀐다.
 				if (kind == ForgeRecipeKind.Upgrade && response.crafted == true)
 				{
-					RankOps.Refresh(null, inventory, null, null, null);
+					RankOps.Refresh(null, inventory, null, null, null, null);
 				}
 
 				return FuncResult.Json(response);
@@ -196,7 +196,7 @@ namespace BackendFunction
 					return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
 				}
 
-				RankOps.Refresh(null, inventory, null, null, null);
+				RankOps.Refresh(null, inventory, null, null, null, null);
 
 				return FuncResult.Json(response);
 			}

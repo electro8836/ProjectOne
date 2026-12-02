@@ -91,6 +91,11 @@ namespace BackendFunction
 					return FuncResult.Error(costumeErr);
 				}
 
+				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				{
+					return FuncResult.Error(skillErr);
+				}
+
 				// 수집품(펫·코스튬)은 보유 중이면 살 수 없다.
 				int collectibleId;
 				if (ShopRules.TryGetCollectible(goods, out collectibleId) == true
@@ -115,6 +120,7 @@ namespace BackendFunction
 				//    보상 그룹이 없는 상품(광고 제거 등)은 구매 횟수만 남는다.
 				RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 				applier.DecomposeAllEquipment = req.decomposeAll;
+				applier.Skill = skill;
 				if (goods.RewardGroupID > 0)
 				{
 					ServerRandomSource rng = new ServerRandomSource();
@@ -163,6 +169,11 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), toParam(costume)));
 				}
 
+				if (applier.SkillChanged == true)
+				{
+					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), toParam(skill)));
+				}
+
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())
 				{
@@ -172,7 +183,7 @@ namespace BackendFunction
 				// 펫은 보유만으로 스탯이 붙는다.
 				if (applier.PetChanged == true)
 				{
-					RankOps.Refresh(null, inventory, null, pet, costume);
+					RankOps.Refresh(null, inventory, null, null, pet, costume);
 				}
 
 				ShopBuyResponse response = new ShopBuyResponse();

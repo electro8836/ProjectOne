@@ -5,7 +5,7 @@ namespace ProjectOne.Pets
 {
 	// 보유한 펫 1마리의 상태.
 	//
-	// **보유한 펫만 인스턴스가 생긴다** — 미보유는 항목 자체가 없다(MasteryProgress 의 노드 규약과 같다).
+	// **보유한 펫만 인스턴스가 생긴다** — 미보유는 항목 자체가 없다.
 	// 저장하는 것은 레벨과 등급 둘뿐이고, 최대 레벨·옵션 수치·비용은 전부 테이블에서 계산한다.
 	public sealed class PetEntry
 	{
@@ -50,7 +50,7 @@ namespace ProjectOne.Pets
 			}
 		}
 
-		// 현재 레벨의 보유 효과 수치. 1레벨이 기준값이다 (MasteryProgress 의 노드 값 계산과 같은 규칙).
+		// 현재 레벨의 보유 효과 수치. 1레벨이 기준값이다.
 		public float OptionValue
 		{
 			get { return GetOptionValue(PetCatalog.Get(id), _level); }
