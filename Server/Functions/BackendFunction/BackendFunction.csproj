@@ -17,7 +17,7 @@
       <HintPath>dll\Backend.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json" Version="12.0.3.23909">
-      <ReferencePath>dll\Newtonsoft.Json.dll</ReferencePath>
+      <HintPath>dll\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="LitJson">
       <HintPath>dll\LitJSON.dll</HintPath>
@@ -52,23 +52,24 @@
   </ItemGroup>
 
     
-<Target Name="MyCustomDebug" AfterTargets="Build" Condition="'$(Configuration)'=='Debug'">
-    <Message Text="Build Debug Object" Importance="high"></Message>
-    <ItemGroup>
-        <_CopyItems Include="$(TargetDir)\*.*" />
-    </ItemGroup>
-
-    <!-- Windows-specific items -->
-    <Copy Condition="'$(OS)' == 'Windows_NT'" SourceFiles="@(_CopyItems)" DestinationFolder="$(AppData)\AFI\BFunc\Debugger\" />
-
-    <!-- macOS-specific items -->
-    <Copy Condition="'$(OS)' != 'Windows_NT'" SourceFiles="@(_CopyItems)" DestinationFolder="/Library/Application Support/AFI/BFunc/Debugger/" />
-</Target>
 
 
-  <Target Name="MyCustomTarget" AfterTargets="Publish">
-    <Message Text="Makeing publish.Zip" Importance="high"></Message>
 
-    <ZipDirectory SourceDirectory="$(OutputPath)\publish" DestinationFile="$(OutputPath)\publish.zip" Overwrite="true" />
-  </Target>
+  
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.backend/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Label="BackendFunctionDebug" Condition="'$(Configuration)' == 'Debug' and '$(BackendCliBuild)' != 'true'">
+    <AssemblyName>BackendFunction</AssemblyName>
+    <RootNamespace>BackendFunction</RootNamespace>
+    <OutputPath>$(MSBuildProjectDirectory)\.backend\debug\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <PropertyGroup>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
 </Project>

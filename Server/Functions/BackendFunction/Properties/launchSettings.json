@@ -1,9 +1,26 @@
 {
   "profiles": {
-    "BF Debug Tool": {
+    "Backend Function (offline)": {
+      "commandLineArgs": "--assembly \"$(ProjectDir).backend\\debug\\BackendFunction.dll\" --request \"$(ProjectDir)requests\\default.json\" --auth offline --result \"$(ProjectDir).backend\\debug\\result.json\" --timeout 0 --print-result --pause",
       "commandName": "Executable",
-      "executablePath": "%APPDATA%\\AFI\\BFunc\\Debugger\\BackendDEBUG.exe",
-      "commandLineArgs": "$(ProjectDir)debugConfig.json"
-    }    
+      "environmentVariables": {
+        "DOTNET_ROOT": "C:\\Program Files\\dotnet",
+        "DOTNET_ROOT_X64": "C:\\Program Files\\dotnet"
+      },
+      "executablePath": "$(ProjectDir).backend\\host\\BackendFunctionHost.exe",
+      "nativeDebugging": false,
+      "workingDirectory": "$(ProjectDir)"
+    },
+    "Backend Function (test user)": {
+      "commandLineArgs": "--assembly \"$(ProjectDir).backend\\debug\\BackendFunction.dll\" --request \"$(ProjectDir)requests\\default.json\" --auth session --project \"$(ProjectDir).\" --result \"$(ProjectDir).backend\\debug\\result.json\" --timeout 0 --print-result --pause",
+      "commandName": "Executable",
+      "environmentVariables": {
+        "DOTNET_ROOT": "C:\\Program Files\\dotnet",
+        "DOTNET_ROOT_X64": "C:\\Program Files\\dotnet"
+      },
+      "executablePath": "$(ProjectDir).backend\\host\\BackendFunctionHost.exe",
+      "nativeDebugging": false,
+      "workingDirectory": "$(ProjectDir)"
+    }
   }
 }

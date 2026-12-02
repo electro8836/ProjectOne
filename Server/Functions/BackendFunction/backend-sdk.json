@@ -1,0 +1,13 @@
+{
+  "files": {
+    "Amazon.Lambda.APIGatewayEvents.dll": "d2e6a90955ae2fc8b4617989049ae90c2676e49e77764dad2f10538a2c3b39e9",
+    "Amazon.Lambda.Core.dll": "e1dec635702c825d9d5cf38e7bd6a538347470cea25f25ab2eb8bb2155236e24",
+    "Amazon.Lambda.Serialization.Json.dll": "e3ddeed80958b9fbfbfafdc2955b6e775ad95a04e58dd4d576d03cc48e066822",
+    "Backend.dll": "d852e1bba673add1f73add4855fc59396f86de1ae3a7938c6cd4ebe3d6d919bf",
+    "LitJSON.dll": "bc0da982f5993d0dfa58c305ed4a01d48952bd766454731c6ac8cbaa75a3f926",
+    "Newtonsoft.Json.dll": "99177a4cbe03625768d64a3d73392310372888f74c3eb271cf775e93057a38e6"
+  },
+  "schemaVersion": 1,
+  "sdkVersion": "snapshot-2556bd59f765a5ab",
+  "source": "Function SDK snapshot selected at CLI build"
+}

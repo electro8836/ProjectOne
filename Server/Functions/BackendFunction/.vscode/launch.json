@@ -1,47 +1,63 @@
 {
-    // IntelliSense를 사용하여 가능한 특성에 대해 알아보세요.
-    // 기존 특성에 대한 설명을 보려면 가리킵니다.
-    // 자세한 내용을 보려면 https://go.microsoft.com/fwlink/?linkid=830387을(를) 방문하세요.
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "BF Debug Tool(integratedTerminal)",
-            "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "BuildByIntegratedTerminal",
-            "osx": {
-                "cwd": "/Library/Application Support/AFI/BFunc/Debugger/",
-                "program": "/Library/Application Support/AFI/BFunc/Debugger/BackendDEBUG",
-            },
-            "windows": {
-                "cwd": "${env:AppData}\\AFI\\BFunc\\Debugger\\",
-                "program": "${env:AppData}\\AFI\\BFunc\\Debugger\\BackendDEBUG.exe",
-            },
-            "args": [
-                "${workspaceFolder}/debugConfig.json"
-            ],
-            "console": "integratedTerminal",
-            "stopAtEntry": false,
-            "internalConsoleOptions": "neverOpen"
-        },
-        {
-            "name": "BF Debug Tool(externalTerminal)",
-            "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "build",
-            "osx": {
-                "cwd": "/Library/Application Support/AFI/BFunc/Debugger/",
-                "program": "/Library/Application Support/AFI/BFunc/Debugger/BackendDEBUG",
-            },
-            "windows": {
-                "cwd": "${env:AppData}\\AFI\\BFunc\\Debugger\\",
-                "program": "${env:AppData}\\AFI\\BFunc\\Debugger\\BackendDEBUG.exe",
-            },
-            "args": [
-                "${workspaceFolder}/debugConfig.json"
-            ],
-            "console": "externalTerminal",
-            "stopAtEntry": false
-        }
-    ]
+  "configurations": [
+    {
+      "args": [
+        "--assembly",
+        "${workspaceFolder}/.backend/debug/BackendFunction.dll",
+        "--request",
+        "${workspaceFolder}/requests/default.json",
+        "--auth",
+        "offline",
+        "--result",
+        "${workspaceFolder}/.backend/debug/result.json",
+        "--timeout",
+        "0",
+        "--print-result"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DOTNET_ROOT": "C:\\Program Files\\dotnet",
+        "DOTNET_ROOT_X64": "C:\\Program Files\\dotnet"
+      },
+      "justMyCode": true,
+      "name": "Backend Function (offline)",
+      "preLaunchTask": "backend: prepare",
+      "program": "${workspaceFolder}/.backend/host/BackendFunctionHost.dll",
+      "request": "launch",
+      "stopAtEntry": false,
+      "type": "coreclr"
+    },
+    {
+      "args": [
+        "--assembly",
+        "${workspaceFolder}/.backend/debug/BackendFunction.dll",
+        "--request",
+        "${workspaceFolder}/requests/default.json",
+        "--auth",
+        "session",
+        "--project",
+        "${workspaceFolder}",
+        "--result",
+        "${workspaceFolder}/.backend/debug/result.json",
+        "--timeout",
+        "0",
+        "--print-result"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DOTNET_ROOT": "C:\\Program Files\\dotnet",
+        "DOTNET_ROOT_X64": "C:\\Program Files\\dotnet"
+      },
+      "justMyCode": true,
+      "name": "Backend Function (test user)",
+      "preLaunchTask": "backend: prepare (test user)",
+      "program": "${workspaceFolder}/.backend/host/BackendFunctionHost.dll",
+      "request": "launch",
+      "stopAtEntry": false,
+      "type": "coreclr"
+    }
+  ],
+  "version": "0.2.0"
 }

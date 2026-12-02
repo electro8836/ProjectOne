@@ -1,29 +1,57 @@
 {
-    // See https://go.microsoft.com/fwlink/?LinkId=733558
-    // for the documentation about the tasks.json format
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "build",
-            "command": "dotnet",
-            "type": "process",
-            "args": [
-                "build",
-                "${workspaceFolder}/BackendFunction.csproj"
-            ],
-            "problemMatcher": "$msCompile"
-        },
-        {
-            "label": "relaunch",
-            "command": "${command:workbench.action.terminal.relaunch}",
-        },
-        {
-            "label":"BuildByIntegratedTerminal",
-            "dependsOn" : [
-                "relaunch",
-                "build"
-            ]
-            
-        }
-    ]
+  "tasks": [
+    {
+      "args": [
+        "build",
+        "${workspaceFolder}/BackendFunction.csproj"
+      ],
+      "command": "dotnet",
+      "label": "build",
+      "problemMatcher": "$msCompile",
+      "type": "process"
+    },
+    {
+      "command": "${command:workbench.action.terminal.relaunch}",
+      "label": "relaunch"
+    },
+    {
+      "dependsOn": [
+        "relaunch",
+        "build"
+      ],
+      "label": "BuildByIntegratedTerminal"
+    },
+    {
+      "args": [
+        "--project",
+        "${workspaceFolder}",
+        "debug",
+        "--prepare"
+      ],
+      "command": "backend",
+      "label": "backend: prepare",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile",
+      "type": "process"
+    },
+    {
+      "args": [
+        "--project",
+        "${workspaceFolder}",
+        "debug",
+        "--prepare",
+        "--user"
+      ],
+      "command": "backend",
+      "label": "backend: prepare (test user)",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile",
+      "type": "process"
+    }
+  ],
+  "version": "2.0.0"
 }
