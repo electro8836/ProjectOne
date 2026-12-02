@@ -899,10 +899,16 @@
    쿨타임은 남은 만큼 부채꼴로 덮는다(코드가 그린다) — 12시부터 시계방향으로 밝아진다.
    AUTO 칩은 표시 전용이다(누르지 않는다) — 켜고 끄기는 설정(지금은 위쪽 임시 토글)에서 한다. */
 
-.ultimate-slot {
+/* 궁극기 + 자동전투 묶음 — 아래 기준이라 궁극기 칸이 숨어도 자동전투 버튼은 제자리 */
+.combat-column {
 	position: absolute;
 	right: 50px;
 	bottom: 626px;
+	width: 136px;
+	align-items: center;
+}
+
+.ultimate-slot {
 	width: 136px;
 	align-items: center;
 	display: none;

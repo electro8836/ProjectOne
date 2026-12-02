@@ -170,20 +170,23 @@
 			</ui:VisualElement>
 		</ui:VisualElement>
 
-		<!-- 궁극기 버튼 -->
-		<!-- 칸(슬롯)째 숨긴다 — AUTO 칩이 원 밖으로 나오므로 버튼의 원형 클리핑 밖에 둔다 -->
-		<ui:VisualElement name="ultimate-slot" class="ultimate-slot" picking-mode="Ignore">
-			<!-- 임시 — 설정 화면이 생기면 그쪽으로 옮긴다 -->
-			<ui:Button name="ultimate-auto-toggle" text="자동 전환" class="ultimate-slot__toggle hud-text" />
-			<ui:Button name="ultimate" class="ultimate">
-				<ui:VisualElement class="ultimate__face" picking-mode="Ignore">
-					<ui:VisualElement name="ultimate-icon" class="ultimate__icon" picking-mode="Ignore" />
-					<ui:VisualElement name="ultimate-cooltime" class="ultimate__cooltime" picking-mode="Ignore" />
-					<ui:Label name="ultimate-time" class="ultimate__time hud-text" picking-mode="Ignore" />
-				</ui:VisualElement>
-			</ui:Button>
-			<ui:Label name="ultimate-auto" text="AUTO" class="ultimate-slot__auto hud-text" picking-mode="Ignore" />
-			<!-- 자동전투 버튼 — 궁극기 바로 아래. 켜짐은 보라, 꺼짐은 어두운 회색 -->
+		<!-- 궁극기 + 자동전투 묶음 — 아래 기준으로 붙여서 궁극기가 숨어도 자동전투 버튼 자리는 그대로다 -->
+		<ui:VisualElement class="combat-column" picking-mode="Ignore">
+			<!-- 궁극기 버튼 -->
+			<!-- 칸(슬롯)째 숨긴다 — AUTO 칩이 원 밖으로 나오므로 버튼의 원형 클리핑 밖에 둔다 -->
+			<ui:VisualElement name="ultimate-slot" class="ultimate-slot" picking-mode="Ignore">
+				<!-- 임시 — 설정 화면이 생기면 그쪽으로 옮긴다 -->
+				<ui:Button name="ultimate-auto-toggle" text="자동 전환" class="ultimate-slot__toggle hud-text" />
+				<ui:Button name="ultimate" class="ultimate">
+					<ui:VisualElement class="ultimate__face" picking-mode="Ignore">
+						<ui:VisualElement name="ultimate-icon" class="ultimate__icon" picking-mode="Ignore" />
+						<ui:VisualElement name="ultimate-cooltime" class="ultimate__cooltime" picking-mode="Ignore" />
+						<ui:Label name="ultimate-time" class="ultimate__time hud-text" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:Button>
+				<ui:Label name="ultimate-auto" text="AUTO" class="ultimate-slot__auto hud-text" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<!-- 자동전투 버튼 — 궁극기 바로 아래. 궁극기 칸 밖에 둬서 궁극기가 없어도 항상 보인다. 켜짐은 보라, 꺼짐은 어두운 회색 -->
 			<ui:Button name="auto-battle" class="auto-battle">
 				<ui:Label text="자동" class="auto-battle__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
