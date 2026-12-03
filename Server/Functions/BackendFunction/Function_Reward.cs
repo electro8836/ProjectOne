@@ -246,20 +246,21 @@ namespace BackendFunction
 			_inventory.items.Add(item);
 		}
 
+		// 보유 상한을 넘친 만큼은 버린다 — 지급 목록(_granted)에는 굴린 수량 그대로 남는다.
 		private void addCurrency(int currencyId, int amount)
 		{
 			for (int i = 0; i < _currency.amounts.Count; i++)
 			{
 				if (_currency.amounts[i].currencyId == currencyId)
 				{
-					_currency.amounts[i].amount += amount;
+					_currency.amounts[i].amount = CurrencyRules.Clamp((EDT.Currency)currencyId, _currency.amounts[i].amount, amount);
 					return;
 				}
 			}
 
 			CurrencyAmountDto entry = new CurrencyAmountDto();
 			entry.currencyId = currencyId;
-			entry.amount = amount;
+			entry.amount = CurrencyRules.Clamp((EDT.Currency)currencyId, 0, amount);
 			_currency.amounts.Add(entry);
 		}
 

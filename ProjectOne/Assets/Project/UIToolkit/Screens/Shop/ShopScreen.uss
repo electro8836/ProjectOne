@@ -368,6 +368,28 @@
 	margin-right: 200px;
 }
 
+/* 스킬 소환 — 가로 카드 아래에 소환 버튼 3개(1회·10회·100회)를 한 줄로. 구매 버튼과 같은 그림을 쓴다 */
+.shop-card--summon {
+	height: 400px;
+}
+
+.shop-summon {
+	position: absolute;
+	left: 30px;
+	right: 30px;
+	bottom: 26px;
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.shop-summon__btn {
+	position: relative;
+	bottom: auto;
+	left: auto;
+	width: 32%;
+	margin: 0;
+}
+
 /* 자동분해 — 왼쪽 아래(그림 밑) 작은 체크 */
 .shop-card__check {
 	position: absolute;

@@ -16,6 +16,9 @@ namespace ProjectOne.Shared
 		// 상자를 한 번에 열 수 있는 최대 개수. 나온 장비를 전부 분해하는 오픈은 이 제한을 받지 않는다.
 		public const int BoxOpenBatchMax = 25;
 
+		// 스킬 소환을 한 번에 할 수 있는 최대 횟수 (상점 설계 6.2).
+		public const int SkillSummonBatchMax = 100;
+
 		// 지금까지의 구매 횟수. 일일 리셋 상품이 날을 넘겼으면 0 으로 본다.
 		public static int GetCount(ShopDto dto, Table_ShopGoods.Row row, int today)
 		{
@@ -73,7 +76,7 @@ namespace ProjectOne.Shared
 				&& Enum.TryParse<EDT.Currency>(row.PriceParam, false, out currency) == true;
 		}
 
-		// PriceType.Item 의 PriceParam 은 아이템 ID 다(상자 열쇠 등).
+		// PriceType.Item 의 PriceParam 은 아이템 ID 다.
 		public static bool TryGetItemPrice(Table_ShopGoods.Row row, out int itemId)
 		{
 			itemId = 0;

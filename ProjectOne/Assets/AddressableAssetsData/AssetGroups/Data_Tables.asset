@@ -303,6 +303,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bba6264b37583464fa41da2179860904
+    m_Address: edt_commonskillsummon.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c14c9c5a6bf168f46ad2119cca52c40e
     m_Address: edt_dungeon.bytes
     m_ReadOnly: 0

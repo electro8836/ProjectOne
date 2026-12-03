@@ -216,6 +216,7 @@ namespace EDT {
         Currency,
         InventorySlot,
         StashSlot,
+        SkillSummon,
     }
 
     public enum PriceType {
@@ -408,6 +409,7 @@ namespace EDT {
         GoldKey,
         SkillScroll,
         SpiritStone,
+        SkillSummonTicket,
     }
 
     public enum Dungeon {
@@ -484,6 +486,7 @@ namespace EDT {
         Pet,
         Costume,
         Etc,
+        Skill,
     }
 
     public enum Skill {
@@ -878,6 +881,7 @@ namespace EDT {
         TableCommonSkillGrade,
         TableCommonSkillLevel,
         TableCommonSkillGradeBonus,
+        TableCommonSkillSummon,
         TableConsumable,
         TableCostume,
         TableItemEnhance,

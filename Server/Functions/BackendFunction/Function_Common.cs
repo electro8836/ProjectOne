@@ -132,7 +132,7 @@ namespace BackendFunction
 			return true;
 		}
 
-		// 재화를 더한다 (분해 환급). 아직 가진 적 없는 재화면 항목을 새로 만든다.
+		// 재화를 더한다 (분해 환급). 아직 가진 적 없는 재화면 항목을 새로 만든다. 보유 상한을 넘친 만큼은 버린다.
 		public static void AddAll(CurrencyDto currency, List<CurrencyCost> gains)
 		{
 			for (int i = 0; i < gains.Count; i++)
@@ -145,7 +145,7 @@ namespace BackendFunction
 					currency.amounts.Add(owned);
 				}
 
-				owned.amount += gains[i].amount;
+				owned.amount = CurrencyRules.Clamp(gains[i].currency, owned.amount, gains[i].amount);
 			}
 		}
 

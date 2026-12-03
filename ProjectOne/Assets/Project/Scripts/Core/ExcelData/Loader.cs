@@ -161,6 +161,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - CommonSkillSummon
+            {
+                CurrentFile = Table_CommonSkillSummon.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CommonSkillSummon._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Consumable
             {
                 CurrentFile = Table_Consumable.Filename;

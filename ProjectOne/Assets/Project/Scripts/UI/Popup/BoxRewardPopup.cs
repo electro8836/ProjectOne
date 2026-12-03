@@ -10,6 +10,7 @@ using ProjectOne.Reward;
 namespace ProjectOne.UI
 {
 	// 상자 확률표 팝업(UIPrefab_BoxRewardPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/BoxReward/BoxRewardPopup.uxml.
+	// 상점 스킬 소환의 확률 보기도 이 팝업을 쓴다.
 	// 탭 없이 한 스크롤 — 등급마다 머리띠(등급색 띠 · 이름 · 종 수 · 합계) 아래에 나올 수 있는 아이템 칸을 깔고, 칸 아래띠에 확률을 적는다.
 	public class BoxRewardPopup : ToolkitScreen, IView
 	{
@@ -68,7 +69,18 @@ namespace ProjectOne.UI
 		public async UniTask ShowAsync(int rewardGroupId, CancellationToken ct)
 		{
 			await _presenter.ShowAsync(rewardGroupId, ct);
+			await waitCloseAsync(ct);
+		}
 
+		// 스킬 소환 확률 — 같은 표에 소환 등급별 공용 스킬을 그린다.
+		public async UniTask ShowSkillSummonAsync(CancellationToken ct)
+		{
+			await _presenter.ShowSkillSummonAsync(ct);
+			await waitCloseAsync(ct);
+		}
+
+		private async UniTask waitCloseAsync(CancellationToken ct)
+		{
 			_tcs = new UniTaskCompletionSource();
 			await _tcs.Task.AttachExternalCancellation(ct).SuppressCancellationThrow();
 		}

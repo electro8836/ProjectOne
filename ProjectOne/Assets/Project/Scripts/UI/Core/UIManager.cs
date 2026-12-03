@@ -2128,7 +2128,18 @@ namespace ProjectOne.UI
 		}
 
 		// 상자 확률표. 프리펩이 하나뿐이라 주소를 호출부에서 받지 않는다.
-		public async UniTask ShowBoxRewardPopupAsync(int rewardGroupId, CancellationToken ct)
+		public UniTask ShowBoxRewardPopupAsync(int rewardGroupId, CancellationToken ct)
+		{
+			return showBoxRewardPopupAsync(rewardGroupId, false, ct);
+		}
+
+		// 스킬 소환 확률표 — 상자 확률표와 같은 팝업이다.
+		public UniTask ShowSkillSummonChancePopupAsync(CancellationToken ct)
+		{
+			return showBoxRewardPopupAsync(0, true, ct);
+		}
+
+		private async UniTask showBoxRewardPopupAsync(int rewardGroupId, bool skillSummon, CancellationToken ct)
 		{
 			_popupCts?.Cancel();
 			_popupCts?.Dispose();
@@ -2149,7 +2160,15 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			await popup.ShowAsync(rewardGroupId, _popupCts.Token);
+			if (skillSummon == true)
+			{
+				await popup.ShowSkillSummonAsync(_popupCts.Token);
+			}
+			else
+			{
+				await popup.ShowAsync(rewardGroupId, _popupCts.Token);
+			}
+
 			Destroy(go);
 
 			if (ResourceManager.HasInstance)

@@ -37,13 +37,13 @@ namespace ProjectOne.Shop
 		// ignoreSpace 는 빈칸이 없을 때의 버튼 표시용이다 — 그 상태의 클릭은 열지 않고 경고만 띄운다.
 		public static int GetOpenCount(Table_ShopGoods.Row row, bool decomposeAll, bool ignoreSpace)
 		{
-			int itemId;
-			if (ShopRules.TryGetItemPrice(row, out itemId) == false)
+			EDT.Currency key;
+			if (ShopRules.TryGetCurrencyPrice(row, out key) == false)
 			{
 				return 0;
 			}
 
-			int count = Account.Instance.Inventory.GetCount(itemId) / row.Price;
+			int count = Account.Instance.Wallet.GetAmount(key) / row.Price;
 
 			int remaining = ShopPurchaseCounter.GetRemaining(row);
 			if (remaining != ShopPurchaseCounter.UNLIMITED)

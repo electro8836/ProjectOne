@@ -21,14 +21,16 @@ namespace ProjectOne.UI
 		Package,	// 여러 구성품 묶음
 		Pass,		// 영웅 패스 — 주력 상품(높은 카드 + 배너 그림)
 		NoAd,		// 광고 제거
-		Expand		// 인벤토리·창고 칸 확장
+		Expand,		// 인벤토리·창고 칸 확장
+		Summon		// 스킬 소환 — 소환권으로 1회·10회·100회
 	}
 
 	// 상점 상품 1칸 (UI Toolkit). 스타일은 UIToolkit/Screens/Shop/ShopScreen.uss, 부품 그림은 UIToolkit/Shop.
 	//
 	// 공통 — 검정 테 + 흰 테 + 색 바탕 카드, 이름, 맨 아래 가운데 구매 버튼(가격 아이콘 + 값).
 	// 종류별 — 낱개는 그림·수량·가치 말풍선, 가로 카드(상자·광고 제거·칸 확장)는 왼쪽 그림 + 설명,
-	// 패스는 배너 그림 + 돋보기(패스 정보), 패키지는 구성 칸(누르면 아이템 정보), 상자는 돋보기(확률) + 자동분해.
+	// 패스는 배너 그림 + 돋보기(패스 정보), 패키지는 구성 칸(누르면 아이템 정보), 상자는 돋보기(확률) + 자동분해,
+	// 스킬 소환은 돋보기(확률) + 보유 소환권 + 구매 버튼 대신 소환 버튼 3개(ShopSkillSummon).
 	// 남은 구매 횟수는 오른쪽 위 알약, 리본(1회 한정 · 최고 인기 · 매일 1회)은 왼쪽 위.
 	public sealed class ShopProductCell
 	{
@@ -77,12 +79,18 @@ namespace ProjectOne.UI
 		private readonly List<ItemCellView> _packageCells = new List<ItemCellView>();
 		private readonly List<RewardPreviewItem> _packageItems = new List<RewardPreviewItem>();
 
+		// 스킬 소환 — 버튼 3개(1회·10회·100회)
+		private readonly Button[] _summonButtons = new Button[ShopSkillSummon.ButtonCount];
+		private readonly VisualElement[] _summonIcons = new VisualElement[ShopSkillSummon.ButtonCount];
+		private readonly Label[] _summonLabels = new Label[ShopSkillSummon.ButtonCount];
+
 		private readonly List<RewardPreviewItem> _preview = new List<RewardPreviewItem>();
 		private readonly List<UniTask> _tasks = new List<UniTask>();
 
 		private Table_ShopGoods.Row _row;
 
 		public event Action<int> OnBuyClicked;
+		public event Action<int, int> OnSummonClicked;	// (goodsId, 버튼 인덱스)
 
 		public ShopCellKind Kind
 		{
@@ -115,6 +123,10 @@ namespace ProjectOne.UI
 			_root = new VisualElement();
 			_root.AddToClassList("shop-card");
 			_root.AddToClassList(getKindClass(kind));
+			if (kind == ShopCellKind.Summon)
+			{
+				_root.AddToClassList("shop-card--summon");
+			}
 
 			VisualElement face = new VisualElement();
 			face.AddToClassList("shop-card__face");
@@ -167,8 +179,12 @@ namespace ProjectOne.UI
 					break;
 			}
 
-			// 겹쳐 그려지는 것은 마지막에 — 구매 버튼 · 구매 횟수 · 리본
-			_root.Add(_buy);
+			// 겹쳐 그려지는 것은 마지막에 — 구매 버튼 · 구매 횟수 · 리본. 스킬 소환은 구매 버튼 대신 소환 버튼을 쓴다.
+			if (kind != ShopCellKind.Summon)
+			{
+				_root.Add(_buy);
+			}
+
 			_root.Add(_limit);
 			_root.Add(_ribbon);
 		}
@@ -261,6 +277,45 @@ namespace ProjectOne.UI
 
 				addInfoButton(onBoxInfoClicked);
 			}
+
+			if (_kind == ShopCellKind.Summon)
+			{
+				buildSummonButtons();
+				addInfoButton(onSummonInfoClicked);
+			}
+		}
+
+		// 소환 버튼 3개 — 구매 버튼과 같은 모양(가격 아이콘 + 글자)을 카드 맨 아래 한 줄에 나란히 둔다.
+		private void buildSummonButtons()
+		{
+			VisualElement bar = new VisualElement();
+			bar.AddToClassList("shop-summon");
+			bar.pickingMode = PickingMode.Ignore;
+			for (int i = 0; i < ShopSkillSummon.ButtonCount; i++)
+			{
+				Button button = new Button();
+				button.AddToClassList("shop-buy");
+				button.AddToClassList("shop-buy--gold");
+				button.AddToClassList("shop-summon__btn");
+				button.userData = i;
+				button.RegisterCallback<ClickEvent>(onSummonButtonClicked);
+
+				VisualElement icon = new VisualElement();
+				icon.AddToClassList("shop-buy__icon");
+				icon.pickingMode = PickingMode.Ignore;
+				Label label = new Label();
+				label.AddToClassList("shop-buy__price");
+				label.pickingMode = PickingMode.Ignore;
+				button.Add(icon);
+				button.Add(label);
+				bar.Add(button);
+
+				_summonButtons[i] = button;
+				_summonIcons[i] = icon;
+				_summonLabels[i] = label;
+			}
+
+			_root.Add(bar);
 		}
 
 		// 패스 — 위 배너 그림(로고 + 보상 부채꼴), 이름 · 설명, 돋보기(패스 정보).
@@ -376,6 +431,14 @@ namespace ProjectOne.UI
 				default:
 					_tasks.Add(_icons.SetAsync(_goodsIcon, row.Icon, ct));
 					break;
+			}
+
+			if (_kind == ShopCellKind.Summon)
+			{
+				for (int i = 0; i < ShopSkillSummon.ButtonCount; i++)
+				{
+					_tasks.Add(_icons.SetAsync(_summonIcons[i], getPriceIconAddress(), ct));
+				}
 			}
 
 			await UniTask.WhenAll(_tasks).SuppressCancellationThrow();
@@ -683,6 +746,23 @@ namespace ProjectOne.UI
 			{
 				applyBoxPrice();
 			}
+			else if (_kind == ShopCellKind.Summon)
+			{
+				applySummon();
+			}
+		}
+
+		// 스킬 소환 — 보유 소환권과 버튼 3개의 횟수 · 활성을 보유량으로 정한다.
+		private void applySummon()
+		{
+			int owned = ShopSkillSummon.GetOwnedCount(_row);
+			_desc.text = "보유 소환권 " + owned.ToString("N0", CultureInfo.InvariantCulture);
+
+			for (int i = 0; i < ShopSkillSummon.ButtonCount; i++)
+			{
+				_summonLabels[i].text = ShopSkillSummon.GetButtonCount(i, owned) + "회";
+				_summonButtons[i].SetEnabled(ShopSkillSummon.IsButtonEnabled(i, owned));
+			}
 		}
 
 		// 상자 — 가격 자리에 이번에 열 상자 수를 보여준다. 열쇠가 모자라면 필요 수를 빨갛게 띄우고 버튼을 잠근다.
@@ -691,13 +771,8 @@ namespace ProjectOne.UI
 			bool decomposeAll = ShopBoxOpen.IsDecomposeChecked(_row.ID);
 			_decomposeMark.EnableInClassList("shop-card__check-box--on", decomposeAll);
 
-			if (_row.PriceType != PriceType.Item)
-			{
-				return;
-			}
-
-			int itemId;
-			if (int.TryParse(_row.PriceParam, NumberStyles.Integer, CultureInfo.InvariantCulture, out itemId) == false)
+			EDT.Currency key;
+			if (ShopRules.TryGetCurrencyPrice(_row, out key) == false)
 			{
 				return;
 			}
@@ -705,8 +780,7 @@ namespace ProjectOne.UI
 			bool noSpace = decomposeAll == false && ShopBoxOpen.GetFreeInventorySlots() <= 0;
 			int openCount = ShopBoxOpen.GetOpenCount(_row, decomposeAll, noSpace);
 
-			Inventory inventory = Account.Instance.Inventory;
-			int owned = (inventory != null) ? inventory.GetCount(itemId) : 0;
+			int owned = Account.Instance.Wallet.GetAmount(key);
 			bool enough = owned >= _row.Price;
 
 			_price.text = (enough ? openCount : _row.Price).ToString("N0", CultureInfo.InvariantCulture);
@@ -765,6 +839,23 @@ namespace ProjectOne.UI
 			}
 
 			UIManager.Instance.ShowBoxRewardPopupAsync(_row.RewardGroupID, _ownerToken).Forget();
+		}
+
+		private void onSummonButtonClicked(ClickEvent evt)
+		{
+			Button button = evt.currentTarget as Button;
+			if (_row == null || button == null || OnSummonClicked == null)
+			{
+				return;
+			}
+
+			OnSummonClicked.Invoke(_row.ID, (int)button.userData);
+		}
+
+		// 스킬 소환 확률표 — 등급별 확률과 그 등급의 스킬.
+		private void onSummonInfoClicked()
+		{
+			UIManager.Instance.ShowSkillSummonChancePopupAsync(_ownerToken).Forget();
 		}
 
 		private void onPassInfoClicked()

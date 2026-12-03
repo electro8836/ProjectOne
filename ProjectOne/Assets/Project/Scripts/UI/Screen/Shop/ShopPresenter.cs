@@ -33,6 +33,7 @@ namespace ProjectOne.UI
 		{
 			view.OnTabChanged += onTabChanged;
 			view.OnBuyClicked += onBuyClicked;
+			view.OnSummonClicked += onSummonClicked;
 		}
 
 		protected override void OnDispose()
@@ -48,6 +49,7 @@ namespace ProjectOne.UI
 
 			view.OnTabChanged -= onTabChanged;
 			view.OnBuyClicked -= onBuyClicked;
+			view.OnSummonClicked -= onSummonClicked;
 		}
 
 		public override UniTask OnOpenAsync(CancellationToken ct)
@@ -125,6 +127,26 @@ namespace ProjectOne.UI
 			requestPurchase(row, count, decomposeAll);
 		}
 
+		// ── 스킬 소환 ─────────────────────────────────────────────────────
+
+		// 누른 버튼에 표시된 횟수만큼 소환한다. 추첨은 서버가 하고 결과는 보상 팝업으로 나온다.
+		private void onSummonClicked(int goodsId, int buttonIndex)
+		{
+			Table_ShopGoods.Row row = Table_ShopGoods.Get(goodsId);
+			if (row == null || row.GoodsType != GoodsType.SkillSummon)
+			{
+				return;
+			}
+
+			int owned = ShopSkillSummon.GetOwnedCount(row);
+			if (ShopSkillSummon.IsButtonEnabled(buttonIndex, owned) == false)
+			{
+				return;
+			}
+
+			requestPurchase(row, ShopSkillSummon.GetButtonCount(buttonIndex, owned), false);
+		}
+
 		// ── 히어로패스 ────────────────────────────────────────────────────
 
 		// 패스는 보상 그룹이 없다 — 구매 효과는 이번 시즌 패스 활성화다.
@@ -163,7 +185,7 @@ namespace ProjectOne.UI
 			view.RefreshGoods(row.ID);
 		}
 
-		// ── 일반 상품(보물상자·패키지·재화 등) ─────────────────────────────
+		// ── 일반 상품(보물상자·스킬 소환·패키지·재화 등) ───────────────────
 
 		private void requestPurchase(Table_ShopGoods.Row row, int count, bool decomposeAll)
 		{

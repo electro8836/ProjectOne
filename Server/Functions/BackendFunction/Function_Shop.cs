@@ -11,6 +11,7 @@ namespace BackendFunction
 	// 상점 — 모든 상품 구매. 구매 횟수 한도(일일 리셋 포함)는 USER_SHOP 에 저장하고 공유 ShopRules 로 판정한다.
 	//
 	// 보상 그룹은 던전 보상과 같이 서버가 공유 코어(RewardRoller)로 통째로 굴린다(같은 테이블·같은 규칙).
+	// 스킬 소환은 보상 그룹 대신 공유 SkillSummonRules 로 추첨한다.
 	// 히어로패스는 보상 그룹 대신 패스 활성화가 효과라 [임시] 경로로 따로 처리한다.
 	public class ShopFunctions
 	{
@@ -51,17 +52,28 @@ namespace BackendFunction
 					return FuncResult.Error(shopErr);
 				}
 
-				// 묶음 구매는 상자만 받는다. 장비를 전부 분해하는 오픈은 칸을 쓰지 않아 개수 상한이 없다.
+				// 묶음 구매는 상자와 스킬 소환만 받는다. 장비를 전부 분해하는 오픈은 칸을 쓰지 않아 개수 상한이 없다.
 				int count = req.count > 0 ? req.count : 1;
 				bool isBox = goods.GoodsType == EDT.GoodsType.Box;
-				if (isBox == false && (count != 1 || req.decomposeAll == true))
+				bool isSummon = goods.GoodsType == EDT.GoodsType.SkillSummon;
+				if (isBox == false && req.decomposeAll == true)
 				{
-					return FuncResult.Error("bulk buy is box only: " + req.goodsId);
+					return FuncResult.Error("decompose all is box only: " + req.goodsId);
+				}
+
+				if (isBox == false && isSummon == false && count != 1)
+				{
+					return FuncResult.Error("bulk buy is box or summon only: " + req.goodsId);
 				}
 
 				if (isBox == true && req.decomposeAll == false && count > ShopRules.BoxOpenBatchMax)
 				{
 					return FuncResult.Error("box open count over: " + count);
+				}
+
+				if (isSummon == true && count > ShopRules.SkillSummonBatchMax)
+				{
+					return FuncResult.Error("summon count over: " + count);
 				}
 
 				int today = ResetDay.FromUtc(DateTime.UtcNow);
@@ -135,6 +147,26 @@ namespace BackendFunction
 						}
 
 						applier.ApplyAll(rolled);
+					}
+				}
+
+				// 스킬 소환은 보상 그룹 대신 공유 소환 규칙으로 횟수만큼 추첨한다 (스킬성장 설계 4.6).
+				if (isSummon == true)
+				{
+					ServerRandomSource rng = new ServerRandomSource();
+					for (int i = 0; i < count; i++)
+					{
+						int skillId = SkillSummonRules.Roll(rng);
+						if (skillId <= 0)
+						{
+							return FuncResult.Error("summon rolled nothing: " + goods.ID);
+						}
+
+						RolledReward summoned = new RolledReward();
+						summoned.type = RewardType.Item;
+						summoned.itemId = skillId;
+						summoned.count = 1;
+						applier.Apply(summoned, 0);
 					}
 				}
 

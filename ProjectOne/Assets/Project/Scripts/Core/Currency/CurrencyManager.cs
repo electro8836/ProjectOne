@@ -1,4 +1,5 @@
 using EDT;
+using ProjectOne.Shared;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
 
@@ -15,11 +16,12 @@ namespace ProjectOne.Currency
 			return Account.Instance.Wallet.GetAmount(type);
 		}
 
+		// 보유 상한(Currency.MaxAmount)을 넘친 만큼은 버린다.
 		public void Add(EDT.Currency type, int delta)
 		{
 			if (delta <= 0) { return; }
 
-			Account.Instance.Wallet.SetAmount(type, GetAmount(type) + delta);
+			Account.Instance.Wallet.SetAmount(type, CurrencyRules.Clamp(type, GetAmount(type), delta));
 		}
 
 		public bool TrySpend(EDT.Currency type, int cost)

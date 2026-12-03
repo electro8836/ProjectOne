@@ -883,7 +883,7 @@ namespace ProjectOne.Dungeon
 				{
 					EDT.Currency type = (EDT.Currency)g.itemId;
 					int current = Account.Instance.Wallet.GetAmount(type);
-					Account.Instance.Wallet.SetAmount(type, current + g.count);
+					Account.Instance.Wallet.SetAmount(type, CurrencyRules.Clamp(type, current, g.count));
 					break;
 				}
 				}
