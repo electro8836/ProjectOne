@@ -766,6 +766,7 @@ namespace ProjectOne.Field
 			{
 				PathChunk old = _chunks[i];
 				MonsterSpawnManager.Instance.DespawnInRect(old.WorldMin, old.WorldMax);
+				DropManager.Instance.ClearInRect(old.WorldMin, old.WorldMax);
 				unregister(old);
 				releaseChunk(old);
 			}

@@ -98,6 +98,12 @@ namespace ProjectOne.Dungeon
 			_ownerPool.Release(this);
 		}
 
+		// 바깥에서 줍지 않은 채 거둔다 — 필드에서 지워지는 방에 남은 드랍 정리용.
+		public void DespawnNow()
+		{
+			ReleaseSelf();
+		}
+
 		public void OnActivate()
 		{
 		}

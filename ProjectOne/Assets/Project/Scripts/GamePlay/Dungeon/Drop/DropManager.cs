@@ -188,6 +188,48 @@ namespace ProjectOne.Dungeon
 			_rewardDrops.Clear();
 		}
 
+		// 필드에서 방이 지워질 때 — 그 영역에 남은 드랍을 정리한다.
+		// 보상 드랍은 이미 번 것이라 획득 처리하고, 회복 오브·버프룬은 그냥 거둔다. 파훼 코어는 보스전 전용이라 건드리지 않는다.
+		public void ClearInRect(Vector2 min, Vector2 max)
+		{
+			Dictionary<DropObjectType, DropObjectPool>.Enumerator e = _pools.GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				if (e.Current.Key == DropObjectType.BossGimmick || e.Current.Value == null)
+				{
+					continue;
+				}
+
+				// 활성 드랍은 풀 오브젝트의 자식이다. 반환되면 꺼지므로 켜진 것만 본다.
+				Transform root = e.Current.Value.transform;
+				for (int i = 0; i < root.childCount; i++)
+				{
+					Transform child = root.GetChild(i);
+					if (child.gameObject.activeSelf == false)
+					{
+						continue;
+					}
+
+					Vector3 pos = child.position;
+					if (pos.x < min.x || pos.x > max.x || pos.y < min.y || pos.y > max.y)
+					{
+						continue;
+					}
+
+					DropObject drop = child.GetComponent<DropObject>();
+					RewardDrop reward = drop as RewardDrop;
+					if (reward != null)
+					{
+						reward.CollectNow();
+					}
+					else if (drop != null)
+					{
+						drop.DespawnNow();
+					}
+				}
+			}
+		}
+
 		private void spawnDrops(Vector2 center, List<GrantedReward> rewards, int killIndex, int chestIndex)
 		{
 			if (rewards == null || rewards.Count == 0)
