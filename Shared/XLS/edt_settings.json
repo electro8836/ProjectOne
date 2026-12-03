@@ -5119,14 +5119,6 @@
     "FieldStage.RewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
-    },
-    "FieldStage.ForwardA": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "FieldStage.ForwardB": {
-      "IsArray": false,
-      "IsAllowEmpty": true
     }
   }
 }

@@ -4,12 +4,15 @@ using ProjectOne.Map;
 
 namespace ProjectOne.Field
 {
-	// 길 조각 프리펩 루트 (월드진행 설계 3.2).
+	// 길 조각(방) 프리펩 루트 (월드진행 설계 3.2).
 	//
 	// 크기는 모든 조각이 같다(SizeCells × SizeCells 칸). 그리드 원점(셀 0,0의 왼쪽 아래)이 트랜스폼 위치이고,
 	// 네 변 가운데에 소켓이 있다. 다음 조각의 위치는 칸 좌표 하나로 정해진다 — 좌표 × WorldSize.
 	//
-	// 조각은 풀에서 꺼내 위치만 옮겨 재사용한다. 켤 때마다 ResetState 로 막힘·표지판·무리·샛길을 처음 상태로 되돌린다.
+	// 방 하나가 전투 한 판이다. 놓일 때는 입구만 열려 있고 출구는 장막으로 닫혀 있다.
+	// 들어서면 입구도 닫히고(MarkEntered), 무리를 다 잡으면(MarkCleared) 출구가 열린다(OpenExits).
+	//
+	// 조각은 풀에서 꺼내 위치만 옮겨 재사용한다. 놓을 때마다 막힘·표지판·무리·샛길·방 상태를 처음으로 되돌린다.
 	public sealed class PathChunk : MonoBehaviour
 	{
 		public const int SizeCells = 24;
@@ -36,6 +39,10 @@ namespace ProjectOne.Field
 		private PathSide _mainExit = PathSide.None;
 		private PathSide _eventExit = PathSide.None;
 		private PathSide _takenExit = PathSide.None;
+
+		private bool _entered;
+		private bool _cleared;
+		private bool _exitsOpen;
 
 		public PathChunkKind Kind
 		{
@@ -90,6 +97,23 @@ namespace ProjectOne.Field
 			get { return _takenExit; }
 		}
 
+		// 히어로가 입구를 지나 들어섰다 — 입구가 닫히고 무리가 나온다
+		public bool Entered
+		{
+			get { return _entered; }
+		}
+
+		// 이 방의 무리를 다 잡았다
+		public bool Cleared
+		{
+			get { return _cleared; }
+		}
+
+		public bool ExitsOpen
+		{
+			get { return _exitsOpen; }
+		}
+
 		public Vector2 WorldMin
 		{
 			get { return transform.position; }
@@ -123,15 +147,17 @@ namespace ProjectOne.Field
 			_mainExit = mainExit;
 			_eventExit = eventExit;
 			_takenExit = PathSide.None;
+			_entered = false;
+			_cleared = false;
+			_exitsOpen = false;
 
 			transform.position = new Vector3(coord.x * WorldSize, coord.y * WorldSize, 0f);
 
-			// 입구와 출구만 열고 나머지는 닫는다.
+			// 입구만 열어 둔다. 출구는 무리를 다 잡을 때까지 장막으로 닫는다.
 			for (int i = 0; i < _sockets.Length; i++)
 			{
 				PathSide side = _sockets[i].Side;
-				bool open = side == entry || side == mainExit || side == eventExit;
-				_sockets[i].SetSealed(open == false);
+				_sockets[i].SetSealed(side != entry || entry == PathSide.None);
 
 				bool fork = _eventExit != PathSide.None;
 				_sockets[i].SetSign(fork == true && side == mainExit, fork == true && side == eventExit);
@@ -146,6 +172,42 @@ namespace ProjectOne.Field
 			{
 				_pockets[i].ResetState();
 			}
+		}
+
+		// 히어로가 입구를 지나 들어섰다 — 입구를 닫아 이전 방으로 돌아가지 못하게 한다.
+		public void MarkEntered()
+		{
+			_entered = true;
+			SealEntry();
+		}
+
+		public void MarkCleared()
+		{
+			_cleared = true;
+		}
+
+		// 출구 장막을 걷는다. 갈림길은 아직 고르지 않았으면 두 출구를 다 연다.
+		public void OpenExits()
+		{
+			_exitsOpen = true;
+			for (int i = 0; i < _sockets.Length; i++)
+			{
+				PathSide side = _sockets[i].Side;
+				bool open = (_takenExit != PathSide.None) ? side == _takenExit : (side == _mainExit || side == _eventExit);
+				if (open == true)
+				{
+					_sockets[i].SetSealed(false);
+				}
+			}
+
+			refreshBlockers();
+		}
+
+		// 히어로가 입구 판정선을 지나 방 안쪽에 있는가 — 첫 방(입구 없음)은 늘 안쪽이다.
+		public bool IsPastEntry(Vector2 pos)
+		{
+			PathSocket socket = GetSocket(_entry);
+			return socket == null || socket.IsCrossing(pos) == false;
 		}
 
 		// 다음 조각이 붙은 출구를 기록하고, 갈림길이면 반대쪽 출구를 닫는다 (설계 3.4).

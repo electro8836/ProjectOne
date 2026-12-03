@@ -20,9 +20,11 @@ namespace ProjectOne.Field
 {
 	// 필드 씬의 오케스트레이터 — 길 조각 행군 (월드진행 설계 3~5장).
 	//
-	//   길       : 조각 프리펩을 단계의 진행 방향 두 개로만 이어 붙인다(단조 계단). 현재 + 앞 1 + 뒤 1 조각만 남긴다.
-	//   무리     : 조각마다 미리 정한 자리(PathPack)에 히어로가 다가가면 한 번 꺼낸다.
-	//   갈림길   : 큰길 / 이벤트 출구 중 판정선을 넘은 쪽에 다음 조각을 붙이고 반대쪽을 닫는다.
+	//   길       : 조각(방)을 이어 붙인다. 이전 · 현재 · 다음 방만 남긴다.
+	//              다음 방 방향은 원점 근처(±CoordLimit 칸)에 머무는 쪽을 골라, 좌표가 끝없이 커지지 않게 제자리에서 맴돈다.
+	//   방       : 들어서면 입구·출구가 장막으로 닫히고 무리(PathPack)가 한꺼번에 나온다. 다 잡으면 출구가 열린다.
+	//              다음 방은 들어설 때 미리 깔아 둔다 — 장막 너머에 이미 있다.
+	//   갈림길   : 큰길 / 이벤트 출구 너머 방을 둘 다 깔아 두고, 히어로가 들어선 쪽을 남기고 반대쪽을 치운다.
 	//   게이지   : 처치로 차고, 한 바퀴마다 단계 보상 상자. 최고 단계면 다음 단계로 올라간다.
 	//   관문     : 10단계 게이지 첫 100% 때 관문 조각이 한 번 붙고, 이후 [도전] 버튼으로 남는다. 첫 처치 1회.
 	//   사망     : 이전 단계로 후퇴. 관문 보스전 패배는 10단계로 돌아온다.
@@ -39,8 +41,8 @@ namespace ProjectOne.Field
 		private const float ForkChance = 0.35f;
 		private const int ForkMinGap = 2;
 
-		// 무리를 꺼내는 거리 — 화면 밖에서 미리 꺼내되 벽 너머 먼 무리는 아직 두지 않는다.
-		private const float PackActivateRange = 9f;
+		// 방 좌표가 머무는 범위(원점에서 칸 수) — 밖으로 나가는 출구는 다른 출구가 없을 때만 고른다.
+		private const int CoordLimit = 2;
 
 		// 축복의 제단 버프 시간(초)
 		private const float AltarBuffSeconds = 60f;
@@ -76,10 +78,12 @@ namespace ProjectOne.Field
 		private readonly List<PathChunk> _chunks = new List<PathChunk>(6);
 		private int _heroChunk = -1;
 
-		// 갈림길에서 미리 꺼내 둔 다음 조각 후보 (꺼진 상태)
+		// 갈림길 두 출구 너머에 깔아 둔 방 — 히어로가 들어선 쪽만 길(_chunks)에 넣는다
 		private PathChunk _forkMainNext;
 		private PathChunk _forkEventNext;
-		private bool _attaching;
+
+		// 길을 새로 깔 때마다 올린다 — 다음 방을 기다리던 비동기 작업이 옛 길에 붙지 않게 한다.
+		private int _pathVersion;
 
 		// 마지막 갈림길 이후 붙은 조각 수
 		private int _sinceFork;
@@ -202,13 +206,16 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			_hero = await UnitFactory.Instance.CreateHeroAsync(_chunks[0].Center, Faction.Player, true, ct);
+			Hero hero = await UnitFactory.Instance.CreateHeroAsync(_chunks[0].Center, Faction.Player, true, ct);
 
 			// 월드 오브젝트 풀은 첫 처치 전에 준비돼 있어야 한다 — 없으면 보상 드랍이 유실된다.
 			await DropManager.Instance.PrepareAsync(ct);
 
 			// 유닛 위에 뜨는 게이지(보스 캐스팅·상호작용 진행)를 Canvas_World 에 올린다.
 			await UIManager.Instance.EnsureWorldGaugeAsync(ct);
+
+			// 첫 방의 무리는 히어로가 등록된 뒤 Update 에서 나온다 — 위 준비가 끝난 뒤에 등록한다.
+			_hero = hero;
 
 			EventManager.Instance.Publish(new FieldStageEnteredEvent(fieldId, stage));
 		}
@@ -265,7 +272,8 @@ namespace ProjectOne.Field
 			return socketWaypoint(chunk, side, from, to, out direct);
 		}
 
-		// 적이 없을 때 자동 이동 목표 — 큰길 출구 (설계 3.7). 아레나·전환 중이면 false.
+		// 적이 없을 때 자동 이동 목표 (설계 3.7). 아레나·전환 중이면 false.
+		// 방에 막 들어섰으면 입구 판정선 안쪽까지 들어가고, 출구가 열렸으면 큰길 출구로 간다.
 		public bool TryGetAutoDestination(Vector2 from, out Vector2 destination, out bool direct)
 		{
 			destination = from;
@@ -282,19 +290,25 @@ namespace ProjectOne.Field
 			}
 
 			PathChunk chunk = _chunks[index];
+			if (chunk.Entered == false)
+			{
+				PathSocket entry = chunk.GetSocket(chunk.Entry);
+				if (entry == null)
+				{
+					return false;
+				}
+
+				destination = entry.InnerPosition;
+				direct = true;
+				return true;
+			}
+
+			if (chunk.ExitsOpen == false)
+			{
+				return false;
+			}
+
 			PathSide side = (chunk.TakenExit != PathSide.None) ? chunk.TakenExit : chunk.MainExit;
-
-			// 갈림길 너머 후보를 아직 못 꺼냈으면 기다린다 — 빈 곳으로 걸어 나가지 않게.
-			if (chunk.TakenExit == PathSide.None && chunk.Kind == PathChunkKind.Fork && _forkMainNext == null)
-			{
-				return false;
-			}
-
-			if (chunk.TakenExit == PathSide.None && chunk.Kind != PathChunkKind.Fork)
-			{
-				return false;
-			}
-
 			destination = socketWaypoint(chunk, side, from, from, out direct);
 			return true;
 		}
@@ -512,10 +526,11 @@ namespace ProjectOne.Field
 			}
 
 			placeChunk(first, Vector2Int.zero, PathSide.None);
+			_chunks.Add(first);
 			_heroChunk = 0;
 			_sinceFork = 0;
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
-			onHeroChunkChanged();
+			bakeNeighbors();
 			return true;
 		}
 
@@ -528,11 +543,14 @@ namespace ProjectOne.Field
 			}
 
 			_chunks.Clear();
+			unregister(_forkMainNext);
+			unregister(_forkEventNext);
 			releaseChunk(_forkMainNext);
 			releaseChunk(_forkEventNext);
 			_forkMainNext = null;
 			_forkEventNext = null;
 			_heroChunk = -1;
+			_pathVersion++;
 
 			if (MonsterSpawnManager.HasInstance == true)
 			{
@@ -541,24 +559,60 @@ namespace ProjectOne.Field
 		}
 
 		// 조각을 좌표에 놓고 켠 뒤 셀 캐시에 등록한다. 입구가 None 이면 길의 첫 조각이다.
+		// 길(_chunks)에 넣는 것은 호출자가 한다 — 갈림길 후보는 히어로가 들어설 때 넣는다.
 		private void placeChunk(PathChunk chunk, Vector2Int coord, PathSide entry)
 		{
-			PathSide mainExit = pickForward();
-			PathSide eventExit = PathSide.None;
-			if (chunk.Kind == PathChunkKind.Fork)
-			{
-				eventExit = (mainExit == _stage.ForwardA) ? _stage.ForwardB : _stage.ForwardA;
-			}
+			PathSide mainExit;
+			PathSide eventExit;
+			pickExits(coord, entry, chunk.Kind == PathChunkKind.Fork, out mainExit, out eventExit);
 
 			chunk.Place(coord, entry, mainExit, eventExit);
 			chunk.gameObject.SetActive(true);
 			MapManager.Instance.AddGrid(chunk.Grid);
-			_chunks.Add(chunk);
 		}
 
-		private PathSide pickForward()
+		private static readonly PathSide[] AllSides = { PathSide.Up, PathSide.Down, PathSide.Left, PathSide.Right };
+		private static readonly PathSide[] _exitSides = new PathSide[4];
+		private static readonly float[] _exitScores = new float[4];
+
+		// 출구 방향 — 입구를 뺀 변 중 원점 범위(±CoordLimit) 안에 머무는 쪽을 무작위로, 없으면 원점에 가까운 쪽.
+		// 동시에 있는 방은 이전·현재·다음뿐이고 다음 방은 입구(이전 방) 쪽이 아니므로, 같은 좌표를 다시 써도 겹치지 않는다.
+		private static void pickExits(Vector2Int coord, PathSide entry, bool fork, out PathSide mainExit, out PathSide eventExit)
 		{
-			return (UnityEngine.Random.value < 0.5f) ? _stage.ForwardA : _stage.ForwardB;
+			PathSide[] sides = _exitSides;
+			float[] scores = _exitScores;
+			int count = 0;
+			for (int i = 0; i < AllSides.Length; i++)
+			{
+				if (AllSides[i] == entry)
+				{
+					continue;
+				}
+
+				Vector2Int next = coord + PathSides.ToOffset(AllSides[i]);
+				bool inside = Mathf.Abs(next.x) <= CoordLimit && Mathf.Abs(next.y) <= CoordLimit;
+				sides[count] = AllSides[i];
+				scores[count] = (inside == true) ? UnityEngine.Random.value : 10f + next.sqrMagnitude;
+				count++;
+			}
+
+			// 점수 낮은 순으로 정렬 (최대 4개)
+			for (int i = 1; i < count; i++)
+			{
+				for (int j = i; j > 0 && scores[j] < scores[j - 1]; j--)
+				{
+					float score = scores[j];
+					scores[j] = scores[j - 1];
+					scores[j - 1] = score;
+
+					PathSide side = sides[j];
+					sides[j] = sides[j - 1];
+					sides[j - 1] = side;
+				}
+			}
+
+			mainExit = sides[0];
+			eventExit = (fork == true && count > 1) ? sides[1] : PathSide.None;
 		}
 
 		private static string pickAddress(List<string> list)
@@ -583,102 +637,120 @@ namespace ProjectOne.Field
 			return pickAddress(_normalAddresses);
 		}
 
-		// 히어로가 새 조각에 들어섰다 — 앞 조각을 붙이고 뒤 조각을 지운다.
+		// 히어로가 다른 조각으로 옮겼다 — 뒤 조각을 지운다. 다음 방은 방에 들어설 때(enterRoom) 깐다.
 		private void onHeroChunkChanged()
 		{
-			PathChunk chunk = _chunks[_heroChunk];
-			bool isLast = _heroChunk == _chunks.Count - 1;
-			if (isLast == true)
-			{
-				if (chunk.Kind == PathChunkKind.Fork)
-				{
-					prepareForkAsync(chunk, _destroyCt).Forget();
-				}
-				else
-				{
-					attachNextAsync(chunk, _destroyCt).Forget();
-				}
-			}
-
 			trimBehind();
 			bakeNeighbors();
 		}
 
-		// 일반·이벤트·관문 조각 다음 — 큰길 출구에 바로 붙여 둔다 (앞 1조각 미리 켬).
-		private async UniTaskVoid attachNextAsync(PathChunk prev, CancellationToken ct)
+		// 입구 판정선을 지났다 — 입구를 닫고, 무리를 한꺼번에 꺼내고, 장막 너머에 다음 방을 깐다.
+		private void enterRoom(PathChunk room)
 		{
-			if (_attaching == true)
+			room.MarkEntered();
+
+			PathPack[] packs = room.Packs;
+			for (int i = 0; i < packs.Length; i++)
 			{
-				return;
+				PathPack pack = packs[i];
+				if (pack.Spawned == true)
+				{
+					continue;
+				}
+
+				pack.MarkSpawned();
+				bool elite = pack.ForceElite == true || UnityEngine.Random.Range(0, 100) < _field.ElitePackChance;
+				int[] groups = (elite == true) ? _field.EliteSpawnGroupIDs : _field.NormalSpawnGroupIDs;
+				spawnGroup(groups, pack.Position, pack.Radius);
 			}
 
-			_attaching = true;
-			string address = pickNextMainAddress(prev);
-			PathChunk next = await acquireAsync(address, ct);
-			_attaching = false;
-
-			// 기다리는 사이 단계가 바뀌었으면 버린다.
-			if (next == null || _chunks.Count == 0 || _chunks[_chunks.Count - 1] != prev || prev.TakenExit != PathSide.None)
+			if (_chunks.Count > 0 && _chunks[_chunks.Count - 1] == room)
 			{
-				releaseChunk(next);
-				return;
+				prepareNextAsync(room, _pathVersion, _destroyCt).Forget();
 			}
-
-			attach(prev, prev.MainExit, next);
 		}
 
-		// 갈림길 — 두 출구 너머 조각을 미리 꺼내 두고, 판정선을 넘는 순간 한쪽을 붙인다 (설계 3.4).
-		private async UniTaskVoid prepareForkAsync(PathChunk fork, CancellationToken ct)
+		// 다음 방이 깔렸는가 — 깔리기 전에는 출구를 열지 않는다(빈 곳으로 나가지 않게).
+		private bool isNextReady(PathChunk room)
 		{
-			if (_attaching == true || _forkMainNext != null)
+			if (room.TakenExit != PathSide.None)
 			{
-				return;
+				return true;
 			}
 
-			_attaching = true;
-			PathChunk main = await acquireAsync(pickNextMainAddress(fork), ct);
-			PathChunk evt = await acquireAsync(pickAddress(_eventAddresses), ct);
-			_attaching = false;
+			return room.Kind == PathChunkKind.Fork && _forkMainNext != null && _chunks[_chunks.Count - 1] == room;
+		}
 
-			if (_chunks.Count == 0 || _chunks[_chunks.Count - 1] != fork || fork.TakenExit != PathSide.None)
+		// 다음 방을 꺼내 출구 너머에 깐다. 갈림길이면 두 출구 너머에 하나씩 깐다.
+		private async UniTaskVoid prepareNextAsync(PathChunk room, int version, CancellationToken ct)
+		{
+			PathChunk main = await acquireAsync(pickNextMainAddress(room), ct);
+			PathChunk evt = null;
+			if (room.Kind == PathChunkKind.Fork && room.EventExit != PathSide.None)
+			{
+				evt = await acquireAsync(pickAddress(_eventAddresses), ct);
+			}
+
+			// 기다리는 사이 길이 새로 깔렸으면 버린다.
+			if (version != _pathVersion || main == null || _chunks.Count == 0 || _chunks[_chunks.Count - 1] != room)
 			{
 				releaseChunk(main);
 				releaseChunk(evt);
 				return;
 			}
 
-			_forkMainNext = main;
-			_forkEventNext = evt;
+			if (evt != null)
+			{
+				placeChunk(main, room.Coord + PathSides.ToOffset(room.MainExit), PathSides.Opposite(room.MainExit));
+				placeChunk(evt, room.Coord + PathSides.ToOffset(room.EventExit), PathSides.Opposite(room.EventExit));
+				_forkMainNext = main;
+				_forkEventNext = evt;
+			}
+			else
+			{
+				room.TakeExit(room.MainExit);
+				placeChunk(main, room.Coord + PathSides.ToOffset(room.MainExit), PathSides.Opposite(room.MainExit));
+				addToPath(main);
+			}
+
+			bakeNeighbors();
 		}
 
-		private void takeForkExit(PathChunk fork, bool eventExit)
+		// 갈림길 너머 방 중 히어로가 들어선 쪽을 길에 넣고, 반대쪽 출구를 닫고 그 방을 치운다 (설계 3.4).
+		private void commitForkChoice(Vector2 pos)
 		{
-			PathChunk next = (eventExit == true) ? _forkEventNext : _forkMainNext;
-			PathChunk other = (eventExit == true) ? _forkMainNext : _forkEventNext;
-			_forkMainNext = null;
-			_forkEventNext = null;
-			releaseChunk(other);
-
-			if (next == null)
+			if (_forkMainNext == null || _chunks.Count == 0)
 			{
 				return;
 			}
 
-			attach(fork, (eventExit == true) ? fork.EventExit : fork.MainExit, next);
+			bool eventExit = _forkEventNext != null && _forkEventNext.Contains(pos) == true;
+			if (eventExit == false && _forkMainNext.Contains(pos) == false)
+			{
+				return;
+			}
+
+			PathChunk fork = _chunks[_chunks.Count - 1];
+			PathChunk chosen = (eventExit == true) ? _forkEventNext : _forkMainNext;
+			PathChunk other = (eventExit == true) ? _forkMainNext : _forkEventNext;
+			_forkMainNext = null;
+			_forkEventNext = null;
+
+			fork.TakeExit((eventExit == true) ? fork.EventExit : fork.MainExit);
+			unregister(other);
+			releaseChunk(other);
+			addToPath(chosen);
 		}
 
-		private void attach(PathChunk prev, PathSide exit, PathChunk next)
+		private void addToPath(PathChunk chunk)
 		{
-			prev.TakeExit(exit);
-
-			if (next.Kind == PathChunkKind.Gate)
+			if (chunk.Kind == PathChunkKind.Gate)
 			{
 				_gatePending = false;
 			}
 
-			_sinceFork = (next.Kind == PathChunkKind.Fork) ? 0 : _sinceFork + 1;
-			placeChunk(next, prev.Coord + PathSides.ToOffset(exit), PathSides.Opposite(exit));
-			bakeNeighbors();
+			_sinceFork = (chunk.Kind == PathChunkKind.Fork) ? 0 : _sinceFork + 1;
+			_chunks.Add(chunk);
 		}
 
 		// 뒤로 KeepBehind 보다 먼 조각을 지우고, 남은 맨 뒤 조각의 입구를 막는다.
@@ -738,6 +810,8 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			commitForkChoice(pos);
+
 			int index = findChunkIndex(pos);
 			if (index < 0)
 			{
@@ -752,8 +826,7 @@ namespace ProjectOne.Field
 
 			PathChunk chunk = _chunks[_heroChunk];
 			bakeHeroCell(chunk.Grid, pos);
-			checkForkCrossing(chunk, pos);
-			activatePacks(pos);
+			updateRoom(chunk, pos);
 			checkPockets(chunk, pos);
 
 			if (chunk.IsAtGate(pos) == true)
@@ -764,47 +837,27 @@ namespace ProjectOne.Field
 			tryClaimBox();
 		}
 
-		private void checkForkCrossing(PathChunk chunk, Vector2 pos)
+		// 방 진행 — 들어섬 → 무리를 다 잡음 → (다음 방이 깔렸으면) 출구 개방.
+		private void updateRoom(PathChunk room, Vector2 pos)
 		{
-			if (chunk.Kind != PathChunkKind.Fork || chunk.TakenExit != PathSide.None || _forkMainNext == null)
+			if (room.Entered == false)
 			{
+				if (room.IsPastEntry(pos) == true)
+				{
+					enterRoom(room);
+				}
+
 				return;
 			}
 
-			PathSocket main = chunk.GetSocket(chunk.MainExit);
-			PathSocket evt = chunk.GetSocket(chunk.EventExit);
-			if (main != null && main.IsCrossing(pos) == true)
+			if (room.Cleared == false && MonsterSpawnManager.Instance.ActiveCount == 0)
 			{
-				takeForkExit(chunk, false);
+				room.MarkCleared();
 			}
-			else if (evt != null && evt.IsCrossing(pos) == true)
-			{
-				takeForkExit(chunk, true);
-			}
-		}
 
-		// 히어로가 있는 조각과 앞뒤 조각의 무리 중 가까워진 것을 꺼낸다.
-		private void activatePacks(Vector2 pos)
-		{
-			int from = Mathf.Max(0, _heroChunk - 1);
-			int to = Mathf.Min(_chunks.Count - 1, _heroChunk + 1);
-			float rangeSqr = PackActivateRange * PackActivateRange;
-			for (int c = from; c <= to; c++)
+			if (room.Cleared == true && room.ExitsOpen == false && isNextReady(room) == true)
 			{
-				PathPack[] packs = _chunks[c].Packs;
-				for (int i = 0; i < packs.Length; i++)
-				{
-					PathPack pack = packs[i];
-					if (pack.Spawned == true || (pack.Position - pos).sqrMagnitude > rangeSqr)
-					{
-						continue;
-					}
-
-					pack.MarkSpawned();
-					bool elite = pack.ForceElite == true || UnityEngine.Random.Range(0, 100) < _field.ElitePackChance;
-					int[] groups = (elite == true) ? _field.EliteSpawnGroupIDs : _field.NormalSpawnGroupIDs;
-					spawnGroup(groups, pack.Position, pack.Radius);
-				}
+				room.OpenExits();
 			}
 		}
 

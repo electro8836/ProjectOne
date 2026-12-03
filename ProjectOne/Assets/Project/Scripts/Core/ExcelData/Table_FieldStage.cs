@@ -15,8 +15,6 @@ namespace EDT {
             public int NormalGauge { get; set; } = 0;
             public int EliteGauge { get; set; } = 0;
             public int RewardGroupID { get; set; } = 0;
-            public PathSide ForwardA { get; set; } = PathSide.None;
-            public PathSide ForwardB { get; set; } = PathSide.None;
         }
 
         public const string Filename = "edt_fieldstage.bytes";
@@ -47,8 +45,6 @@ namespace EDT {
                 row.NormalGauge = reader.ReadInt32();
                 row.EliteGauge = reader.ReadInt32();
                 row.RewardGroupID = reader.ReadInt32();
-                row.ForwardA = (PathSide)reader.ReadInt32();
-                row.ForwardB = (PathSide)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );
