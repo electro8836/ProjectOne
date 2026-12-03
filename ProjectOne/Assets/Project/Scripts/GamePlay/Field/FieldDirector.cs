@@ -20,7 +20,7 @@ namespace ProjectOne.Field
 {
 	// 필드 씬의 오케스트레이터 — 길 조각 행군 (월드진행 설계 3~5장).
 	//
-	//   길       : 조각 프리펩을 단계의 진행 방향 두 개로만 이어 붙인다(단조 계단). 현재 + 앞 1 + 뒤 2 조각만 남긴다.
+	//   길       : 조각 프리펩을 단계의 진행 방향 두 개로만 이어 붙인다(단조 계단). 현재 + 앞 1 + 뒤 1 조각만 남긴다.
 	//   무리     : 조각마다 미리 정한 자리(PathPack)에 히어로가 다가가면 한 번 꺼낸다.
 	//   갈림길   : 큰길 / 이벤트 출구 중 판정선을 넘은 쪽에 다음 조각을 붙이고 반대쪽을 닫는다.
 	//   게이지   : 처치로 차고, 한 바퀴마다 단계 보상 상자. 최고 단계면 다음 단계로 올라간다.
@@ -33,7 +33,7 @@ namespace ProjectOne.Field
 		private const string ContinuePopupAddress = "UIPrefab_ContinuePopup";
 
 		// 뒤쪽에 남기는 조각 수 (설계 3.2)
-		private const int KeepBehind = 2;
+		private const int KeepBehind = 1;
 
 		// 갈림길이 나오는 확률과, 갈림길 사이 최소 일반 조각 수
 		private const float ForkChance = 0.35f;
