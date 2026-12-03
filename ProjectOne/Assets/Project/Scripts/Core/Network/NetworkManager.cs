@@ -804,6 +804,62 @@ namespace ProjectOne.Network
 			_caller.Invoke<FieldRotateRequest, FieldRotateResponse>(FunctionName.FieldSessionRotate, request, callback, false);
 		}
 
+		// ── 필드 단계 진행 ────────────────────────────────────────────────
+		//
+		// 셋 다 서버 게이지·진행을 기준으로 판정한다. 밀린 처치를 먼저 보내 서버 게이지를 따라잡게 한다.
+		// 사냥 중에 오가는 요청이라 딤으로 입력을 막지 않는다.
+
+		// 단계 보상 상자 — 게이지 한 바퀴를 상자로 바꾼다. 최고 단계였으면 다음 단계(10단계면 관문)가 열린다.
+		public void RequestFieldStageBox(int stageId, ResponseCallback<FieldStageBoxResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			FieldStageBoxRequest request = new FieldStageBoxRequest();
+			request.stageId = stageId;
+
+			// 드랍이 정리되지 않아 배치에 못 실린 처치도 게이지 몫은 먼저 반영하게 한다.
+			FieldKillLedger ledger = FieldKillLedger.Instance;
+			if (ledger.IsActive == true)
+			{
+				request.sessionSeed = ledger.Seed;
+				request.kills = ledger.PeekUnsettled();
+			}
+
+			_caller.Invoke<FieldStageBoxRequest, FieldStageBoxResponse>(FunctionName.FieldStageBox, request, callback, false);
+		}
+
+		// 샛길·이벤트 조각의 보물상자 — 게이지 + 재화.
+		public void RequestFieldChest(int stageId, ResponseCallback<FieldChestResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			FieldChestRequest request = new FieldChestRequest();
+			request.stageId = stageId;
+			_caller.Invoke<FieldChestRequest, FieldChestResponse>(FunctionName.FieldChestOpen, request, callback, false);
+		}
+
+		// 관문 보스 첫 처치 — 첫 처치 보상 + 다음 지역 개방.
+		public void RequestFieldGateClear(int fieldId, ResponseCallback<FieldGateClearResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			FieldGateClearRequest request = new FieldGateClearRequest();
+			request.fieldId = fieldId;
+			_caller.Invoke<FieldGateClearRequest, FieldGateClearResponse>(FunctionName.FieldGateClear, request, callback, false);
+		}
+
 		// 성공이면 반영분을 지운다. 거절(검증 실패·인덱스 불일치)도 nextKillIndex 를 실어 오므로 그 기준으로 정리한다.
 		// 통신 자체가 실패했으면(응답 없음) 원장을 그대로 두고 다음 트리거에 다시 보낸다.
 		private void onFieldSettled(bool success, FieldSettleResponse data, string error)

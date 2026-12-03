@@ -220,6 +220,9 @@ namespace ProjectOne.Flow
 
 				// 필드 처치 배치 정산 세션 — 서버가 로그인마다 새 시드를 발급한다. 없으면 원장이 비활성(로컬 지급).
 				FieldKillLedger.Instance.Begin(data.field);
+
+				// 지역·단계 진행과 단계 게이지 — 서버 USER_FIELD 가 정본이다.
+				FieldProgress.Load(data.field);
 			}
 			else
 			{

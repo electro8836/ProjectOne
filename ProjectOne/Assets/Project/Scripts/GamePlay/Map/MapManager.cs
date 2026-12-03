@@ -11,7 +11,8 @@ namespace ProjectOne.Map
 {
 	// 맵 로드/수명/플로우필드 질의를 전담하는 전투 수명 매니저.
 	//
-	// 맵은 전부 Addressable 프리팹이다. 마을·던전은 맵 하나(LoadMapAsync), 필드는 방 모듈 하나(LoadMapByAddressAsync)다.
+	// 맵은 전부 Addressable 프리팹이다. 마을·던전은 맵 하나(LoadMapAsync)다.
+	// 필드는 길 조각 여러 개를 FieldDirector 가 직접 띄워 AddGrid/RemoveGrid 로 등록한다 — 수명(풀링)은 디렉터가 갖는다.
 	//
 	// 플로우필드 계산(좌표/통행/BFS)만 담당 — "누구를 향해 베이크할지"는 호출자(전투 규칙)가 정한다.
 	public class MapManager : MonoSingleton<MapManager>
@@ -26,6 +27,9 @@ namespace ProjectOne.Map
 			public GameObject instance;
 			public TilemapGrid grid;
 			public Vector3 origin;
+
+			// 외부(FieldDirector 의 길 조각 풀)가 소유한 그리드 — 여기서 해제하지 않는다.
+			public bool external;
 		}
 
 		// Map.ID → 로드된 그리드맵
@@ -226,12 +230,60 @@ namespace ProjectOne.Map
 			// 해제해야 한다. ReleaseInstance 가 파괴 여부를 구분해 처리한다.
 			for (int i = 0; i < _ordered.Count; i++)
 			{
+				if (_ordered[i].external == true)
+				{
+					continue;
+				}
+
 				AddressableHelper.ReleaseInstance(_ordered[i].instance);
 			}
 
 			_ordered.Clear();
 			_byMapId.Clear();
 			_lastHit = null;
+		}
+
+		// 외부에서 띄운 그리드(길 조각)를 등록한다. 배치가 끝난 위치로 셀 캐시를 다시 만든다.
+		public void AddGrid(TilemapGrid grid)
+		{
+			if (grid == null)
+			{
+				return;
+			}
+
+			grid.InitializeFlowField();
+
+			Entry entry = new Entry();
+			entry.instance = grid.gameObject;
+			entry.grid = grid;
+			entry.origin = grid.transform.position;
+			entry.external = true;
+			_ordered.Add(entry);
+		}
+
+		// 외부 그리드의 등록만 푼다 — 오브젝트는 소유자가 풀로 돌린다.
+		public void RemoveGrid(TilemapGrid grid)
+		{
+			for (int i = _ordered.Count - 1; i >= 0; i--)
+			{
+				if (_ordered[i].grid != grid)
+				{
+					continue;
+				}
+
+				if (_lastHit == _ordered[i])
+				{
+					_lastHit = null;
+				}
+
+				_ordered.RemoveAt(i);
+			}
+		}
+
+		// 외부 그리드를 띄울 부모 — 씬의 맵 컨테이너다.
+		public Transform ContainerRoot
+		{
+			get { return ensureContainerRoot(); }
 		}
 
 		// 하위 호환 — 던전 종료 시 호출된다.
@@ -261,6 +313,12 @@ namespace ProjectOne.Map
 			}
 
 			return Current;
+		}
+
+		// 좌표를 담당하는 그리드 — 길찾기를 그 그리드 기준으로 해야 하는 호출자(자동 이동)용.
+		public TilemapGrid GridAt(Vector2 worldPos)
+		{
+			return resolve(worldPos);
 		}
 
 		// 주어진 월드 위치를 플로우필드 타겟으로 재베이크.

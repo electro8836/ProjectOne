@@ -289,6 +289,12 @@ namespace BackendFunction
 			// 처치 경험치 합 — 캐릭터에 적립한다(스킬성장 설계 2.4).
 			int expSum = 0;
 
+			// 단계 게이지(월드진행 설계 4장) — 배치 전체가 검증을 통과한 뒤에 한꺼번에 쌓는다.
+			// gaugeKillIndex 미만은 단계 상자 요청이 이미 쌓았으므로 건너뛴다.
+			FieldStageRules.EnsureDefaults(field);
+			int gaugeFrom = field.gaugeKillIndex;
+			List<FieldGaugeDto> gaugeAdds = new List<FieldGaugeDto>();
+
 			for (int i = 0; i < kills.Count; i++)
 			{
 				FieldKillDto kill = kills[i];
@@ -296,6 +302,23 @@ namespace BackendFunction
 				if (invalid != null)
 				{
 					return discard(field, kills, nowMs, invalid);
+				}
+
+				if (kill.stageId != 0)
+				{
+					Table_FieldStage.Row stage = Table_FieldStage.Get(kill.stageId);
+					if (stage == null || FieldStageRules.IsStageOpen(field, stage) == false)
+					{
+						return discard(field, kills, nowMs, "stage not open " + kill.stageId + " at kill " + kill.killIndex);
+					}
+
+					if (kill.killIndex >= gaugeFrom)
+					{
+						FieldGaugeDto add = new FieldGaugeDto();
+						add.stageId = stage.ID;
+						add.points = FieldStageRules.GaugeFor(stage, Table_Monster.Get(kill.monsterId).MonsterType);
+						gaugeAdds.Add(add);
+					}
 				}
 
 				rolled.Clear();
@@ -335,6 +358,11 @@ namespace BackendFunction
 
 			CharacterRules.AddExp(character, expSum);
 
+			for (int i = 0; i < gaugeAdds.Count; i++)
+			{
+				FieldStageRules.AddGauge(field, gaugeAdds[i].stageId, gaugeAdds[i].points);
+			}
+
 			// 히어로패스 활동 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
 			for (int i = 0; i < kills.Count; i++)
 			{
@@ -351,6 +379,90 @@ namespace BackendFunction
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), toParam(character)));
 			result.dataTx.Add(HeroPassOps.ToUpdate(heroPass));
 			return result;
+		}
+
+		// 단계 상자 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 상자가 늦게 나온다.
+		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·단계 개방)을 통과해야 하고, 하나라도 어긋나면 아무것도 쌓지 않는다.
+		// 쌓은 처치는 gaugeKillIndex 로 표시해 나중 배치 정산이 게이지를 두 번 주지 않게 한다. 저장은 호출자가 한다.
+		// 쌓았으면 true.
+		public static bool CreditGaugeAhead(FieldSessionDto field, long sessionSeed, FieldKillDto[] requested)
+		{
+			if (requested == null || requested.Length == 0 || sessionSeed != field.seed)
+			{
+				return false;
+			}
+
+			buildValidationData();
+
+			// 1. 배치 정산·이전 선반영이 끝난 번호 다음부터 연속이어야 한다.
+			int start = Math.Max(field.nextKillIndex, field.gaugeKillIndex);
+			List<FieldKillDto> kills = new List<FieldKillDto>();
+			for (int i = 0; i < requested.Length; i++)
+			{
+				if (requested[i] != null && requested[i].killIndex >= start)
+				{
+					kills.Add(requested[i]);
+				}
+			}
+
+			if (kills.Count == 0 || kills[0].killIndex != start)
+			{
+				return false;
+			}
+
+			for (int i = 1; i < kills.Count; i++)
+			{
+				if (kills[i].killIndex != kills[i - 1].killIndex + 1)
+				{
+					return false;
+				}
+			}
+
+			// 2. 처치 수 상한 — 마지막 정산 이후 처치 전체(이미 선반영한 것 포함)로 본다.
+			long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+			double elapsed = (field.lastSettleUnixMs > 0) ? (nowMs - field.lastSettleUnixMs) / 1000.0 : MaxWindowSeconds;
+			double window = Math.Min(Math.Max(elapsed, 0.0) + SettleLagSeconds, MaxWindowSeconds);
+			int allowed = (int)(MaxKillsPerSecond * window) + KillBurst;
+			int unsettled = kills[kills.Count - 1].killIndex + 1 - field.nextKillIndex;
+			if (unsettled > allowed)
+			{
+				return false;
+			}
+
+			// 3. 처치별 검증 → 게이지 몫
+			List<FieldGaugeDto> gaugeAdds = new List<FieldGaugeDto>();
+			for (int i = 0; i < kills.Count; i++)
+			{
+				FieldKillDto kill = kills[i];
+				if (validateKill(kill) != null)
+				{
+					return false;
+				}
+
+				if (kill.stageId == 0)
+				{
+					continue;
+				}
+
+				Table_FieldStage.Row stage = Table_FieldStage.Get(kill.stageId);
+				if (stage == null || FieldStageRules.IsStageOpen(field, stage) == false)
+				{
+					return false;
+				}
+
+				FieldGaugeDto add = new FieldGaugeDto();
+				add.stageId = stage.ID;
+				add.points = FieldStageRules.GaugeFor(stage, Table_Monster.Get(kill.monsterId).MonsterType);
+				gaugeAdds.Add(add);
+			}
+
+			for (int i = 0; i < gaugeAdds.Count; i++)
+			{
+				FieldStageRules.AddGauge(field, gaugeAdds[i].stageId, gaugeAdds[i].points);
+			}
+
+			field.gaugeKillIndex = kills[kills.Count - 1].killIndex + 1;
+			return true;
 		}
 
 		// 조작·이상치 배치 — 지급 없이 인덱스만 넘겨 버린다. 클라 로컬 반영분은 다음 로그인에 서버값으로 정리된다.
@@ -465,6 +577,12 @@ namespace BackendFunction
 				maxLevel = Math.Max(maxLevel, ue.Current.Value.MonsterLevel);
 			}
 
+			Dictionary<int, Table_FieldStage.Row>.Enumerator fe = Table_FieldStage.All().GetEnumerator();
+			while (fe.MoveNext() == true)
+			{
+				maxLevel = Math.Max(maxLevel, fe.Current.Value.MonsterLevel);
+			}
+
 			dailyMonsters.ExceptWith(otherMonsters);
 
 			_maxMonsterLevel = maxLevel;
@@ -515,6 +633,7 @@ namespace BackendFunction
 			field.seed = seed;
 			field.epoch++;
 			field.nextKillIndex = 0;
+			field.gaugeKillIndex = 0;
 			field.lastSettleUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 		}
 	}

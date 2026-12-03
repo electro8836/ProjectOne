@@ -58,6 +58,9 @@ namespace ProjectOne.Network
 				}
 
 				ledger.Begin(data.field);
+
+				// 남은 처치까지 정산된 서버 게이지로 맞춘다.
+				FieldProgress.Load(data.field);
 			}
 			else
 			{

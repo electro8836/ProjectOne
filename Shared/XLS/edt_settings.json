@@ -4816,28 +4816,12 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.RoomPrefabs": {
-      "IsArray": true,
-      "IsAllowEmpty": true
-    },
-    "Field.MonsterLevel": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
     "Field.NormalSpawnGroupIDs": {
       "IsArray": true,
       "IsAllowEmpty": true
     },
     "Field.EliteSpawnGroupIDs": {
       "IsArray": true,
-      "IsAllowEmpty": true
-    },
-    "Field.NormalRewardGroupID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "Field.EliteRewardGroupID": {
-      "IsArray": false,
       "IsAllowEmpty": true
     },
     "Consumable.MultiUse": {
@@ -4956,26 +4940,6 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.BossRoomPrefab": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "Field.BossSpawnGroupID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "Field.BossRewardGroupID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "Field.SummonPerNormalKill": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "Field.SummonPerEliteKill": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
     "CommonSkill.ID": {
       "IsArray": false,
       "IsAllowEmpty": true
@@ -5089,6 +5053,78 @@
       "IsAllowEmpty": true
     },
     "Currency.MaxAmount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.ChunkPrefabs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "Field.ElitePackChance": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.ChestRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.ChestGauge": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.AltarBuff": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.GateArenaPrefab": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.GateSpawnGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.GateRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.FieldID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.Stage": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.MonsterLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.GaugeMax": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.NormalGauge": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.EliteGauge": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.RewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.ForwardA": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldStage.ForwardB": {
       "IsArray": false,
       "IsAllowEmpty": true
     }

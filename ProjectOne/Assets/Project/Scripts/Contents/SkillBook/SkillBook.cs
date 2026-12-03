@@ -104,7 +104,7 @@ namespace ProjectOne.SkillBooks
 					return true;
 				}
 
-				return FieldDirector.HasInstance == true && FieldDirector.Instance.InBossRoom == true;
+				return FieldDirector.HasInstance == true && FieldDirector.Instance.InGateArena == true;
 			}
 		}
 

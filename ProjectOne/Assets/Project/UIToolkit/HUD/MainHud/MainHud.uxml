@@ -10,7 +10,6 @@
 		<ui:VisualElement name="field-fade" class="field-fade" picking-mode="Ignore" />
 
 		<!-- 필드 문 보상 원 — 열린 문 위(화면 밖이면 가장자리)에 코드가 하나씩 만든다. 다른 HUD 요소 뒤에 깔린다 -->
-		<ui:VisualElement name="door-markers" class="door-markers" picking-mode="Ignore" />
 
 		<!-- 왼쪽 위: 히어로 정보 — 레벨 원(테두리 고리가 경험치)이 체력바 왼쪽 끝을 덮고, 체력바 아래 탭에 전투력 -->
 		<ui:VisualElement name="hero-info" class="hero-info" picking-mode="Ignore">
@@ -108,34 +107,31 @@
 			</ui:VisualElement>
 		</ui:VisualElement>
 
-		<!-- 필드 정보 패널 — 필드에서 미니맵·맵 이름 판 자리에 뜬다. 필드 이름 + 월드 난이도 배지 / 클리어한 방 수 -->
+		<!-- 필드 정보 패널 — 필드에서 미니맵·맵 이름 판 자리에 뜬다. 지역 이름 / 단계(좌우로 고르기) / 단계 게이지 / 관문 [도전] -->
 		<ui:VisualElement name="field-info" class="field-info" picking-mode="Ignore">
-			<ui:VisualElement class="field-info__head" picking-mode="Ignore">
-				<ui:Label name="field-name" class="field-info__name hud-text" picking-mode="Ignore" />
-				<ui:Label name="field-difficulty" class="field-info__difficulty hud-text" picking-mode="Ignore" />
+			<ui:Label name="field-name" class="field-info__name hud-text" picking-mode="Ignore" />
+			<ui:VisualElement class="field-info__stage" picking-mode="Ignore">
+				<ui:Button name="field-stage-prev" text="&lt;" class="field-info__step" />
+				<ui:Label name="field-stage" class="field-info__stage-text hud-text" picking-mode="Ignore" />
+				<ui:Button name="field-stage-next" text="&gt;" class="field-info__step" />
 			</ui:VisualElement>
-			<ui:VisualElement class="field-info__row" picking-mode="Ignore">
-				<ui:Label text="클리어한 방" class="field-info__label" picking-mode="Ignore" />
-				<ui:Label name="field-cleared" class="field-info__value hud-text" picking-mode="Ignore" />
-			</ui:VisualElement>
-			<!-- 보스 소환 재화 게이지(최대 5,000, 1,000마다 눈금) + 소환 버튼(재화 부족 / 소환 가능 / 소환 예약됨) -->
+			<!-- 단계 게이지 — 한 바퀴마다 단계 보상 상자, 25% 마다 눈금 -->
 			<ui:VisualElement class="field-info__line" picking-mode="Ignore" />
 			<ui:VisualElement class="field-info__row" picking-mode="Ignore">
-				<ui:VisualElement class="field-info__summon-icon" picking-mode="Ignore" />
-				<ui:Label text="보스 소환 재화" class="field-info__label field-info__summon-label" picking-mode="Ignore" />
+				<ui:Label text="단계 게이지" class="field-info__label" picking-mode="Ignore" />
 			</ui:VisualElement>
 			<ui:VisualElement class="field-info__gauge" picking-mode="Ignore">
-				<ui:VisualElement name="field-summon-fill" class="field-info__gauge-fill" picking-mode="Ignore" />
+				<ui:VisualElement name="field-gauge-fill" class="field-info__gauge-fill" picking-mode="Ignore" />
 				<ui:VisualElement class="field-info__ticks" picking-mode="Ignore">
 					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
 					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
 					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
-					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
 				</ui:VisualElement>
-				<ui:Label name="field-summon-text" class="field-info__gauge-text hud-text" picking-mode="Ignore" />
+				<ui:Label name="field-gauge-text" class="field-info__gauge-text hud-text" picking-mode="Ignore" />
 			</ui:VisualElement>
-			<ui:Button name="field-summon" class="field-summon">
-				<ui:Label name="field-summon-label" class="field-summon__text hud-text" picking-mode="Ignore" />
+			<!-- 관문이 열린 지역에서만 뜬다 -->
+			<ui:Button name="field-gate" class="field-gate">
+				<ui:Label text="관문 보스 도전" class="field-gate__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
 		</ui:VisualElement>
 

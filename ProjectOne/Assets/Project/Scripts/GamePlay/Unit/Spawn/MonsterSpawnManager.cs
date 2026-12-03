@@ -10,7 +10,7 @@ namespace ProjectOne.Unit
 {
 	// 몬스터 스폰 실행기 — "무엇을 어디에" 받아 실제로 만들고, 사망 시 풀로 돌려준다.
 	//
-	// **누구를 언제 스폰할지는 호출자가 정한다.** 필드는 FieldDirector(방 웨이브),
+	// **누구를 언제 스폰할지는 호출자가 정한다.** 필드는 FieldDirector(길 조각의 무리),
 	// 던전은 SpawnGroupRunner(슬롯 배치)가 각자의 규칙으로 소비한다 (몬스터 설계 8장).
 	//
 	// 구버전의 min/max 충원(sustain) 경로는 설계의 개체 단위 리젠과 모델이 달라 제거했다.
@@ -82,6 +82,26 @@ namespace ProjectOne.Unit
 
 			_alive--;
 			UnitFactory.Instance.ReleaseMonster(monster);
+		}
+
+		// 사각형 안의 살아 있는 몬스터를 풀 반환으로 걷는다 — 지워지는 길 조각의 무리 정리용.
+		public void DespawnInRect(Vector2 min, Vector2 max)
+		{
+			_clearBuffer.Clear();
+			_clearBuffer.AddRange(_active.Values);
+			for (int i = 0; i < _clearBuffer.Count; i++)
+			{
+				Monster monster = _clearBuffer[i];
+				Vector3 pos = monster.transform.position;
+				if (pos.x < min.x || pos.x > max.x || pos.y < min.y || pos.y > max.y)
+				{
+					continue;
+				}
+
+				Despawn(monster);
+			}
+
+			_clearBuffer.Clear();
 		}
 
 		// 한 마리 스폰. 위치는 호출자가 정한다 — 필드는 스폰 포인트, 던전은 슬롯.

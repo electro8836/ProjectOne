@@ -147,12 +147,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 6877058c8939b9943a2f452bf288f94b
-    m_Address: UIPrefab_FieldDoorReward
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6989b8521cfdc95439cd3da36c676bea
     m_Address: UIPrefab_MenuPopup
     m_ReadOnly: 0

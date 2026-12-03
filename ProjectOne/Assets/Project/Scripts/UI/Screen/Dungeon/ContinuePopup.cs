@@ -37,11 +37,22 @@ namespace ProjectOne.UI
 		public int cost;
 
 		// 필드 사망 — 시작 지점에서 조건 없이 다시 시작한다.
-		public static ContinuePopupData ForFieldDeath()
+		// 필드 사냥 중 사망 — 이전 단계로 후퇴한다 (월드진행 설계 4.1). 1단계면 1단계 처음이다.
+		public static ContinuePopupData ForFieldDeath(int retreatStage)
 		{
 			ContinuePopupData data = new ContinuePopupData();
 			data.title = "당신은 사망했습니다.";
-			data.desc = "영웅은 마지막 체크 포인트에서 부활합니다.";
+			data.desc = retreatStage + "단계로 후퇴해 다시 시작합니다.";
+			data.showRevive = true;
+			return data;
+		}
+
+		// 관문 보스전 패배 — 후퇴하지 않고 10단계로 돌아간다. [도전] 버튼은 그대로 남는다 (설계 5.1).
+		public static ContinuePopupData ForGateDefeat()
+		{
+			ContinuePopupData data = new ContinuePopupData();
+			data.title = "관문 보스에게 패배했습니다.";
+			data.desc = "10단계로 돌아갑니다.\n언제든 다시 도전할 수 있습니다.";
 			data.showRevive = true;
 			return data;
 		}

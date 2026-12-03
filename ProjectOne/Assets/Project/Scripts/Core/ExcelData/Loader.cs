@@ -370,6 +370,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - FieldStage
+            {
+                CurrentFile = Table_FieldStage.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_FieldStage._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Dungeon
             {
                 CurrentFile = Table_Dungeon.Filename;

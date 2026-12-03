@@ -201,6 +201,19 @@ namespace ProjectOne.Field
 			return batch.ToArray();
 		}
 
+		// 단계 상자 요청에 실을 미정산 처치 — 드랍 정리 여부와 상관없이 전부(전송 중 포함, 서버가 번호로 거른다). 원장은 바꾸지 않는다.
+		public FieldKillDto[] PeekUnsettled()
+		{
+			int count = (_kills.Count < MaxRotateKills) ? _kills.Count : MaxRotateKills;
+			FieldKillDto[] kills = new FieldKillDto[count];
+			for (int i = 0; i < count; i++)
+			{
+				kills[i] = _kills[i].dto;
+			}
+
+			return kills;
+		}
+
 		// 서버 응답 — serverNextKillIndex 미만은 서버에 반영(또는 거절로 폐기)됐으므로 지운다.
 		public void OnSettled(int serverNextKillIndex)
 		{

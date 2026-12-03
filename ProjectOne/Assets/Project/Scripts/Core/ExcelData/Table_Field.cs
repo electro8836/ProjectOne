@@ -11,17 +11,16 @@ namespace EDT {
             public int WorldID { get; set; } = 0;
             public int Order { get; set; } = 0;
             public string Name { get; set; } = string.Empty;
-            public string[] RoomPrefabs { get; set; } = Array.Empty<string>();
-            public int MonsterLevel { get; set; } = 0;
+            public string[] ChunkPrefabs { get; set; } = Array.Empty<string>();
             public int[] NormalSpawnGroupIDs { get; set; } = Array.Empty<int>();
             public int[] EliteSpawnGroupIDs { get; set; } = Array.Empty<int>();
-            public int NormalRewardGroupID { get; set; } = 0;
-            public int EliteRewardGroupID { get; set; } = 0;
-            public string BossRoomPrefab { get; set; } = string.Empty;
-            public int BossSpawnGroupID { get; set; } = 0;
-            public int BossRewardGroupID { get; set; } = 0;
-            public int SummonPerNormalKill { get; set; } = 0;
-            public int SummonPerEliteKill { get; set; } = 0;
+            public int ElitePackChance { get; set; } = 0;
+            public int ChestRewardGroupID { get; set; } = 0;
+            public int ChestGauge { get; set; } = 0;
+            public Buff AltarBuff { get; set; } = Buff.None;
+            public string GateArenaPrefab { get; set; } = string.Empty;
+            public int GateSpawnGroupID { get; set; } = 0;
+            public int GateRewardGroupID { get; set; } = 0;
         }
 
         public const string Filename = "edt_field.bytes";
@@ -48,17 +47,16 @@ namespace EDT {
                 row.WorldID = reader.ReadInt32();
                 row.Order = reader.ReadInt32();
                 row.Name = reader.ReadString();
-                { int _n = reader.ReadInt32(); row.RoomPrefabs = new string[_n]; for(int _i=0;_i<_n;_i++) row.RoomPrefabs[_i] = reader.ReadString(); }
-                row.MonsterLevel = reader.ReadInt32();
+                { int _n = reader.ReadInt32(); row.ChunkPrefabs = new string[_n]; for(int _i=0;_i<_n;_i++) row.ChunkPrefabs[_i] = reader.ReadString(); }
                 { int _n = reader.ReadInt32(); row.NormalSpawnGroupIDs = new int[_n]; for(int _i=0;_i<_n;_i++) row.NormalSpawnGroupIDs[_i] = reader.ReadInt32(); }
                 { int _n = reader.ReadInt32(); row.EliteSpawnGroupIDs = new int[_n]; for(int _i=0;_i<_n;_i++) row.EliteSpawnGroupIDs[_i] = reader.ReadInt32(); }
-                row.NormalRewardGroupID = reader.ReadInt32();
-                row.EliteRewardGroupID = reader.ReadInt32();
-                row.BossRoomPrefab = reader.ReadString();
-                row.BossSpawnGroupID = reader.ReadInt32();
-                row.BossRewardGroupID = reader.ReadInt32();
-                row.SummonPerNormalKill = reader.ReadInt32();
-                row.SummonPerEliteKill = reader.ReadInt32();
+                row.ElitePackChance = reader.ReadInt32();
+                row.ChestRewardGroupID = reader.ReadInt32();
+                row.ChestGauge = reader.ReadInt32();
+                row.AltarBuff = (Buff)reader.ReadInt32();
+                row.GateArenaPrefab = reader.ReadString();
+                row.GateSpawnGroupID = reader.ReadInt32();
+                row.GateRewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

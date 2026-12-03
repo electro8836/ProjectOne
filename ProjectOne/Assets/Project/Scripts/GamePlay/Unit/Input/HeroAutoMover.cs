@@ -8,14 +8,16 @@ namespace ProjectOne.Unit
 	// 자동전투 이동 (메인컨셉 설계 5-1) — 조이스틱을 놓은 동안 HeroController 가 이동 방향을 여기서 받는다.
 	//
 	//   적이 있으면   : 가장 가까운 적에게 사거리 안쪽까지 다가가 멈춘다 (공격은 HeroAutoBehavior)
-	//   방을 비웠으면 : 필드라면 가장 가까운 열린 문으로 간다 (월드진행 설계 3.5)
+	//   적이 없으면   : 필드라면 큰길 출구로 간다 (월드진행 설계 3.7). 샛길·이벤트 출구·관문으로는 가지 않는다
+	//
+	// 목표가 다른 길 조각에 있으면 FieldDirector 가 그쪽 소켓을 경유지로 준다 — 길찾기는 히어로가 있는 조각 안에서만 한다.
 	//
 	// 길은 몬스터용 플로우필드를 거꾸로 따라가 찾는다. 그 필드는 히어로를 향해 구워져 있으므로
 	// 목표 칸에서 흐름을 따라 히어로 쪽으로 걸어오다 히어로 바로 옆 칸에 닿으면, 그 칸이 히어로의 다음 걸음이다.
 	// 따로 경로를 굽지 않아 추가 비용이 걸음 수만큼의 조회뿐이다.
 	public static class HeroAutoMover
 	{
-		// 적 탐색 반경 — 방 하나를 덮는 크기
+		// 적 탐색 반경 — 길 조각 하나를 덮는 크기
 		private const float SearchRange = 20f;
 
 		// 사거리에서 이만큼 안쪽까지 붙는다 — 사거리 끝에 서면 적이 조금만 물러나도 다시 걷는다.
@@ -24,10 +26,7 @@ namespace ProjectOne.Unit
 		// 사거리를 모를 때(스킬 없음) 멈추는 거리
 		private const float FallbackStopRange = 1f;
 
-		// 문 앞 도착 자리에 이만큼 가까워지면 문으로 곧장 들어간다 (문 칸은 벽이라 길찾기 목표가 될 수 없다).
-		private const float DoorApproachRange = 0.6f;
-
-		// 흐름을 거슬러 걷는 최대 칸 수 — 방 하나의 대각선보다 길다.
+		// 흐름을 거슬러 걷는 최대 칸 수 — 길 조각 하나의 대각선보다 길다.
 		private const int MaxTraceSteps = 64;
 
 		public static Vector2 GetMove(Hero hero)
@@ -43,19 +42,19 @@ namespace ProjectOne.Unit
 				return Vector2.zero;
 			}
 
-			FieldRoomDoor door = FieldDirector.Instance.FindNearestOpenDoor(hero.CachedPos);
-			if (door == null)
+			Vector2 destination;
+			bool direct;
+			if (FieldDirector.Instance.TryGetAutoDestination(hero.CachedPos, out destination, out direct) == false)
 			{
 				return Vector2.zero;
 			}
 
-			Vector2 arrival = door.ArrivalPosition;
-			if ((arrival - hero.CachedPos).sqrMagnitude <= DoorApproachRange * DoorApproachRange)
+			if (direct == true)
 			{
-				return ((Vector2)door.transform.position - hero.CachedPos).normalized;
+				return (destination - hero.CachedPos).normalized;
 			}
 
-			return steer(hero.CachedPos, arrival);
+			return steer(hero.CachedPos, destination);
 		}
 
 		private static Vector2 approach(Hero hero, Vector2 targetPos)
@@ -67,6 +66,19 @@ namespace ProjectOne.Unit
 			if (delta.sqrMagnitude <= stop * stop)
 			{
 				return Vector2.zero;
+			}
+
+			// 다른 길 조각의 적이면 그쪽 소켓을 거쳐 간다.
+			if (FieldDirector.HasInstance == true)
+			{
+				bool direct;
+				Vector2 waypoint = FieldDirector.Instance.GetWaypoint(hero.CachedPos, targetPos, out direct);
+				if (direct == true)
+				{
+					return (waypoint - hero.CachedPos).normalized;
+				}
+
+				return steer(hero.CachedPos, waypoint);
 			}
 
 			return steer(hero.CachedPos, targetPos);
@@ -82,7 +94,7 @@ namespace ProjectOne.Unit
 				return straight;
 			}
 
-			TilemapGrid grid = MapManager.Instance.Current;
+			TilemapGrid grid = MapManager.Instance.GridAt(from);
 			if (grid == null)
 			{
 				return straight;

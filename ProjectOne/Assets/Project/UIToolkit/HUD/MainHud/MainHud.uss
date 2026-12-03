@@ -1068,28 +1068,50 @@
 	display: flex;
 }
 
-.field-info__head {
-	flex-direction: row;
-	align-items: center;
-	justify-content: space-between;
-}
-
 .field-info__name {
 	font-size: 30px;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-outline-width: 2px;
 }
 
-.field-info__difficulty {
-	padding: 2px 12px;
-	border-width: 2px;
-	border-radius: 14px;
-	border-color: #0A0814;
-	background-color: #96681E;
-	font-size: 18px;
+.field-info__stage {
+	margin-top: 8px;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.field-info__stage-text {
+	flex-grow: 1;
+	font-size: 26px;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 1px;
-	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 2px;
+}
+
+/* 단계 좌우 버튼 — 갈 수 없는 쪽은 비활성(흐림) */
+.field-info__step {
+	margin: 0;
+	padding: 0;
+	width: 44px;
+	height: 40px;
+	border-width: 3px;
+	border-radius: 12px;
+	border-color: #0A0814;
+	background-color: #4A3F6A;
+	font-size: 24px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+}
+
+.field-info__step:hover:enabled {
+	background-color: #4A3F6A;
+	border-color: #0A0814;
+}
+
+.field-info__step:active {
+	scale: 0.94 0.94;
 }
 
 .field-info__row {
@@ -1153,102 +1175,11 @@
 	color: #FFFFFF;
 }
 
-/* 문 위 보상 원(월드 UI)이 보이는 것으로 치는 영역 — 이 밖이면 히어로 둘레에 문 방향 마커가 뜬다.
-   위는 상단 바(재화·메뉴), 아래는 하단 네비 높이만큼 비운다. 마커 위치(left/top)는 코드가 이 영역 기준으로 쓴다 */
-.door-markers {
-	position: absolute;
-	left: 16px;
-	right: 16px;
-	top: 120px;
-	bottom: 176px;
-}
-
-/* 문 하나의 마커 — 크기 0 점, 원이 이 점을 중심으로 놓인다. 문 위 보상 원(월드 UI)보다 작게 */
-.door-offer {
-	position: absolute;
-	width: 0;
-	height: 0;
-	scale: 0.75 0.75;
-}
-
-/* 바깥 검정 원 프레임 — 등급색 테를 4px 둘러싼다 */
-.door-orb {
-	position: absolute;
-	width: 112px;
-	height: 112px;
-	margin-left: -56px;
-	margin-top: -56px;
-	border-radius: 56px;
-	background-color: #0A0814;
-}
-
-/* 등급색 원 프레임 — 테 색은 코드가 등급으로 쓴다 */
-.door-orb__ring {
-	position: absolute;
-	left: 4px;
-	right: 4px;
-	top: 4px;
-	bottom: 4px;
-	border-width: 7px;
-	border-radius: 52px;
-	border-color: #FFFFFF;
-	background-color: #1A1626;
-	align-items: center;
-	justify-content: center;
-}
-
-.door-orb__icon {
-	width: 64px;
-	height: 64px;
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-/* 방향 화살표 — 문 쪽을 가리킨다. 회전은 코드가 쓴다 */
-.door-orb__arrow {
-	position: absolute;
-	left: 50%;
-	top: 50%;
-	width: 0;
-	height: 0;
-}
-
-/* 화살촉 — 안쪽 변이 보상 원과 같은 중심의 호로 휜 모양. 채움은 등급색(코드가 tint), 테는 검정 */
-.door-orb__arrow-fill,
-.door-orb__arrow-outline {
-	position: absolute;
-	left: 55px;
-	top: -26px;
-	width: 46px;
-	height: 52px;
-	-unity-background-scale-mode: stretch-to-fill;
-}
-
-.door-orb__arrow-fill {
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Fill.png");
-}
-
-.door-orb__arrow-outline {
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Outline.png");
-}
-
-/* 필드 정보 패널 — 보스 소환 */
+/* 필드 정보 패널 — 단계 게이지 · 관문 도전 */
 .field-info__line {
 	margin-top: 12px;
 	height: 2px;
 	background-color: rgba(255, 255, 255, 0.16);
-}
-
-.field-info__summon-icon {
-	width: 26px;
-	height: 26px;
-	margin-right: 8px;
-	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_crown_1.png");
-	-unity-background-scale-mode: scale-to-fit;
-	-unity-background-image-tint-color: #FF7882;
-}
-
-.field-info__summon-label {
-	flex-grow: 1;
 }
 
 .field-info__gauge {
@@ -1269,7 +1200,7 @@
 	top: 0;
 	bottom: 0;
 	width: 0;
-	background-color: #D63A4E;
+	background-color: #E6B43C;
 }
 
 .field-info__ticks {
@@ -1295,52 +1226,37 @@
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-/* 소환 버튼 — 기본(재화 부족)은 회색·비활성 */
-.field-summon {
+/* 관문 도전 버튼 — 관문이 열린 지역에서만 보인다 */
+.field-gate {
 	margin: 12px 0 0 0;
 	padding: 0;
 	height: 52px;
 	border-width: 3px;
 	border-radius: 16px;
 	border-color: #0A0814;
-	background-color: #3C364A;
+	background-color: #C4283C;
 	align-items: center;
 	justify-content: center;
+	display: none;
 }
 
-.field-summon:hover:enabled {
-	background-color: #3C364A;
+.field-gate:hover:enabled {
+	background-color: #C4283C;
 	border-color: #0A0814;
 }
 
-.field-summon:active {
+.field-gate:active {
 	scale: 0.96 0.96;
 }
 
-.field-summon__text {
+.field-gate--shown {
+	display: flex;
+}
+
+.field-gate__text {
 	font-size: 22px;
-	color: #9690A0;
+	color: #FFFFFF;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-outline-width: 2px;
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-
-.field-summon--ready,
-.field-summon--ready:hover:enabled {
-	background-color: #C4283C;
-}
-
-.field-summon--ready .field-summon__text {
-	color: #FFFFFF;
-}
-
-/* 소환 예약됨 — 어두운 빨강 + 밝은 빨강 테 */
-.field-summon--reserved,
-.field-summon--reserved:hover:enabled {
-	background-color: #46101A;
-	border-color: #E6465A;
-}
-
-.field-summon--reserved .field-summon__text {
-	color: #FFBEBE;
 }

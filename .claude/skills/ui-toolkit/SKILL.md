@@ -9,7 +9,7 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 
 작업 전에 반드시 읽는다:
 - `Shared/Design/UI구조_설계.md` — 층·화면·팝업·컴포넌트·목록·성능 규칙의 최종 기준
-- 기능별 설계서 `Shared/Design/*.md` 의 UI 절 (예: 필드 HUD·문 표시는 `월드진행_설계.md` 3장)
+- 기능별 설계서 `Shared/Design/*.md` 의 UI 절 (예: 필드 HUD 는 `월드진행_설계.md` 8장)
 - 비슷한 기존 화면의 UXML·USS·View 코드 한 벌 (아래 "참고할 기존 화면")
 
 ---
@@ -19,14 +19,14 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 | 대상 | 방식 |
 |---|---|
 | 창·팝업·네비·HUD·알림·화면에 붙는 마커 | UI Toolkit. 층(PanelSettings)은 `UI구조_설계.md` 2.1 |
-| 월드에 붙어 따라다녀야 하는 것(머리 위 게이지, 문 위 보상 원 등) | UGUI 월드 캔버스 — `UIManager.WorldCanvas` 아래 프리팹(`Prefabs/UI/WorldUI/`, Addressable 그룹 `Prefabs_UI`) |
+| 월드에 붙어 따라다녀야 하는 것(머리 위 게이지 등) | UGUI 월드 캔버스 — `UIManager.WorldCanvas` 아래 프리팹(`Prefabs/UI/WorldUI/`, Addressable 그룹 `Prefabs_UI`) |
 | 그 밖의 UGUI | 쓰지 않는다. 남은 UGUI 화면은 전환 대상 |
 
 - 화면은 `ToolkitScreen` 상속, 프리팹은 에디터 메뉴 `ProjectOne/UI Toolkit/층·프리펩 전체 만들기`(`ToolkitSetupBuilder`)로 만든다 — 새 화면은 빌더에 등록.
 - 컴포넌트는 MonoBehaviour·UXML 템플릿이 아닌 **일반 C# 클래스**(`ItemCellView`, `CostView`, `…Cell`, `Hud…`). 부모 요소를 받아 요소를 찾거나 만들고, 모양은 USS 클래스가 정한다.
 - HUD 위젯은 `MainHud.OnBind` 에서 만들고 `OnDestroy` 에서 `Dispose`. 폴링이 필요할 때만 `MainHud.Update` 의 `Tick`.
 - 아이콘은 `ToolkitIconLoader`(`SetAsync` = 배경, `LoadAsync` = 스프라이트) — 화면 하나가 로더 하나, 닫힐 때 `ReleaseAll`.
-- 월드 좌표를 따라가는 화면 요소는 `Update` 가 아니라 `CinemachineCore.CameraUpdatedEvent` 에서 위치를 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다. 문에 붙는 것처럼 월드에 고정된 표시는 아예 월드 UI 로 만든다.
+- 월드 좌표를 따라가는 화면 요소는 `Update` 가 아니라 `CinemachineCore.CameraUpdatedEvent` 에서 위치를 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다. 월드 오브젝트에 고정된 표시는 아예 월드 UI 로 만든다.
 
 ## 2. 테마
 
@@ -69,7 +69,7 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 
 - **플레이 중에는 USS·UXML, 그리고 USS 가 url() 로 쓰는 텍스처를 고치거나 다시 만들지 않는다** — 리임포트되면 UI Toolkit 화면이 통째로 사라진다. 정지 → 수정 → `refresh_unity` → 플레이.
 - 게스트 진입: `TitleHUD.onGuestClicked` 리플렉션 호출 → `FindFirstObjectByType<MainHud>() != null` 확인 후 → `ProjectOne.Map.MapNavigator.EnterField(101)`. HUD 생성 전에 넘어가면 필드에 HUD 가 없다.
-- 방 클리어: `ProjectOne.Unit.MonsterSpawnManager.Instance.ClearAlive()` 를 `FieldDirector.Instance.OpenOffers.Count > 0` 까지 반복.
+- 필드 단계 이동: `FieldDirector.Instance.SelectStage(n)`(도달한 단계까지), 관문 아레나: `FieldDirector.Instance.EnterGate()`(관문이 열려 있어야 함).
 - `manage_camera` game_view 캡처 뒤 에디터가 일시정지되므로 폴링 코드 첫 줄에 `UnityEditor.EditorApplication.isPaused = false;`. Button 은 MCP 클릭이 `clicked` 를 부르지 않으니 핸들러를 리플렉션으로 호출.
 - 캡처는 `Assets/Screenshots/` 에 쌓인다 — 정지 후 `AssetDatabase.DeleteAsset("Assets/Screenshots")`.
 - 작은 요소는 캡처를 PIL 로 잘라 확대해서 본다.
@@ -84,8 +84,7 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 | 유형 | 파일 |
 |---|---|
 | 메인 HUD·위젯 | `UIToolkit/HUD/MainHud/MainHud.uxml·uss`, `Scripts/UI/HUD/Toolkit/Hud*.cs` |
-| 화면 마커(월드 좌표 추적) | `Scripts/UI/HUD/Toolkit/HudDoorMarkers.cs` |
-| 월드 UI | `Scripts/UI/World/FieldDoorRewardView.cs`, `Prefabs/UI/WorldUI/` |
+| 월드 UI | `Scripts/UI/World/InteractionGauge.cs`, `Prefabs/UI/WorldUI/` |
 | 바이올렛 팝업 | `UIToolkit/Popups/`, `Common/Violet.uss` |
 | 아이템 칸 | `Scripts/UI/Toolkit/Components/ItemCellView.cs`, `UIToolkit/Components/ItemCell.uss` |
 | 화면(카드·목록·탭) | `UIToolkit/Screens/`(상점·숙련도·제작·코스튬·펫·장비) |

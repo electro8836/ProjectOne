@@ -12,6 +12,7 @@ namespace ProjectOne.Shared
 		public int spawnRewardGroupId;		// MonsterSpawn.RewardGroupID (지역 드랍, 0 = 없음)
 		public int expBonusPermille;		// 처치 시점의 Stat_ExpBonus (‰)
 		public int goldBonusPermille;		// 처치 시점의 Stat_GoldDropBonus (‰)
+		public int stageId;					// 처치한 필드 단계(Table_FieldStage ID, 0 = 필드 밖) — 단계 게이지가 쌓인다
 
 		public long pickedMask;				// 획득한 보상 인덱스 비트(추첨 결과 순서 기준)
 	}
@@ -51,6 +52,55 @@ namespace ProjectOne.Shared
 	{
 		public int fieldId;
 		public int spawnId;
+	}
+
+	// 단계 보상 상자 — 서버 게이지가 한 바퀴 찼으면 상자를 지급하고, 도달한 최고 단계였으면 다음 단계(또는 관문)를 연다.
+	// kills 는 아직 정산되지 않은 처치 — 드랍 정리(최대 60초)를 기다리지 않고 게이지 몫만 먼저 쌓는다(보상·경험치는 배치 정산이 준다).
+	[System.Serializable]
+	public class FieldStageBoxRequest
+	{
+		public int stageId;
+		public long sessionSeed;
+		public FieldKillDto[] kills;
+	}
+
+	[System.Serializable]
+	public class FieldStageBoxResponse : ServerResponse
+	{
+		public GrantedRewardDto[] rewards;
+		public EquipmentInstanceDto[] equipments;
+		public FieldRegionDto region;			// 상자 지급 후 지역 진행
+		public FieldGaugeDto gauge;				// 남은 게이지(서버값)
+	}
+
+	// 보물상자(샛길·이벤트 조각) — 개봉 간격만 검증하고 상자 보상 + 게이지를 준다.
+	[System.Serializable]
+	public class FieldChestRequest
+	{
+		public int stageId;
+	}
+
+	[System.Serializable]
+	public class FieldChestResponse : ServerResponse
+	{
+		public GrantedRewardDto[] rewards;
+		public EquipmentInstanceDto[] equipments;
+		public FieldGaugeDto gauge;
+	}
+
+	// 관문 보스 첫 처치 — 관문이 열려 있고 아직 깨지 않았을 때만 첫 처치 보상을 주고 다음 지역을 연다.
+	[System.Serializable]
+	public class FieldGateClearRequest
+	{
+		public int fieldId;
+	}
+
+	[System.Serializable]
+	public class FieldGateClearResponse : ServerResponse
+	{
+		public GrantedRewardDto[] rewards;
+		public EquipmentInstanceDto[] equipments;
+		public FieldRegionDto[] regions;		// 깬 지역과 새로 열린 지역
 	}
 
 	[System.Serializable]

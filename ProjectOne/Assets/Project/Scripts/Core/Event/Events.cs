@@ -486,39 +486,36 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 필드 입장 완료 (첫 방에 히어로가 선 뒤). 필드 정보 패널이 이름을 채운다.
-		public readonly struct FieldEnteredEvent
+		// 필드 단계 입장 (길을 새로 깔고 히어로가 선 뒤) — 첫 입장·단계 변경·후퇴·관문에서 복귀할 때마다.
+		public readonly struct FieldStageEnteredEvent
 		{
 				public readonly int FieldId;
+				public readonly int Stage;
 
-				public FieldEnteredEvent(int fieldId)
+				public FieldStageEnteredEvent(int fieldId, int stage)
 				{
 						this.FieldId = fieldId;
+						this.Stage = stage;
 				}
 		}
 
-		// 필드 방 클리어. ClearedCount 는 이번 입장에서 클리어한 방 수다.
-		public readonly struct FieldRoomClearedEvent
+		// 지역 진행·단계 게이지가 바뀜. 값은 FieldProgress 에서 읽는다.
+		public readonly struct FieldProgressChangedEvent
 		{
-				public readonly int ClearedCount;
+		}
 
-				public FieldRoomClearedEvent(int clearedCount)
+		// 관문 보스 아레나에 들어가거나 나옴.
+		public readonly struct FieldArenaChangedEvent
+		{
+				public readonly bool InArena;
+
+				public FieldArenaChangedEvent(bool inArena)
 				{
-						this.ClearedCount = clearedCount;
+						this.InArena = inArena;
 				}
 		}
 
-		// 열린 문 목록이 바뀜 (클리어로 열림 / 다음 방으로 넘어가며 비워짐). 목록은 FieldDirector.OpenOffers 에서 읽는다.
-		public readonly struct FieldDoorsChangedEvent
-		{
-		}
-
-		// 필드 보스 소환 상태가 바뀜 — 소환 재화 양 / 소환 예약 / 보스방 입장·퇴장. 값은 FieldDirector·FieldSummonWallet 에서 읽는다.
-		public readonly struct FieldSummonChangedEvent
-		{
-		}
-
-		// 방 교체 페이드. Dark 가 true 면 어두워지고 false 면 밝아진다.
+		// 길 재생성·아레나 이동 페이드. Dark 가 true 면 어두워지고 false 면 밝아진다.
 		public readonly struct FieldFadeEvent
 		{
 				public readonly bool Dark;

@@ -125,6 +125,14 @@ namespace EDT {
         Premium,
     }
 
+    public enum PathSide {
+        None,
+        Up,
+        Down,
+        Left,
+        Right,
+    }
+
     public enum MonsterType {
         None,
         Normal,
@@ -900,6 +908,7 @@ namespace EDT {
         TableMap,
         TableWorld,
         TableField,
+        TableFieldStage,
         TableDungeon,
         TableGoldDungeon,
         TableRiftDungeon,

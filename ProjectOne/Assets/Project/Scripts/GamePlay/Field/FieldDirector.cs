@@ -9,71 +9,108 @@ using ProjectOne.Dungeon;
 using ProjectOne.Event;
 using ProjectOne.Map;
 using ProjectOne.Monsters;
+using ProjectOne.Network;
+using ProjectOne.Resources;
 using ProjectOne.Reward;
+using ProjectOne.Shared;
 using ProjectOne.UI;
 using ProjectOne.Unit;
 
 namespace ProjectOne.Field
 {
-	// 필드 씬의 오케스트레이터 — 방 하나씩 이어 가며 사냥한다 (월드진행 설계 3장).
+	// 필드 씬의 오케스트레이터 — 길 조각 행군 (월드진행 설계 3~5장).
 	//
-	// **지금 있는 방 하나만 존재한다.** 방에 들어서면 웨이브를 스폰하고, 전멸하면 클리어 보상을 주고
-	// 미리 배치된 닫힌 문 중 1~3개를 연다. 열린 문으로 들어가면 페이드 뒤 방 모듈을 갈아끼운다.
+	//   길       : 조각 프리펩을 단계의 진행 방향 두 개로만 이어 붙인다(단조 계단). 현재 + 앞 1 + 뒤 2 조각만 남긴다.
+	//   무리     : 조각마다 미리 정한 자리(PathPack)에 히어로가 다가가면 한 번 꺼낸다.
+	//   갈림길   : 큰길 / 이벤트 출구 중 판정선을 넘은 쪽에 다음 조각을 붙이고 반대쪽을 닫는다.
+	//   게이지   : 처치로 차고, 한 바퀴마다 단계 보상 상자. 최고 단계면 다음 단계로 올라간다.
+	//   관문     : 10단계 게이지 첫 100% 때 관문 조각이 한 번 붙고, 이후 [도전] 버튼으로 남는다. 첫 처치 1회.
+	//   사망     : 이전 단계로 후퇴. 관문 보스전 패배는 10단계로 돌아온다.
 	//
-	// 클리어 보상은 들어올 때 그 문에 표시돼 있던 보상이다 — 문이 열릴 때 굴려 두고, 그 방을 클리어할 때 지급한다.
-	// 첫 방에는 문이 없으므로 일반방 보상을 들어서는 순간 굴린다.
-	//
-	// 필드 보스 (설계 4.1) — 처치로 소환 재화를 모으고, 필드 정보 패널 버튼으로 소환을 예약하면(즉시 1,000 차감)
-	// 이번 방을 클리어할 때 보스방 문 하나만 열린다. 보스방은 막다른 아레나라 처치 뒤 출구 문으로 직접 나가야 한다 —
-	// 자동 모드여도 출구로는 걸어가지 않는다.
-	//
-	// 클리어 보상·소환 재화·보스 첫 처치는 아직 서버 정산이 없다(임시 로컬). 처치 드랍·경험치는 기존 필드 배치 정산(FieldKillLedger)을 그대로 탄다.
+	// 로그인 상태면 상자·보물상자·관문은 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
 	public sealed class FieldDirector : MonoBehaviour
 	{
 		private const string ContinuePopupAddress = "UIPrefab_ContinuePopup";
 
-		// 엘리트방 문이 나올 확률. 이벤트·보스방은 아직 없다.
-		private const float EliteChance = 0.25f;
+		// 뒤쪽에 남기는 조각 수 (설계 3.2)
+		private const int KeepBehind = 2;
 
-		// 클리어 시 열리는 문 수 상한 (설계 3.2)
-		private const int MaxOpenDoors = 3;
+		// 갈림길이 나오는 확률과, 갈림길 사이 최소 일반 조각 수
+		private const float ForkChance = 0.35f;
+		private const int ForkMinGap = 2;
 
-		// 방에 들어선 뒤 첫 웨이브까지 / 웨이브 사이 지연(초)
-		private const float FirstWaveDelay = 0.6f;
-		private const float NextWaveDelay = 1f;
+		// 무리를 꺼내는 거리 — 화면 밖에서 미리 꺼내되 벽 너머 먼 무리는 아직 두지 않는다.
+		private const float PackActivateRange = 9f;
 
-		// 방 교체 페이드 시간(초) — MainHud.uss 의 .field-fade 전환 시간과 같아야 한다.
+		// 축복의 제단 버프 시간(초)
+		private const float AltarBuffSeconds = 60f;
+
+		// 상자 요청이 실패하면 이만큼 뒤에 다시 시도한다 (서버 게이지가 아직 못 따라왔을 수 있다).
+		private const float BoxRetrySeconds = 5f;
+
+		// 관문 처치 정산 재시도 간격
+		private const float GateRetrySeconds = 3f;
+
+		// 관문 첫 처치 뒤 다음 지역으로 넘어가기 전 여운(초)
+		private const float GateVictoryDelay = 2f;
+
+		// 단계 교체 페이드 시간(초) — MainHud.uss 의 .field-fade 전환 시간과 같아야 한다.
 		private const float FadeSeconds = 0.25f;
 
 		private static FieldDirector _instance;
 
 		private Table_Field.Row _field;
-		private FieldRoom _room;
+		private Table_FieldStage.Row _stage;
 		private Hero _hero;
 
-		// 이번 방에 들어온 면. 첫 방은 들어온 면이 없다.
-		private bool _hasEntrySide;
-		private FieldRoomSide _entrySide;
+		// 조각 주소를 종류별로 나눈 목록 — 입장 때 한 번씩 띄워 종류를 읽는다.
+		private readonly List<string> _normalAddresses = new List<string>(4);
+		private readonly List<string> _forkAddresses = new List<string>(2);
+		private readonly List<string> _eventAddresses = new List<string>(4);
+		private readonly List<string> _gateAddresses = new List<string>(1);
 
-		// 이번 방의 종류와 클리어 시 지급할 보상
-		private FieldRoomType _roomType = FieldRoomType.Normal;
-		private readonly List<GrantedReward> _pendingRewards = new List<GrantedReward>(3);
+		// 주소별 쉬는 조각
+		private readonly Dictionary<string, Stack<PathChunk>> _pool = new Dictionary<string, Stack<PathChunk>>();
 
-		// 이번 입장에서 클리어한 방 수
-		private int _clearedCount;
+		// 지금 깔린 조각 — 오래된 것부터
+		private readonly List<PathChunk> _chunks = new List<PathChunk>(6);
+		private int _heroChunk = -1;
 
-		// 보스 소환 예약 — 이번 방을 클리어하면 보스방 문 하나만 연다. 보스방에 들어가면 풀린다.
-		private bool _bossReserved;
+		// 갈림길에서 미리 꺼내 둔 다음 조각 후보 (꺼진 상태)
+		private PathChunk _forkMainNext;
+		private PathChunk _forkEventNext;
+		private bool _attaching;
 
-		// 클리어로 열린 문. 다음 방으로 넘어가면 비운다.
-		private readonly List<FieldDoorOffer> _offers = new List<FieldDoorOffer>(MaxOpenDoors);
-		private readonly List<FieldRoomDoor> _doorBuffer = new List<FieldRoomDoor>(4);
+		// 마지막 갈림길 이후 붙은 조각 수
+		private int _sinceFork;
 
-		// 사망 팝업이 떠 있는 동안 들어오는 사망 알림을 무시한다.
+		// 관문이 막 열렸다 — 다음에 붙는 조각 하나가 관문 조각이다 (설계 5.1 의 "한 번").
+		private bool _gatePending;
+
+		private bool _inArena;
+		private bool _arenaBossSpawned;
+		private bool _transitioning;
 		private bool _handlingDeath;
+
+		private bool _boxRequesting;
+		private float _boxRetryAt;
+		private bool _chestRequesting;
+
+		// 응답을 기다리는 상자 요청 — 요청 시점의 단계와 진행
+		private Table_FieldStage.Row _pendingBoxStage;
+		private int _pendingHighestBefore;
+		private bool _pendingGateBefore;
+
+		// 관문 첫 처치 정산 중 / 실패 후 재시도 시각
+		private bool _gateClearing;
+		private float _gateRetryAt;
+
+		private readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
 
 		// 플로우필드 재베이크 임계값 — 히어로가 다른 셀로 이동했을 때만 다시 굽는다.
 		private Vector3Int _lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
+
+		private CancellationToken _destroyCt;
 
 		public static bool HasInstance => _instance != null;
 
@@ -81,13 +118,11 @@ namespace ProjectOne.Field
 
 		public int CurrentFieldId => (_field != null) ? _field.ID : 0;
 
-		public int ClearedCount => _clearedCount;
+		public int CurrentStage => (_stage != null) ? _stage.Stage : 0;
 
-		public IReadOnlyList<FieldDoorOffer> OpenOffers => _offers;
+		public int CurrentStageId => (_stage != null) ? _stage.ID : 0;
 
-		public bool IsBossReserved => _bossReserved;
-
-		public bool InBossRoom => _roomType == FieldRoomType.Boss;
+		public bool InGateArena => _inArena;
 
 		// 아직 스폰 전이면 null
 		public Hero Hero => _hero;
@@ -109,6 +144,7 @@ namespace ProjectOne.Field
 
 		private void Awake()
 		{
+			_destroyCt = this.GetCancellationTokenOnDestroy();
 			EventManager.Instance.Subscribe<UnitDiedEvent>(onUnitDied);
 			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
 		}
@@ -131,13 +167,15 @@ namespace ProjectOne.Field
 				UIManager.Instance.ReleaseWorldGauge();
 			}
 
+			releaseAllChunks();
+
 			if (_instance == this)
 			{
 				_instance = null;
 			}
 		}
 
-		// 필드 진입 — 씬은 WorldState 가 이미 로드했다. 첫 방을 띄우고 히어로를 세운 뒤 방 진행을 시작한다.
+		// 필드 진입 — 씬은 WorldState 가 이미 로드했다. 마지막으로 고른 단계의 길을 깔고 히어로를 세운다.
 		public async UniTask Begin(int fieldId, CancellationToken ct)
 		{
 			_field = Table_Field.Get(fieldId);
@@ -147,28 +185,24 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			if (_field.RoomPrefabs.Length == 0)
-			{
-				Debug.LogError($"[FieldDirector] Field {fieldId} 의 RoomPrefabs 가 비어 있습니다.");
-				return;
-			}
-
 			// 이전 씬(마을·던전)의 유닛을 먼저 걷어낸다 — 아래에서 히어로를 새로 스폰한다.
 			GameplaySceneSetup.ClearGameplayUnits();
 
 			// 카메라 리그는 씬과 함께 파괴된다. 없으면 vcam 이 없어 화면이 히어로를 따라가지 않는다.
 			await GameplaySceneSetup.EnsureCameraAsync(ct);
 
-			if (await loadRoomAsync(pickRoomAddress(), ct) == false)
+			if (await prewarmAsync(ct) == false)
 			{
 				return;
 			}
 
-			_hasEntrySide = false;
-			_roomType = FieldRoomType.Normal;
-			rollRoomRewards(_roomType, _pendingRewards);
+			int stage = FieldProgress.GetSelectedStage(fieldId);
+			if (buildPath(stage) == false)
+			{
+				return;
+			}
 
-			_hero = await UnitFactory.Instance.CreateHeroAsync(_room.EntryPosition, Faction.Player, true, ct);
+			_hero = await UnitFactory.Instance.CreateHeroAsync(_chunks[0].Center, Faction.Player, true, ct);
 
 			// 월드 오브젝트 풀은 첫 처치 전에 준비돼 있어야 한다 — 없으면 보상 드랍이 유실된다.
 			await DropManager.Instance.PrepareAsync(ct);
@@ -176,200 +210,717 @@ namespace ProjectOne.Field
 			// 유닛 위에 뜨는 게이지(보스 캐스팅·상호작용 진행)를 Canvas_World 에 올린다.
 			await UIManager.Instance.EnsureWorldGaugeAsync(ct);
 
-			EventManager.Instance.Publish(new FieldEnteredEvent(fieldId));
-
-			runRoomsAsync(this.GetCancellationTokenOnDestroy()).Forget();
+			EventManager.Instance.Publish(new FieldStageEnteredEvent(fieldId, stage));
 		}
 
-		// 보스 소환 예약 — 재화 1,000 을 바로 차감한다(취소 없음). 전투 중에도 누를 수 있고, 보스방 안에서는 못 누른다.
-		public bool ReserveBoss()
+		// ── 외부 진입점 (HUD) ─────────────────────────────────────────
+
+		// 단계 고르기 — 도달한 최고 단계 이하만 (설계 2.1).
+		public void SelectStage(int stage)
 		{
-			if (_field == null || _bossReserved == true || InBossRoom == true)
+			if (_field == null || _inArena == true || _transitioning == true || _handlingDeath == true)
 			{
-				return false;
-			}
-
-			if (FieldSummonWallet.TrySpend(_field.ID, FieldSummonWallet.SummonCost) == false)
-			{
-				return false;
-			}
-
-			_bossReserved = true;
-			EventManager.Instance.Publish(new FieldSummonChangedEvent());
-			return true;
-		}
-
-		// 자동 모드 이동 목표 — 가장 가까운 열린 문 (설계 3.5). 열린 문이 없으면 null.
-		// 보스방 출구는 직접 나가야 하므로 보스방에서는 null 이다 (설계 4.1).
-		public FieldRoomDoor FindNearestOpenDoor(Vector2 from)
-		{
-			if (InBossRoom == true)
-			{
-				return null;
-			}
-
-			FieldRoomDoor nearest = null;
-			float best = float.MaxValue;
-			for (int i = 0; i < _offers.Count; i++)
-			{
-				Vector2 pos = _offers[i].door.transform.position;
-				float dist = (pos - from).sqrMagnitude;
-				if (dist < best)
-				{
-					best = dist;
-					nearest = _offers[i].door;
-				}
-			}
-
-			return nearest;
-		}
-
-		// ── 방 진행 ───────────────────────────────────────────────────
-
-		private async UniTaskVoid runRoomsAsync(CancellationToken ct)
-		{
-			while (ct.IsCancellationRequested == false)
-			{
-				await fightAsync(ct);
-				onRoomCleared();
-
-				FieldDoorOffer offer = await waitDoorEnteredAsync(ct);
-				await moveToNextRoomAsync(offer, ct);
-			}
-		}
-
-		// 방 종류의 스폰 그룹을 배열 순서대로 웨이브로 소환하고 전멸할 때까지 기다린다 (골드 던전과 같은 규칙).
-		private async UniTask fightAsync(CancellationToken ct)
-		{
-			int[] groups = getSpawnGroups();
-			for (int wave = 0; wave < groups.Length; wave++)
-			{
-				float delay = (wave == 0) ? FirstWaveDelay : NextWaveDelay;
-				await UniTask.Delay(TimeSpan.FromSeconds(delay), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
-
-				SpawnGroupRunner.SpawnGroup(groups[wave], _field.MonsterLevel);
-
-				// ActiveCount 는 스폰 요청 즉시 오르므로 소환 직후 조기 참이 되지 않는다.
-				await UniTask.WaitUntil(areMonstersCleared, PlayerLoopTiming.Update, ct);
-			}
-		}
-
-		private int[] getSpawnGroups()
-		{
-			if (_roomType == FieldRoomType.Boss)
-			{
-				return new int[] { _field.BossSpawnGroupID };
-			}
-
-			return (_roomType == FieldRoomType.Elite) ? _field.EliteSpawnGroupIDs : _field.NormalSpawnGroupIDs;
-		}
-
-		private static bool areMonstersCleared()
-		{
-			return MonsterSpawnManager.Instance.ActiveCount <= 0;
-		}
-
-		// 클리어 — 남은 드랍 자동 획득 + 클리어 보상 지급(시스템 로그) + 문 개방 (설계 3.1·3.2).
-		private void onRoomCleared()
-		{
-			DropManager.Instance.CollectAllRewardDrops();
-
-			RewardGranter.ApplyAll(_pendingRewards, true);
-			_pendingRewards.Clear();
-
-			_clearedCount++;
-			EventManager.Instance.Publish(new FieldRoomClearedEvent(_clearedCount));
-
-			if (InBossRoom == true)
-			{
-				FieldProgress.MarkBossKilled(_field.ID);
-			}
-
-			openDoors();
-		}
-
-		// 들어온 면을 뺀 문 중 1~3개를 골라 열고, 문 너머 방의 종류와 보상을 정한다.
-		// 보스를 예약했으면 하나만 열고 그 문이 보스방이다.
-		private void openDoors()
-		{
-			_doorBuffer.Clear();
-			FieldRoomDoor[] doors = _room.Doors;
-			for (int i = 0; i < doors.Length; i++)
-			{
-				if (doors[i] == null)
-				{
-					continue;
-				}
-
-				if (_hasEntrySide == true && doors[i].Side == _entrySide)
-				{
-					continue;
-				}
-
-				_doorBuffer.Add(doors[i]);
-			}
-
-			if (_doorBuffer.Count == 0)
-			{
-				Debug.LogError($"[FieldDirector] 방 {_room.name} 에 열 수 있는 문이 없습니다.");
 				return;
 			}
 
-			// 앞에서부터 고르도록 섞는다.
-			for (int i = _doorBuffer.Count - 1; i > 0; i--)
+			if (stage < 1 || stage > FieldProgress.GetHighestStage(_field.ID) || stage == CurrentStage)
 			{
-				int j = UnityEngine.Random.Range(0, i + 1);
-				FieldRoomDoor temp = _doorBuffer[i];
-				_doorBuffer[i] = _doorBuffer[j];
-				_doorBuffer[j] = temp;
+				return;
 			}
 
-			int count = (_bossReserved == true) ? 1 : UnityEngine.Random.Range(1, Mathf.Min(MaxOpenDoors, _doorBuffer.Count) + 1);
-			_offers.Clear();
-			for (int i = 0; i < count; i++)
-			{
-				FieldDoorOffer offer = new FieldDoorOffer();
-				offer.door = _doorBuffer[i];
-				offer.roomType = pickRoomType();
-				rollRoomRewards(offer.roomType, offer.rewards);
-				offer.door.SetOpen(true);
-				_offers.Add(offer);
-			}
-
-			EventManager.Instance.Publish(new FieldDoorsChangedEvent());
+			FieldProgress.SetSelectedStage(_field.ID, stage);
+			restartPathAsync(stage, _destroyCt).Forget();
 		}
 
-		private FieldRoomType pickRoomType()
+		// [도전] 버튼 또는 관문 조각 입구 — 관문 보스 아레나로 간다 (설계 5.1).
+		public void EnterGate()
 		{
-			if (_bossReserved == true)
+			if (_field == null || _inArena == true || _transitioning == true || _handlingDeath == true)
 			{
-				return FieldRoomType.Boss;
+				return;
 			}
 
-			return (UnityEngine.Random.value < EliteChance) ? FieldRoomType.Elite : FieldRoomType.Normal;
-		}
-
-		// 클리어 보상을 굴리기만 한다 — 지급은 그 방을 클리어할 때다.
-		private void rollRoomRewards(FieldRoomType roomType, List<GrantedReward> buffer)
-		{
-			buffer.Clear();
-			RewardGranter.Roll(getRewardGroupId(roomType), RewardContext.DungeonClear, buffer);
-		}
-
-		private int getRewardGroupId(FieldRoomType roomType)
-		{
-			if (roomType == FieldRoomType.Boss)
+			if (FieldProgress.IsGateOpen(_field.ID) == false)
 			{
-				return _field.BossRewardGroupID;
+				return;
 			}
 
-			return (roomType == FieldRoomType.Elite) ? _field.EliteRewardGroupID : _field.NormalRewardGroupID;
+			enterArenaAsync(_destroyCt).Forget();
 		}
 
-		// 처치마다 소환 재화를 모은다 (설계 4.1). 보스방에서는 모으지 않는다.
+		// 자동 이동 경유지 — 목표가 다른 조각에 있으면 그쪽으로 가는 소켓을 돌려준다 (설계 3.7).
+		// direct 면 길찾기 없이 곧장 밀고 간다(소켓을 넘어가는 마지막 걸음).
+		public Vector2 GetWaypoint(Vector2 from, Vector2 to, out bool direct)
+		{
+			direct = false;
+			int fromIndex = findChunkIndex(from);
+			int toIndex = findChunkIndex(to);
+			if (_inArena == true || fromIndex < 0 || toIndex < 0 || fromIndex == toIndex)
+			{
+				return to;
+			}
+
+			PathChunk chunk = _chunks[fromIndex];
+			PathSide side = (toIndex > fromIndex) ? chunk.TakenExit : chunk.Entry;
+			return socketWaypoint(chunk, side, from, to, out direct);
+		}
+
+		// 적이 없을 때 자동 이동 목표 — 큰길 출구 (설계 3.7). 아레나·전환 중이면 false.
+		public bool TryGetAutoDestination(Vector2 from, out Vector2 destination, out bool direct)
+		{
+			destination = from;
+			direct = false;
+			if (_inArena == true || _transitioning == true)
+			{
+				return false;
+			}
+
+			int index = findChunkIndex(from);
+			if (index < 0)
+			{
+				return false;
+			}
+
+			PathChunk chunk = _chunks[index];
+			PathSide side = (chunk.TakenExit != PathSide.None) ? chunk.TakenExit : chunk.MainExit;
+
+			// 갈림길 너머 후보를 아직 못 꺼냈으면 기다린다 — 빈 곳으로 걸어 나가지 않게.
+			if (chunk.TakenExit == PathSide.None && chunk.Kind == PathChunkKind.Fork && _forkMainNext == null)
+			{
+				return false;
+			}
+
+			if (chunk.TakenExit == PathSide.None && chunk.Kind != PathChunkKind.Fork)
+			{
+				return false;
+			}
+
+			destination = socketWaypoint(chunk, side, from, from, out direct);
+			return true;
+		}
+
+		private static Vector2 socketWaypoint(PathChunk chunk, PathSide side, Vector2 from, Vector2 fallback, out bool direct)
+		{
+			direct = false;
+			PathSocket socket = chunk.GetSocket(side);
+			if (socket == null)
+			{
+				return fallback;
+			}
+
+			Vector2 inner = socket.InnerPosition;
+			if ((inner - from).sqrMagnitude <= 0.36f || socket.IsCrossing(from) == true)
+			{
+				direct = true;
+				return socket.OuterPosition;
+			}
+
+			return inner;
+		}
+
+		// ── 조각 풀 ───────────────────────────────────────────────────
+
+		// 지역의 조각을 하나씩 띄워 종류를 읽고 풀에 넣는다. 일반 조각은 동시에 여러 개가 깔리므로 더 띄운다.
+		private async UniTask<bool> prewarmAsync(CancellationToken ct)
+		{
+			string[] addresses = _field.ChunkPrefabs;
+			for (int i = 0; i < addresses.Length; i++)
+			{
+				PathChunk chunk = await instantiateAsync(addresses[i], ct);
+				if (chunk == null)
+				{
+					continue;
+				}
+
+				List<string> list = listFor(chunk.Kind);
+				if (list.Contains(addresses[i]) == false)
+				{
+					list.Add(addresses[i]);
+				}
+
+				releaseChunk(chunk);
+
+				if (chunk.Kind == PathChunkKind.Normal)
+				{
+					for (int n = 0; n < 2; n++)
+					{
+						PathChunk extra = await instantiateAsync(addresses[i], ct);
+						if (extra != null)
+						{
+							releaseChunk(extra);
+						}
+					}
+				}
+			}
+
+			if (_normalAddresses.Count == 0)
+			{
+				Debug.LogError($"[FieldDirector] Field {_field.ID} 에 일반 길 조각이 없습니다.");
+				return false;
+			}
+
+			return true;
+		}
+
+		private List<string> listFor(PathChunkKind kind)
+		{
+			if (kind == PathChunkKind.Fork)
+			{
+				return _forkAddresses;
+			}
+
+			if (kind == PathChunkKind.Event)
+			{
+				return _eventAddresses;
+			}
+
+			if (kind == PathChunkKind.Gate)
+			{
+				return _gateAddresses;
+			}
+
+			return _normalAddresses;
+		}
+
+		private async UniTask<PathChunk> instantiateAsync(string address, CancellationToken ct)
+		{
+			GameObject go = await AddressableHelper.TryInstantiateAsync(address, MapManager.Instance.ContainerRoot, false, ct);
+			if (go == null)
+			{
+				Debug.LogWarning($"[FieldDirector] 길 조각 프리펩을 찾지 못했습니다: {address}");
+				return null;
+			}
+
+			PathChunk chunk = go.GetComponent<PathChunk>();
+			if (chunk == null)
+			{
+				Debug.LogError($"[FieldDirector] 길 조각 프리펩에 PathChunk 가 없습니다: {address}");
+				AddressableHelper.ReleaseInstance(go);
+				return null;
+			}
+
+			chunk.SetAddress(address);
+			go.SetActive(false);
+			return chunk;
+		}
+
+		// 풀에 있으면 바로, 없으면 새로 띄운다. 꺼진 상태로 돌려준다.
+		private PathChunk takeFromPool(string address)
+		{
+			Stack<PathChunk> stack;
+			if (_pool.TryGetValue(address, out stack) == true && stack.Count > 0)
+			{
+				return stack.Pop();
+			}
+
+			return null;
+		}
+
+		private async UniTask<PathChunk> acquireAsync(string address, CancellationToken ct)
+		{
+			PathChunk chunk = takeFromPool(address);
+			if (chunk != null)
+			{
+				return chunk;
+			}
+
+			return await instantiateAsync(address, ct);
+		}
+
+		private void releaseChunk(PathChunk chunk)
+		{
+			if (chunk == null)
+			{
+				return;
+			}
+
+			chunk.gameObject.SetActive(false);
+
+			Stack<PathChunk> stack;
+			if (_pool.TryGetValue(chunk.Address, out stack) == false)
+			{
+				stack = new Stack<PathChunk>(4);
+				_pool.Add(chunk.Address, stack);
+			}
+
+			stack.Push(chunk);
+		}
+
+		// 씬이 내려갈 때 — Addressable 인스턴스 핸들을 직접 해제한다.
+		private void releaseAllChunks()
+		{
+			Dictionary<string, Stack<PathChunk>>.Enumerator e = _pool.GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Stack<PathChunk> stack = e.Current.Value;
+				while (stack.Count > 0)
+				{
+					releaseInstance(stack.Pop());
+				}
+			}
+
+			_pool.Clear();
+
+			for (int i = 0; i < _chunks.Count; i++)
+			{
+				unregister(_chunks[i]);
+				releaseInstance(_chunks[i]);
+			}
+
+			_chunks.Clear();
+			releaseInstance(_forkMainNext);
+			releaseInstance(_forkEventNext);
+			_forkMainNext = null;
+			_forkEventNext = null;
+		}
+
+		private static void releaseInstance(PathChunk chunk)
+		{
+			if (chunk != null)
+			{
+				AddressableHelper.ReleaseInstance(chunk.gameObject);
+			}
+		}
+
+		private static void unregister(PathChunk chunk)
+		{
+			if (MapManager.HasInstance == true && chunk != null)
+			{
+				MapManager.Instance.RemoveGrid(chunk.Grid);
+			}
+		}
+
+		// ── 길 깔기 ───────────────────────────────────────────────────
+
+		// 단계의 길을 처음부터 다시 깐다 — 좌표는 원점으로 돌아간다 (설계 3.2).
+		private bool buildPath(int stage)
+		{
+			_stage = FieldStageRules.FindStage(_field.ID, stage);
+			if (_stage == null)
+			{
+				Debug.LogError($"[FieldDirector] FieldStage 행이 없습니다: field {_field.ID} stage {stage}");
+				return false;
+			}
+
+			teardownPath();
+
+			PathChunk first = takeFromPool(pickAddress(_normalAddresses));
+			if (first == null)
+			{
+				Debug.LogError("[FieldDirector] 첫 길 조각을 꺼내지 못했습니다.");
+				return false;
+			}
+
+			placeChunk(first, Vector2Int.zero, PathSide.None);
+			_heroChunk = 0;
+			_sinceFork = 0;
+			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
+			onHeroChunkChanged();
+			return true;
+		}
+
+		private void teardownPath()
+		{
+			for (int i = 0; i < _chunks.Count; i++)
+			{
+				unregister(_chunks[i]);
+				releaseChunk(_chunks[i]);
+			}
+
+			_chunks.Clear();
+			releaseChunk(_forkMainNext);
+			releaseChunk(_forkEventNext);
+			_forkMainNext = null;
+			_forkEventNext = null;
+			_heroChunk = -1;
+
+			if (MonsterSpawnManager.HasInstance == true)
+			{
+				MonsterSpawnManager.Instance.ClearAlive();
+			}
+		}
+
+		// 조각을 좌표에 놓고 켠 뒤 셀 캐시에 등록한다. 입구가 None 이면 길의 첫 조각이다.
+		private void placeChunk(PathChunk chunk, Vector2Int coord, PathSide entry)
+		{
+			PathSide mainExit = pickForward();
+			PathSide eventExit = PathSide.None;
+			if (chunk.Kind == PathChunkKind.Fork)
+			{
+				eventExit = (mainExit == _stage.ForwardA) ? _stage.ForwardB : _stage.ForwardA;
+			}
+
+			chunk.Place(coord, entry, mainExit, eventExit);
+			chunk.gameObject.SetActive(true);
+			MapManager.Instance.AddGrid(chunk.Grid);
+			_chunks.Add(chunk);
+		}
+
+		private PathSide pickForward()
+		{
+			return (UnityEngine.Random.value < 0.5f) ? _stage.ForwardA : _stage.ForwardB;
+		}
+
+		private static string pickAddress(List<string> list)
+		{
+			return list[UnityEngine.Random.Range(0, list.Count)];
+		}
+
+		// 마지막 조각 다음에 붙을 조각의 주소 — 갈림길 이벤트 출구가 아닌 경우.
+		private string pickNextMainAddress(PathChunk prev)
+		{
+			if (_gatePending == true && _gateAddresses.Count > 0)
+			{
+				return pickAddress(_gateAddresses);
+			}
+
+			bool forkAllowed = prev.Kind == PathChunkKind.Normal && _sinceFork >= ForkMinGap && _forkAddresses.Count > 0 && _eventAddresses.Count > 0;
+			if (forkAllowed == true && UnityEngine.Random.value < ForkChance)
+			{
+				return pickAddress(_forkAddresses);
+			}
+
+			return pickAddress(_normalAddresses);
+		}
+
+		// 히어로가 새 조각에 들어섰다 — 앞 조각을 붙이고 뒤 조각을 지운다.
+		private void onHeroChunkChanged()
+		{
+			PathChunk chunk = _chunks[_heroChunk];
+			bool isLast = _heroChunk == _chunks.Count - 1;
+			if (isLast == true)
+			{
+				if (chunk.Kind == PathChunkKind.Fork)
+				{
+					prepareForkAsync(chunk, _destroyCt).Forget();
+				}
+				else
+				{
+					attachNextAsync(chunk, _destroyCt).Forget();
+				}
+			}
+
+			trimBehind();
+			bakeNeighbors();
+		}
+
+		// 일반·이벤트·관문 조각 다음 — 큰길 출구에 바로 붙여 둔다 (앞 1조각 미리 켬).
+		private async UniTaskVoid attachNextAsync(PathChunk prev, CancellationToken ct)
+		{
+			if (_attaching == true)
+			{
+				return;
+			}
+
+			_attaching = true;
+			string address = pickNextMainAddress(prev);
+			PathChunk next = await acquireAsync(address, ct);
+			_attaching = false;
+
+			// 기다리는 사이 단계가 바뀌었으면 버린다.
+			if (next == null || _chunks.Count == 0 || _chunks[_chunks.Count - 1] != prev || prev.TakenExit != PathSide.None)
+			{
+				releaseChunk(next);
+				return;
+			}
+
+			attach(prev, prev.MainExit, next);
+		}
+
+		// 갈림길 — 두 출구 너머 조각을 미리 꺼내 두고, 판정선을 넘는 순간 한쪽을 붙인다 (설계 3.4).
+		private async UniTaskVoid prepareForkAsync(PathChunk fork, CancellationToken ct)
+		{
+			if (_attaching == true || _forkMainNext != null)
+			{
+				return;
+			}
+
+			_attaching = true;
+			PathChunk main = await acquireAsync(pickNextMainAddress(fork), ct);
+			PathChunk evt = await acquireAsync(pickAddress(_eventAddresses), ct);
+			_attaching = false;
+
+			if (_chunks.Count == 0 || _chunks[_chunks.Count - 1] != fork || fork.TakenExit != PathSide.None)
+			{
+				releaseChunk(main);
+				releaseChunk(evt);
+				return;
+			}
+
+			_forkMainNext = main;
+			_forkEventNext = evt;
+		}
+
+		private void takeForkExit(PathChunk fork, bool eventExit)
+		{
+			PathChunk next = (eventExit == true) ? _forkEventNext : _forkMainNext;
+			PathChunk other = (eventExit == true) ? _forkMainNext : _forkEventNext;
+			_forkMainNext = null;
+			_forkEventNext = null;
+			releaseChunk(other);
+
+			if (next == null)
+			{
+				return;
+			}
+
+			attach(fork, (eventExit == true) ? fork.EventExit : fork.MainExit, next);
+		}
+
+		private void attach(PathChunk prev, PathSide exit, PathChunk next)
+		{
+			prev.TakeExit(exit);
+
+			if (next.Kind == PathChunkKind.Gate)
+			{
+				_gatePending = false;
+			}
+
+			_sinceFork = (next.Kind == PathChunkKind.Fork) ? 0 : _sinceFork + 1;
+			placeChunk(next, prev.Coord + PathSides.ToOffset(exit), PathSides.Opposite(exit));
+			bakeNeighbors();
+		}
+
+		// 뒤로 KeepBehind 보다 먼 조각을 지우고, 남은 맨 뒤 조각의 입구를 막는다.
+		private void trimBehind()
+		{
+			int removeCount = _heroChunk - KeepBehind;
+			if (removeCount <= 0)
+			{
+				return;
+			}
+
+			for (int i = 0; i < removeCount; i++)
+			{
+				PathChunk old = _chunks[i];
+				MonsterSpawnManager.Instance.DespawnInRect(old.WorldMin, old.WorldMax);
+				unregister(old);
+				releaseChunk(old);
+			}
+
+			_chunks.RemoveRange(0, removeCount);
+			_heroChunk -= removeCount;
+			_chunks[0].SealEntry();
+		}
+
+		private int findChunkIndex(Vector2 pos)
+		{
+			if (_heroChunk >= 0 && _heroChunk < _chunks.Count && _chunks[_heroChunk].Contains(pos) == true)
+			{
+				return _heroChunk;
+			}
+
+			for (int i = 0; i < _chunks.Count; i++)
+			{
+				if (_chunks[i].Contains(pos) == true)
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+
+		// ── 매 프레임 ─────────────────────────────────────────────────
+
+		private void Update()
+		{
+			if (_field == null || _hero == null || _hero.IsDead == true || _transitioning == true)
+			{
+				return;
+			}
+
+			Vector2 pos = _hero.transform.position;
+			if (_inArena == true)
+			{
+				updateArena();
+				bakeHeroCell(MapManager.Instance.Current, pos);
+				return;
+			}
+
+			int index = findChunkIndex(pos);
+			if (index < 0)
+			{
+				return;
+			}
+
+			if (index != _heroChunk)
+			{
+				_heroChunk = index;
+				onHeroChunkChanged();
+			}
+
+			PathChunk chunk = _chunks[_heroChunk];
+			bakeHeroCell(chunk.Grid, pos);
+			checkForkCrossing(chunk, pos);
+			activatePacks(pos);
+			checkPockets(chunk, pos);
+
+			if (chunk.IsAtGate(pos) == true)
+			{
+				EnterGate();
+			}
+
+			tryClaimBox();
+		}
+
+		private void checkForkCrossing(PathChunk chunk, Vector2 pos)
+		{
+			if (chunk.Kind != PathChunkKind.Fork || chunk.TakenExit != PathSide.None || _forkMainNext == null)
+			{
+				return;
+			}
+
+			PathSocket main = chunk.GetSocket(chunk.MainExit);
+			PathSocket evt = chunk.GetSocket(chunk.EventExit);
+			if (main != null && main.IsCrossing(pos) == true)
+			{
+				takeForkExit(chunk, false);
+			}
+			else if (evt != null && evt.IsCrossing(pos) == true)
+			{
+				takeForkExit(chunk, true);
+			}
+		}
+
+		// 히어로가 있는 조각과 앞뒤 조각의 무리 중 가까워진 것을 꺼낸다.
+		private void activatePacks(Vector2 pos)
+		{
+			int from = Mathf.Max(0, _heroChunk - 1);
+			int to = Mathf.Min(_chunks.Count - 1, _heroChunk + 1);
+			float rangeSqr = PackActivateRange * PackActivateRange;
+			for (int c = from; c <= to; c++)
+			{
+				PathPack[] packs = _chunks[c].Packs;
+				for (int i = 0; i < packs.Length; i++)
+				{
+					PathPack pack = packs[i];
+					if (pack.Spawned == true || (pack.Position - pos).sqrMagnitude > rangeSqr)
+					{
+						continue;
+					}
+
+					pack.MarkSpawned();
+					bool elite = pack.ForceElite == true || UnityEngine.Random.Range(0, 100) < _field.ElitePackChance;
+					int[] groups = (elite == true) ? _field.EliteSpawnGroupIDs : _field.NormalSpawnGroupIDs;
+					spawnGroup(groups, pack.Position, pack.Radius);
+				}
+			}
+		}
+
+		private void spawnGroup(int[] groups, Vector2 center, float radius)
+		{
+			if (groups == null || groups.Length == 0)
+			{
+				return;
+			}
+
+			int groupId = groups[UnityEngine.Random.Range(0, groups.Length)];
+			IReadOnlyList<Table_MonsterSpawn.Row> rows = MonsterCatalog.GetSpawnGroup(groupId);
+			for (int i = 0; i < rows.Count; i++)
+			{
+				Table_MonsterSpawn.Row row = rows[i];
+				if (row.MonsterID <= 0)
+				{
+					continue;
+				}
+
+				int count = (row.Count > 0) ? row.Count : 1;
+				for (int n = 0; n < count; n++)
+				{
+					Vector2 offset = UnityEngine.Random.insideUnitCircle * radius;
+					Vector3 desired = new Vector3(center.x + offset.x, center.y + offset.y, 0f);
+					Vector3 spawnPos = MapManager.Instance.ResolveSpawnPosition(desired, 0.5f);
+					MonsterSpawnManager.Instance.SpawnOneShot(row.MonsterID, _stage.MonsterLevel, spawnPos, row.RewardGroupID);
+				}
+			}
+		}
+
+		// 샛길 끝·이벤트 조각의 목적물 (설계 3.4·3.5)
+		private void checkPockets(PathChunk chunk, Vector2 pos)
+		{
+			PathPocket[] pockets = chunk.Pockets;
+			for (int i = 0; i < pockets.Length; i++)
+			{
+				PathPocket pocket = pockets[i];
+				if (pocket.Used == true || pocket.IsInRange(pos) == false)
+				{
+					continue;
+				}
+
+				if (pocket.Kind == PathPocketKind.Chest)
+				{
+					if (_chestRequesting == true)
+					{
+						continue;
+					}
+
+					pocket.MarkUsed();
+					openChest();
+				}
+				else if (pocket.Kind == PathPocketKind.Altar)
+				{
+					pocket.MarkUsed();
+					if (_field.AltarBuff != EDT.Buff.None)
+					{
+						_hero.BuffContainer.Apply(_field.AltarBuff, AltarBuffSeconds, 1, _hero, EDT.Skill.None);
+					}
+				}
+				else if (pocket.Kind == PathPocketKind.ElitePack)
+				{
+					pocket.MarkUsed();
+					spawnGroup(_field.EliteSpawnGroupIDs, pocket.Position, 1.6f);
+				}
+			}
+		}
+
+		// ── 플로우필드 ────────────────────────────────────────────────
+
+		private void bakeHeroCell(TilemapGrid grid, Vector2 pos)
+		{
+			if (grid == null)
+			{
+				return;
+			}
+
+			Vector3Int cell = grid.WorldToCell(pos);
+			if (cell == _lastHeroCell)
+			{
+				return;
+			}
+
+			_lastHeroCell = cell;
+			grid.BakeFlowField(pos);
+		}
+
+		// 히어로가 없는 조각은 히어로 쪽 소켓을 향해 굽는다 — 이웃 조각의 몬스터가 구멍을 지나 쫓아온다.
+		private void bakeNeighbors()
+		{
+			for (int i = 0; i < _chunks.Count; i++)
+			{
+				if (i == _heroChunk)
+				{
+					continue;
+				}
+
+				PathChunk chunk = _chunks[i];
+				PathSide side = (i < _heroChunk) ? chunk.TakenExit : chunk.Entry;
+				PathSocket socket = chunk.GetSocket(side);
+				if (socket != null)
+				{
+					chunk.Grid.BakeFlowField(socket.InnerPosition);
+				}
+			}
+
+			// 히어로 조각도 다음 프레임에 다시 굽는다.
+			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
+		}
+
+		// ── 단계 게이지 / 상자 (설계 4장) ──────────────────────────────
+
 		private void onMonsterKill(MonsterKillEvent e)
 		{
-			if (_field == null || InBossRoom == true)
+			if (_stage == null || _inArena == true)
 			{
 				return;
 			}
@@ -380,133 +931,293 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			if (monster.MonsterType == MonsterType.Normal)
-			{
-				FieldSummonWallet.Add(_field.ID, _field.SummonPerNormalKill);
-			}
-			else if (monster.MonsterType == MonsterType.Elite)
-			{
-				FieldSummonWallet.Add(_field.ID, _field.SummonPerEliteKill);
-			}
+			FieldProgress.AddGauge(_stage.ID, FieldStageRules.GaugeFor(_stage, monster.MonsterType));
 		}
 
-		private async UniTask<FieldDoorOffer> waitDoorEnteredAsync(CancellationToken ct)
+		private void tryClaimBox()
 		{
-			while (true)
+			if (_boxRequesting == true || Time.time < _boxRetryAt || _stage.GaugeMax <= 0)
 			{
-				if (_hero != null && _hero.IsDead == false)
+				return;
+			}
+
+			if (FieldProgress.GetGauge(_stage.ID) < _stage.GaugeMax)
+			{
+				return;
+			}
+
+			Table_FieldStage.Row stage = _stage;
+			int highestBefore = FieldProgress.GetHighestStage(_field.ID);
+			bool gateBefore = FieldProgress.IsGateOpen(_field.ID) || FieldProgress.IsGateCleared(_field.ID);
+
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				if (FieldProgress.TryClaimBoxLocal(stage) == false)
 				{
-					Vector2 pos = _hero.transform.position;
-					for (int i = 0; i < _offers.Count; i++)
-					{
-						if (_offers[i].door.Contains(pos) == true)
-						{
-							return _offers[i];
-						}
-					}
+					_boxRetryAt = Time.time + BoxRetrySeconds;
+					return;
 				}
 
-				await UniTask.Yield(PlayerLoopTiming.Update, ct);
+				_granted.Clear();
+				RewardGranter.Grant(stage.RewardGroupID, RewardContext.DungeonClear, _granted);
+				onBoxClaimed(stage, highestBefore, gateBefore);
+				return;
+			}
+
+			_boxRequesting = true;
+			_pendingBoxStage = stage;
+			_pendingHighestBefore = highestBefore;
+			_pendingGateBefore = gateBefore;
+			NetworkManager.Instance.RequestFieldStageBox(stage.ID, onBoxResponse);
+		}
+
+		private void onBoxResponse(bool success, FieldStageBoxResponse data, string error)
+		{
+			_boxRequesting = false;
+			if (this == null)
+			{
+				return;
+			}
+
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[FieldDirector] 단계 상자 거절 — {BoxRetrySeconds}초 뒤 재시도: {error}");
+				_boxRetryAt = Time.time + BoxRetrySeconds;
+				return;
+			}
+
+			_granted.Clear();
+			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, true);
+			FieldProgress.SetGauge(data.gauge);
+			FieldProgress.SetRegion(data.region);
+			onBoxClaimed(_pendingBoxStage, _pendingHighestBefore, _pendingGateBefore);
+		}
+
+		// 최고 단계에서 받았으면 다음 단계로 올라간다. 10단계에서 관문이 처음 열렸으면 관문 조각을 한 번 붙인다.
+		private void onBoxClaimed(Table_FieldStage.Row stage, int highestBefore, bool gateBefore)
+		{
+			int highest = FieldProgress.GetHighestStage(_field.ID);
+			bool gateNow = FieldProgress.IsGateOpen(_field.ID);
+
+			if (gateBefore == false && gateNow == true && _stage == stage && _inArena == false)
+			{
+				_gatePending = true;
+			}
+
+			if (highest > highestBefore && stage.Stage == highestBefore && _stage == stage && _inArena == false)
+			{
+				FieldProgress.SetSelectedStage(_field.ID, highest);
+				restartPathAsync(highest, _destroyCt).Forget();
 			}
 		}
 
-		// 페이드 → 현재 방을 지우고 다음 방 모듈 조립 → 들어온 면의 문 앞에 히어로를 세운다 → 페이드 해제.
-		private async UniTask moveToNextRoomAsync(FieldDoorOffer offer, CancellationToken ct)
+		// 샛길·이벤트 보물상자 — 게이지 + 재화 (설계 4장).
+		private void openChest()
 		{
-			bool wasBossRoom = InBossRoom;
-			_roomType = offer.roomType;
-			if (_roomType == FieldRoomType.Boss)
+			Table_FieldStage.Row stage = _stage;
+			if (NetworkManager.Instance.IsLoggedIn == false)
 			{
-				_bossReserved = false;
+				FieldProgress.AddGauge(stage.ID, _field.ChestGauge);
+				_granted.Clear();
+				RewardGranter.Grant(_field.ChestRewardGroupID, RewardContext.DungeonClear, _granted);
+				return;
 			}
 
-			_pendingRewards.Clear();
-			_pendingRewards.AddRange(offer.rewards);
-			_hasEntrySide = true;
-			_entrySide = FieldRoomSides.Opposite(offer.door.Side);
+			_chestRequesting = true;
+			NetworkManager.Instance.RequestFieldChest(stage.ID, onChestResponse);
+		}
 
-			_offers.Clear();
-			EventManager.Instance.Publish(new FieldDoorsChangedEvent());
+		private void onChestResponse(bool success, FieldChestResponse data, string error)
+		{
+			_chestRequesting = false;
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[FieldDirector] 보물상자 거절: {error}");
+				return;
+			}
 
+			_granted.Clear();
+			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, true);
+			FieldProgress.SetGauge(data.gauge);
+		}
+
+		// ── 단계 이동 ─────────────────────────────────────────────────
+
+		// 페이드 → 길을 새로 깔고 히어로를 첫 조각에 세운다 → 페이드 해제.
+		private async UniTaskVoid restartPathAsync(int stage, CancellationToken ct)
+		{
+			if (_transitioning == true)
+			{
+				return;
+			}
+
+			_transitioning = true;
 			EventManager.Instance.Publish(new FieldFadeEvent(true));
 			await UniTask.Delay(TimeSpan.FromSeconds(FadeSeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
 
-			string address = (_roomType == FieldRoomType.Boss) ? _field.BossRoomPrefab : pickRoomAddress();
-			if (await loadRoomAsync(address, ct) == false)
+			DropManager.Instance.CollectAllRewardDrops();
+			leaveArena();
+
+			if (buildPath(stage) == true)
 			{
-				return;
+				moveHero(_chunks[0].Center);
+				EventManager.Instance.Publish(new FieldStageEnteredEvent(_field.ID, stage));
 			}
-
-			// 보스방에 들어가거나 나오면 소환 버튼 상태가 바뀐다.
-			if (wasBossRoom == true || InBossRoom == true)
-			{
-				EventManager.Instance.Publish(new FieldSummonChangedEvent());
-			}
-
-			FieldRoomDoor entryDoor = _room.GetDoor(_entrySide);
-			Vector3 spawnPos = (entryDoor != null) ? entryDoor.ArrivalPosition : _room.EntryPosition;
-			_hero.transform.position = spawnPos;
-			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
-
-			// 방이 바뀌어 카메라가 이전 자리에서 끌려오지 않게 즉시 붙인다.
-			CameraManager.Instance.SetFollowTarget(_hero.transform);
 
 			EventManager.Instance.Publish(new FieldFadeEvent(false));
+			_transitioning = false;
 		}
 
-		private string pickRoomAddress()
+		private void moveHero(Vector3 pos)
 		{
-			return _field.RoomPrefabs[UnityEngine.Random.Range(0, _field.RoomPrefabs.Length)];
-		}
-
-		// 방 모듈을 띄운다. 기존 방은 MapManager 가 언로드한다.
-		private async UniTask<bool> loadRoomAsync(string address, CancellationToken ct)
-		{
-			if (await MapManager.Instance.LoadMapByAddressAsync(address, ct) == false)
-			{
-				return false;
-			}
-
-			_room = MapManager.Instance.Current.GetComponent<FieldRoom>();
-			if (_room == null)
-			{
-				Debug.LogError($"[FieldDirector] 방 프리팹에 FieldRoom 이 없습니다: {address}");
-				return false;
-			}
-
-			_room.CloseAllDoors();
-			return true;
-		}
-
-		private void Update()
-		{
-			updateHeroCell();
-		}
-
-		// 히어로의 셀이 바뀌었을 때만 플로우필드를 다시 굽는다.
-		private void updateHeroCell()
-		{
-			if (MapManager.HasInstance == false || MapManager.Instance.HasMap == false)
+			if (_hero == null)
 			{
 				return;
 			}
 
-			if (_hero == null || _hero.IsDead == true)
-			{
-				return;
-			}
+			_hero.transform.position = pos;
+			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
 
-			Vector3Int currentCell = MapManager.Instance.WorldToCell(_hero.transform.position);
-			if (currentCell == _lastHeroCell)
-			{
-				return;
-			}
-
-			_lastHeroCell = currentCell;
-			MapManager.Instance.BakeFlowField(_hero.transform.position);
+			// 자리가 바뀌어 카메라가 이전 자리에서 끌려오지 않게 즉시 붙인다.
+			CameraManager.Instance.SetFollowTarget(_hero.transform);
 		}
 
-		// ── 사망 / 부활 ───────────────────────────────────────────────
+		// ── 관문 보스 (설계 5장) ───────────────────────────────────────
+
+		private async UniTaskVoid enterArenaAsync(CancellationToken ct)
+		{
+			_transitioning = true;
+			EventManager.Instance.Publish(new FieldFadeEvent(true));
+			await UniTask.Delay(TimeSpan.FromSeconds(FadeSeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+
+			DropManager.Instance.CollectAllRewardDrops();
+			_gatePending = false;
+			teardownPath();
+
+			if (await MapManager.Instance.LoadMapByAddressAsync(_field.GateArenaPrefab, ct) == false)
+			{
+				Debug.LogError($"[FieldDirector] 관문 아레나를 띄우지 못했습니다: {_field.GateArenaPrefab}");
+				_transitioning = false;
+				restartPathAsync(FieldStageRules.MaxStage, ct).Forget();
+				return;
+			}
+
+			TilemapGrid arena = MapManager.Instance.Current;
+			Transform entry = arena.transform.Find("SpawnPoints/Entry");
+			moveHero((entry != null) ? entry.position : (Vector3)arena.WorldCenter);
+
+			_inArena = true;
+			_arenaBossSpawned = false;
+			_gateClearing = false;
+			EventManager.Instance.Publish(new FieldArenaChangedEvent(true));
+			EventManager.Instance.Publish(new FieldFadeEvent(false));
+			_transitioning = false;
+
+			await UniTask.Delay(TimeSpan.FromSeconds(1f), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+			if (_inArena == false)
+			{
+				return;
+			}
+
+			Table_FieldStage.Row last = FieldStageRules.FindStage(_field.ID, FieldStageRules.MaxStage);
+			SpawnGroupRunner.SpawnGroup(_field.GateSpawnGroupID, (last != null) ? last.MonsterLevel : _stage.MonsterLevel);
+			_arenaBossSpawned = true;
+		}
+
+		// 보스를 다 잡으면 첫 처치를 정산한다.
+		private void updateArena()
+		{
+			if (_arenaBossSpawned == false || _gateClearing == true || Time.time < _gateRetryAt)
+			{
+				return;
+			}
+
+			if (MonsterSpawnManager.Instance.ActiveCount > 0)
+			{
+				return;
+			}
+
+			_gateClearing = true;
+			DropManager.Instance.CollectAllRewardDrops();
+
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				if (FieldProgress.TryClearGateLocal(_field) == true)
+				{
+					_granted.Clear();
+					RewardGranter.Grant(_field.GateRewardGroupID, RewardContext.DungeonClear, _granted);
+				}
+
+				onGateCleared();
+				return;
+			}
+
+			NetworkManager.Instance.RequestFieldGateClear(_field.ID, onGateClearResponse);
+		}
+
+		private void onGateClearResponse(bool success, FieldGateClearResponse data, string error)
+		{
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[FieldDirector] 관문 처치 정산 실패 — {GateRetrySeconds}초 뒤 재시도: {error}");
+				_gateClearing = false;
+				_gateRetryAt = Time.time + GateRetrySeconds;
+				return;
+			}
+
+			_granted.Clear();
+			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, true);
+			if (data.regions != null)
+			{
+				for (int i = 0; i < data.regions.Length; i++)
+				{
+					FieldProgress.SetRegion(data.regions[i]);
+				}
+			}
+
+			onGateCleared();
+		}
+
+		// 다음 지역 1단계로 자동 이동 — 지역 이동은 씬째 다시 띄운다. 다음 지역이 없으면 10단계로 돌아간다.
+		private void onGateCleared()
+		{
+			gateVictoryAsync(_destroyCt).Forget();
+		}
+
+		private async UniTaskVoid gateVictoryAsync(CancellationToken ct)
+		{
+			await UniTask.Delay(TimeSpan.FromSeconds(GateVictoryDelay), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+
+			Table_Field.Row next = FieldStageRules.FindNextField(_field);
+			if (next != null && FieldProgress.IsOpen(next) == true)
+			{
+				FieldProgress.SetSelectedStage(next.ID, 1);
+				MapNavigator.EnterField(next.ID);
+				return;
+			}
+
+			restartPathAsync(FieldStageRules.MaxStage, ct).Forget();
+		}
+
+		// 아레나 맵을 내린다 — 길 조각은 MapManager 가 아니라 이 디렉터가 소유하므로 UnloadAll 이 건드리지 않는다.
+		private void leaveArena()
+		{
+			if (_inArena == false)
+			{
+				return;
+			}
+
+			_inArena = false;
+			_arenaBossSpawned = false;
+			MonsterSpawnManager.Instance.ClearAlive();
+			MapManager.Instance.UnloadAll();
+			EventManager.Instance.Publish(new FieldArenaChangedEvent(false));
+		}
+
+		// ── 사망 (설계 4.1 · 5.1) ──────────────────────────────────────
 
 		private void onUnitDied(UnitDiedEvent evt)
 		{
@@ -516,12 +1227,15 @@ namespace ProjectOne.Field
 			}
 
 			_handlingDeath = true;
-			handleDeathAsync(this.GetCancellationTokenOnDestroy()).Forget();
+			handleDeathAsync(_destroyCt).Forget();
 		}
 
-		// 필드 사망은 되돌릴 수 없는 실패가 아니다 — 지금 방의 들어온 자리에서 다시 시작한다. 남은 몬스터는 그대로다.
+		// 사냥 중 사망은 이전 단계로 후퇴, 관문 보스전 패배는 10단계로 돌아간다.
 		private async UniTaskVoid handleDeathAsync(CancellationToken ct)
 		{
+			bool gate = _inArena;
+			int targetStage = (gate == true) ? FieldStageRules.MaxStage : Mathf.Max(1, CurrentStage - 1);
+
 			// 연출은 timeScale 1 에서 돈다 — 0 이면 사망 애니메이션도 카메라 줌도 멈춘다.
 			await DeathSequence.PlayAsync(ct);
 
@@ -530,7 +1244,8 @@ namespace ProjectOne.Field
 			ContinuePopup popup = await UIManager.Instance.OpenWindowAsync<ContinuePopup>(ContinuePopupAddress, ct);
 			if (popup != null)
 			{
-				await popup.ShowAsync(ContinuePopupData.ForFieldDeath(), ct);
+				ContinuePopupData data = (gate == true) ? ContinuePopupData.ForGateDefeat() : ContinuePopupData.ForFieldDeath(targetStage);
+				await popup.ShowAsync(data, ct);
 				await UIManager.Instance.CloseWindowAsync(false);
 			}
 
@@ -538,22 +1253,23 @@ namespace ProjectOne.Field
 
 			revive();
 			DeathSequence.ResetZoom();
+			FieldProgress.SetSelectedStage(_field.ID, targetStage);
 			_handlingDeath = false;
+
+			// 같은 단계(1단계 사망)여도 길을 처음부터 다시 깐다.
+			restartPathAsync(targetStage, ct).Forget();
 		}
 
 		// UnitSpawnedEvent 를 다시 발행해야 카메라·조이스틱이 대상을 새로 잡는다 (DungeonDirector.reviveHeroes 와 같은 규약).
 		private void revive()
 		{
-			if (_hero == null || _room == null)
+			if (_hero == null)
 			{
 				return;
 			}
 
-			FieldRoomDoor entryDoor = (_hasEntrySide == true) ? _room.GetDoor(_entrySide) : null;
-			Vector3 spawnPos = (entryDoor != null) ? entryDoor.ArrivalPosition : _room.EntryPosition;
-
-			_hero.OnSpawnReset(spawnPos);
-			_hero.transform.position = spawnPos;
+			Vector3 pos = _hero.transform.position;
+			_hero.OnSpawnReset(pos);
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
 
 			EventManager.Instance.Publish(new UnitSpawnedEvent(_hero, UnitType.Hero, _hero.GetID(), 0));

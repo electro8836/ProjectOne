@@ -23,6 +23,9 @@ namespace ProjectOne.Shared
 		public const string DungeonRevive = "DungeonRevive";
 		public const string FieldBossKill = "FieldBossKill";
 		public const string BossSummon = "BossSummon";
+		public const string FieldStageBox = "FieldStageBox";
+		public const string FieldChestOpen = "FieldChestOpen";
+		public const string FieldGateClear = "FieldGateClear";
 		public const string EquipmentEnhance = "EquipmentEnhance";
 		public const string EquipmentPromote = "EquipmentPromote";
 		public const string EquipmentTransfer = "EquipmentTransfer";

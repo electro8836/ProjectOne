@@ -123,6 +123,12 @@ namespace BackendFunction
 					return new FieldBoss().FieldBossKill();
 				case FunctionName.BossSummon:
 					return new FieldBoss().BossSummon();
+				case FunctionName.FieldStageBox:
+					return new FieldStageFunctions().FieldStageBox();
+				case FunctionName.FieldChestOpen:
+					return new FieldStageFunctions().FieldChestOpen();
+				case FunctionName.FieldGateClear:
+					return new FieldStageFunctions().FieldGateClear();
 				case FunctionName.EquipmentEnhance:
 					return new EquipmentFunctions().EquipmentEnhance();
 				case FunctionName.EquipmentPromote:
