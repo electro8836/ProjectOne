@@ -370,11 +370,22 @@ namespace EDT {
             }
             #endregion
 
-            #region Table - FieldStage
+            #region Table - FieldRoom
             {
-                CurrentFile = Table_FieldStage.Filename;
+                CurrentFile = Table_FieldRoom.Filename;
                 reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_FieldStage._parser ) == false ) {
+                if( Load( reader, Table_FieldRoom._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - FieldEncounter
+            {
+                CurrentFile = Table_FieldEncounter.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_FieldEncounter._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

@@ -4816,14 +4816,6 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.NormalSpawnGroupIDs": {
-      "IsArray": true,
-      "IsAllowEmpty": true
-    },
-    "Field.EliteSpawnGroupIDs": {
-      "IsArray": true,
-      "IsAllowEmpty": true
-    },
     "Consumable.MultiUse": {
       "IsArray": false,
       "IsAllowEmpty": true
@@ -5056,67 +5048,111 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.ChunkPrefabs": {
+    "FieldRoom.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.FieldID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.X": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.Y": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.Doors": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.RoomType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.Prefab": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.MonsterLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.NormalSpawnGroupIDs": {
       "IsArray": true,
       "IsAllowEmpty": true
     },
-    "Field.ElitePackChance": {
+    "FieldRoom.EliteSpawnGroupIDs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.EliteChance": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.ChestRewardGroupID": {
+    "FieldRoom.MaxAlive": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.ChestGauge": {
+    "FieldRoom.RefillSeconds": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.AltarBuff": {
+    "FieldRoom.GaugeMax": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.GateArenaPrefab": {
+    "FieldRoom.NormalGauge": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.GateSpawnGroupID": {
+    "FieldRoom.EliteGauge": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Field.GateRewardGroupID": {
+    "FieldRoom.EncounterID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.ID": {
+    "FieldRoom.FirstRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.FieldID": {
+    "FieldRoom.BoundRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.Stage": {
+    "FieldRoom.RecommendedPower": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.MonsterLevel": {
+    "FieldEncounter.ID": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.GaugeMax": {
+    "FieldEncounter.Type": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.NormalGauge": {
+    "FieldEncounter.SpawnGroupIDs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "FieldEncounter.TimeLimit": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.EliteGauge": {
+    "Field.RoomSpacing": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "FieldStage.RewardGroupID": {
+    "Field.CompleteRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
     }

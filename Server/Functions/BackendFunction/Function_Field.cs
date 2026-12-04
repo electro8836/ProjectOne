@@ -289,11 +289,11 @@ namespace BackendFunction
 			// 처치 경험치 합 — 캐릭터에 적립한다(스킬성장 설계 2.4).
 			int expSum = 0;
 
-			// 단계 게이지(월드진행 설계 4장) — 배치 전체가 검증을 통과한 뒤에 한꺼번에 쌓는다.
-			// gaugeKillIndex 미만은 단계 상자 요청이 이미 쌓았으므로 건너뛴다.
-			FieldStageRules.EnsureDefaults(field);
+			// 방 게이지(월드진행 설계 4장) — 배치 전체가 검증을 통과한 뒤에 한꺼번에 쌓는다.
+			// gaugeKillIndex 미만은 방 보상·클리어 요청이 이미 쌓았으므로 건너뛴다.
+			FieldRoomRules.EnsureDefaults(field);
 			int gaugeFrom = field.gaugeKillIndex;
-			List<FieldGaugeDto> gaugeAdds = new List<FieldGaugeDto>();
+			List<int> roomAdds = new List<int>();
 
 			for (int i = 0; i < kills.Count; i++)
 			{
@@ -304,20 +304,18 @@ namespace BackendFunction
 					return discard(field, kills, nowMs, invalid);
 				}
 
-				if (kill.stageId != 0)
+				// 방 게이지(월드진행 설계 4.4) — 잠긴 방의 처치가 섞이면 배치를 버린다.
+				if (kill.roomId != 0)
 				{
-					Table_FieldStage.Row stage = Table_FieldStage.Get(kill.stageId);
-					if (stage == null || FieldStageRules.IsStageOpen(field, stage) == false)
+					Table_FieldRoom.Row room = Table_FieldRoom.Get(kill.roomId);
+					if (room == null || FieldRoomRules.GetState(field, room.ID) == FieldRoomState.Locked)
 					{
-						return discard(field, kills, nowMs, "stage not open " + kill.stageId + " at kill " + kill.killIndex);
+						return discard(field, kills, nowMs, "room not open " + kill.roomId + " at kill " + kill.killIndex);
 					}
 
 					if (kill.killIndex >= gaugeFrom)
 					{
-						FieldGaugeDto add = new FieldGaugeDto();
-						add.stageId = stage.ID;
-						add.points = FieldStageRules.GaugeFor(stage, Table_Monster.Get(kill.monsterId).MonsterType);
-						gaugeAdds.Add(add);
+						roomAdds.Add(i);
 					}
 				}
 
@@ -358,9 +356,11 @@ namespace BackendFunction
 
 			CharacterRules.AddExp(character, expSum);
 
-			for (int i = 0; i < gaugeAdds.Count; i++)
+			for (int i = 0; i < roomAdds.Count; i++)
 			{
-				FieldStageRules.AddGauge(field, gaugeAdds[i].stageId, gaugeAdds[i].points);
+				FieldKillDto kill = kills[roomAdds[i]];
+				Table_FieldRoom.Row room = Table_FieldRoom.Get(kill.roomId);
+				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType));
 			}
 
 			// 히어로패스 활동 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
@@ -381,8 +381,8 @@ namespace BackendFunction
 			return result;
 		}
 
-		// 단계 상자 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 상자가 늦게 나온다.
-		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·단계 개방)을 통과해야 하고, 하나라도 어긋나면 아무것도 쌓지 않는다.
+		// 방 보상·클리어 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 상자가 늦게 나온다.
+		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·방 개방)을 통과해야 하고, 하나라도 어긋나면 아무것도 쌓지 않는다.
 		// 쌓은 처치는 gaugeKillIndex 로 표시해 나중 배치 정산이 게이지를 두 번 주지 않게 한다. 저장은 호출자가 한다.
 		// 쌓았으면 true.
 		public static bool CreditGaugeAhead(FieldSessionDto field, long sessionSeed, FieldKillDto[] requested)
@@ -430,7 +430,7 @@ namespace BackendFunction
 			}
 
 			// 3. 처치별 검증 → 게이지 몫
-			List<FieldGaugeDto> gaugeAdds = new List<FieldGaugeDto>();
+			List<FieldKillDto> roomAdds = new List<FieldKillDto>();
 			for (int i = 0; i < kills.Count; i++)
 			{
 				FieldKillDto kill = kills[i];
@@ -439,26 +439,22 @@ namespace BackendFunction
 					return false;
 				}
 
-				if (kill.stageId == 0)
+				if (kill.roomId != 0)
 				{
-					continue;
-				}
+					Table_FieldRoom.Row room = Table_FieldRoom.Get(kill.roomId);
+					if (room == null || FieldRoomRules.GetState(field, room.ID) == FieldRoomState.Locked)
+					{
+						return false;
+					}
 
-				Table_FieldStage.Row stage = Table_FieldStage.Get(kill.stageId);
-				if (stage == null || FieldStageRules.IsStageOpen(field, stage) == false)
-				{
-					return false;
+					roomAdds.Add(kill);
 				}
-
-				FieldGaugeDto add = new FieldGaugeDto();
-				add.stageId = stage.ID;
-				add.points = FieldStageRules.GaugeFor(stage, Table_Monster.Get(kill.monsterId).MonsterType);
-				gaugeAdds.Add(add);
 			}
 
-			for (int i = 0; i < gaugeAdds.Count; i++)
+			for (int i = 0; i < roomAdds.Count; i++)
 			{
-				FieldStageRules.AddGauge(field, gaugeAdds[i].stageId, gaugeAdds[i].points);
+				Table_FieldRoom.Row room = Table_FieldRoom.Get(roomAdds[i].roomId);
+				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(roomAdds[i].monsterId).MonsterType));
 			}
 
 			field.gaugeKillIndex = kills[kills.Count - 1].killIndex + 1;
@@ -577,7 +573,8 @@ namespace BackendFunction
 				maxLevel = Math.Max(maxLevel, ue.Current.Value.MonsterLevel);
 			}
 
-			Dictionary<int, Table_FieldStage.Row>.Enumerator fe = Table_FieldStage.All().GetEnumerator();
+			// 필드 방도 스폰 행 레벨 대신 방 레벨로 소환한다.
+			Dictionary<int, Table_FieldRoom.Row>.Enumerator fe = Table_FieldRoom.All().GetEnumerator();
 			while (fe.MoveNext() == true)
 			{
 				maxLevel = Math.Max(maxLevel, fe.Current.Value.MonsterLevel);

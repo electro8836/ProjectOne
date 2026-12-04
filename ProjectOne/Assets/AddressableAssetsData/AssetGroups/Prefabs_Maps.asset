@@ -21,32 +21,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1e132cfe2421627408c8f26ee9bf546b
-    m_Address: MapPrefab_Path_Grass_Event_Treasure
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 266c3ea5ef22c4c46ae30a36c5e69dd8
-    m_Address: MapPrefab_BossRoom_Grass
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 269c333000db36741b7c595ae329a720
-    m_Address: MapPrefab_Path_Grass_Normal_01
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 344d14ae7ecc62144b4cbc7cf8a9cf09
-    m_Address: MapPrefab_Path_Grass_Normal_03
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41a978abf66273449a86565089606faf
     m_Address: MapPrefab_RuinsDungeon_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c1c5e8197be76b46a46fad7c838ffee
+    m_Address: MapPrefab_FieldRoom_Grass_Large
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b0c16271395aeb46b4527c1a6ff866e
+    m_Address: MapPrefab_FieldRoom_Grass_Medium
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -69,20 +57,14 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 9c0e114b0abbfb64fb081c9a9c25f473
-    m_Address: MapPrefab_Path_Grass_Normal_02
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a4480abe5feea454aa37a284a06fd257
-    m_Address: MapPrefab_Path_Grass_Event_EliteRaid
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5bbcbba2d430b24e81dc41144c4b58d
     m_Address: MapPrefab_LabyrinthDungeon_1
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b62a5bce0bf3aa745b489f3c153722b1
+    m_Address: MapPrefab_FieldRoom_Grass_Small
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -99,26 +81,8 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e5bd3b6814c75774cb72f25fcd2258f6
-    m_Address: MapPrefab_Path_Grass_Gate
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e71191a6c2b50df448c4d3cc2e163978
-    m_Address: MapPrefab_Path_Grass_Fork_01
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e73212f23ce0b2c47aca95e24461e9ab
     m_Address: MapPrefab_RiftDungeon_1
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e92a0d395c3142c47a753ea84359f285
-    m_Address: MapPrefab_Path_Grass_Event_Altar
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

@@ -804,13 +804,21 @@ namespace ProjectOne.Network
 			_caller.Invoke<FieldRotateRequest, FieldRotateResponse>(FunctionName.FieldSessionRotate, request, callback, false);
 		}
 
-		// ── 필드 단계 진행 ────────────────────────────────────────────────
-		//
-		// 셋 다 서버 게이지·진행을 기준으로 판정한다. 밀린 처치를 먼저 보내 서버 게이지를 따라잡게 한다.
-		// 사냥 중에 오가는 요청이라 딤으로 입력을 막지 않는다.
+		// 방 입장 — 방문 기록과 층의 마지막 방.
+		public void RequestFieldRoomEnter(int roomId, ResponseCallback<FieldRoomEnterResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
 
-		// 단계 보상 상자 — 게이지 한 바퀴를 상자로 바꾼다. 최고 단계였으면 다음 단계(10단계면 관문)가 열린다.
-		public void RequestFieldStageBox(int stageId, ResponseCallback<FieldStageBoxResponse> callback)
+			FieldRoomEnterRequest request = new FieldRoomEnterRequest();
+			request.roomId = roomId;
+			_caller.Invoke<FieldRoomEnterRequest, FieldRoomEnterResponse>(FunctionName.FieldRoomEnter, request, callback, false);
+		}
+
+		// 바인딩 보상 — 클리어한 방의 게이지 한 바퀴.
+		public void RequestFieldRoomBox(int roomId, ResponseCallback<FieldRoomBoxResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
@@ -818,46 +826,65 @@ namespace ProjectOne.Network
 			}
 
 			FlushFieldBatch();
-			FieldStageBoxRequest request = new FieldStageBoxRequest();
-			request.stageId = stageId;
+			FieldRoomBoxRequest request = new FieldRoomBoxRequest();
+			request.roomId = roomId;
+			fillUnsettledKills(out request.sessionSeed, out request.kills);
+			_caller.Invoke<FieldRoomBoxRequest, FieldRoomBoxResponse>(FunctionName.FieldRoomBox, request, callback, false);
+		}
 
-			// 드랍이 정리되지 않아 배치에 못 실린 처치도 게이지 몫은 먼저 반영하게 한다.
+		// 수호자 조우 승리 — 최초 클리어 보상 + 연결된 방 개방.
+		public void RequestFieldRoomClear(int roomId, ResponseCallback<FieldRoomClearResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			FieldRoomClearRequest request = new FieldRoomClearRequest();
+			request.roomId = roomId;
+			fillUnsettledKills(out request.sessionSeed, out request.kills);
+			_caller.Invoke<FieldRoomClearRequest, FieldRoomClearResponse>(FunctionName.FieldRoomClear, request, callback, false);
+		}
+
+		// 층 완주 보상 — 층의 모든 방을 클리어했으면 층마다 1회.
+		public void RequestFieldFloorReward(int fieldId, ResponseCallback<FieldFloorRewardResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FieldFloorRewardRequest request = new FieldFloorRewardRequest();
+			request.fieldId = fieldId;
+			_caller.Invoke<FieldFloorRewardRequest, FieldFloorRewardResponse>(FunctionName.FieldFloorReward, request, callback);
+		}
+
+		// 조우 패배(게이지 50%) 또는 방치 중 사망(게이지 -20%).
+		public void RequestFieldRoomFail(int roomId, bool encounter, ResponseCallback<FieldRoomFailResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FieldRoomFailRequest request = new FieldRoomFailRequest();
+			request.roomId = roomId;
+			request.encounter = encounter;
+			_caller.Invoke<FieldRoomFailRequest, FieldRoomFailResponse>(FunctionName.FieldRoomFail, request, callback, false);
+		}
+
+		// 드랍이 정리되지 않아 배치에 못 실린 처치도 게이지 몫은 먼저 반영하게 한다.
+		private static void fillUnsettledKills(out long sessionSeed, out FieldKillDto[] kills)
+		{
+			sessionSeed = 0;
+			kills = null;
 			FieldKillLedger ledger = FieldKillLedger.Instance;
 			if (ledger.IsActive == true)
 			{
-				request.sessionSeed = ledger.Seed;
-				request.kills = ledger.PeekUnsettled();
+				sessionSeed = ledger.Seed;
+				kills = ledger.PeekUnsettled();
 			}
-
-			_caller.Invoke<FieldStageBoxRequest, FieldStageBoxResponse>(FunctionName.FieldStageBox, request, callback, false);
-		}
-
-		// 샛길·이벤트 조각의 보물상자 — 게이지 + 재화.
-		public void RequestFieldChest(int stageId, ResponseCallback<FieldChestResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			FlushFieldBatch();
-			FieldChestRequest request = new FieldChestRequest();
-			request.stageId = stageId;
-			_caller.Invoke<FieldChestRequest, FieldChestResponse>(FunctionName.FieldChestOpen, request, callback, false);
-		}
-
-		// 관문 보스 첫 처치 — 첫 처치 보상 + 다음 지역 개방.
-		public void RequestFieldGateClear(int fieldId, ResponseCallback<FieldGateClearResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			FlushFieldBatch();
-			FieldGateClearRequest request = new FieldGateClearRequest();
-			request.fieldId = fieldId;
-			_caller.Invoke<FieldGateClearRequest, FieldGateClearResponse>(FunctionName.FieldGateClear, request, callback, false);
 		}
 
 		// 성공이면 반영분을 지운다. 거절(검증 실패·인덱스 불일치)도 nextKillIndex 를 실어 오므로 그 기준으로 정리한다.

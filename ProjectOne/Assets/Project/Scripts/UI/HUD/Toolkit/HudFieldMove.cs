@@ -1,0 +1,104 @@
+using UnityEngine.UIElements;
+using EDT;
+using ProjectOne.Event;
+using ProjectOne.Field;
+
+namespace ProjectOne.UI
+{
+	// 방 이동 버튼 (월드진행 설계 7.1) — 히어로가 문 구역에 서면 조이스틱 위에 뜬다.
+	// 방 이동은 유저만 한다 — 자동전투는 문으로 걸어가지 않는다.
+	//   열린 문   : "<방 이름>으로 이동" (안 가 본 방은 이름을 숨긴다), 출구면 "다음 층으로 이동"
+	//   잠긴 문   : 회색 "잠긴 방" — 누를 수 없다
+	public sealed class HudFieldMove
+	{
+		private readonly Button _button;
+		private readonly Label _text;
+
+		public HudFieldMove(VisualElement root)
+		{
+			_button = root.Q<Button>("field-move");
+			_text = root.Q<Label>("field-move-text");
+			_button.clicked += onClicked;
+
+			EventManager.Instance.Subscribe<FieldDoorZoneEvent>(onDoorZone);
+			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
+		}
+
+		public void Dispose()
+		{
+			EventManager.Instance.Unsubscribe<FieldDoorZoneEvent>(onDoorZone);
+			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
+		}
+
+		private void onClicked()
+		{
+			if (FieldDirector.HasInstance == true)
+			{
+				FieldDirector.Instance.MoveThroughDoor();
+			}
+		}
+
+		private void onDoorZone(FieldDoorZoneEvent e)
+		{
+			if (e.TargetRoomId == 0)
+			{
+				hide();
+				return;
+			}
+
+			bool locked = e.Locked;
+			_button.SetEnabled(locked == false);
+			_button.EnableInClassList("btn--purple", locked == false);
+			_button.EnableInClassList("btn--gray", locked == true);
+			_text.text = (locked == true) ? "잠긴 방" : moveText(e.TargetRoomId);
+			_button.EnableInClassList("field-move--shown", true);
+		}
+
+		private void onGameStateChanged(GameStateChangedEvent e)
+		{
+			if (HudContexts.FromState(e.StateType) != HudContext.Field)
+			{
+				hide();
+			}
+		}
+
+		private void hide()
+		{
+			_button.EnableInClassList("field-move--shown", false);
+		}
+
+		private static string moveText(int targetRoomId)
+		{
+			if (targetRoomId < 0)
+			{
+				return "다음 층으로 이동";
+			}
+
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(targetRoomId);
+			if (room == null || FieldProgress.IsVisited(targetRoomId) == false)
+			{
+				return "새로운 방으로 이동";
+			}
+
+			return room.Name + directionParticle(room.Name) + " 이동";
+		}
+
+		// 받침이 있으면 "으로", 없거나 ㄹ 받침이면 "로"
+		private static string directionParticle(string word)
+		{
+			if (string.IsNullOrEmpty(word) == true)
+			{
+				return "로";
+			}
+
+			char last = word[word.Length - 1];
+			if (last < '가' || last > '힣')
+			{
+				return "로";
+			}
+
+			int jong = (last - '가') % 28;
+			return (jong == 0 || jong == 8) ? "로" : "으로";
+		}
+	}
+}

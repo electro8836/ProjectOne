@@ -1290,6 +1290,7 @@ namespace ProjectOne.UI
 		private const string QUEST_LIST_POPUP_ADDRESS = "UIPrefab_QuestListPopup";
 		private const string DAILY_BONUS_POPUP_ADDRESS = "UIPrefab_DailyBonusPopup";
 		private const string MAP_SCREEN_ADDRESS = "UIPrefab_MapScreen";
+		private const string FIELD_MAP_SCREEN_ADDRESS = "UIPrefab_FieldMapScreen";
 		private const string COSTUME_SCREEN_ADDRESS = "UIPrefab_CostumeInfo";
 		private const string PET_SCREEN_ADDRESS = "UIPrefab_PetInfo";
 		private bool _menuScreenOpening;
@@ -1925,9 +1926,14 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 지도 화면 — 메뉴 지도 버튼·미니맵 확장 버튼이 연다.
+		// 지도 화면 — 메뉴 지도 버튼·미니맵 확장 버튼이 연다. 필드에서는 층의 격자 지도(FieldMapScreen)다.
 		public UniTask OpenMapScreenAsync(CancellationToken ct)
 		{
+			if (ProjectOne.Field.FieldDirector.HasInstance == true)
+			{
+				return openMenuScreenAsync<FieldMapScreen>(FIELD_MAP_SCREEN_ADDRESS, ct);
+			}
+
 			return openMenuScreenAsync<MapScreen>(MAP_SCREEN_ADDRESS, ct);
 		}
 

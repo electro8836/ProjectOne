@@ -1,0 +1,525 @@
+using System.Collections.Generic;
+using EDT;
+
+namespace ProjectOne.Shared
+{
+	// 층 · 격자 방 · 방 게이지 · 최초 클리어 규칙 (월드진행 설계 3·4장). 클라 로컬 진행과 서버 정산이 같은 규칙을 쓴다.
+	//
+	//   연결   : 격자에서 이웃이고 서로 마주 보는 문 비트가 모두 켜져 있을 때만 이어진다.
+	//   상태   : 잠김 → 열림(연결된 방 하나가 클리어) → 클리어(수호자 조우 승리). 층에 처음 들어가면 시작 방만 열려 있다.
+	//   게이지 : 방마다 저장한다. 클리어 전에는 100% 에서 멈추고 [도전] 을 기다린다. 클리어 후에는 한 바퀴마다 바인딩 보상.
+	//   입장   : 처음 가는 방은 지금 방과 문으로 이어진 방이어야 한다. 방문한 방은 어디서든 순간이동으로 간다.
+	public static class FieldRoomRules
+	{
+		public const int DoorNorth = 1;
+		public const int DoorEast = 2;
+		public const int DoorSouth = 4;
+		public const int DoorWest = 8;
+
+		// 방치 중 사망 — 그 방 게이지에서 깎는 몫(%)
+		public const int DeathPenaltyPercent = 20;
+
+		// 수호자 조우 패배 — 게이지를 이 몫(%)으로 되돌린다
+		public const int EncounterFailPercent = 50;
+
+		private static readonly int[] _doors = { DoorNorth, DoorEast, DoorSouth, DoorWest };
+		private static readonly int[] _dx = { 0, 1, 0, -1 };
+		private static readonly int[] _dy = { 1, 0, -1, 0 };
+
+		private static Dictionary<long, Table_FieldRoom.Row> _byCoord;
+		private static Dictionary<int, Table_FieldRoom.Row> _startByField;
+		private static Dictionary<int, Table_FieldRoom.Row> _finalByField;
+
+		// ── 격자 ──────────────────────────────────────────────────────
+
+		public static Table_FieldRoom.Row FindRoom(int fieldId, int x, int y)
+		{
+			ensureIndex();
+			Table_FieldRoom.Row row;
+			return _byCoord.TryGetValue(key(fieldId, x, y), out row) ? row : null;
+		}
+
+		public static Table_FieldRoom.Row FindStartRoom(int fieldId)
+		{
+			ensureIndex();
+			Table_FieldRoom.Row row;
+			return _startByField.TryGetValue(fieldId, out row) ? row : null;
+		}
+
+		public static Table_FieldRoom.Row FindFinalRoom(int fieldId)
+		{
+			ensureIndex();
+			Table_FieldRoom.Row row;
+			return _finalByField.TryGetValue(fieldId, out row) ? row : null;
+		}
+
+		// 그 방향 문으로 이어진 방. 문이 없거나 맞은편 문이 없으면 null.
+		public static Table_FieldRoom.Row GetNeighbor(Table_FieldRoom.Row room, int door)
+		{
+			if (room == null || (room.Doors & door) == 0)
+			{
+				return null;
+			}
+
+			int dir = dirIndex(door);
+			if (dir < 0)
+			{
+				return null;
+			}
+
+			Table_FieldRoom.Row other = FindRoom(room.FieldID, room.X + _dx[dir], room.Y + _dy[dir]);
+			if (other == null || (other.Doors & Opposite(door)) == 0)
+			{
+				return null;
+			}
+
+			return other;
+		}
+
+		public static bool IsConnected(Table_FieldRoom.Row a, Table_FieldRoom.Row b)
+		{
+			if (a == null || b == null)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < _doors.Length; i++)
+			{
+				if (GetNeighbor(a, _doors[i]) == b)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		public static int Opposite(int door)
+		{
+			if (door == DoorNorth)
+			{
+				return DoorSouth;
+			}
+
+			if (door == DoorSouth)
+			{
+				return DoorNorth;
+			}
+
+			if (door == DoorEast)
+			{
+				return DoorWest;
+			}
+
+			if (door == DoorWest)
+			{
+				return DoorEast;
+			}
+
+			return 0;
+		}
+
+		// 같은 월드에서 Order 가 다음인 층. 없으면 null.
+		public static Table_Field.Row FindNextField(Table_Field.Row field)
+		{
+			if (field == null)
+			{
+				return null;
+			}
+
+			Dictionary<int, Table_Field.Row>.Enumerator e = Table_Field.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_Field.Row row = e.Current.Value;
+				if (row.WorldID == field.WorldID && row.Order == field.Order + 1)
+				{
+					return row;
+				}
+			}
+
+			return null;
+		}
+
+		// ── 진행 상태 ─────────────────────────────────────────────────
+
+		// 월드 1의 첫 층은 처음부터 시작 방이 열려 있다.
+		public static void EnsureDefaults(FieldSessionDto dto)
+		{
+			Dictionary<int, Table_Field.Row>.Enumerator e = Table_Field.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_Field.Row row = e.Current.Value;
+				if (row.WorldID == 1 && row.Order == 1)
+				{
+					openRoom(dto, FindStartRoom(row.ID));
+				}
+			}
+		}
+
+		public static FieldRoomDto GetRoom(FieldSessionDto dto, int roomId, bool create)
+		{
+			for (int i = 0; i < dto.rooms.Count; i++)
+			{
+				if (dto.rooms[i].roomId == roomId)
+				{
+					return dto.rooms[i];
+				}
+			}
+
+			if (create == false)
+			{
+				return null;
+			}
+
+			FieldRoomDto room = new FieldRoomDto();
+			room.roomId = roomId;
+			dto.rooms.Add(room);
+			return room;
+		}
+
+		public static FieldRoomState GetState(FieldSessionDto dto, int roomId)
+		{
+			FieldRoomDto room = GetRoom(dto, roomId, false);
+			return (room != null) ? room.state : FieldRoomState.Locked;
+		}
+
+		public static bool IsVisited(FieldSessionDto dto, int roomId)
+		{
+			FieldRoomDto room = GetRoom(dto, roomId, false);
+			return room != null && room.visited == true;
+		}
+
+		public static int GetGauge(FieldSessionDto dto, int roomId)
+		{
+			FieldRoomDto room = GetRoom(dto, roomId, false);
+			return (room != null) ? room.gauge : 0;
+		}
+
+		// 층이 열렸는가 — 시작 방이 열려 있으면 열린 층이다.
+		public static bool IsFloorOpen(FieldSessionDto dto, int fieldId)
+		{
+			Table_FieldRoom.Row start = FindStartRoom(fieldId);
+			return start != null && GetState(dto, start.ID) != FieldRoomState.Locked;
+		}
+
+		// 그 층에서 마지막으로 있던 방. 없으면 시작 방.
+		public static int GetCurrentRoomId(FieldSessionDto dto, int fieldId)
+		{
+			for (int i = 0; i < dto.floors.Count; i++)
+			{
+				if (dto.floors[i].fieldId == fieldId && dto.floors[i].roomId != 0)
+				{
+					return dto.floors[i].roomId;
+				}
+			}
+
+			Table_FieldRoom.Row start = FindStartRoom(fieldId);
+			return (start != null) ? start.ID : 0;
+		}
+
+		// 방 입장 — 잠긴 방이면 false. 처음 가는 방은 지금 방과 문으로 이어져 있어야 한다.
+		public static bool TryEnter(FieldSessionDto dto, Table_FieldRoom.Row room)
+		{
+			if (room == null || GetState(dto, room.ID) == FieldRoomState.Locked)
+			{
+				return false;
+			}
+
+			FieldRoomDto state = GetRoom(dto, room.ID, true);
+			if (state.visited == false && room.RoomType != FieldRoomType.Start)
+			{
+				Table_FieldRoom.Row current = Table_FieldRoom.Get(GetCurrentRoomId(dto, room.FieldID));
+				if (current != room && IsConnected(current, room) == false)
+				{
+					return false;
+				}
+			}
+
+			state.visited = true;
+			setCurrentRoom(dto, room.FieldID, room.ID);
+			return true;
+		}
+
+		// ── 게이지 ────────────────────────────────────────────────────
+
+		// 처치 1회의 게이지. 보스·기타 유형은 0 이다.
+		public static int GaugeFor(Table_FieldRoom.Row room, MonsterType monsterType)
+		{
+			if (room == null)
+			{
+				return 0;
+			}
+
+			if (monsterType == MonsterType.Normal)
+			{
+				return room.NormalGauge;
+			}
+
+			if (monsterType == MonsterType.Elite)
+			{
+				return room.EliteGauge;
+			}
+
+			return 0;
+		}
+
+		// 처치 게이지를 쌓는다. 잠긴 방이면 false. 클리어 전에는 100% 에서 멈춘다(넘친 몫은 버린다).
+		public static bool AddGauge(FieldSessionDto dto, Table_FieldRoom.Row room, int points)
+		{
+			if (room == null)
+			{
+				return false;
+			}
+
+			FieldRoomDto state = GetRoom(dto, room.ID, false);
+			if (state == null || state.state == FieldRoomState.Locked)
+			{
+				return false;
+			}
+
+			if (points <= 0)
+			{
+				return true;
+			}
+
+			state.gauge += points;
+			if (state.state == FieldRoomState.Open && state.gauge > room.GaugeMax)
+			{
+				state.gauge = room.GaugeMax;
+			}
+
+			return true;
+		}
+
+		public static bool IsGaugeFull(FieldSessionDto dto, Table_FieldRoom.Row room)
+		{
+			return room != null && room.GaugeMax > 0 && GetGauge(dto, room.ID) >= room.GaugeMax;
+		}
+
+		// 클리어한 방의 게이지 한 바퀴를 바인딩 보상 1회로 바꾼다.
+		public static bool TryClaimBound(FieldSessionDto dto, Table_FieldRoom.Row room)
+		{
+			if (room == null || GetState(dto, room.ID) != FieldRoomState.Cleared || IsGaugeFull(dto, room) == false)
+			{
+				return false;
+			}
+
+			GetRoom(dto, room.ID, false).gauge -= room.GaugeMax;
+			return true;
+		}
+
+		// 수호자 조우 승리 — 게이지가 찬 열린 방만. 연결된 잠긴 방을 열고, 최종 방이면 다음 층 시작 방을 연다.
+		// changed 에 상태가 바뀐 방을 담는다.
+		public static bool TryClear(FieldSessionDto dto, Table_FieldRoom.Row room, List<FieldRoomDto> changed)
+		{
+			if (room == null || GetState(dto, room.ID) != FieldRoomState.Open || IsGaugeFull(dto, room) == false)
+			{
+				return false;
+			}
+
+			FieldRoomDto state = GetRoom(dto, room.ID, false);
+			state.state = FieldRoomState.Cleared;
+			state.gauge = 0;
+			addChanged(changed, state);
+
+			for (int i = 0; i < _doors.Length; i++)
+			{
+				addChanged(changed, openRoom(dto, GetNeighbor(room, _doors[i])));
+			}
+
+			if (room.RoomType == FieldRoomType.Final)
+			{
+				Table_Field.Row next = FindNextField(Table_Field.Get(room.FieldID));
+				if (next != null)
+				{
+					addChanged(changed, openRoom(dto, FindStartRoom(next.ID)));
+				}
+			}
+
+			return true;
+		}
+
+		// ── 층 완주 ───────────────────────────────────────────────────
+
+		// 층 진행도 — 클리어한 방 수 / 층의 방 수.
+		public static void GetFloorProgress(FieldSessionDto dto, int fieldId, out int cleared, out int total)
+		{
+			cleared = 0;
+			total = 0;
+			Dictionary<int, Table_FieldRoom.Row>.Enumerator e = Table_FieldRoom.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_FieldRoom.Row row = e.Current.Value;
+				if (row.FieldID != fieldId)
+				{
+					continue;
+				}
+
+				total++;
+				if (GetState(dto, row.ID) == FieldRoomState.Cleared)
+				{
+					cleared++;
+				}
+			}
+		}
+
+		public static bool IsFloorRewarded(FieldSessionDto dto, int fieldId)
+		{
+			FieldFloorDto floor = GetFloor(dto, fieldId, false);
+			return floor != null && floor.rewarded == true;
+		}
+
+		// 모든 방을 클리어했고 아직 받지 않았으면 완주 보상 1회를 기록한다.
+		public static bool TryClaimFloorReward(FieldSessionDto dto, int fieldId)
+		{
+			if (IsFloorRewarded(dto, fieldId) == true)
+			{
+				return false;
+			}
+
+			GetFloorProgress(dto, fieldId, out int cleared, out int total);
+			if (total <= 0 || cleared < total)
+			{
+				return false;
+			}
+
+			GetFloor(dto, fieldId, true).rewarded = true;
+			return true;
+		}
+
+		// 실패 — 조우 패배면 게이지를 절반으로, 방치 중 사망이면 게이지 일부를 깎는다.
+		public static FieldRoomDto ApplyFail(FieldSessionDto dto, Table_FieldRoom.Row room, bool encounter)
+		{
+			if (room == null)
+			{
+				return null;
+			}
+
+			FieldRoomDto state = GetRoom(dto, room.ID, false);
+			if (state == null || state.state == FieldRoomState.Locked)
+			{
+				return null;
+			}
+
+			if (encounter == true)
+			{
+				if (state.state == FieldRoomState.Open)
+				{
+					state.gauge = room.GaugeMax * EncounterFailPercent / 100;
+				}
+			}
+			else
+			{
+				state.gauge -= room.GaugeMax * DeathPenaltyPercent / 100;
+				if (state.gauge < 0)
+				{
+					state.gauge = 0;
+				}
+			}
+
+			return state;
+		}
+
+		// ── 내부 ──────────────────────────────────────────────────────
+
+		// 잠긴 방을 연다. 새로 열었으면 그 방, 아니면 null.
+		private static FieldRoomDto openRoom(FieldSessionDto dto, Table_FieldRoom.Row room)
+		{
+			if (room == null)
+			{
+				return null;
+			}
+
+			FieldRoomDto state = GetRoom(dto, room.ID, true);
+			if (state.state != FieldRoomState.Locked)
+			{
+				return null;
+			}
+
+			state.state = FieldRoomState.Open;
+			return state;
+		}
+
+		private static void addChanged(List<FieldRoomDto> changed, FieldRoomDto room)
+		{
+			if (changed != null && room != null && changed.Contains(room) == false)
+			{
+				changed.Add(room);
+			}
+		}
+
+		private static void setCurrentRoom(FieldSessionDto dto, int fieldId, int roomId)
+		{
+			GetFloor(dto, fieldId, true).roomId = roomId;
+		}
+
+		public static FieldFloorDto GetFloor(FieldSessionDto dto, int fieldId, bool create)
+		{
+			for (int i = 0; i < dto.floors.Count; i++)
+			{
+				if (dto.floors[i].fieldId == fieldId)
+				{
+					return dto.floors[i];
+				}
+			}
+
+			if (create == false)
+			{
+				return null;
+			}
+
+			FieldFloorDto floor = new FieldFloorDto();
+			floor.fieldId = fieldId;
+			dto.floors.Add(floor);
+			return floor;
+		}
+
+		private static int dirIndex(int door)
+		{
+			for (int i = 0; i < _doors.Length; i++)
+			{
+				if (_doors[i] == door)
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+
+		private static long key(int fieldId, int x, int y)
+		{
+			return ((long)fieldId << 32) | ((long)(x & 0xFFFF) << 16) | (long)(y & 0xFFFF);
+		}
+
+		private static void ensureIndex()
+		{
+			if (_byCoord != null)
+			{
+				return;
+			}
+
+			Dictionary<long, Table_FieldRoom.Row> byCoord = new Dictionary<long, Table_FieldRoom.Row>();
+			Dictionary<int, Table_FieldRoom.Row> starts = new Dictionary<int, Table_FieldRoom.Row>();
+			Dictionary<int, Table_FieldRoom.Row> finals = new Dictionary<int, Table_FieldRoom.Row>();
+			Dictionary<int, Table_FieldRoom.Row>.Enumerator e = Table_FieldRoom.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_FieldRoom.Row row = e.Current.Value;
+				byCoord[key(row.FieldID, row.X, row.Y)] = row;
+				if (row.RoomType == FieldRoomType.Start)
+				{
+					starts[row.FieldID] = row;
+				}
+				else if (row.RoomType == FieldRoomType.Final)
+				{
+					finals[row.FieldID] = row;
+				}
+			}
+
+			_startByField = starts;
+			_finalByField = finals;
+			_byCoord = byCoord;
+		}
+	}
+}

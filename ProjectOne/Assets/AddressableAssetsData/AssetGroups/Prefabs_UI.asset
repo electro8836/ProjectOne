@@ -297,6 +297,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf292581dcd50a6458765e4747c8ce6d
+    m_Address: UIPrefab_FieldMapScreen
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: da9d88360ec4cee42b218c3e063e1701
     m_Address: UIPrefab_SystemMessage
     m_ReadOnly: 0

@@ -7,17 +7,16 @@ using ProjectOne.Shared;
 
 namespace ProjectOne.Field
 {
-	// 지역 · 단계 진행과 단계 게이지를 한곳에서 소유한다 (월드진행 설계 2.1·4장).
+	// 층 · 방 진행과 방 게이지를 한곳에서 소유한다 (월드진행 설계 3·4장).
 	//
-	// 규칙은 공유 FieldStageRules 가 정한다. 로그인 상태면 서버 USER_FIELD 의 진행을 받아 들고,
+	// 규칙은 공유 FieldRoomRules 가 정한다. 로그인 상태면 서버 USER_FIELD 의 진행을 받아 들고,
 	// 아니면 기기(PlayerPrefs)에 저장한다.
 	//
-	// 게이지는 처치마다 여기서 먼저 올린다(화면 반응). 로그인 상태에서 상자·승급을 정하는 것은 서버 게이지다 —
-	// 상자 응답이 오면 서버의 남은 게이지로 맞춘다.
+	// 게이지·입장·실패는 여기서 먼저 반영한다(화면 반응). 로그인 상태에서 보상·클리어를 정하는 것은 서버다 —
+	// 응답이 오면 서버의 방 상태로 맞춘다.
 	public static class FieldProgress
 	{
-		private const string LocalKey = "FieldProgress";
-		private const string SelectedStageKeyPrefix = "FieldSelectedStage_";
+		private const string LocalKey = "FieldRoomProgress";
 
 		private static FieldSessionDto _state;
 
@@ -27,93 +26,65 @@ namespace ProjectOne.Field
 			FieldSessionDto state = new FieldSessionDto();
 			if (server != null)
 			{
-				if (server.regions != null)
+				if (server.rooms != null)
 				{
-					state.regions.AddRange(server.regions);
+					state.rooms.AddRange(server.rooms);
 				}
 
-				if (server.gauges != null)
+				if (server.floors != null)
 				{
-					state.gauges.AddRange(server.gauges);
+					state.floors.AddRange(server.floors);
 				}
 			}
 
-			FieldStageRules.EnsureDefaults(state);
+			FieldRoomRules.EnsureDefaults(state);
 			_state = state;
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 
 		public static bool IsOpen(Table_Field.Row field)
 		{
-			return field != null && FieldStageRules.GetHighestStage(getState(), field.ID) >= 1;
+			return field != null && FieldRoomRules.IsFloorOpen(getState(), field.ID);
 		}
 
-		public static int GetHighestStage(int fieldId)
+		public static FieldRoomState GetState(int roomId)
 		{
-			return FieldStageRules.GetHighestStage(getState(), fieldId);
+			return FieldRoomRules.GetState(getState(), roomId);
 		}
 
-		public static bool IsGateOpen(int fieldId)
+		public static bool IsVisited(int roomId)
 		{
-			FieldRegionDto region = FieldStageRules.GetRegion(getState(), fieldId, false);
-			return region != null && region.gateOpen == true && region.gateCleared == false;
+			return FieldRoomRules.IsVisited(getState(), roomId);
 		}
 
-		public static bool IsGateCleared(int fieldId)
+		public static int GetGauge(int roomId)
 		{
-			FieldRegionDto region = FieldStageRules.GetRegion(getState(), fieldId, false);
-			return region != null && region.gateCleared == true;
+			return FieldRoomRules.GetGauge(getState(), roomId);
 		}
 
-		public static int GetGauge(int stageId)
+		public static bool IsGaugeFull(Table_FieldRoom.Row room)
 		{
-			return FieldStageRules.GetGauge(getState(), stageId);
+			return FieldRoomRules.IsGaugeFull(getState(), room);
 		}
 
-		// 처치·보물상자로 게이지를 올린다. 로그인 상태에서는 화면용 예측값이다.
-		public static void AddGauge(int stageId, int points)
+		// 층에 들어갈 방 — 마지막으로 있던 방. 잠겼으면 시작 방.
+		public static int GetCurrentRoomId(int fieldId)
 		{
-			if (points <= 0)
+			FieldSessionDto state = getState();
+			int roomId = FieldRoomRules.GetCurrentRoomId(state, fieldId);
+			if (FieldRoomRules.GetState(state, roomId) == FieldRoomState.Locked)
 			{
-				return;
+				Table_FieldRoom.Row start = FieldRoomRules.FindStartRoom(fieldId);
+				return (start != null) ? start.ID : 0;
 			}
 
-			FieldStageRules.AddGauge(getState(), stageId, points);
-			saveLocal();
-			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+			return roomId;
 		}
 
-		// 서버가 돌려준 남은 게이지로 맞춘다.
-		public static void SetGauge(FieldGaugeDto gauge)
+		// 방 입장 — 방문 기록과 층의 마지막 방. 들어갈 수 없으면 false.
+		public static bool Enter(Table_FieldRoom.Row room)
 		{
-			if (gauge == null)
-			{
-				return;
-			}
-
-			FieldGaugeDto local = FieldStageRules.AddGauge(getState(), gauge.stageId, 0);
-			local.points = gauge.points;
-			EventManager.Instance.Publish(new FieldProgressChangedEvent());
-		}
-
-		public static void SetRegion(FieldRegionDto region)
-		{
-			if (region == null)
-			{
-				return;
-			}
-
-			FieldRegionDto local = FieldStageRules.GetRegion(getState(), region.fieldId, true);
-			local.highestStage = region.highestStage;
-			local.gateOpen = region.gateOpen;
-			local.gateCleared = region.gateCleared;
-			EventManager.Instance.Publish(new FieldProgressChangedEvent());
-		}
-
-		// 로그인하지 않은 상태의 상자 — 규칙대로 게이지를 줄이고 진행을 연다.
-		public static bool TryClaimBoxLocal(Table_FieldStage.Row stage)
-		{
-			if (FieldStageRules.TryClaimBox(getState(), stage) == false)
+			if (FieldRoomRules.TryEnter(getState(), room) == false)
 			{
 				return false;
 			}
@@ -123,10 +94,37 @@ namespace ProjectOne.Field
 			return true;
 		}
 
-		// 로그인하지 않은 상태의 관문 첫 처치.
-		public static bool TryClearGateLocal(Table_Field.Row field)
+		// 처치 게이지. 로그인 상태에서는 화면용 예측값이다.
+		public static void AddGauge(Table_FieldRoom.Row room, int points)
 		{
-			if (FieldStageRules.TryClearGate(getState(), field) == false)
+			if (points <= 0 || FieldRoomRules.AddGauge(getState(), room, points) == false)
+			{
+				return;
+			}
+
+			saveLocal();
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 서버가 돌려준 방 상태로 맞춘다.
+		public static void SetRoom(FieldRoomDto room)
+		{
+			if (room == null)
+			{
+				return;
+			}
+
+			FieldRoomDto local = FieldRoomRules.GetRoom(getState(), room.roomId, true);
+			local.state = room.state;
+			local.visited = room.visited;
+			local.gauge = room.gauge;
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 로그인하지 않은 상태의 바인딩 보상 1회.
+		public static bool TryClaimBoundLocal(Table_FieldRoom.Row room)
+		{
+			if (FieldRoomRules.TryClaimBound(getState(), room) == false)
 			{
 				return false;
 			}
@@ -136,18 +134,53 @@ namespace ProjectOne.Field
 			return true;
 		}
 
-		// 마지막으로 고른 단계. 도달한 최고 단계를 넘지 않는다 — 처음이면 최고 단계다.
-		public static int GetSelectedStage(int fieldId)
+		// 로그인하지 않은 상태의 최초 클리어.
+		public static bool TryClearLocal(Table_FieldRoom.Row room)
 		{
-			int highest = GetHighestStage(fieldId);
-			int selected = PlayerPrefs.GetInt(SelectedStageKeyPrefix + fieldId, highest);
-			return Mathf.Clamp(selected, 1, Mathf.Max(highest, 1));
+			if (FieldRoomRules.TryClear(getState(), room, null) == false)
+			{
+				return false;
+			}
+
+			saveLocal();
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+			return true;
 		}
 
-		public static void SetSelectedStage(int fieldId, int stage)
+		// 조우 패배·사망 — 로그인 상태에서도 먼저 반영하고 서버 응답으로 맞춘다.
+		public static void ApplyFail(Table_FieldRoom.Row room, bool encounter)
 		{
-			PlayerPrefs.SetInt(SelectedStageKeyPrefix + fieldId, stage);
-			PlayerPrefs.Save();
+			if (FieldRoomRules.ApplyFail(getState(), room, encounter) == null)
+			{
+				return;
+			}
+
+			saveLocal();
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 층 진행도 — 클리어한 방 수 / 층의 방 수.
+		public static void GetFloorProgress(int fieldId, out int cleared, out int total)
+		{
+			FieldRoomRules.GetFloorProgress(getState(), fieldId, out cleared, out total);
+		}
+
+		public static bool IsFloorRewarded(int fieldId)
+		{
+			return FieldRoomRules.IsFloorRewarded(getState(), fieldId);
+		}
+
+		// 층 완주 보상 수령 기록. 로그인 상태에서는 서버 지급이 성공한 뒤에 부른다.
+		public static bool TryClaimFloorReward(int fieldId)
+		{
+			if (FieldRoomRules.TryClaimFloorReward(getState(), fieldId) == false)
+			{
+				return false;
+			}
+
+			saveLocal();
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+			return true;
 		}
 
 		// 지금 서 있는 필드. 마을이거나 던전이면 0 이다.
@@ -212,7 +245,7 @@ namespace ProjectOne.Field
 				state = new FieldSessionDto();
 			}
 
-			FieldStageRules.EnsureDefaults(state);
+			FieldRoomRules.EnsureDefaults(state);
 			_state = state;
 			return _state;
 		}

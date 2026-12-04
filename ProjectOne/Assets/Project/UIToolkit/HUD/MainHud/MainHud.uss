@@ -1050,17 +1050,14 @@
 	visibility: hidden;
 }
 
-/* 필드 정보 패널 — 미니맵 자리(메뉴 버튼 아래) */
+/* 필드 정보 — 위쪽 가운데. 퀘스트 카드(왼쪽, 250~404 · 폭 ~467)와 미니맵(오른쪽, 831~)을 피해 386~814 에 둔다.
+   판(층·방·게이지) 아래 가운데에 [수호자 도전] 탭이 매달린다 */
 .field-info {
 	position: absolute;
-	right: 24px;
-	top: 144px;
-	width: 284px;
-	padding: 14px 18px 16px 18px;
-	border-width: 4px;
-	border-radius: 22px;
-	border-color: #0A0814;
-	background-color: rgba(20, 17, 34, 0.9);
+	left: 386px;
+	top: 122px;
+	width: 428px;
+	align-items: center;
 	display: none;
 }
 
@@ -1068,71 +1065,31 @@
 	display: flex;
 }
 
-.field-info__name {
-	font-size: 30px;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 2px;
+.field-info__panel {
+	align-self: stretch;
+	padding: 8px 18px 14px 18px;
+	border-width: 4px;
+	border-radius: 22px;
+	border-color: #0A0814;
+	background-color: rgba(20, 17, 34, 0.9);
 }
 
-.field-info__stage {
-	margin-top: 8px;
-	flex-direction: row;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.field-info__stage-text {
-	flex-grow: 1;
-	font-size: 26px;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-align: middle-center;
-	-unity-text-outline-width: 2px;
-}
-
-/* 단계 좌우 버튼 — 갈 수 없는 쪽은 비활성(흐림) */
-.field-info__step {
+.field-info__floor {
 	margin: 0;
 	padding: 0;
-	width: 44px;
-	height: 40px;
-	border-width: 3px;
-	border-radius: 12px;
-	border-color: #0A0814;
-	background-color: #4A3F6A;
-	font-size: 24px;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-align: middle-center;
-}
-
-.field-info__step:hover:enabled {
-	background-color: #4A3F6A;
-	border-color: #0A0814;
-}
-
-.field-info__step:active {
-	scale: 0.94 0.94;
-}
-
-.field-info__row {
-	margin-top: 12px;
-	flex-direction: row;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.field-info__label {
-	margin: 0;
-	padding: 0;
-	font-size: 20px;
+	font-size: 22px;
 	color: #B4AAC8;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 0;
 }
 
-.field-info__value {
-	font-size: 24px;
+.field-info__room {
+	font-size: 32px;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
 	-unity-text-outline-width: 2px;
+	-unity-font-style: bold;
 }
 
 /* 자동전투 버튼 — 궁극기 바로 아래 */
@@ -1175,15 +1132,9 @@
 	color: #FFFFFF;
 }
 
-/* 필드 정보 패널 — 단계 게이지 · 관문 도전 */
-.field-info__line {
-	margin-top: 12px;
-	height: 2px;
-	background-color: rgba(255, 255, 255, 0.16);
-}
-
+/* 필드 정보 — 방 게이지 · 수호자 도전 */
 .field-info__gauge {
-	margin-top: 10px;
+	margin-top: 6px;
 	height: 28px;
 	border-width: 2px;
 	border-radius: 14px;
@@ -1226,13 +1177,17 @@
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-/* 관문 도전 버튼 — 관문이 열린 지역에서만 보인다 */
+/* 수호자 도전 탭 — 판 아래 가운데에 매달린다(위 테두리를 판 아래 테두리에 겹친다) */
 .field-gate {
-	margin: 12px 0 0 0;
+	margin: -4px 0 0 0;
 	padding: 0;
-	height: 52px;
-	border-width: 3px;
-	border-radius: 16px;
+	width: 240px;
+	height: 58px;
+	border-width: 4px;
+	border-top-width: 0;
+	border-radius: 0;
+	border-bottom-left-radius: 18px;
+	border-bottom-right-radius: 18px;
 	border-color: #0A0814;
 	background-color: #C4283C;
 	align-items: center;
@@ -1254,9 +1209,108 @@
 }
 
 .field-gate__text {
-	font-size: 22px;
+	font-size: 26px;
 	color: #FFFFFF;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-outline-width: 2px;
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* 방 이동 버튼 — 조이스틱 위 가운데. 문 구역에 있을 때만 보인다 */
+.field-move {
+	position: absolute;
+	left: 330px;
+	right: 330px;
+	bottom: 700px;
+	height: 100px;
+	min-width: 0;
+	padding: 0 24px 8px 24px;
+	display: none;
+}
+
+.field-move--shown {
+	display: flex;
+}
+
+.field-move__text {
+	margin: 0;
+	padding: 0;
+	flex-grow: 1;
+	font-size: 34px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 2px;
+	-unity-font-style: bold;
+	text-shadow: 0 3px 0 #0A0814;
+}
+
+/* ── 필드 미니맵 — 원형 링 안에 지금 방. 지도 이미지 대신 코드가 그린다 ── */
+.minimap--field {
+	display: flex;
+}
+
+.field-room-view {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	background-color: #1C1A24;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	display: none;
+}
+
+.minimap--field .field-room-view {
+	display: flex;
+}
+
+.minimap--field .map-view,
+.minimap--field .minimap__button--zoom-in,
+.minimap--field .minimap__button--zoom-out {
+	display: none;
+}
+
+/* 방 바닥 — 크기는 방 크기 비율로 코드가 쓴다 */
+.field-room {
+	border-width: 5px;
+	border-color: #2A2634;
+	background-color: #4A8C46;
+}
+
+.field-room__door {
+	position: absolute;
+	background-color: #5ADC78;
+}
+
+.field-room__door--locked {
+	background-color: #DC3C3C;
+}
+
+.field-room__door--exit {
+	background-color: #E6B43C;
+}
+
+.field-room__dot {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	margin-left: -5px;
+	margin-top: -5px;
+	border-radius: 5px;
+	background-color: #E64646;
+}
+
+.field-room__hero {
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	margin-left: -9px;
+	margin-top: -9px;
+	border-width: 3px;
+	border-radius: 9px;
+	border-color: #0A0814;
+	background-color: #FFE65A;
 }

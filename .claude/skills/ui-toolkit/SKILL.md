@@ -48,7 +48,7 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 
 ## 4. 배치 원칙
 
-- HUD 기준 자리(위→아래): 상단 바(재화·메뉴, ~110) / 왼쪽 퀘스트 카드(250~404, 접힘) / 오른쪽 위 필드 정보 패널 / 가운데 보스 배너(뜨면 `hud--boss`) / 하단 네비(~155px) / 궁극기·자동 버튼.
+- HUD 기준 자리(위→아래): 상단 바(재화·메뉴, ~110) / 왼쪽 퀘스트 카드(250~404, 접힘) / 위쪽 가운데 필드 정보 패널(필드) / 오른쪽 위 미니맵 링 / 가운데 보스 배너(뜨면 `hud--boss`) / 하단 네비(~155px) / 궁극기·자동 버튼.
 - 요소는 **정한 영역 안에서만** 그린다. 다른 HUD 를 감지해 비켜 가는 배치는 만들지 않는다(다른 UI 를 열고 닫을 때 따라 움직인다).
 - ScrollView 에는 반드시 `AddManipulator(new ScrollDragManipulator(sv))`. 탭·필터 클릭 핸들러에서 `scrollOffset = Vector2.zero`.
 - 기본 `flex-shrink: 1` 에 주의.
@@ -69,7 +69,7 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 
 - **플레이 중에는 USS·UXML, 그리고 USS 가 url() 로 쓰는 텍스처를 고치거나 다시 만들지 않는다** — 리임포트되면 UI Toolkit 화면이 통째로 사라진다. 정지 → 수정 → `refresh_unity` → 플레이.
 - 게스트 진입: `TitleHUD.onGuestClicked` 리플렉션 호출 → `FindFirstObjectByType<MainHud>() != null` 확인 후 → `ProjectOne.Map.MapNavigator.EnterField(101)`. HUD 생성 전에 넘어가면 필드에 HUD 가 없다.
-- 필드 단계 이동: `FieldDirector.Instance.SelectStage(n)`(도달한 단계까지), 관문 아레나: `FieldDirector.Instance.EnterGate()`(관문이 열려 있어야 함).
+- 필드 방 이동: `FieldDirector.Instance.TeleportTo(roomId)`(방문한 방만, `CanTeleport` 로 확인), 수호자 조우: `FieldDirector.Instance.StartChallenge()`(`CanChallenge` 일 때).
 - `manage_camera` game_view 캡처 뒤 에디터가 일시정지되므로 폴링 코드 첫 줄에 `UnityEditor.EditorApplication.isPaused = false;`. Button 은 MCP 클릭이 `clicked` 를 부르지 않으니 핸들러를 리플렉션으로 호출.
 - 캡처는 `Assets/Screenshots/` 에 쌓인다 — 정지 후 `AssetDatabase.DeleteAsset("Assets/Screenshots")`.
 - 작은 요소는 캡처를 PIL 로 잘라 확대해서 본다.

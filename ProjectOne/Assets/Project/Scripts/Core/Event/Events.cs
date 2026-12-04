@@ -486,36 +486,50 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 필드 단계 입장 (길을 새로 깔고 히어로가 선 뒤) — 첫 입장·단계 변경·후퇴·관문에서 복귀할 때마다.
-		public readonly struct FieldStageEnteredEvent
+		// 필드 방 입장 (히어로가 방에 선 뒤) — 층 입장·문 이동·순간이동·부활 때마다.
+		public readonly struct FieldRoomEnteredEvent
 		{
 				public readonly int FieldId;
-				public readonly int Stage;
+				public readonly int RoomId;
 
-				public FieldStageEnteredEvent(int fieldId, int stage)
+				public FieldRoomEnteredEvent(int fieldId, int roomId)
 				{
 						this.FieldId = fieldId;
-						this.Stage = stage;
+						this.RoomId = roomId;
 				}
 		}
 
-		// 지역 진행·단계 게이지가 바뀜. 값은 FieldProgress 에서 읽는다.
+		// 방 상태·방 게이지가 바뀜. 값은 FieldProgress 에서 읽는다.
 		public readonly struct FieldProgressChangedEvent
 		{
 		}
 
-		// 관문 보스 아레나에 들어가거나 나옴.
-		public readonly struct FieldArenaChangedEvent
+		// 수호자 조우가 시작되거나 끝남.
+		public readonly struct FieldEncounterChangedEvent
 		{
-				public readonly bool InArena;
+				public readonly bool Running;
 
-				public FieldArenaChangedEvent(bool inArena)
+				public FieldEncounterChangedEvent(bool running)
 				{
-						this.InArena = inArena;
+						this.Running = running;
 				}
 		}
 
-		// 길 재생성·아레나 이동 페이드. Dark 가 true 면 어두워지고 false 면 밝아진다.
+		// 히어로가 문 구역에 들어가거나 나옴. TargetRoomId 0 이면 문 구역 밖, -1 이면 다음 층 출구.
+		// Locked 면 이동 버튼 대신 잠김 안내를 띄운다.
+		public readonly struct FieldDoorZoneEvent
+		{
+				public readonly int TargetRoomId;
+				public readonly bool Locked;
+
+				public FieldDoorZoneEvent(int targetRoomId, bool locked)
+				{
+						this.TargetRoomId = targetRoomId;
+						this.Locked = locked;
+				}
+		}
+
+		// 방 이동 페이드. Dark 가 true 면 어두워지고 false 면 밝아진다.
 		public readonly struct FieldFadeEvent
 		{
 				public readonly bool Dark;

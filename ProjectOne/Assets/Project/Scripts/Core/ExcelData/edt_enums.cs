@@ -133,6 +133,23 @@ namespace EDT {
         Right,
     }
 
+    public enum FieldRoomType {
+        None,
+        Start,
+        Normal,
+        Side,
+        Final,
+    }
+
+    public enum FieldEncounterType {
+        None,
+        ElitePack,
+        Ambush,
+        Survival,
+        MiniBoss,
+        FloorBoss,
+    }
+
     public enum MonsterType {
         None,
         Normal,
@@ -908,7 +925,8 @@ namespace EDT {
         TableMap,
         TableWorld,
         TableField,
-        TableFieldStage,
+        TableFieldRoom,
+        TableFieldEncounter,
         TableDungeon,
         TableGoldDungeon,
         TableRiftDungeon,

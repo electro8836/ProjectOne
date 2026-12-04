@@ -1,0 +1,40 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="FieldMapScreen.uss" />
+
+	<!-- 필드 전체 지도 (월드진행 설계 8.2) — 보라 제목 판(층 이름) + 층 진행도·완주 보상 + 층의 격자.
+	     방문한 방은 전부, 발견한 방은 "?" 만 보인다. 방 사이 길은 그리지 않는다. 가 본 방을 누르면 바로 순간이동한다. -->
+	<ui:VisualElement name="screen" class="screen screen--full theme-violet field-map">
+
+		<ui:VisualElement class="header">
+			<ui:VisualElement class="header__frame">
+				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
+				<ui:Label name="title" text="" class="header__title text-pop" />
+				<ui:Button name="close" text="" class="btn btn--icon field-map__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+		</ui:VisualElement>
+
+		<ui:VisualElement class="field-map__body">
+			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
+
+			<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
+			<ui:VisualElement class="field-map__progress">
+				<ui:Label text="층 진행도" class="field-map__progress-label" picking-mode="Ignore" />
+				<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
+					<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
+					<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:Button name="floor-reward" text="" class="btn field-map__floor-reward">
+					<ui:VisualElement class="field-map__floor-reward-icon" picking-mode="Ignore" />
+					<ui:Label name="floor-reward-text" class="field-map__floor-reward-text" picking-mode="Ignore" />
+				</ui:Button>
+			</ui:VisualElement>
+
+			<!-- 격자 — 칸은 FieldMapScreen 이 만든다(위가 북쪽) -->
+			<ui:VisualElement name="grid" class="field-map__grid" />
+
+			<ui:Label text="가 본 방을 누르면 그 방으로 순간이동합니다." class="field-map__hint" picking-mode="Ignore" />
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

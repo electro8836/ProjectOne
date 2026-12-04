@@ -255,14 +255,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8653417d0283ef148a5264c0e439e44a
-    m_Address: edt_fieldstage.bytes
+  - m_GUID: 9b3a6dbb5e9145a44a5860cbd607f9e1
+    m_Address: edt_npc.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 9b3a6dbb5e9145a44a5860cbd607f9e1
-    m_Address: edt_npc.bytes
+  - m_GUID: a1724277a39fad94b96b5bd3fc27bc38
+    m_Address: edt_fieldroom.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a266ace8c1b58d440bebc1fb7854b96a
+    m_Address: edt_fieldencounter.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

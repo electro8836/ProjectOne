@@ -75,7 +75,7 @@ namespace ProjectOne.Monsters
 				dto.spawnRewardGroupId = e.SpawnRewardGroupID;
 				dto.expBonusPermille = expBonusPermille;
 				dto.goldBonusPermille = goldBonusPermille;
-				dto.stageId = FieldDirector.HasInstance ? FieldDirector.Instance.CurrentStageId : 0;
+				dto.roomId = FieldDirector.HasInstance ? FieldDirector.Instance.GaugeRoomId : 0;
 				ledger.Register(dto, _granted.Count, exp);
 			}
 

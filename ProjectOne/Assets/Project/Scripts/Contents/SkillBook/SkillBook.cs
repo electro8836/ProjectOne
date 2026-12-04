@@ -94,7 +94,7 @@ namespace ProjectOne.SkillBooks
 
 		// ── 슬롯 ──────────────────────────────────────────────────────
 
-		// 던전·보스전 안에서는 슬롯을 바꿀 수 없다 — 입장 시점의 구성으로 끝까지 싸운다 (설계 7.2).
+		// 던전·수호자 조우 안에서는 슬롯을 바꿀 수 없다 — 입장 시점의 구성으로 끝까지 싸운다 (설계 7.2).
 		public static bool IsSlotLocked
 		{
 			get
@@ -104,7 +104,7 @@ namespace ProjectOne.SkillBooks
 					return true;
 				}
 
-				return FieldDirector.HasInstance == true && FieldDirector.Instance.InGateArena == true;
+				return FieldDirector.HasInstance == true && FieldDirector.Instance.InEncounter == true;
 			}
 		}
 

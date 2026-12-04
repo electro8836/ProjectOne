@@ -79,6 +79,8 @@
 					<ui:VisualElement class="minimap__ring minimap__ring--iron-dark" picking-mode="Ignore">
 						<ui:VisualElement class="minimap__ring minimap__ring--inner-ink" picking-mode="Ignore">
 							<ui:VisualElement name="minimap-view" class="minimap__view map-view" picking-mode="Ignore" />
+							<!-- 필드 — 지금 방(바닥·문·나·몬스터). 코드가 채운다 -->
+							<ui:VisualElement name="field-room-view" class="minimap__view field-room-view" picking-mode="Ignore" />
 						</ui:VisualElement>
 					</ui:VisualElement>
 				</ui:VisualElement>
@@ -107,33 +109,30 @@
 			</ui:VisualElement>
 		</ui:VisualElement>
 
-		<!-- 필드 정보 패널 — 필드에서 미니맵·맵 이름 판 자리에 뜬다. 지역 이름 / 단계(좌우로 고르기) / 단계 게이지 / 관문 [도전] -->
+		<!-- 필드 정보 — 위쪽 가운데. 층 이름 / 방 이름 / 방 게이지. 클리어 전 + 게이지 100% 면 판 아래에 [수호자 도전] 탭이 매달린다 -->
 		<ui:VisualElement name="field-info" class="field-info" picking-mode="Ignore">
-			<ui:Label name="field-name" class="field-info__name hud-text" picking-mode="Ignore" />
-			<ui:VisualElement class="field-info__stage" picking-mode="Ignore">
-				<ui:Button name="field-stage-prev" text="&lt;" class="field-info__step" />
-				<ui:Label name="field-stage" class="field-info__stage-text hud-text" picking-mode="Ignore" />
-				<ui:Button name="field-stage-next" text="&gt;" class="field-info__step" />
-			</ui:VisualElement>
-			<!-- 단계 게이지 — 한 바퀴마다 단계 보상 상자, 25% 마다 눈금 -->
-			<ui:VisualElement class="field-info__line" picking-mode="Ignore" />
-			<ui:VisualElement class="field-info__row" picking-mode="Ignore">
-				<ui:Label text="단계 게이지" class="field-info__label" picking-mode="Ignore" />
-			</ui:VisualElement>
-			<ui:VisualElement class="field-info__gauge" picking-mode="Ignore">
-				<ui:VisualElement name="field-gauge-fill" class="field-info__gauge-fill" picking-mode="Ignore" />
-				<ui:VisualElement class="field-info__ticks" picking-mode="Ignore">
-					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
-					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
-					<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+			<ui:VisualElement class="field-info__panel" picking-mode="Ignore">
+				<ui:Label name="field-name" class="field-info__floor" picking-mode="Ignore" />
+				<ui:Label name="field-room" class="field-info__room hud-text" picking-mode="Ignore" />
+				<ui:VisualElement class="field-info__gauge" picking-mode="Ignore">
+					<ui:VisualElement name="field-gauge-fill" class="field-info__gauge-fill" picking-mode="Ignore" />
+					<ui:VisualElement class="field-info__ticks" picking-mode="Ignore">
+						<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+						<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+						<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Label name="field-gauge-text" class="field-info__gauge-text hud-text" picking-mode="Ignore" />
 				</ui:VisualElement>
-				<ui:Label name="field-gauge-text" class="field-info__gauge-text hud-text" picking-mode="Ignore" />
 			</ui:VisualElement>
-			<!-- 관문이 열린 지역에서만 뜬다 -->
 			<ui:Button name="field-gate" class="field-gate">
-				<ui:Label text="관문 보스 도전" class="field-gate__text hud-text" picking-mode="Ignore" />
+				<ui:Label text="수호자 도전" class="field-gate__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
 		</ui:VisualElement>
+
+		<!-- 방 이동 버튼 — 문 구역에 서면 조이스틱 위에 뜬다. 잠긴 문이면 회색 비활성 -->
+		<ui:Button name="field-move" class="btn btn--purple field-move">
+			<ui:Label name="field-move-text" class="field-move__text" picking-mode="Ignore" />
+		</ui:Button>
 
 		<!-- 보스 배너 — 가운데 위(윗줄 바로 아래). 보스가 나오면 뜨고 죽으면 잠시 뒤 사라진다.
 		     모서리 깎은 남색 판(체력 게이지 + 번개 아이콘 브레이크 게이지) 위쪽 가운데에 탭(보스 아이콘 + 이름 + 레벨)이 걸치고,

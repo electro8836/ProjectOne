@@ -19,33 +19,38 @@ namespace ProjectOne.Shared
 		// 필드보스(DailyReset 스폰) 처치 기록 — 같은 (fieldId, spawnId) 는 resetDay 가 바뀌기 전까지 다시 잡을 수 없다.
 		public List<FieldBossKillDto> bossKills = new List<FieldBossKillDto>();
 
-		// 지역 진행 — 도달한 최고 단계 · 관문 개방 · 관문 보스 첫 처치 (월드진행 설계 2.1·5장)
-		public List<FieldRegionDto> regions = new List<FieldRegionDto>();
-
-		// 단계 게이지 — 정산된 처치로 쌓이고, 한 바퀴(GaugeMax)마다 단계 보상 상자로 바뀐다 (설계 4장)
-		public List<FieldGaugeDto> gauges = new List<FieldGaugeDto>();
-
-		// 마지막 보물상자 개봉 시각(UTC, ms) — 개봉 간격 검증용. 서버만 쓴다.
-		public long lastChestUnixMs;
-
-		// 이 번호 미만 처치는 게이지가 이미 쌓였다 — 단계 상자 요청이 드랍 정리 전 처치의 게이지를 먼저 반영한다. 서버만 쓴다.
+		// 이 번호 미만 처치는 게이지가 이미 쌓였다 — 방 보상·클리어 요청이 드랍 정리 전 처치의 게이지를 먼저 반영한다. 서버만 쓴다.
 		public int gaugeKillIndex;
+
+		// 방 진행 — 열렸거나 방문한 방만 담는다. 없는 방은 잠김이다 (월드진행 설계 4장)
+		public List<FieldRoomDto> rooms = new List<FieldRoomDto>();
+
+		// 층별 마지막으로 있던 방 — 층에 다시 들어가면 그 방에서 시작한다 (설계 7.3). 층 완주 보상 수령 여부도 여기 둔다.
+		public List<FieldFloorDto> floors = new List<FieldFloorDto>();
+	}
+
+	public enum FieldRoomState
+	{
+		Locked = 0,
+		Open = 1,		// 문이 열렸고 최초 클리어 전
+		Cleared = 2,	// 수호자 조우 승리 — 바인딩 보상 파밍
 	}
 
 	[System.Serializable]
-	public class FieldRegionDto
+	public class FieldRoomDto
+	{
+		public int roomId;				// Table_FieldRoom ID
+		public FieldRoomState state;
+		public bool visited;			// 한 번이라도 들어가 봤다 — 지도 공개 + 순간이동
+		public int gauge;
+	}
+
+	[System.Serializable]
+	public class FieldFloorDto
 	{
 		public int fieldId;
-		public int highestStage;		// 도달한 최고 단계(1~10). 0 이면 아직 열리지 않은 지역이다
-		public bool gateOpen;			// 10단계 게이지가 처음 다 찼다 — [도전] 버튼이 계속 남는다
-		public bool gateCleared;		// 관문 보스 첫 처치 — 다음 지역이 열린다
-	}
-
-	[System.Serializable]
-	public class FieldGaugeDto
-	{
-		public int stageId;				// Table_FieldStage ID
-		public int points;
+		public int roomId;
+		public bool rewarded;			// 층 완주 보상(모든 방 클리어)을 받았다
 	}
 
 	[System.Serializable]
