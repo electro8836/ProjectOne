@@ -666,6 +666,18 @@ def boss_stone():
 	], aura=c('#FF4A5E'))
 
 
+def world_boss_stone():
+	# 월드보스 소환석 — 흑요석 파편에 금빛 왕관 + 보랏빛 기운
+	return build([
+		Part(Mask().poly([(14, 1.5), (22, 7), (24.5, 17), (19, 29), (11, 28), (7, 18), (9, 7)]), OBSIDIAN),
+		Part(Mask().poly([(8.5, 21), (8.5, 9), (12.5, 14), (16, 6.5), (19.5, 14), (23.5, 9), (23.5, 21)]), GOLD),
+		Part(Mask().rect(8.5, 21, 23.5, 24), GOLD),
+		Part(Mask().poly([(16, 15), (18, 17), (16, 19), (14, 17)]), GEM['purple'], 'gem'),
+		Part(Mask().poly([(2.5, 10), (6, 8), (6.5, 12.5), (3.5, 13.5)]), OBSIDIAN),
+		Part(Mask().poly([(26, 21.5), (29.5, 19.5), (30, 24), (27, 25.5)]), OBSIDIAN),
+	], aura=c('#B06CFF'), sparkles=[(24, 3)])
+
+
 def chest(body, band, lock_mat, gem=None):
 	# 옆면이 보이는 상자 — 둥근 뚜껑 + 띠 + 자물쇠
 	kind = 'wood' if body in (WOOD, DARKWOOD) else 'metal'

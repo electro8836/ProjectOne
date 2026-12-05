@@ -31,7 +31,7 @@ namespace ProjectOne.UI
 	// 종류별 — 낱개는 그림·수량·가치 말풍선, 가로 카드(상자·광고 제거·칸 확장)는 왼쪽 그림 + 설명,
 	// 패스는 배너 그림 + 돋보기(패스 정보), 패키지는 구성 칸(누르면 아이템 정보), 상자는 돋보기(확률) + 자동분해,
 	// 스킬 소환은 돋보기(확률) + 보유 소환권 + 구매 버튼 대신 소환 버튼 3개(ShopSkillSummon).
-	// 남은 구매 횟수는 오른쪽 위 알약, 리본(1회 한정 · 최고 인기 · 매일 1회)은 왼쪽 위.
+	// 남은 구매 횟수는 오른쪽 위 알약, 리본(1회 한정 · 최고 인기 · 매일 N회)은 왼쪽 위.
 	public sealed class ShopProductCell
 	{
 		// 더 살 수 없는 상품의 가격 자리에 대신 넣는 문구.
@@ -458,7 +458,7 @@ namespace ProjectOne.UI
 			_root.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 
-		// 리본 — 패스는 주력 표시, 한 번만 살 수 있는 패키지는 1회 한정, 매일 되살아나는 낱개는 매일 1회.
+		// 리본 — 패스는 주력 표시, 한 번만 살 수 있는 패키지는 1회 한정, 매일 되살아나는 낱개는 매일 N회.
 		private void applyRibbon()
 		{
 			string text = null;
@@ -474,7 +474,7 @@ namespace ProjectOne.UI
 			}
 			else if (_kind == ShopCellKind.Single && _row.UseDailyReset == true)
 			{
-				text = "매일 1회";
+				text = _row.MaxPurchaseCount > 0 ? $"매일 {_row.MaxPurchaseCount}회" : "매일";
 				violet = true;
 			}
 
@@ -724,6 +724,12 @@ namespace ProjectOne.UI
 			{
 				_price.text = SOLD_OUT_TEXT;
 				setShown(_priceIcon, false);
+			}
+
+			// 하루 여러 번 받는 무료 낱개는 알약이 없으니 버튼에 남은 횟수를 같이 적는다.
+			if (_row.PriceType == PriceType.Free && _row.MaxPurchaseCount > 1 && _kind == ShopCellKind.Single)
+			{
+				_price.text = $"무료 {remaining}/{_row.MaxPurchaseCount}";
 			}
 
 			// 수집품(펫·코스튬)은 보유하면 끝이라 횟수 표시가 의미 없다. 낱개 칸은 리본 · 버튼 문구로 충분해 알약을 두지 않는다.

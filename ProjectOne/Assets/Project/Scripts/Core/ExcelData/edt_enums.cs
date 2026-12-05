@@ -446,6 +446,7 @@ namespace EDT {
         AltarSealSlaughter,
         AltarSealElite,
         AltarSealDestroy,
+        WorldBossStone,
     }
 
     public enum Dungeon {
@@ -523,6 +524,7 @@ namespace EDT {
         Costume,
         Etc,
         Skill,
+        SummonStone,
     }
 
     public enum Skill {
