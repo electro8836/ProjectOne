@@ -5223,6 +5223,46 @@
     "FieldAltarStage.RewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "WorldBoss.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.WorldID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.Order": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.MonsterID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.Desc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.Pattern": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.Tip": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.Portrait": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.RecommendedPower": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

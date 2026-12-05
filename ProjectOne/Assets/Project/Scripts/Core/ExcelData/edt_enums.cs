@@ -948,6 +948,7 @@ namespace EDT {
         TableRuinsHazard,
         TableFieldAltar,
         TableFieldAltarStage,
+        TableWorldBoss,
         TableMonster,
         TableMonsterStat,
         TableMonsterSpawn,

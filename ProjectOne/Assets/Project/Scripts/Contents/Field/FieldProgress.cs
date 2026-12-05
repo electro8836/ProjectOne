@@ -276,6 +276,53 @@ namespace ProjectOne.Field
 			buffer.Sort(compareOrder);
 		}
 
+		// 월드가 열렸는가 — 첫 층이 열렸으면 열린 월드다. 층이 없는 월드는 닫혀 있다.
+		public static bool IsWorldOpen(int worldId)
+		{
+			List<Table_Field.Row> fields = new List<Table_Field.Row>();
+			CollectFields(worldId, fields);
+			return fields.Count > 0 && IsOpen(fields[0]) == true;
+		}
+
+		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(설계 6장).
+		public static bool IsWorldCleared(int worldId)
+		{
+			List<Table_Field.Row> fields = new List<Table_Field.Row>();
+			CollectFields(worldId, fields);
+			if (fields.Count == 0)
+			{
+				return false;
+			}
+
+			int lastFieldId = fields[fields.Count - 1].ID;
+			Dictionary<int, Table_FieldRoom.Row>.Enumerator e = Table_FieldRoom.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_FieldRoom.Row room = e.Current.Value;
+				if (room.FieldID == lastFieldId && room.RoomType == FieldRoomType.Final)
+				{
+					return GetState(room.ID) == FieldRoomState.Cleared;
+				}
+			}
+
+			return false;
+		}
+
+		// 월드 진행도 — 월드 모든 층의 클리어한 방 / 전체 방.
+		public static void GetWorldProgress(int worldId, out int cleared, out int total)
+		{
+			cleared = 0;
+			total = 0;
+			List<Table_Field.Row> fields = new List<Table_Field.Row>();
+			CollectFields(worldId, fields);
+			for (int i = 0; i < fields.Count; i++)
+			{
+				GetFloorProgress(fields[i].ID, out int floorCleared, out int floorTotal);
+				cleared += floorCleared;
+				total += floorTotal;
+			}
+		}
+
 		private static int compareOrder(Table_Field.Row a, Table_Field.Row b)
 		{
 			return a.Order.CompareTo(b.Order);

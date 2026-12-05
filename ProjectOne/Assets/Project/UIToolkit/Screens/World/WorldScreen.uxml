@@ -4,7 +4,7 @@
 	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
 
-	<!-- 월드 탭 (월드진행 설계 8.3) — 제목 판 + 층 선택 + 고른 층의 지도 판(줄인 격자) + 제단 목록. 네비게이션 바는 보인다 -->
+	<!-- 월드 탭 (월드진행 설계 8.3) — 월드 판 + [필드 | 월드보스] 토글. 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
 
 		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
@@ -23,32 +23,115 @@
 		<ui:VisualElement class="world__body">
 			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
 
-			<!-- 층 선택 — 칩은 WorldScreen 이 월드의 층 수만큼 만든다. 열리지 않은 층은 잠김 -->
-			<ui:ScrollView name="floors" class="world__floors" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
-
-			<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
-			<ui:VisualElement class="field-map__progress">
-				<ui:Label text="층 진행도" class="field-map__progress-label" picking-mode="Ignore" />
-				<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
-					<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
-					<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
+			<!-- 월드 판 — 월드 그림 위에 월드 번호 · 이름 · 진행도. ◀ ▶ 로 열린 월드를 넘긴다 -->
+			<ui:VisualElement name="world-banner" class="world-banner">
+				<ui:VisualElement class="world-banner__shade" picking-mode="Ignore" />
+				<ui:Button name="world-prev" text="◀" class="world-banner__arrow" />
+				<ui:VisualElement class="world-banner__center" picking-mode="Ignore">
+					<ui:Label name="world-number" class="world-banner__number" picking-mode="Ignore" />
+					<ui:Label name="world-name" class="world-banner__name" picking-mode="Ignore" />
+					<ui:VisualElement class="world-banner__progress" picking-mode="Ignore">
+						<ui:VisualElement class="world-banner__gauge" picking-mode="Ignore">
+							<ui:VisualElement name="world-fill" class="world-banner__gauge-fill" picking-mode="Ignore" />
+						</ui:VisualElement>
+						<ui:Label name="world-percent" class="world-banner__percent" picking-mode="Ignore" />
+					</ui:VisualElement>
 				</ui:VisualElement>
-				<ui:Button name="floor-reward" text="" class="btn field-map__floor-reward">
-					<ui:VisualElement class="field-map__floor-reward-icon" picking-mode="Ignore" />
-					<ui:Label name="floor-reward-text" class="field-map__floor-reward-text" picking-mode="Ignore" />
+				<ui:Button name="world-next" text="▶" class="world-banner__arrow" />
+			</ui:VisualElement>
+
+			<!-- 필드 · 월드보스 전환 — 월드보스는 월드를 완료하기 전엔 잠김 -->
+			<ui:VisualElement class="world-toggle">
+				<ui:Button name="mode-field" class="world-toggle__item">
+					<ui:Label text="필드" class="world-toggle__text" picking-mode="Ignore" />
+				</ui:Button>
+				<ui:Button name="mode-boss" class="world-toggle__item">
+					<ui:VisualElement class="world-toggle__crown" picking-mode="Ignore" />
+					<ui:Label text="월드보스" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>
 
-			<!-- 격자 — 칸은 FieldMapPanel 이 만든다(위가 북쪽) -->
-			<ui:VisualElement name="grid" class="field-map__grid" />
-			<ui:Label text="가 본 방을 누르면 그 방으로 들어갑니다." class="field-map__hint" picking-mode="Ignore" />
+			<!-- ── 필드 ── -->
+			<ui:VisualElement name="field-view" class="world__view">
+				<!-- 층 칩 — WorldScreen 이 월드의 층 수만큼 만든다. 넘치면 가로로 넘긴다 -->
+				<ui:ScrollView name="floors" class="world__floors" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 
-			<!-- 제단 목록 — 줄은 WorldScreen 이 월드의 제단 수만큼 만든다 -->
-			<ui:VisualElement class="world__altar-head">
-				<ui:Label text="제단" class="world__altar-title" picking-mode="Ignore" />
-				<ui:Label text="누르면 제단 방으로 이동" class="world__altar-guide" picking-mode="Ignore" />
+				<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
+				<ui:VisualElement class="field-map__progress">
+					<ui:Label text="층 진행도" class="field-map__progress-label" picking-mode="Ignore" />
+					<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
+						<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
+						<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Button name="floor-reward" text="" class="btn field-map__floor-reward">
+						<ui:VisualElement class="field-map__floor-reward-icon" picking-mode="Ignore" />
+						<ui:Label name="floor-reward-text" class="field-map__floor-reward-text" picking-mode="Ignore" />
+					</ui:Button>
+				</ui:VisualElement>
+
+				<!-- 격자 — 칸은 FieldMapPanel 이 만든다(위가 북쪽). 남은 자리에 맞춰 WorldScreen 이 배율을 정한다 -->
+				<ui:VisualElement name="grid-area" class="world__grid-area">
+					<ui:VisualElement name="grid" class="field-map__grid" />
+				</ui:VisualElement>
+				<ui:Label text="가 본 방을 누르면 그 방으로 들어갑니다." class="field-map__hint" picking-mode="Ignore" />
+
+				<!-- 제단 도크 — 모든 월드의 제단. 칸은 WorldScreen 이 만든다 -->
+				<ui:VisualElement class="world__altar-head">
+					<ui:Label text="제단" class="world__altar-title" picking-mode="Ignore" />
+					<ui:Label text="모든 월드 공통 · 누르면 제단 방으로 이동" class="world__altar-guide" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:ScrollView name="altars" class="world__altars" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
-			<ui:ScrollView name="altars" class="world__altars" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+
+			<!-- ── 월드보스 ── -->
+			<ui:VisualElement name="boss-view" class="world__view world__view--hidden">
+				<!-- 초상화 줄 — 고른 월드의 보스. 칸은 WorldScreen 이 만든다 -->
+				<ui:ScrollView name="bosses" class="world__bosses" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+
+				<!-- 고른 보스 — 큰 그림 · 이름 · 권장 전투력 -->
+				<ui:VisualElement class="boss-hero" picking-mode="Ignore">
+					<ui:VisualElement class="boss-hero__floor" picking-mode="Ignore" />
+					<ui:VisualElement name="boss-portrait" class="boss-hero__portrait" picking-mode="Ignore" />
+					<ui:VisualElement class="boss-hero__plate" picking-mode="Ignore">
+						<ui:Label name="boss-name" class="boss-hero__name" picking-mode="Ignore" />
+						<ui:VisualElement class="boss-hero__power" picking-mode="Ignore">
+							<ui:Label text="권장 전투력" class="boss-hero__power-label" picking-mode="Ignore" />
+							<ui:Label name="boss-power" class="boss-hero__power-value" picking-mode="Ignore" />
+						</ui:VisualElement>
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<!-- 설명 · 패턴 · 공략 -->
+				<ui:Label name="boss-desc" class="boss-text" picking-mode="Ignore" />
+				<ui:Label name="boss-pattern" class="boss-text boss-text--sub" picking-mode="Ignore" />
+				<ui:Label name="boss-tip" class="boss-text boss-text--tip" picking-mode="Ignore" />
+
+				<!-- 보상 — 일반(소탕·도전) · 고유(도전만) · 첫 처치 -->
+				<ui:VisualElement class="boss-rewards" picking-mode="Ignore">
+					<ui:VisualElement class="boss-reward" picking-mode="Ignore">
+						<ui:Label text="일반 보상" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="소탕 · 도전" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="boss-reward boss-reward--unique" picking-mode="Ignore">
+						<ui:Label text="고유 보상" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="도전만 · 낮은 확률" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="boss-reward boss-reward--first" picking-mode="Ignore">
+						<ui:Label text="첫 처치" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="1회" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<!-- 소탕 · 도전 — 전투가 붙기 전까지 누르면 "준비 중" -->
+				<ui:VisualElement class="boss-actions">
+					<ui:Button name="boss-sweep" text="소탕" class="btn boss-action boss-action--sweep" />
+					<ui:Button name="boss-challenge" text="도전" class="btn boss-action boss-action--challenge" />
+				</ui:VisualElement>
+			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

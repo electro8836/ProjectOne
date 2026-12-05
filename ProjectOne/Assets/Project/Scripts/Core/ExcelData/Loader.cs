@@ -502,6 +502,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - WorldBoss
+            {
+                CurrentFile = Table_WorldBoss.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_WorldBoss._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Monster
             {
                 CurrentFile = Table_Monster.Filename;

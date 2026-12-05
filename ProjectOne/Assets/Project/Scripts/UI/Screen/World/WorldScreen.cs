@@ -15,52 +15,136 @@ namespace ProjectOne.UI
 	// 월드 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.3). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
 	//
 	// 네비게이션 바의 월드 탭이 연다 — 마을 · 필드 어디서나.
-	//   위   : 층 선택 칩. 열리지 않은 층(시작 방이 잠긴 층)은 잠김이라 고를 수 없다.
-	//   가운데: 고른 층의 지도 판(FieldMapPanel). 들어갈 수 있는 방을 누르면 그 방으로 간다.
-	//   아래 : 월드의 제단 목록. 발견한 제단은 [이동] 으로 제단 방에 간다. 발견 전 제단은 "?".
+	//   위    : 월드 판(◀ 월드 ▶ · 진행도) + [필드 | 월드보스] 토글. 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
+	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel) · 제단 도크(모든 월드 공통).
+	//           들어갈 수 있는 방이나 발견한 제단을 누르면 그 방으로 간다.
+	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
+	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이거나 마을이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
 	{
-		private sealed class AltarRow
+		private const string ComingSoon = "준비 중입니다";
+		private const string BossLocked = "마지막 층 보스를 처치하면 열립니다";
+
+		private sealed class FloorChip
+		{
+			public Button root;
+			public Label name;
+			public Label state;
+		}
+
+		private sealed class AltarCard
 		{
 			public Table_FieldAltar.Row altar;
 			public VisualElement root;
 			public VisualElement icon;
 			public Label mark;
 			public Label name;
-			public Label sub;
-			public VisualElement seal;
+			public VisualElement bottom;
+			public Label stage;
 			public Label sealText;
-			public Button move;
+		}
+
+		private sealed class BossCard
+		{
+			public Table_WorldBoss.Row boss;
+			public VisualElement root;
 		}
 
 		[SerializeField] private EDT.Currency[] _headerCurrencies = { EDT.Currency.Gold, EDT.Currency.Dia };	// 제목 줄 재화 캡슐(최대 3)
 
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
+		private readonly List<int> _worlds = new List<int>();
 		private readonly List<Table_Field.Row> _fields = new List<Table_Field.Row>();
-		private readonly List<Button> _floorChips = new List<Button>();
-		private readonly List<AltarRow> _altarRows = new List<AltarRow>();
+		private readonly List<FloorChip> _floorChips = new List<FloorChip>();
+		private readonly List<AltarCard> _altarCards = new List<AltarCard>();
+		private readonly List<BossCard> _bossCards = new List<BossCard>();
 
 		private HeaderCurrencyBar _currencyBar;
 		private FieldMapPanel _panel;
+		private CancellationToken _ct;
+
+		private VisualElement _banner;
+		private Button _worldPrev;
+		private Button _worldNext;
+		private Label _worldNumber;
+		private Label _worldName;
+		private VisualElement _worldFill;
+		private Label _worldPercent;
+
+		private Button _modeField;
+		private Button _modeBoss;
+		private VisualElement _bossLock;
+		private VisualElement _fieldView;
+		private VisualElement _bossView;
+
 		private ScrollView _floors;
 		private ScrollView _altars;
+		private VisualElement _gridArea;
+		private VisualElement _grid;
+
+		private ScrollView _bosses;
+		private VisualElement _bossPortrait;
+		private Label _bossName;
+		private Label _bossPower;
+		private Label _bossDesc;
+		private Label _bossPattern;
+		private Label _bossTip;
 
 		private int _worldId;
 		private int _fieldId;
+		private int _bossId;
+		private bool _bossMode;
+		private Vector2 _gridLayout;		// 마지막으로 배율을 건 (남은 자리 폭, 높이) — 바뀔 때만 다시 건다
+		private Vector2 _gridSize;
 
 		protected override void OnBind(VisualElement root)
 		{
+			_ct = this.GetCancellationTokenOnDestroy();
+
+			_banner = root.Q("world-banner");
+			_worldPrev = root.Q<Button>("world-prev");
+			_worldNext = root.Q<Button>("world-next");
+			_worldNumber = root.Q<Label>("world-number");
+			_worldName = root.Q<Label>("world-name");
+			_worldFill = root.Q("world-fill");
+			_worldPercent = root.Q<Label>("world-percent");
+			_worldPrev.clicked += onWorldPrevClicked;
+			_worldNext.clicked += onWorldNextClicked;
+
+			_modeField = root.Q<Button>("mode-field");
+			_modeBoss = root.Q<Button>("mode-boss");
+			_bossLock = root.Q("boss-lock");
+			_fieldView = root.Q("field-view");
+			_bossView = root.Q("boss-view");
+			_modeField.clicked += onModeFieldClicked;
+			_modeBoss.RegisterCallback<ClickEvent>(onModeBossClicked);
+
 			_floors = root.Q<ScrollView>("floors");
 			_floors.AddManipulator(new ScrollDragManipulator(_floors));
 			_altars = root.Q<ScrollView>("altars");
 			_altars.AddManipulator(new ScrollDragManipulator(_altars));
+			_gridArea = root.Q("grid-area");
+			_grid = root.Q("grid");
+			_gridArea.RegisterCallback<GeometryChangedEvent>(onGridGeometryChanged);
+			_grid.RegisterCallback<GeometryChangedEvent>(onGridGeometryChanged);
+
+			_bosses = root.Q<ScrollView>("bosses");
+			_bosses.AddManipulator(new ScrollDragManipulator(_bosses));
+			_bossPortrait = root.Q("boss-portrait");
+			_bossName = root.Q<Label>("boss-name");
+			_bossPower = root.Q<Label>("boss-power");
+			_bossDesc = root.Q<Label>("boss-desc");
+			_bossPattern = root.Q<Label>("boss-pattern");
+			_bossTip = root.Q<Label>("boss-tip");
+			root.Q<Button>("boss-sweep").RegisterCallback<ClickEvent>(onComingSoonClicked);
+			root.Q<Button>("boss-challenge").RegisterCallback<ClickEvent>(onComingSoonClicked);
 
 			_panel = new FieldMapPanel(root);
 			_panel.OnRoomClicked += onRoomClicked;
 
-			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, this.GetCancellationTokenOnDestroy());
+			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, _ct);
 
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<ResourceChangeEvent>(onResourceChanged);
@@ -72,6 +156,9 @@ namespace ProjectOne.UI
 			{
 				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 				EventManager.Instance.Unsubscribe<ResourceChangeEvent>(onResourceChanged);
+				_worldPrev.clicked -= onWorldPrevClicked;
+				_worldNext.clicked -= onWorldNextClicked;
+				_modeField.clicked -= onModeFieldClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
 				_currencyBar.Dispose();
@@ -83,16 +170,140 @@ namespace ProjectOne.UI
 
 		public override UniTask OnOpenAsync(CancellationToken ct)
 		{
-			_worldId = FieldProgress.GetCurrentWorldId();
-			buildFloors();
+			collectWorlds();
 			buildAltars();
-
-			selectField(initialFieldId());
 			refreshAltars();
+
+			setWorld(FieldProgress.GetCurrentWorldId());
+			setMode(false);
 			return UniTask.CompletedTask;
 		}
 
-		// 처음 고를 층 — 지금 층, 마을이면 열린 층 중 가장 앞선 층
+		// ── 월드 ──────────────────────────────────────────────────────
+
+		// 월드 ID 를 오름차순으로 — 넘김 순서다.
+		private void collectWorlds()
+		{
+			_worlds.Clear();
+			Dictionary<int, Table_World.Row>.Enumerator e = Table_World.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				_worlds.Add(e.Current.Key);
+			}
+
+			_worlds.Sort();
+		}
+
+		// 월드를 바꾼다 — 층 칩 · 지도 · 보스 목록을 그 월드 것으로 다시 만든다.
+		private void setWorld(int worldId)
+		{
+			_worldId = worldId;
+
+			Table_World.Row world = Table_World.Get(worldId);
+			_worldNumber.text = "월드 " + worldId.ToString();
+			_worldName.text = (world != null) ? world.Name : string.Empty;
+			_icons.SetAsync(_banner, (world != null) ? world.Icon : string.Empty, _ct).Forget();
+
+			buildFloors();
+			selectField(initialFieldId());
+			buildBosses();
+			refreshWorld();
+
+			if (_bossMode == true && isBossOpen() == false)
+			{
+				setMode(false);
+			}
+		}
+
+		private void refreshWorld()
+		{
+			FieldProgress.GetWorldProgress(_worldId, out int cleared, out int total);
+			float ratio = (total > 0) ? (float)cleared / total : 0f;
+			_worldFill.style.width = Length.Percent(ratio * 100f);
+			_worldPercent.text = Mathf.FloorToInt(ratio * 100f).ToString() + "%";
+
+			_worldPrev.SetEnabled(neighborWorld(-1) != 0);
+			_worldNext.SetEnabled(neighborWorld(1) != 0);
+			setVisible(_bossLock, isBossOpen() == false);
+		}
+
+		// 앞뒤로 넘길 열린 월드. 없으면 0.
+		private int neighborWorld(int step)
+		{
+			int index = _worlds.IndexOf(_worldId) + step;
+			if (index < 0 || index >= _worlds.Count)
+			{
+				return 0;
+			}
+
+			int worldId = _worlds[index];
+			return (FieldProgress.IsWorldOpen(worldId) == true) ? worldId : 0;
+		}
+
+		private void onWorldPrevClicked()
+		{
+			int worldId = neighborWorld(-1);
+			if (worldId != 0)
+			{
+				setWorld(worldId);
+			}
+		}
+
+		private void onWorldNextClicked()
+		{
+			int worldId = neighborWorld(1);
+			if (worldId != 0)
+			{
+				setWorld(worldId);
+			}
+		}
+
+		// ── 필드 · 월드보스 전환 ──────────────────────────────────────
+
+		// 월드보스는 월드를 완료하고, 그 월드에 보스가 있어야 열린다.
+		private bool isBossOpen()
+		{
+			return _bossCards.Count > 0 && FieldProgress.IsWorldCleared(_worldId) == true;
+		}
+
+		private void setMode(bool boss)
+		{
+			_bossMode = boss;
+			_modeField.EnableInClassList("world-toggle__item--on", boss == false);
+			_modeBoss.EnableInClassList("world-toggle__item--on", boss == true);
+			_fieldView.EnableInClassList("world__view--hidden", boss == true);
+			_bossView.EnableInClassList("world__view--hidden", boss == false);
+		}
+
+		private void onModeFieldClicked()
+		{
+			if (_bossMode == true)
+			{
+				setMode(false);
+			}
+		}
+
+		private void onModeBossClicked(ClickEvent e)
+		{
+			if (_bossMode == true)
+			{
+				return;
+			}
+
+			if (isBossOpen() == false)
+			{
+				string message = (_bossCards.Count == 0) ? ComingSoon : BossLocked;
+				UIManager.Instance.ShowTooltipAsync(message, string.Empty, (VisualElement)e.currentTarget, _ct).Forget();
+				return;
+			}
+
+			_bosses.scrollOffset = Vector2.zero;
+			setMode(true);
+		}
+
+		// ── 층 선택 ───────────────────────────────────────────────────
+
+		// 처음 고를 층 — 지금 층, 아니면 열린 층 중 가장 앞선 층
 		private int initialFieldId()
 		{
 			int current = FieldProgress.GetCurrentFieldId();
@@ -113,35 +324,44 @@ namespace ProjectOne.UI
 			return last;
 		}
 
-		// ── 층 선택 ───────────────────────────────────────────────────
-
 		private void buildFloors()
 		{
 			_floors.Clear();
 			_floorChips.Clear();
+			_floors.scrollOffset = Vector2.zero;
 			FieldProgress.CollectFields(_worldId, _fields);
 			for (int i = 0; i < _fields.Count; i++)
 			{
-				Button chip = new Button();
-				chip.AddToClassList("world-floor");
-				chip.userData = i;
-				chip.RegisterCallback<ClickEvent>(onFloorClicked);
-				_floors.Add(chip);
+				FloorChip chip = new FloorChip();
+				chip.root = new Button();
+				chip.root.AddToClassList("world-floor");
+				chip.root.userData = i;
+				chip.root.RegisterCallback<ClickEvent>(onFloorClicked);
+				addLabel(chip.root, "world-floor__order", _fields[i].Order.ToString() + "층");
+				VisualElement info = addElement(chip.root, "world-floor__info");
+				chip.name = addLabel(info, "world-floor__name", string.Empty);
+				chip.state = addLabel(info, "world-floor__state", string.Empty);
+				_floors.Add(chip.root);
 				_floorChips.Add(chip);
 			}
 		}
 
+		// 열린 층은 지역 이름 + 상태(완주 ✓ 또는 진행 %), 열리지 않은 층은 번호만 흐리게
 		private void refreshFloors()
 		{
 			for (int i = 0; i < _fields.Count; i++)
 			{
 				Table_Field.Row field = _fields[i];
-				Button chip = _floorChips[i];
+				FloorChip chip = _floorChips[i];
 				bool open = FieldProgress.IsOpen(field);
-				string order = field.Order.ToString() + "층";
-				chip.text = (open == true) ? field.Name + " " + order : order;
-				chip.SetEnabled(open);
-				chip.EnableInClassList("world-floor--selected", field.ID == _fieldId);
+				chip.root.SetEnabled(open);
+				chip.root.EnableInClassList("world-floor--selected", field.ID == _fieldId);
+				chip.name.text = (open == true) ? field.Name : string.Empty;
+
+				FieldProgress.GetFloorProgress(field.ID, out int cleared, out int total);
+				bool done = total > 0 && cleared >= total;
+				chip.state.text = (open == false) ? string.Empty : (done == true ? "✓" : Mathf.FloorToInt(total > 0 ? 100f * cleared / total : 0f).ToString() + "%");
+				chip.state.EnableInClassList("world-floor__state--done", done);
 			}
 		}
 
@@ -165,116 +385,205 @@ namespace ProjectOne.UI
 			selectField(field.ID);
 		}
 
-		// ── 제단 목록 ─────────────────────────────────────────────────
+		// 격자는 전체 지도와 같은 칸 크기로 만들고, 남은 자리에 꼭 맞게 배율을 건다 — 층마다 격자 크기가 달라도 같은 자리에 들어간다.
+		private void onGridGeometryChanged(GeometryChangedEvent e)
+		{
+			Rect area = _gridArea.contentRect;
+			Rect grid = _grid.layout;
+			Vector2 areaSize = new Vector2(area.width, area.height);
+			Vector2 gridSize = new Vector2(grid.width, grid.height);
+			if (gridSize.x <= 0f || gridSize.y <= 0f || areaSize.x <= 0f || areaSize.y <= 0f)
+			{
+				return;
+			}
 
-		// 이 월드의 제단을 ID 순으로 — 종류마다 1개씩이다(설계 10.1).
+			if ((areaSize - _gridLayout).sqrMagnitude < 0.25f && (gridSize - _gridSize).sqrMagnitude < 0.25f)
+			{
+				return;
+			}
+
+			_gridLayout = areaSize;
+			_gridSize = gridSize;
+			float scale = Mathf.Min(areaSize.x / gridSize.x, areaSize.y / gridSize.y);
+			_grid.style.left = (areaSize.x - gridSize.x) * 0.5f;
+			_grid.style.top = (areaSize.y - gridSize.y) * 0.5f;
+			_grid.style.scale = new Scale(new Vector3(scale, scale, 1f));
+		}
+
+		// ── 제단 도크 ─────────────────────────────────────────────────
+
+		// 모든 월드의 제단을 ID 순으로 — 제단은 초반부터 후반까지 쓰므로 고른 월드에 묶지 않는다.
 		private void buildAltars()
 		{
 			_altars.Clear();
-			_altarRows.Clear();
+			_altarCards.Clear();
 
 			Dictionary<int, Table_FieldAltar.Row>.Enumerator e = Table_FieldAltar.All().GetEnumerator();
 			while (e.MoveNext() == true)
 			{
-				Table_FieldAltar.Row altar = e.Current.Value;
-				Table_FieldRoom.Row room = Table_FieldRoom.Get(altar.RoomID);
-				Table_Field.Row field = (room != null) ? Table_Field.Get(room.FieldID) : null;
-				if (field == null || field.WorldID != _worldId)
-				{
-					continue;
-				}
-
-				AltarRow row = new AltarRow();
-				row.altar = altar;
-				_altarRows.Add(row);
+				AltarCard card = new AltarCard();
+				card.altar = e.Current.Value;
+				_altarCards.Add(card);
 			}
 
-			_altarRows.Sort(compareAltar);
+			_altarCards.Sort(compareAltar);
 
-			CancellationToken ct = this.GetCancellationTokenOnDestroy();
-			for (int i = 0; i < _altarRows.Count; i++)
+			for (int i = 0; i < _altarCards.Count; i++)
 			{
-				AltarRow row = _altarRows[i];
-				row.root = addElement(_altars, "world-altar");
+				AltarCard card = _altarCards[i];
+				card.root = new VisualElement();
+				card.root.AddToClassList("world-altar");
+				card.root.AddToClassList("sfx-click");
+				card.root.userData = card;
+				card.root.RegisterCallback<ClickEvent>(onAltarClicked);
+				_altars.Add(card.root);
 
-				VisualElement iconBox = addElement(row.root, "world-altar__icon-box");
-				row.icon = addElement(iconBox, "world-altar__icon");
-				row.mark = addLabel(iconBox, "world-altar__mark", "?");
+				card.icon = addElement(card.root, "world-altar__icon");
+				card.mark = addLabel(card.root, "world-altar__mark", "?");
 
-				VisualElement info = addElement(row.root, "world-altar__info");
-				row.name = addLabel(info, "world-altar__name", string.Empty);
-				row.sub = addLabel(info, "world-altar__sub", string.Empty);
+				VisualElement info = addElement(card.root, "world-altar__info");
+				card.name = addLabel(info, "world-altar__name", string.Empty);
+				card.bottom = addElement(info, "world-altar__bottom");
+				card.stage = addLabel(card.bottom, "world-altar__stage", string.Empty);
+				VisualElement sealIcon = addElement(card.bottom, "world-altar__seal-icon");
+				card.sealText = addLabel(card.bottom, "world-altar__seal-text", string.Empty);
 
-				row.seal = addElement(row.root, "world-altar__seal");
-				VisualElement sealIcon = addElement(row.seal, "world-altar__seal-icon");
-				row.sealText = addLabel(row.seal, "world-altar__seal-text", string.Empty);
-
-				row.move = new Button();
-				row.move.text = "이동";
-				row.move.AddToClassList("btn");
-				row.move.AddToClassList("btn--on");
-				row.move.AddToClassList("world-altar__move");
-				row.move.userData = row;
-				row.move.RegisterCallback<ClickEvent>(onMoveClicked);
-				row.root.Add(row.move);
-
-				Table_Currency.Row seal = Table_Currency.Get(row.altar.ActivateCurrency);
+				Table_Currency.Row seal = Table_Currency.Get(card.altar.ActivateCurrency);
 				string address = (seal != null) ? seal.Icon : string.Empty;
-				_icons.SetAsync(row.icon, address, ct).Forget();
-				_icons.SetAsync(sealIcon, address, ct).Forget();
+				_icons.SetAsync(card.icon, address, _ct).Forget();
+				_icons.SetAsync(sealIcon, address, _ct).Forget();
 			}
 		}
 
 		private void refreshAltars()
 		{
 			int currentRoom = FieldDirector.HasInstance == true ? FieldDirector.Instance.CurrentRoomId : 0;
-			for (int i = 0; i < _altarRows.Count; i++)
+			for (int i = 0; i < _altarCards.Count; i++)
 			{
-				AltarRow row = _altarRows[i];
-				Table_FieldAltar.Row altar = row.altar;
+				AltarCard card = _altarCards[i];
+				Table_FieldAltar.Row altar = card.altar;
 				bool found = FieldProgress.IsAltarDiscovered(altar.ID);
 
-				row.root.EnableInClassList("world-altar--hidden", found == false);
-				setVisible(row.icon, found);
-				setVisible(row.mark, found == false);
-				setVisible(row.sub, found);
-				setVisible(row.seal, found);
-				setVisible(row.move, found);
+				card.root.EnableInClassList("world-altar--hidden", found == false);
+				card.root.EnableInClassList("world-altar--here", found == true && altar.RoomID == currentRoom);
+				setVisible(card.icon, found);
+				setVisible(card.mark, found == false);
+				setVisible(card.bottom, found);
 				if (found == false)
 				{
-					row.name.text = "발견하지 못한 제단";
+					card.name.text = "미발견";
 					continue;
 				}
 
-				row.name.text = altar.Name;
-				row.sub.text = floorName(altar.RoomID) + " · " + FieldProgress.GetAltarOpenStage(altar.ID).ToString() + " / " + FieldAltarRules.GetMaxStage(altar.ID).ToString() + "단계";
-				row.sealText.text = "x" + CurrencyManager.Instance.GetAmount(altar.ActivateCurrency).ToString("N0");
-				row.move.SetEnabled(altar.RoomID != currentRoom);
+				int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
+				card.name.text = altar.Name;
+				card.stage.text = FieldProgress.GetAltarOpenStage(altar.ID).ToString() + "단계";
+				card.sealText.text = "x" + seals.ToString("N0");
+				card.sealText.EnableInClassList("world-altar__seal-text--empty", seals <= 0);
 			}
 		}
 
-		private static string floorName(int roomId)
-		{
-			Table_FieldRoom.Row room = Table_FieldRoom.Get(roomId);
-			Table_Field.Row field = (room != null) ? Table_Field.Get(room.FieldID) : null;
-			return (field != null) ? field.Name + " " + field.Order.ToString() + "층" : string.Empty;
-		}
-
-		private static int compareAltar(AltarRow a, AltarRow b)
+		private static int compareAltar(AltarCard a, AltarCard b)
 		{
 			return a.altar.ID.CompareTo(b.altar.ID);
 		}
 
-		private void onMoveClicked(ClickEvent e)
+		private void onAltarClicked(ClickEvent e)
 		{
 			VisualElement target = e.currentTarget as VisualElement;
-			AltarRow row = (target != null) ? target.userData as AltarRow : null;
-			if (row == null || FieldProgress.IsAltarDiscovered(row.altar.ID) == false)
+			AltarCard card = (target != null) ? target.userData as AltarCard : null;
+			if (card == null || FieldProgress.IsAltarDiscovered(card.altar.ID) == false)
 			{
 				return;
 			}
 
-			moveTo(row.altar.RoomID);
+			moveTo(card.altar.RoomID);
+		}
+
+		// ── 월드보스 ──────────────────────────────────────────────────
+
+		// 고른 월드의 보스를 Order 순으로 초상화 칸을 만들고 첫 보스를 고른다.
+		private void buildBosses()
+		{
+			_bosses.Clear();
+			_bossCards.Clear();
+			_bosses.scrollOffset = Vector2.zero;
+
+			Dictionary<int, Table_WorldBoss.Row>.Enumerator e = Table_WorldBoss.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				if (e.Current.Value.WorldID != _worldId)
+				{
+					continue;
+				}
+
+				BossCard card = new BossCard();
+				card.boss = e.Current.Value;
+				_bossCards.Add(card);
+			}
+
+			_bossCards.Sort(compareBoss);
+
+			for (int i = 0; i < _bossCards.Count; i++)
+			{
+				BossCard card = _bossCards[i];
+				card.root = new VisualElement();
+				card.root.AddToClassList("boss-card");
+				card.root.AddToClassList("sfx-click");
+				card.root.userData = card;
+				card.root.RegisterCallback<ClickEvent>(onBossClicked);
+				_bosses.Add(card.root);
+
+				VisualElement portrait = addElement(card.root, "boss-card__portrait");
+				addLabel(card.root, "boss-card__name", card.boss.Name);
+				_icons.SetAsync(portrait, card.boss.Portrait, _ct).Forget();
+			}
+
+			selectBoss((_bossCards.Count > 0) ? _bossCards[0].boss.ID : 0);
+		}
+
+		private void selectBoss(int bossId)
+		{
+			_bossId = bossId;
+			for (int i = 0; i < _bossCards.Count; i++)
+			{
+				_bossCards[i].root.EnableInClassList("boss-card--selected", _bossCards[i].boss.ID == bossId);
+			}
+
+			Table_WorldBoss.Row boss = Table_WorldBoss.Get(bossId);
+			if (boss == null)
+			{
+				return;
+			}
+
+			_bossName.text = boss.Name;
+			_bossPower.text = boss.RecommendedPower.ToString("N0");
+			_bossDesc.text = boss.Desc;
+			_bossPattern.text = boss.Pattern;
+			_bossTip.text = boss.Tip;
+			_icons.SetAsync(_bossPortrait, boss.Portrait, _ct).Forget();
+		}
+
+		private static int compareBoss(BossCard a, BossCard b)
+		{
+			return a.boss.Order.CompareTo(b.boss.Order);
+		}
+
+		private void onBossClicked(ClickEvent e)
+		{
+			VisualElement target = e.currentTarget as VisualElement;
+			BossCard card = (target != null) ? target.userData as BossCard : null;
+			if (card == null || card.boss.ID == _bossId)
+			{
+				return;
+			}
+
+			selectBoss(card.boss.ID);
+		}
+
+		private void onComingSoonClicked(ClickEvent e)
+		{
+			UIManager.Instance.ShowTooltipAsync(ComingSoon, string.Empty, (VisualElement)e.currentTarget, _ct).Forget();
 		}
 
 		// ── 이동 ──────────────────────────────────────────────────────
@@ -325,13 +634,14 @@ namespace ProjectOne.UI
 			_panel.Refresh();
 			refreshFloors();
 			refreshAltars();
+			refreshWorld();
 		}
 
 		private void onResourceChanged(ResourceChangeEvent e)
 		{
-			for (int i = 0; i < _altarRows.Count; i++)
+			for (int i = 0; i < _altarCards.Count; i++)
 			{
-				if (_altarRows[i].altar.ActivateCurrency == e.CurrencyType)
+				if (_altarCards[i].altar.ActivateCurrency == e.CurrencyType)
 				{
 					refreshAltars();
 					return;

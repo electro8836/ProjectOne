@@ -261,6 +261,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 92f021aee4bc16d448214a985907a214
+    m_Address: edt_worldboss.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b3a6dbb5e9145a44a5860cbd607f9e1
     m_Address: edt_npc.bytes
     m_ReadOnly: 0
