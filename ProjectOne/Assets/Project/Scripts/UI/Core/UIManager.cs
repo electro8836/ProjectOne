@@ -1697,41 +1697,6 @@ namespace ProjectOne.UI
 			return recipeId;
 		}
 
-		// 액트·필드 목록 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
-		// 이동으로 닫혔으면 true — 호출부(월드 화면)가 그때 자기 창도 닫는다.
-		public async UniTask<bool> ShowActListPopupAsync(string address, CancellationToken ct)
-		{
-			_popupCts?.Cancel();
-			_popupCts?.Dispose();
-			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _popupCts.Token);
-			if (prefab == null)
-			{
-				return false;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			ActListPopup popup = go.GetComponent<ActListPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(address);
-				return false;
-			}
-
-			bool moved = await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			// 종료/취소 흐름에서 ResourceManager 가 이미 파괴됐으면 Instance 는 null — 가드 후 해제
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(address);
-			}
-
-			return moved;
-		}
-
 		// 골드던전 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
 		public async UniTask ShowGoldDungeonPopupAsync(string address, CancellationToken ct)
 		{
@@ -1754,6 +1719,38 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			await popup.ShowAsync(_popupCts.Token);
+			Destroy(go);
+
+			if (ResourceManager.HasInstance)
+			{
+				ResourceManager.Instance.Release(address);
+			}
+		}
+
+		// 제단 활성화 팝업을 팝업 층에 열고 닫힘을 기다린다. 판 시작은 팝업이 FieldDirector 에 요청한다.
+		public async UniTask ShowFieldAltarPopupAsync(string address, int altarId, CancellationToken ct)
+		{
+			_popupCts?.Cancel();
+			_popupCts?.Dispose();
+			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _popupCts.Token);
+			if (prefab == null)
+			{
+				return;
+			}
+
+			GameObject go = spawnPopup(prefab);
+			FieldAltarPopup popup = go.GetComponent<FieldAltarPopup>();
+			if (popup == null)
+			{
+				Destroy(go);
+				ResourceManager.Instance.Release(address);
+				return;
+			}
+
+			popup.SetAltar(altarId);
 			await popup.ShowAsync(_popupCts.Token);
 			Destroy(go);
 

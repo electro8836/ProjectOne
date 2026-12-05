@@ -93,14 +93,8 @@ namespace ProjectOne.Npcs
 
 		// 상호작용 대상으로 눌리려면 콜라이더가 있어야 한다.
 		// 없으면 조용히 아무 일도 안 일어나므로 배치 시점에 드러낸다.
-		// 근접으로 발동하는 NPC(포탈)는 클릭을 쓰지 않으므로 검사에서 뺀다.
 		private void warnIfNotClickable()
 		{
-			if (this.GetComponent<NpcProximityTrigger>() != null)
-			{
-				return;
-			}
-
 			if (this.GetComponentInChildren<Collider2D>(true) == null)
 			{
 				Debug.LogWarning($"[NpcUnit] Npc {_npcId} 프리팹에 Collider2D 가 없습니다 — 클릭 상호작용이 동작하지 않습니다.");

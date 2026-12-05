@@ -874,6 +874,35 @@ namespace ProjectOne.Network
 			_caller.Invoke<FieldRoomFailRequest, FieldRoomFailResponse>(FunctionName.FieldRoomFail, request, callback, false);
 		}
 
+		// 제단 활성화 — 인장 1개를 쓰고 판을 받는다.
+		public void RequestFieldAltarStart(int altarId, int stage, ResponseCallback<FieldAltarStartResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FieldAltarStartRequest request = new FieldAltarStartRequest();
+			request.altarId = altarId;
+			request.stage = stage;
+			_caller.Invoke<FieldAltarStartRequest, FieldAltarStartResponse>(FunctionName.FieldAltarStart, request, callback);
+		}
+
+		// 제단 판 종료 — 성공 판정 · 단계 개방 · 단계 보상.
+		public void RequestFieldAltarSettle(int runId, int killCount, bool targetDestroyed, ResponseCallback<FieldAltarSettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FieldAltarSettleRequest request = new FieldAltarSettleRequest();
+			request.runId = runId;
+			request.killCount = killCount;
+			request.targetDestroyed = targetDestroyed;
+			_caller.Invoke<FieldAltarSettleRequest, FieldAltarSettleResponse>(FunctionName.FieldAltarSettle, request, callback);
+		}
+
 		// 드랍이 정리되지 않아 배치에 못 실린 처치도 게이지 몫은 먼저 반영하게 한다.
 		private static void fillUnsettledKills(out long sessionSeed, out FieldKillDto[] kills)
 		{

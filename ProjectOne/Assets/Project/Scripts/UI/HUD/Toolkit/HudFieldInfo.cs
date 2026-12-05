@@ -10,6 +10,7 @@ namespace ProjectOne.UI
 	// 필드 정보 (월드진행 설계 8장) — 위쪽 가운데에 층 이름 · 방 이름 · 방 게이지를 보이고,
 	// 클리어 전 방의 게이지가 100% 면 판 아래에 [수호자 도전] 탭을 매단다.
 	// 방 이동 페이드도 맡는다 — 둘 다 필드에만 있고 같은 이벤트 흐름(FieldDirector)을 받는다.
+	// 제단 방(설계 10.6)에서는 게이지 자리에 열린 단계를, 판 중에는 단계 · 남은 초 · 목표 진행을 보인다.
 	public sealed class HudFieldInfo
 	{
 		private readonly VisualElement _panel;
@@ -29,6 +30,9 @@ namespace ProjectOne.UI
 		private int _shownMax = -1;
 		private FieldRoomState _shownState = FieldRoomState.Locked;
 
+		// 제단 판 진행 — Running 이 false 면 판이 없다.
+		private FieldAltarRunEvent _altarRun;
+
 		public HudFieldInfo(VisualElement root)
 		{
 			_panel = root.Q("field-info");
@@ -46,6 +50,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<FieldEncounterChangedEvent>(onEncounterChanged);
 			EventManager.Instance.Subscribe<FieldFadeEvent>(onFade);
+			EventManager.Instance.Subscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 
 			// HUD 가 이미 진행 중인 필드 위에 세워지면 입장 이벤트를 놓친다 — 지금 상태를 직접 읽는다.
@@ -61,6 +66,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Unsubscribe<FieldEncounterChangedEvent>(onEncounterChanged);
 			EventManager.Instance.Unsubscribe<FieldFadeEvent>(onFade);
+			EventManager.Instance.Unsubscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 		}
 
@@ -88,6 +94,13 @@ namespace ProjectOne.UI
 			}
 		}
 
+		private void onAltarRun(FieldAltarRunEvent e)
+		{
+			_altarRun = e;
+			_shownRoom = -1;
+			refresh();
+		}
+
 		private void onFade(FieldFadeEvent e)
 		{
 			_fade.EnableInClassList("field-fade--dark", e.Dark);
@@ -103,6 +116,7 @@ namespace ProjectOne.UI
 
 			_fieldId = 0;
 			_shownRoom = -1;
+			_altarRun = default;
 			_panel.EnableInClassList("field-info--shown", false);
 			_mapInfo.EnableInClassList("map-info--field", false);
 			_fade.EnableInClassList("field-fade--dark", false);
@@ -138,6 +152,12 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			if (director.CurrentAltarId > 0)
+			{
+				refreshAltar(director.CurrentAltarId);
+				return;
+			}
+
 			Table_FieldRoom.Row data = room.Data;
 			FieldRoomState state = FieldProgress.GetState(data.ID);
 			bool roomChanged = data.ID != _shownRoom || state != _shownState;
@@ -162,6 +182,51 @@ namespace ProjectOne.UI
 			}
 
 			_gate.EnableInClassList("field-gate--shown", director.CanChallenge == true);
+		}
+
+		// 제단 방 — 판 밖: 제단 이름 + 열린 단계 / 최고 단계, 판 중: "N단계 · 남은 S초" + 목표 진행.
+		// 판 중 값은 FieldDirector 가 바뀔 때만 이벤트로 보내므로 여기서는 비교 없이 쓴다.
+		private void refreshAltar(int altarId)
+		{
+			_shownPoints = -1;
+			_shownMax = -1;
+			_gate.EnableInClassList("field-gate--shown", false);
+
+			Table_FieldAltar.Row altar = Table_FieldAltar.Get(altarId);
+			if (altar == null)
+			{
+				return;
+			}
+
+			if (_altarRun.Running == false || _altarRun.AltarId != altarId)
+			{
+				int open = FieldProgress.GetAltarOpenStage(altarId);
+				int max = FieldAltarRules.GetMaxStage(altarId);
+				_room.text = altar.Name;
+				setGauge((max > 0) ? (float)open / max : 0f, open.ToString() + " / " + max.ToString() + "단계");
+				return;
+			}
+
+			_room.text = _altarRun.Stage.ToString() + "단계 · 남은 " + _altarRun.RemainSeconds.ToString() + "초";
+			float goal = Mathf.Max(_altarRun.Goal, 1);
+			if (altar.AltarType == FieldAltarType.Slaughter)
+			{
+				setGauge(_altarRun.Progress / goal, "처치 " + _altarRun.Progress.ToString() + " / " + _altarRun.Goal.ToString());
+			}
+			else if (altar.AltarType == FieldAltarType.Elite)
+			{
+				setGauge(1f - _altarRun.Progress / goal, "남은 정예 " + _altarRun.Progress.ToString());
+			}
+			else
+			{
+				setGauge(_altarRun.Progress / goal, "대상 체력 " + _altarRun.Progress.ToString() + "%");
+			}
+		}
+
+		private void setGauge(float ratio, string text)
+		{
+			_gaugeFill.style.width = Length.Percent(Mathf.Clamp01(ratio) * 100f);
+			_gaugeText.text = text;
 		}
 	}
 }

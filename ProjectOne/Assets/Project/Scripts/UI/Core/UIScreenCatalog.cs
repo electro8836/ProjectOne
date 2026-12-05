@@ -32,6 +32,7 @@ namespace ProjectOne.UI
 		{
 			{ UIScreenId.Shop,			"UIPrefab_Shop" },
 			{ UIScreenId.Equipment,		"UIPrefab_EquipmentToolkit" },
+			{ UIScreenId.World,			"UIPrefab_WorldScreen" },
 			{ UIScreenId.Skill,			"UIPrefab_SkillToolkit" },
 			{ UIScreenId.Quest,			"UIPrefab_Quest" },
 			{ UIScreenId.Craft,			"UIPrefab_CraftInfo" },

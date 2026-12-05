@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../../Components/FieldMap.uss" />
+	<Style src="WorldScreen.uss" />
+
+	<!-- 월드 탭 (월드진행 설계 8.3) — 제목 판 + 층 선택 + 고른 층의 지도 판(줄인 격자) + 제단 목록. 네비게이션 바는 보인다 -->
+	<ui:VisualElement name="screen" class="screen theme-violet world">
+
+		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
+		<ui:VisualElement class="header">
+			<ui:VisualElement class="header__frame">
+				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
+				<ui:Label text="월드" class="header__title text-pop" />
+				<ui:VisualElement name="header-currencies" class="header__currencies">
+					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:VisualElement name="currency-1" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:VisualElement name="currency-2" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+
+		<ui:VisualElement class="world__body">
+			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
+
+			<!-- 층 선택 — 칩은 WorldScreen 이 월드의 층 수만큼 만든다. 열리지 않은 층은 잠김 -->
+			<ui:ScrollView name="floors" class="world__floors" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+
+			<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
+			<ui:VisualElement class="field-map__progress">
+				<ui:Label text="층 진행도" class="field-map__progress-label" picking-mode="Ignore" />
+				<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
+					<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
+					<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:Button name="floor-reward" text="" class="btn field-map__floor-reward">
+					<ui:VisualElement class="field-map__floor-reward-icon" picking-mode="Ignore" />
+					<ui:Label name="floor-reward-text" class="field-map__floor-reward-text" picking-mode="Ignore" />
+				</ui:Button>
+			</ui:VisualElement>
+
+			<!-- 격자 — 칸은 FieldMapPanel 이 만든다(위가 북쪽) -->
+			<ui:VisualElement name="grid" class="field-map__grid" />
+			<ui:Label text="가 본 방을 누르면 그 방으로 들어갑니다." class="field-map__hint" picking-mode="Ignore" />
+
+			<!-- 제단 목록 — 줄은 WorldScreen 이 월드의 제단 수만큼 만든다 -->
+			<ui:VisualElement class="world__altar-head">
+				<ui:Label text="제단" class="world__altar-title" picking-mode="Ignore" />
+				<ui:Label text="누르면 제단 방으로 이동" class="world__altar-guide" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:ScrollView name="altars" class="world__altars" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

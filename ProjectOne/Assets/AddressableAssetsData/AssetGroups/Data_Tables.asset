@@ -87,6 +87,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2cf9ad7d3612498479e07f4c41e06f73
+    m_Address: edt_fieldaltarstage.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2faf3ec30bb580a4ea044bad01d6ff19
     m_Address: edt_ruinscorephase.bytes
     m_ReadOnly: 0
@@ -431,6 +437,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f9cc635af19ef0248b4c6cc986a76928
     m_Address: edt_battlepower_stat.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fa4c5408f9cba7f439247aa0a7e53dfe
+    m_Address: edt_fieldaltar.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

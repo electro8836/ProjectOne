@@ -9,10 +9,14 @@ namespace ProjectOne.UI
 	// 방 이동은 유저만 한다 — 자동전투는 문으로 걸어가지 않는다.
 	//   열린 문   : "<방 이름>으로 이동" (안 가 본 방은 이름을 숨긴다), 출구면 "다음 층으로 이동"
 	//   잠긴 문   : 회색 "잠긴 방" — 누를 수 없다
+	// 제단 앞에 서면 같은 버튼이 "제단 활성화" 로 바뀐다 (월드진행 설계 10.6) — 문 구역과 제단 구역은 겹치지 않는다.
 	public sealed class HudFieldMove
 	{
 		private readonly Button _button;
 		private readonly Label _text;
+
+		// 지금 버튼이 가리키는 제단. 0 이면 문 이동 버튼이다.
+		private int _altarId;
 
 		public HudFieldMove(VisualElement root)
 		{
@@ -21,36 +25,67 @@ namespace ProjectOne.UI
 			_button.clicked += onClicked;
 
 			EventManager.Instance.Subscribe<FieldDoorZoneEvent>(onDoorZone);
+			EventManager.Instance.Subscribe<FieldAltarZoneEvent>(onAltarZone);
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 		}
 
 		public void Dispose()
 		{
 			EventManager.Instance.Unsubscribe<FieldDoorZoneEvent>(onDoorZone);
+			EventManager.Instance.Unsubscribe<FieldAltarZoneEvent>(onAltarZone);
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 		}
 
 		private void onClicked()
 		{
-			if (FieldDirector.HasInstance == true)
+			if (FieldDirector.HasInstance == false)
 			{
-				FieldDirector.Instance.MoveThroughDoor();
+				return;
 			}
+
+			if (_altarId > 0)
+			{
+				FieldDirector.Instance.OpenAltarPopup();
+				return;
+			}
+
+			FieldDirector.Instance.MoveThroughDoor();
 		}
 
 		private void onDoorZone(FieldDoorZoneEvent e)
 		{
 			if (e.TargetRoomId == 0)
 			{
-				hide();
+				if (_altarId == 0)
+				{
+					hide();
+				}
+
 				return;
 			}
 
+			_altarId = 0;
 			bool locked = e.Locked;
 			_button.SetEnabled(locked == false);
 			_button.EnableInClassList("btn--purple", locked == false);
 			_button.EnableInClassList("btn--gray", locked == true);
 			_text.text = (locked == true) ? "잠긴 방" : moveText(e.TargetRoomId);
+			_button.EnableInClassList("field-move--shown", true);
+		}
+
+		private void onAltarZone(FieldAltarZoneEvent e)
+		{
+			_altarId = e.AltarId;
+			if (_altarId == 0)
+			{
+				hide();
+				return;
+			}
+
+			_button.SetEnabled(true);
+			_button.EnableInClassList("btn--purple", true);
+			_button.EnableInClassList("btn--gray", false);
+			_text.text = "제단 활성화";
 			_button.EnableInClassList("field-move--shown", true);
 		}
 
@@ -64,6 +99,7 @@ namespace ProjectOne.UI
 
 		private void hide()
 		{
+			_altarId = 0;
 			_button.EnableInClassList("field-move--shown", false);
 		}
 

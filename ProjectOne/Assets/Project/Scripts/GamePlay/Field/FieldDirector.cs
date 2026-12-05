@@ -26,9 +26,10 @@ namespace ProjectOne.Field
 	//   이동     : 유저만 한다. 문 구역에 서면 이동 버튼(HUD) → MoveThroughDoor, 지도 → TeleportTo(방문한 방만).
 	//   조우     : [도전] → StartChallenge. 이기면 클리어 + 연결된 방 열림, 지면 게이지 50%. 조우 중에는 문·순간이동이 잠긴다.
 	//   사망     : 그 방 입구에서 부활, 방 게이지 -20%.
+	//   제단     : 제단 방에서 [활성화] → 판 진행 → 정산 (FieldDirector.Altar.cs, 설계 10장).
 	//
 	// 로그인 상태면 입장·보상·클리어·실패는 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
-	public sealed class FieldDirector : MonoBehaviour
+	public sealed partial class FieldDirector : MonoBehaviour
 	{
 		private const string ContinuePopupAddress = "UIPrefab_ContinuePopup";
 
@@ -106,8 +107,8 @@ namespace ProjectOne.Field
 
 		public int CurrentRoomId => (_current != null) ? _current.Data.ID : 0;
 
-		// 처치 게이지가 쌓이는 방 — 조우 중이면 0 (조우 몬스터는 게이지를 주지 않는다)
-		public int GaugeRoomId => (_encounterRunning == true) ? 0 : CurrentRoomId;
+		// 처치 게이지가 쌓이는 방 — 조우·제단 판 중이면 0 (그 몬스터는 게이지를 주지 않는다)
+		public int GaugeRoomId => (_encounterRunning == true || _altarRunning == true) ? 0 : CurrentRoomId;
 
 		public bool InEncounter => _encounterRunning;
 
@@ -157,6 +158,7 @@ namespace ProjectOne.Field
 			}
 
 			releaseRooms();
+			releaseAltarObject();
 
 			if (_instance == this)
 			{
@@ -164,8 +166,9 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 필드 진입 — 씬은 WorldState 가 이미 로드했다. 층의 방을 깔고 마지막으로 있던 방에 히어로를 세운다.
-		public async UniTask Begin(int fieldId, CancellationToken ct)
+		// 필드 진입 — 씬은 WorldState 가 이미 로드했다. 층의 방을 깔고 히어로를 세운다.
+		// entryRoomId 가 이 층의 잠기지 않은 방이면 거기서(월드 탭), 아니면 마지막으로 있던 방에서 시작한다.
+		public async UniTask Begin(int fieldId, int entryRoomId, CancellationToken ct)
 		{
 			_field = Table_Field.Get(fieldId);
 			if (_field == null)
@@ -183,7 +186,12 @@ namespace ProjectOne.Field
 			await buildFloorAsync(ct);
 
 			FieldRoom room;
-			if (_rooms.TryGetValue(FieldProgress.GetCurrentRoomId(fieldId), out room) == false)
+			if (entryRoomId <= 0 || FieldProgress.GetState(entryRoomId) == FieldRoomState.Locked || _rooms.TryGetValue(entryRoomId, out room) == false)
+			{
+				_rooms.TryGetValue(FieldProgress.GetCurrentRoomId(fieldId), out room);
+			}
+
+			if (room == null)
 			{
 				Debug.LogError($"[FieldDirector] 층 {fieldId} 에 들어갈 방이 없습니다.");
 				return;
@@ -210,7 +218,7 @@ namespace ProjectOne.Field
 		{
 			get
 			{
-				if (_current == null || _encounterRunning == true || _transitioning == true || _handlingDeath == true)
+				if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true)
 				{
 					return false;
 				}
@@ -249,7 +257,7 @@ namespace ProjectOne.Field
 		public void MoveThroughDoor()
 		{
 			FieldDoor door = _zoneDoor;
-			if (door == null || door.State != FieldDoorState.Open || _encounterRunning == true || _transitioning == true || _handlingDeath == true)
+			if (door == null || door.State != FieldDoorState.Open || isLockedDown() == true || _transitioning == true || _handlingDeath == true)
 			{
 				return;
 			}
@@ -276,10 +284,16 @@ namespace ProjectOne.Field
 			changeRoomAsync(room, (arrival != null) ? arrival.ArrivalPosition : room.Center, _destroyCt).Forget();
 		}
 
-		// 지도 순간이동 — 방문한 방만, 조우 중 불가 (설계 7.2)
+		// 이 층을 떠날 수 있는가 — 조우 · 제단 판 · 방 이동 · 사망 처리 중이면 불가 (월드 탭 이동, 설계 7.4)
+		public bool CanLeave
+		{
+			get { return _current != null && isLockedDown() == false && _transitioning == false && _handlingDeath == false; }
+		}
+
+		// 지도 순간이동 — 방문한 방만, 조우·제단 판 중 불가 (설계 7.2)
 		public bool CanTeleport(int roomId)
 		{
-			if (_current == null || _encounterRunning == true || _transitioning == true || _handlingDeath == true)
+			if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true)
 			{
 				return false;
 			}
@@ -419,8 +433,9 @@ namespace ProjectOne.Field
 			}
 
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
-			collectNormalRows(room.Data);
+			collectSpawnRows(room.Data.NormalSpawnGroupIDs);
 			refreshDoors();
+			placeAltar(room);
 		}
 
 		// 최종 방에 다음 층이 있으면 데이터에 없는 변 하나를 출구로 쓴다 (설계 3.1).
@@ -462,7 +477,7 @@ namespace ProjectOne.Field
 				if (door == _exitDoor)
 				{
 					bool cleared = FieldProgress.GetState(_current.Data.ID) == FieldRoomState.Cleared;
-					door.SetState((cleared == true && _encounterRunning == false) ? FieldDoorState.Open : FieldDoorState.Locked);
+					door.SetState((cleared == true && isLockedDown() == false) ? FieldDoorState.Open : FieldDoorState.Locked);
 					continue;
 				}
 
@@ -471,7 +486,7 @@ namespace ProjectOne.Field
 				{
 					door.SetState(FieldDoorState.Hidden);
 				}
-				else if (_encounterRunning == true || FieldProgress.GetState(neighbor.ID) == FieldRoomState.Locked)
+				else if (isLockedDown() == true || FieldProgress.GetState(neighbor.ID) == FieldRoomState.Locked)
 				{
 					door.SetState(FieldDoorState.Locked);
 				}
@@ -568,6 +583,13 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			if (_altarRunning == true)
+			{
+				updateAltar();
+				return;
+			}
+
+			updateAltarZone(pos);
 			updateSpawn(pos);
 			tryClaimBox();
 		}
@@ -602,11 +624,11 @@ namespace ProjectOne.Field
 
 		// ── 몬스터 보충 (설계 9장) ────────────────────────────────────
 
-		private void collectNormalRows(Table_FieldRoom.Row room)
+		// 보충 후보를 모은다 — 방의 일반 스폰 그룹, 제단 판 중에는 제단 스폰 그룹.
+		private void collectSpawnRows(int[] groups)
 		{
 			_normalRows.Clear();
 			_normalWeight = 0;
-			int[] groups = room.NormalSpawnGroupIDs;
 			for (int g = 0; g < groups.Length; g++)
 			{
 				IReadOnlyList<Table_MonsterSpawn.Row> rows = MonsterCatalog.GetSpawnGroup(groups[g]);
@@ -718,7 +740,7 @@ namespace ProjectOne.Field
 			Vector2 offset = UnityEngine.Random.insideUnitCircle * SpawnScatter;
 			Vector3 desired = new Vector3(center.x + offset.x, center.y + offset.y, 0f);
 			Vector3 spawnPos = MapManager.Instance.ResolveSpawnPosition(desired, 0.5f);
-			MonsterSpawnManager.Instance.SpawnOneShot(row.MonsterID, _current.Data.MonsterLevel, spawnPos, row.RewardGroupID);
+			MonsterSpawnManager.Instance.SpawnOneShot(row.MonsterID, spawnLevel(), spawnPos, row.RewardGroupID);
 		}
 
 		// ── 플로우필드 ────────────────────────────────────────────────
@@ -744,6 +766,12 @@ namespace ProjectOne.Field
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
+			if (_altarRunning == true)
+			{
+				onAltarKill(e);
+				return;
+			}
+
 			if (_current == null || _encounterRunning == true)
 			{
 				return;
@@ -966,6 +994,12 @@ namespace ProjectOne.Field
 			}
 
 			_handlingDeath = true;
+			if (_altarRunning == true)
+			{
+				handleAltarDeathAsync(_destroyCt).Forget();
+				return;
+			}
+
 			handleDeathAsync(_destroyCt).Forget();
 		}
 

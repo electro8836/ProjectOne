@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
 	<Style src="../../Common/Theme.uss" />
 	<Style src="../../Common/Violet.uss" />
+	<Style src="../../Components/FieldMap.uss" />
 	<Style src="FieldMapScreen.uss" />
 
 	<!-- 필드 전체 지도 (월드진행 설계 8.2) — 보라 제목 판(층 이름) + 층 진행도·완주 보상 + 층의 격자.
@@ -31,7 +32,7 @@
 				</ui:Button>
 			</ui:VisualElement>
 
-			<!-- 격자 — 칸은 FieldMapScreen 이 만든다(위가 북쪽) -->
+			<!-- 격자 — 칸은 FieldMapPanel 이 만든다(위가 북쪽) -->
 			<ui:VisualElement name="grid" class="field-map__grid" />
 
 			<ui:Label text="가 본 방을 누르면 그 방으로 순간이동합니다." class="field-map__hint" picking-mode="Ignore" />

@@ -158,4 +158,38 @@ namespace ProjectOne.Shared
 	{
 		public int nextKillIndex;
 	}
+
+	// 제단 활성화 — 열린 단계 중 하나를 골라 인장 1개를 쓰고 판을 받는다 (월드진행 설계 10.2).
+	[System.Serializable]
+	public class FieldAltarStartRequest
+	{
+		public int altarId;
+		public int stage;
+	}
+
+	[System.Serializable]
+	public class FieldAltarStartResponse : ServerResponse
+	{
+		public FieldAltarRunDto run;
+		public CurrencyAmountDto[] spent;		// 쓴 인장
+	}
+
+	// 제단 판 종료 — 성공 여부는 서버가 규칙(FieldAltarRules.IsSuccess)과 자기 시계로 판정한다.
+	[System.Serializable]
+	public class FieldAltarSettleRequest
+	{
+		public int runId;
+		public int killCount;				// 판에서 처치한 수 (파괴는 대상 제외)
+		public bool targetDestroyed;		// 파괴 — 대상을 부쉈는가
+	}
+
+	[System.Serializable]
+	public class FieldAltarSettleResponse : ServerResponse
+	{
+		public bool cleared;				// 판 성공
+		public bool newStageOpened;		// 처음 깬 단계라 다음 단계가 열렸다
+		public FieldAltarDto altar;
+		public GrantedRewardDto[] rewards;
+		public EquipmentInstanceDto[] equipments;
+	}
 }

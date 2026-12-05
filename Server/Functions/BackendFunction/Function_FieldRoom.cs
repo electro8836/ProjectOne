@@ -291,6 +291,12 @@ namespace BackendFunction
 		// 실패하면 null. 상자에는 장비·수집품(펫·코스튬)·공용 스킬이 섞일 수 있다 — 필드보스 정산과 같은 묶음을 싣는다.
 		public static FieldRewardResult Grant(int rewardGroupId, FieldSessionDto field, out string error)
 		{
+			return Grant(rewardGroupId, 0, field, out error);
+		}
+
+		// currencyBonusPermille — 재화 수량 보너스(퍼밀). 제단 학살의 처치 수 비례 보상이 쓴다.
+		public static FieldRewardResult Grant(int rewardGroupId, int currencyBonusPermille, FieldSessionDto field, out string error)
+		{
 			error = null;
 
 			if (MyData.Load("USER_LOADOUT", out LoadoutDto loadout, out string loadoutErr) == false)
@@ -336,7 +342,7 @@ namespace BackendFunction
 			}
 
 			List<RolledReward> rolled = new List<RolledReward>();
-			RewardRoller.Roll(rewardGroupId, 0, new ServerRandomSource(), rolled, null);
+			RewardRoller.Roll(rewardGroupId, currencyBonusPermille, new ServerRandomSource(), rolled, null);
 
 			RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 			applier.AutoDecompose = true;

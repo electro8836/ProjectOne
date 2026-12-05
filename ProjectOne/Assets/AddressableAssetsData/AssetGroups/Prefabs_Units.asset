@@ -21,12 +21,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 15792246126916347997808f31dcafd3
-    m_Address: Prefab_Npc_Portal
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Units
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b75124d142ffe94b9a767fc60099618
     m_Address: Prefab_Pet_04
     m_ReadOnly: 0

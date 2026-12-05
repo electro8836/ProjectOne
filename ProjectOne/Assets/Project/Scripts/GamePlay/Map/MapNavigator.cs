@@ -10,9 +10,10 @@ namespace ProjectOne.Map
 	public static class MapNavigator
 	{
 		// 필드 입장. 이미 필드에 있어도 씬째 다시 띄운다 — 다른 필드의 상태를 남기지 않는다.
-		public static void EnterField(int fieldId)
+		// roomId 를 주면 그 방에서 시작한다(월드 탭). 0 이면 그 층에서 마지막으로 있던 방.
+		public static void EnterField(int fieldId, int roomId = 0)
 		{
-			GameFlow.Instance.ChangeStateAsync(new WorldState(fieldId)).Forget();
+			GameFlow.Instance.ChangeStateAsync(new WorldState(fieldId, roomId)).Forget();
 		}
 
 		// 마을 귀환. 마을은 Map.ID 없이 TownState 로 충분하다 — 마을 맵은 TownDirector 가 테이블에서 찾는다.

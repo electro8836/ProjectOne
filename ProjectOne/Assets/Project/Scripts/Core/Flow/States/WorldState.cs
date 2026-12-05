@@ -19,9 +19,13 @@ namespace ProjectOne.Flow
 		// 진입할 필드 (Table_Field.ID)
 		private readonly int _fieldId;
 
-		public WorldState(int fieldId)
+		// 시작할 방 (Table_FieldRoom.ID) — 0 이면 그 층에서 마지막으로 있던 방
+		private readonly int _roomId;
+
+		public WorldState(int fieldId, int roomId)
 		{
 			_fieldId = fieldId;
+			_roomId = roomId;
 		}
 
 		public async UniTask EnterAsync(CancellationToken ct)
@@ -38,7 +42,7 @@ namespace ProjectOne.Flow
 
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.SceneReady, 0f);
 			FieldDirector director = FieldDirector.EnsureInstance();
-			await director.Begin(_fieldId, ct);
+			await director.Begin(_fieldId, _roomId, ct);
 
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.SceneReady, 1f);
 			await LoadingManager.Instance.HideAsync();

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &6517519237729756414
+--- !u!1 &5441948229998977759
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,22 +8,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1994390795844876007}
-  - component: {fileID: 8568825890110812197}
+  - component: {fileID: 8188337889265622722}
+  - component: {fileID: 5771189205845934982}
   m_Layer: 0
-  m_Name: UIPrefab_ActListPopup
+  m_Name: UIPrefab_WorldScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1994390795844876007
+--- !u!4 &8188337889265622722
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6517519237729756414}
+  m_GameObject: {fileID: 5441948229998977759}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -32,16 +32,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8568825890110812197
+--- !u!114 &5771189205845934982
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6517519237729756414}
+  m_GameObject: {fileID: 5441948229998977759}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c63923717c53b045898077b5e32f440, type: 3}
+  m_Script: {fileID: 11500000, guid: d6d92e14b38874444b512d8bd6fa591b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.ActListPopup
-  _layout: {fileID: 9197481963319205126, guid: 2ef82979d488cc6418a41dee19741682, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.WorldScreen
+  _layout: {fileID: 9197481963319205126, guid: 6895b3aa8f0cbc24ba0f6c523d8372b3, type: 3}
+  _headerCurrencies: 0100000002000000

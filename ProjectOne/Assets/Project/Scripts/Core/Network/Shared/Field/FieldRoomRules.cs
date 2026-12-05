@@ -9,6 +9,7 @@ namespace ProjectOne.Shared
 	//   상태   : 잠김 → 열림(연결된 방 하나가 클리어) → 클리어(수호자 조우 승리). 층에 처음 들어가면 시작 방만 열려 있다.
 	//   게이지 : 방마다 저장한다. 클리어 전에는 100% 에서 멈추고 [도전] 을 기다린다. 클리어 후에는 한 바퀴마다 바인딩 보상.
 	//   입장   : 처음 가는 방은 지금 방과 문으로 이어진 방이어야 한다. 방문한 방은 어디서든 순간이동으로 간다.
+	//   제단 방: 잠김 · 열림만 있다. 처음 들어가면 제단 발견(FieldAltarRules), 층 진행도에서 뺀다.
 	public static class FieldRoomRules
 	{
 		public const int DoorNorth = 1;
@@ -143,6 +144,7 @@ namespace ProjectOne.Shared
 		// ── 진행 상태 ─────────────────────────────────────────────────
 
 		// 월드 1의 첫 층은 처음부터 시작 방이 열려 있다.
+		// 제단 방은 이웃 방이 이미 클리어돼 있으면 연다 — 제단이 생기기 전에 이웃을 클리어한 진행도 따라온다.
 		public static void EnsureDefaults(FieldSessionDto dto)
 		{
 			Dictionary<int, Table_Field.Row>.Enumerator e = Table_Field.All().GetEnumerator();
@@ -152,6 +154,26 @@ namespace ProjectOne.Shared
 				if (row.WorldID == 1 && row.Order == 1)
 				{
 					openRoom(dto, FindStartRoom(row.ID));
+				}
+			}
+
+			Dictionary<int, Table_FieldAltar.Row>.Enumerator altars = Table_FieldAltar.All().GetEnumerator();
+			while (altars.MoveNext() == true)
+			{
+				Table_FieldRoom.Row altarRoom = Table_FieldRoom.Get(altars.Current.Value.RoomID);
+				if (altarRoom == null || GetState(dto, altarRoom.ID) != FieldRoomState.Locked)
+				{
+					continue;
+				}
+
+				for (int i = 0; i < _doors.Length; i++)
+				{
+					Table_FieldRoom.Row neighbor = GetNeighbor(altarRoom, _doors[i]);
+					if (neighbor != null && GetState(dto, neighbor.ID) == FieldRoomState.Cleared)
+					{
+						openRoom(dto, altarRoom);
+						break;
+					}
 				}
 			}
 		}
@@ -237,6 +259,11 @@ namespace ProjectOne.Shared
 
 			state.visited = true;
 			setCurrentRoom(dto, room.FieldID, room.ID);
+			if (room.RoomType == FieldRoomType.Altar)
+			{
+				FieldAltarRules.Discover(dto, room);
+			}
+
 			return true;
 		}
 
@@ -341,7 +368,7 @@ namespace ProjectOne.Shared
 
 		// ── 층 완주 ───────────────────────────────────────────────────
 
-		// 층 진행도 — 클리어한 방 수 / 층의 방 수.
+		// 층 진행도 — 클리어한 방 수 / 층의 방 수. 제단 방은 셈에서 뺀다(클리어가 없는 방).
 		public static void GetFloorProgress(FieldSessionDto dto, int fieldId, out int cleared, out int total)
 		{
 			cleared = 0;
@@ -350,7 +377,7 @@ namespace ProjectOne.Shared
 			while (e.MoveNext() == true)
 			{
 				Table_FieldRoom.Row row = e.Current.Value;
-				if (row.FieldID != fieldId)
+				if (row.FieldID != fieldId || row.RoomType == FieldRoomType.Altar)
 				{
 					continue;
 				}

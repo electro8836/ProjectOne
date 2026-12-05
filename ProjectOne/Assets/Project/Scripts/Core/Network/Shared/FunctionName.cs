@@ -28,6 +28,8 @@ namespace ProjectOne.Shared
 		public const string FieldRoomClear = "FieldRoomClear";
 		public const string FieldRoomFail = "FieldRoomFail";
 		public const string FieldFloorReward = "FieldFloorReward";
+		public const string FieldAltarStart = "FieldAltarStart";
+		public const string FieldAltarSettle = "FieldAltarSettle";
 		public const string EquipmentEnhance = "EquipmentEnhance";
 		public const string EquipmentPromote = "EquipmentPromote";
 		public const string EquipmentTransfer = "EquipmentTransfer";

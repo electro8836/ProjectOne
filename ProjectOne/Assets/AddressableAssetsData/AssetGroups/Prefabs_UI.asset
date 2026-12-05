@@ -75,6 +75,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 39aa9fa13c046dd4884b1400d20a6981
+    m_Address: UIPrefab_WorldScreen
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41ee18f5a5c1b414c8df66569bbfe4d8
     m_Address: UIManager
     m_ReadOnly: 0
@@ -249,6 +255,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b2191949031668342b8fd0b6d5ba78cb
+    m_Address: UIPrefab_FieldAltarPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b4723ba8960f384459d7a0b644579cff
     m_Address: UIPrefab_CommonPopupToolkit
     m_ReadOnly: 0
@@ -377,12 +389,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f94d0cc731a9b6644b34d976bd757552
     m_Address: UIPrefab_GoldDungeonPopup
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: f99c983441ad5774c81529a91e13c4a6
-    m_Address: UIPrefab_ActListPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

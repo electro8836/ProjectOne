@@ -139,6 +139,7 @@ namespace EDT {
         Normal,
         Side,
         Final,
+        Altar,
     }
 
     public enum FieldEncounterType {
@@ -148,6 +149,13 @@ namespace EDT {
         Survival,
         MiniBoss,
         FloorBoss,
+    }
+
+    public enum FieldAltarType {
+        None,
+        Slaughter,
+        Elite,
+        Destroy,
     }
 
     public enum MonsterType {
@@ -435,6 +443,9 @@ namespace EDT {
         SkillScroll,
         SpiritStone,
         SkillSummonTicket,
+        AltarSealSlaughter,
+        AltarSealElite,
+        AltarSealDestroy,
     }
 
     public enum Dungeon {
@@ -935,6 +946,8 @@ namespace EDT {
         TableRuinsDungeon,
         TableRuinsCorePhase,
         TableRuinsHazard,
+        TableFieldAltar,
+        TableFieldAltarStage,
         TableMonster,
         TableMonsterStat,
         TableMonsterSpawn,

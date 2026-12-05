@@ -45,12 +45,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8ae00096d9aab9346abbc7d5131a12d9
-    m_Address: AOC_Npc_Portal
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Animators_Units
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8b7f4928985b1d045a7aca1b0707f9e4
     m_Address: AOC_Enemy_Dummy
     m_ReadOnly: 0

@@ -56,6 +56,16 @@ namespace ProjectOne.UI
 			return data;
 		}
 
+		// 제단 판 중 사망 — 판은 실패로 끝나고 제단 방 입구에서 부활한다 (월드진행 설계 10.2).
+		public static ContinuePopupData ForAltarDefeat()
+		{
+			ContinuePopupData data = new ContinuePopupData();
+			data.title = "당신은 사망했습니다.";
+			data.desc = "제단 도전에 실패했습니다.\n사용한 인장은 돌아오지 않습니다.";
+			data.showRevive = true;
+			return data;
+		}
+
 		// 던전 사망 — 남은 부활 횟수가 있으면 유료 부활을 제안하고, 없으면 나가기만 남긴다.
 		//
 		// 비용 = RevivalCost + (부활횟수 - 1) × RevivalCostRatioStep × RevivalCost

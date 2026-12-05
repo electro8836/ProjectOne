@@ -1,0 +1,291 @@
+/* 월드 탭 — 보라 제목 판 아래 층 선택 · 층 지도 판(전체 지도의 0.74배) · 제단 목록. 네비게이션 바 위까지 쓴다 */
+
+.world {
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.world .header,
+.world__floors,
+.world .field-map__progress,
+.world .field-map__grid,
+.world .field-map__hint,
+.world__altar-head {
+	flex-shrink: 0;
+}
+
+.world__body {
+	flex-grow: 1;
+	padding: 24px 40px 0 40px;
+	margin: 0 -6px;
+	background-color: #16141F;
+}
+
+/* ── 층 선택 칩 — 고른 층은 노란 테두리, 열리지 않은 층은 흐리게 ── */
+.world__floors {
+	height: 96px;
+	margin: 0 0 20px 0;
+}
+
+.world__floors .unity-scroll-view__content-container {
+	flex-direction: row;
+}
+
+.world-floor {
+	width: 290px;
+	height: 96px;
+	margin: 0 20px 0 0;
+	padding: 0;
+	border-width: 4px;
+	border-radius: 22px;
+	border-color: #6E5CAA;
+	background-color: #2C2646;
+	background-image: none;
+	font-size: 40px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+	text-shadow: 0 3px 0 #0A0814;
+}
+
+.unity-button.world-floor:hover:enabled {
+	background-color: #2C2646;
+}
+
+.world-floor--selected {
+	border-color: #FFE65A;
+	background-color: #3E3464;
+}
+
+.unity-button.world-floor--selected:hover:enabled {
+	background-color: #3E3464;
+}
+
+.world-floor:disabled {
+	opacity: 1;
+	border-color: #2E2A40;
+	background-color: #1C1A28;
+	color: #5A5470;
+}
+
+/* ── 층 지도 판 — 전체 지도(Components/FieldMap.uss)를 0.74배로 줄인다 ── */
+.world .field-map__progress {
+	margin: 0 0 18px 0;
+	padding: 14px 20px;
+}
+
+.world .field-map__floor-reward {
+	height: 76px;
+}
+
+.world .field-map-cell {
+	width: 130px;
+	height: 130px;
+	margin: 5px;
+	padding: 7px 9px 9px 9px;
+	border-radius: 14px;
+}
+
+.world .field-map-cell--visited {
+	border-width: 3px;
+}
+
+.world .field-map-cell--current {
+	border-width: 5px;
+}
+
+.world .field-map-cell__name {
+	font-size: 18px;
+}
+
+.world .field-map-cell__level {
+	margin-top: 4px;
+	font-size: 16px;
+}
+
+.world .field-map-cell__reward {
+	right: 6px;
+	top: 34px;
+	width: 42px;
+	height: 42px;
+}
+
+.world .field-map-cell__check {
+	left: 7px;
+	top: 64px;
+	width: 26px;
+	height: 26px;
+}
+
+.world .field-map-cell__mark {
+	font-size: 48px;
+}
+
+.world .field-map-cell__lock {
+	right: 6px;
+	top: 6px;
+	width: 30px;
+	height: 30px;
+}
+
+.world .field-map-cell__power {
+	left: 7px;
+	right: 7px;
+	bottom: 7px;
+}
+
+.world .field-map-cell__power-icon {
+	width: 18px;
+	height: 16px;
+	margin-right: 4px;
+}
+
+.world .field-map-cell__power-text {
+	font-size: 16px;
+}
+
+.world .field-map__hint {
+	margin: 10px 0 0 0;
+}
+
+/* ── 제단 목록 — 줄 하나 = 인장 아이콘 · 이름 · 층 · 단계 · 인장 보유 · [이동] ── */
+.world__altar-head {
+	flex-direction: row;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin: 26px 0 12px 0;
+}
+
+.world__altar-title {
+	margin: 0;
+	padding: 0;
+	font-size: 40px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.world__altar-guide {
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #B4AAC8;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.world__altars {
+	flex-grow: 1;
+}
+
+.world-altar {
+	flex-direction: row;
+	align-items: center;
+	height: 124px;
+	margin: 0 0 14px 0;
+	padding: 0 18px 0 12px;
+	border-width: 4px;
+	border-radius: 22px;
+	border-color: #6E5CAA;
+	background-color: #221C38;
+}
+
+.world-altar__icon-box {
+	width: 100px;
+	height: 100px;
+	flex-shrink: 0;
+	margin-right: 18px;
+	border-width: 3px;
+	border-radius: 14px;
+	border-color: #3A3354;
+	background-color: #16141F;
+	align-items: center;
+	justify-content: center;
+}
+
+.world-altar__icon {
+	width: 76px;
+	height: 76px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.world-altar__mark {
+	margin: 0;
+	padding: 0;
+	font-size: 56px;
+	color: #5A5470;
+	-unity-font-style: bold;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.world-altar__info {
+	flex-grow: 1;
+	flex-shrink: 1;
+	overflow: hidden;
+}
+
+.world-altar__name {
+	margin: 0;
+	padding: 0;
+	font-size: 40px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+
+.world-altar__sub {
+	margin: 4px 0 0 0;
+	padding: 0;
+	font-size: 30px;
+	color: #B4AAC8;
+	-unity-text-outline-width: 0;
+	white-space: nowrap;
+}
+
+.world-altar__seal {
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	margin: 0 24px 0 12px;
+}
+
+.world-altar__seal-icon {
+	width: 44px;
+	height: 44px;
+	margin-right: 8px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.world-altar__seal-text {
+	margin: 0;
+	padding: 0;
+	font-size: 38px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.world-altar__move {
+	width: 150px;
+	min-width: 150px;
+	height: 92px;
+	flex-shrink: 0;
+	padding: 0;
+	font-size: 40px;
+	-unity-font-style: bold;
+}
+
+/* 발견하지 못한 제단 — 윤곽만, 이름 자리에 안내 */
+.world-altar--hidden {
+	border-color: #2E2A40;
+	background-color: #1C1A28;
+}
+
+.world-altar--hidden .world-altar__icon-box {
+	border-color: #2E2A40;
+	background-color: #1C1A28;
+}
+
+.world-altar--hidden .world-altar__name {
+	color: #5A5470;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}

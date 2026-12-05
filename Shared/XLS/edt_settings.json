@@ -5155,6 +5155,74 @@
     "Field.CompleteRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "FieldAltar.SpawnGroupIDs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.AltarType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.RoomID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.ActivateCurrency": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.TimeLimit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.TargetSpawnGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.MaxAlive": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.RefillSeconds": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltar.BonusRewardCap": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltarStage.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltarStage.AltarID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltarStage.Stage": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltarStage.MonsterLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltarStage.TargetCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldAltarStage.RewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

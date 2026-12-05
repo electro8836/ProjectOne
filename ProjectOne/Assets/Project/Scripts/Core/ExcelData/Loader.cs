@@ -480,6 +480,28 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - FieldAltar
+            {
+                CurrentFile = Table_FieldAltar.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_FieldAltar._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - FieldAltarStage
+            {
+                CurrentFile = Table_FieldAltarStage.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_FieldAltarStage._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Monster
             {
                 CurrentFile = Table_Monster.Filename;

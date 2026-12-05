@@ -35,6 +35,11 @@ namespace ProjectOne.Field
 				{
 					state.floors.AddRange(server.floors);
 				}
+
+				if (server.altars != null)
+				{
+					state.altars.AddRange(server.altars);
+				}
 			}
 
 			FieldRoomRules.EnsureDefaults(state);
@@ -174,6 +179,57 @@ namespace ProjectOne.Field
 		public static bool TryClaimFloorReward(int fieldId)
 		{
 			if (FieldRoomRules.TryClaimFloorReward(getState(), fieldId) == false)
+			{
+				return false;
+			}
+
+			saveLocal();
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+			return true;
+		}
+
+		// ── 제단 (설계 10장) ──────────────────────────────────────────
+
+		public static bool IsAltarDiscovered(int altarId)
+		{
+			return FieldAltarRules.IsDiscovered(getState(), altarId);
+		}
+
+		// 열린 최고 단계. 발견 전이면 0.
+		public static int GetAltarOpenStage(int altarId)
+		{
+			return FieldAltarRules.GetOpenStage(getState(), altarId);
+		}
+
+		public static bool CanStartAltar(Table_FieldAltar.Row altar, int stage)
+		{
+			return FieldAltarRules.CanStart(getState(), altar, stage);
+		}
+
+		// 서버가 돌려준 제단 상태로 맞춘다.
+		public static void SetAltar(FieldAltarDto altar)
+		{
+			if (altar == null)
+			{
+				return;
+			}
+
+			FieldAltarDto local = FieldAltarRules.GetAltar(getState(), altar.altarId);
+			if (local == null)
+			{
+				local = new FieldAltarDto();
+				local.altarId = altar.altarId;
+				getState().altars.Add(local);
+			}
+
+			local.openStage = altar.openStage;
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 로그인하지 않은 상태의 단계 성공 — 처음 깬 단계면 다음 단계를 연다. 새로 열었으면 true.
+		public static bool OpenNextAltarLocal(Table_FieldAltar.Row altar, int stage)
+		{
+			if (FieldAltarRules.OpenNext(getState(), altar, stage) == false)
 			{
 				return false;
 			}

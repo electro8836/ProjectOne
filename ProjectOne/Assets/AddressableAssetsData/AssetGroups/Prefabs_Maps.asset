@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 128513d6f2c5aa74a8ab662ee0be25df
+    m_Address: Prefab_FieldAltar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41a978abf66273449a86565089606faf
     m_Address: MapPrefab_RuinsDungeon_01
     m_ReadOnly: 0

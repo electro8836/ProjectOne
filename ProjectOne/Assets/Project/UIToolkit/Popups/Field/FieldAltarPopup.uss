@@ -1,0 +1,10 @@
+/* 제단 활성화 팝업 — 틀은 Dungeon.uss, 여기는 단계 보상 줄만 */
+
+.altar-reward {
+	min-height: 96px;
+	margin-bottom: 12px;
+	white-space: normal;
+	font-size: 34px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}

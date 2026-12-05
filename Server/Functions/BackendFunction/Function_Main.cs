@@ -133,6 +133,10 @@ namespace BackendFunction
 					return new FieldRoomFunctions().FieldRoomFail();
 				case FunctionName.FieldFloorReward:
 					return new FieldRoomFunctions().FieldFloorReward();
+				case FunctionName.FieldAltarStart:
+					return new FieldAltarFunctions().FieldAltarStart();
+				case FunctionName.FieldAltarSettle:
+					return new FieldAltarFunctions().FieldAltarSettle();
 				case FunctionName.EquipmentEnhance:
 					return new EquipmentFunctions().EquipmentEnhance();
 				case FunctionName.EquipmentPromote:

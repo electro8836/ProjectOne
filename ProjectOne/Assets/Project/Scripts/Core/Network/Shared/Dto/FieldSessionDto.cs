@@ -27,6 +27,30 @@ namespace ProjectOne.Shared
 
 		// 층별 마지막으로 있던 방 — 층에 다시 들어가면 그 방에서 시작한다 (설계 7.3). 층 완주 보상 수령 여부도 여기 둔다.
 		public List<FieldFloorDto> floors = new List<FieldFloorDto>();
+
+		// 발견한 제단과 열린 최고 단계 (설계 10장). 없는 제단은 발견 전이다.
+		public List<FieldAltarDto> altars = new List<FieldAltarDto>();
+
+		// 제단 판 — 활성화마다 새로 발급하고 정산하면 settled. 정산 전 판은 다음 활성화가 덮는다(쓴 인장은 유실).
+		public int altarRunCounter;
+		public FieldAltarRunDto altarRun;
+	}
+
+	[System.Serializable]
+	public class FieldAltarDto
+	{
+		public int altarId;				// Table_FieldAltar ID
+		public int openStage;			// 열린 최고 단계 (발견 = 1)
+	}
+
+	[System.Serializable]
+	public class FieldAltarRunDto
+	{
+		public int runId;				// = 발급 당시 altarRunCounter
+		public int altarId;
+		public int stage;
+		public long startUnixMs;
+		public bool settled;
 	}
 
 	public enum FieldRoomState
