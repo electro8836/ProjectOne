@@ -91,6 +91,8 @@ namespace ProjectOne.UI
 		private Label _bossDesc;
 		private Label _bossPattern;
 		private Label _bossTip;
+		private Label _stoneCount;
+		private int _stoneShown = -1;
 
 		private int _worldId;
 		private int _fieldId;
@@ -138,6 +140,10 @@ namespace ProjectOne.UI
 			_bossDesc = root.Q<Label>("boss-desc");
 			_bossPattern = root.Q<Label>("boss-pattern");
 			_bossTip = root.Q<Label>("boss-tip");
+			_stoneCount = root.Q<Label>("boss-stone-count");
+			Table_Currency.Row stone = Table_Currency.Get(EDT.Currency.WorldBossStone);
+			root.Q<Label>("boss-stone-name").text = (stone != null) ? stone.Name : string.Empty;
+			_icons.SetAsync(root.Q("boss-stone-icon"), (stone != null) ? stone.Icon : string.Empty, _ct).Forget();
 			root.Q<Button>("boss-sweep").RegisterCallback<ClickEvent>(onComingSoonClicked);
 			root.Q<Button>("boss-challenge").RegisterCallback<ClickEvent>(onComingSoonClicked);
 
@@ -176,6 +182,7 @@ namespace ProjectOne.UI
 
 			setWorld(FieldProgress.GetCurrentWorldId());
 			setMode(false);
+			refreshStone();
 			return UniTask.CompletedTask;
 		}
 
@@ -564,6 +571,20 @@ namespace ProjectOne.UI
 			_icons.SetAsync(_bossPortrait, boss.Portrait, _ct).Forget();
 		}
 
+		// 소환석 보유 수 — 바뀔 때만 쓴다. 0 이면 붉게.
+		private void refreshStone()
+		{
+			int count = CurrencyManager.Instance.GetAmount(EDT.Currency.WorldBossStone);
+			if (count == _stoneShown)
+			{
+				return;
+			}
+
+			_stoneShown = count;
+			_stoneCount.text = $"보유 {count.ToString("N0")}";
+			_stoneCount.EnableInClassList("boss-stone__count--empty", count <= 0);
+		}
+
 		private static int compareBoss(BossCard a, BossCard b)
 		{
 			return a.boss.Order.CompareTo(b.boss.Order);
@@ -639,6 +660,12 @@ namespace ProjectOne.UI
 
 		private void onResourceChanged(ResourceChangeEvent e)
 		{
+			if (e.CurrencyType == EDT.Currency.WorldBossStone)
+			{
+				refreshStone();
+				return;
+			}
+
 			for (int i = 0; i < _altarCards.Count; i++)
 			{
 				if (_altarCards[i].altar.ActivateCurrency == e.CurrencyType)

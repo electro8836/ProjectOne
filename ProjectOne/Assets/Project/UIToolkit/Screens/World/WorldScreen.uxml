@@ -126,6 +126,16 @@
 					</ui:VisualElement>
 				</ui:VisualElement>
 
+				<!-- 소환석 보유 — 도전 · 소탕 모두 1개씩 쓴다. 충전은 상점에서만 -->
+				<ui:VisualElement class="boss-stone" picking-mode="Ignore">
+					<ui:VisualElement name="boss-stone-icon" class="boss-stone__icon" picking-mode="Ignore" />
+					<ui:VisualElement class="boss-stone__text" picking-mode="Ignore">
+						<ui:Label name="boss-stone-name" class="boss-stone__name" picking-mode="Ignore" />
+						<ui:Label text="도전 · 소탕에 1개씩 사용" class="boss-stone__sub" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Label name="boss-stone-count" class="boss-stone__count" picking-mode="Ignore" />
+				</ui:VisualElement>
+
 				<!-- 소탕 · 도전 — 전투가 붙기 전까지 누르면 "준비 중" -->
 				<ui:VisualElement class="boss-actions">
 					<ui:Button name="boss-sweep" text="소탕" class="btn boss-action boss-action--sweep" />

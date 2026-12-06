@@ -17,6 +17,7 @@
 .world__bosses,
 .boss-text,
 .boss-rewards,
+.boss-stone,
 .boss-actions {
 	flex-shrink: 0;
 }
@@ -645,6 +646,58 @@
 	font-size: 26px;
 	color: #5A5470;
 	-unity-text-align: middle-center;
+}
+
+/* ── 소환석 보유 ── */
+.boss-stone {
+	flex-direction: row;
+	align-items: center;
+	height: 96px;
+	margin: 0 0 16px 0;
+	padding: 0 24px 0 16px;
+	border-width: 3px;
+	border-radius: 18px;
+	border-color: #8A5CD8;
+	background-color: #221C38;
+}
+
+.boss-stone__icon {
+	width: 72px;
+	height: 72px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.boss-stone__text {
+	flex-grow: 1;
+	margin-left: 12px;
+}
+
+.boss-stone__name {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.boss-stone__sub {
+	margin: 2px 0 0 0;
+	padding: 0;
+	font-size: 22px;
+	color: #B4AAC8;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+.boss-stone__count {
+	margin: 0;
+	padding: 0;
+	font-size: 40px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.boss-stone__count--empty {
+	color: #FF8C8C;
 }
 
 /* ── 소탕 · 도전 ── */
