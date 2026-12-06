@@ -5,8 +5,10 @@ using ProjectOne.Unit;
 
 namespace ProjectOne.Skill
 {
-	// 대시 — 발동 스킬의 ScanRange 를 탐지 반경으로 가장 가까운 적을 찾아 밀착 위치까지 이동.
-	// 이동 거리 = 적까지 거리 − 적 반경 − 시전자 반경. 속도 = 이동 거리 / 지속시간(등속). 거리 도달/막힘 시 종료. 이동만 수행(피격 없음).
+	// 돌진 — 발동 스킬의 ScanRange 를 탐지 반경으로 가장 가까운 적을 찾아 밀착 위치까지 이동한 뒤 공격한다.
+	// 이동 거리 = 적까지 거리 − 적 반경 − 시전자 반경. 속도 = 이동 거리 / 지속시간(등속).
+	// 거리 도달·막힘 시 이동을 멈추고 발동 스킬의 효과(EffectID_01/02)를 적용한다 — 공격 형태는 테이블이 정한다.
+	// 이미 붙어 있으면 이동 없이 바로 공격한다.
 	// SkillBehaviorRegistry 가 Skill ID ↔ 클래스를 명시 매핑한다.
 	public sealed class SkillDash : ISkillBehavior
 	{
@@ -17,8 +19,13 @@ namespace ProjectOne.Skill
 		private EDT.Skill _skillId;
 
 		private bool _finished;
+		private bool _moving;
 		private float _targetDistance;
 		private Vector2 _startPos;
+		private UnitBase _target;
+
+		// 효과 적용용 대상 목록 재사용 버퍼 (할당 방지)
+		private readonly List<UnitBase> _targetBuffer = new List<UnitBase>(1);
 
 		public void SetContext(UnitBase caster, EDT.Skill skillId)
 		{
@@ -50,34 +57,43 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			UnitBase target = scanned[0];
-			Vector2 toTarget = (Vector2)target.HitCenter - _caster.HitCenter;
+			_target = scanned[0];
+			Vector2 toTarget = (Vector2)_target.HitCenter - _caster.HitCenter;
 			float dist = toTarget.magnitude;
-			if (dist <= Mathf.Epsilon)
-			{
-				_finished = true;
-				return;
-			}
 
-			Vector2 dir = toTarget / dist;
 			// 두 유닛 표면이 닿도록 적 반경 + 시전자 반경만큼 당겨 목표 거리 산출 (적 바로 앞 밀착)
-			_targetDistance = Mathf.Max(0f, dist - target.Radius - _caster.Radius);
-
-			// 속도 = 목표 거리 / 지속시간 (지속시간 동안 등속 이동)
-			float speed = _targetDistance / _dashDuration;
-
-			_startPos = _caster.transform.position;
-
-			_caster.Mover.SetFacing(dir);
-			_caster.Mover.SetOverride(dir * speed);
-			_caster.BlockMove(nameof(SkillDash));   // 대시 중 이동 입력(플레이어/자동전투) 무시
-			_caster.BlockSkill(nameof(SkillDash));
+			_targetDistance = Mathf.Max(0f, dist - _target.Radius - _caster.Radius);
 
 			// 대시 직전 진행 중이던 스킬(평타 등)의 예약 효과 취소 — 대시 중 공격 발동 방지
 			if (_caster.SkillContainer != null)
 			{
 				_caster.SkillContainer.CancelPendingEffects();
 			}
+
+			if (dist > Mathf.Epsilon)
+			{
+				_caster.Mover.SetFacing(toTarget / dist);
+			}
+
+			// 이미 붙어 있으면 이동 없이 공격만 한다
+			if (_targetDistance <= Mathf.Epsilon)
+			{
+				strike();
+				_finished = true;
+				return;
+			}
+
+			Vector2 dir = toTarget / dist;
+
+			// 속도 = 목표 거리 / 지속시간 (지속시간 동안 등속 이동)
+			float speed = _targetDistance / _dashDuration;
+
+			_startPos = _caster.transform.position;
+
+			_caster.Mover.SetOverride(dir * speed);
+			_caster.BlockMove(nameof(SkillDash));   // 대시 중 이동 입력(플레이어/자동전투) 무시
+			_caster.BlockSkill(nameof(SkillDash));
+			_moving = true;
 		}
 
 		public bool Tick(float dt)
@@ -88,27 +104,64 @@ namespace ProjectOne.Skill
 			}
 
 			// 막힘 — 다음 이동 위치를 다른 유닛이 막거나 갈 수 없는 지역(벽)이면 정지 (UnitMover 충돌 판정 결과)
-			if (_caster.Mover.OverrideBlocked == true)
+			// 목표 거리(적 바로 앞) 도달 — 둘 다 그 자리에서 공격한다
+			bool blocked = _caster.Mover.OverrideBlocked;
+			bool arrived = ((Vector2)_caster.transform.position - _startPos).sqrMagnitude >= _targetDistance * _targetDistance;
+			if (blocked == true || arrived == true)
 			{
-				return true;
-			}
-
-			// 목표 거리(적 바로 앞) 도달
-			if (((Vector2)_caster.transform.position - _startPos).sqrMagnitude >= _targetDistance * _targetDistance)
-			{
+				stopMoving();
+				strike();
 				return true;
 			}
 
 			return false;
 		}
 
-		public void OnEnd()
+		// 발동 스킬의 효과를 돌진 대상에게 적용한다 — 효과 ID 는 테이블에서 참조(하드코딩 없음).
+		// 평타 재타격(NormalAttack) 효과면 장착 무기의 평타 범위로 다시 판정하므로 대상 목록은 기준점일 뿐이다.
+		private void strike()
 		{
-			if (_caster == null)
+			if (_caster == null || _caster.IsDead == true)
 			{
 				return;
 			}
 
+			ResolvedSkill resolved = _caster.Resolve(_skillId);
+			if (resolved == null || resolved.IsValid == false)
+			{
+				return;
+			}
+
+			// 공격 방향 = 대상 방향 (막혀서 멈췄어도 대상을 보고 친다)
+			if (_target != null && _target.IsDead == false)
+			{
+				Vector2 toTarget = (Vector2)_target.HitCenter - _caster.HitCenter;
+				_caster.Mover.SetFacing(toTarget);
+			}
+
+			SkillExecutor.PlayBasicAttackMotion(_caster);
+
+			_targetBuffer.Clear();
+			if (_target != null && _target.IsDead == false)
+			{
+				_targetBuffer.Add(_target);
+			}
+
+			// 코드 스킬은 자체 타이밍으로 진행하므로 EffectTime 지연 없이 즉시 적용한다.
+			for (int i = 0; i < resolved.Effects.Count; i++)
+			{
+				SkillEffectApplier.Apply(resolved.Effects[i].ID, _caster, _skillId, _targetBuffer, 0);
+			}
+		}
+
+		private void stopMoving()
+		{
+			if (_moving == false || _caster == null)
+			{
+				return;
+			}
+
+			_moving = false;
 			if (_caster.Mover != null)
 			{
 				_caster.Mover.ClearOverride();
@@ -116,6 +169,12 @@ namespace ProjectOne.Skill
 
 			_caster.UnblockMove(nameof(SkillDash));
 			_caster.UnblockSkill(nameof(SkillDash));
+		}
+
+		public void OnEnd()
+		{
+			// 취소(기절 등)로 끝나도 이동·스킬 차단을 반드시 푼다
+			stopMoving();
 		}
 	}
 }

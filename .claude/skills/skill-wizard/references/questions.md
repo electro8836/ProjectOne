@@ -350,8 +350,8 @@ inspect 의 `#SkillParamDef` 를 기준으로 슬롯 순서대로 묻는다. 태
 | | 2 | Count | 입력/패스 (1) | 정수 ≥ 1. 동시 상한은 Summon.MaxCount |
 | | 3 | Duration | 입력/패스 (0 = 영구) | 초 |
 | | 4 | Radius | 입력/패스 (0). 소환물이 `ScaleByRadius=TRUE` 이거나 소환물 스킬의 `ScanRange=0` 이면 **필수** | 배치·공전·장판 반경. 소환물 스킬의 ScanRange=0 을 이 값이 채운다 |
-| Force | 1 | Power | 필수 입력 | 밀기/당기기 거리 |
-| | 2 | Duration | **생략** — 코드에서 쓰지 않음 | |
+| Force | 1 | Distance | 필수 입력 | 밀기/당기기 거리(월드 유닛). 벽에 닿으면 멈춘다 |
+| | 2 | Duration | 입력/패스 (0.2) | 그 거리를 이동하는 시간(초) |
 | | 3 | ForceType | 선택 — `1. Push - 밀어냄` / `2. Pull - 당김` | 필수 |
 | CooldownReduce | 1 | TargetSkillID | 선택 — `1. 이 스킬 자신({rootSkill ID})` / `2. 기존 스킬 선택` | 필수. 시전자 자신이 가진 그 스킬의 쿨이 줄어든다 |
 | | 2 | Ratio | 입력/패스 (0) | 최대 쿨타임 대비 비율. 1.0 = 초기화 |

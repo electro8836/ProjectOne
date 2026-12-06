@@ -18,6 +18,10 @@ public class UnitMover : MonoBehaviour
 	private bool _overridePierce;   // override 이동 중 유닛 충돌 무시(벽만 차단) — 대시 공격 관통용
 	private bool _overrideBlocked;  // override 이동이 다음 위치로 갈 수 없어 막힌 상태(latch) — 코드 버프가 종료 판정에 사용
 
+	// 거리 넉백 — 정해진 거리를 정해진 시간 동안 등속으로 밀린다(질량 무관). 벽에 닿으면 그 자리에서 멈춘다.
+	private Vector2 _knockbackVelocity;
+	private float _knockbackRemaining;
+
 	// 차단 거리 배율 — 엘리트·보스에 얼마나 붙을 수 있는지 정한다.
 	// 차단 거리 = 내 반경 × 이 값 + 상대 반경. 상대 반경은 배율 없이 그대로 들어가므로
 	// 큰 적일수록 자동으로 멀리 선다.
@@ -29,7 +33,7 @@ public class UnitMover : MonoBehaviour
 	// 배율이 1.0 을 넘으면 차단 거리가 AI 정지 거리보다 멀어진다. 그러면 몬스터는 계속
 	// 전진하려 하는데 히어로는 밀려나지 않아 몬스터가 히어로를 덮은 채 공격하게 된다.
 	[SerializeField] private float _blockRadiusMul = 0.5f;
-	// 넉백 배율 — SkillEffect 의 Power 를 실제 속도로 바꾸는 계수.
+	// 임펄스 배율 — DamageInfo.KnockbackPower 를 실제 속도로 바꾸는 계수. (스킬 Force 효과는 거리 넉백 Knockback 을 쓴다)
 	// 이동 배율(_moveSpeedMultiplier)은 제거했지만 이쪽은 데이터가 0행이라 기준 단위를 알 수 없어 남겨 둔다.
 	private readonly float _knockbackMultiplier = 0.1f;
 
@@ -53,16 +57,23 @@ public class UnitMover : MonoBehaviour
 	public bool IsImpulsed  { get { return _impulseVelocity.sqrMagnitude > 0.01f; } }
 	public bool MoveEnabled { get { return _moveEnabled; } }
 	public bool OverrideBlocked { get { return _overrideBlocked; } }
+	public bool IsKnockedBack { get { return _knockbackRemaining > 0f; } }
 
 	// UnitManager.FixedUpdate 가 일괄 구동 — per-MonoBehaviour FixedUpdate 콜백 오버헤드 제거
 	public void ManualFixedTick(float dt)
 	{
-		// 우선순위: Override > Move + Impulse
+		// 우선순위: Override > 거리 넉백 > Move + Impulse
 		Vector2 finalVelocity;
 
 		if (_hasOverride == true)
 		{
 			finalVelocity = _overrideVelocity;
+		}
+		else if (_knockbackRemaining > 0f)
+		{
+			// 넉백 중에는 시선도 고정한다 — 임펄스 넉백과 같은 규칙
+			tickKnockback(dt);
+			return;
 		}
 		else
 		{
@@ -162,6 +173,26 @@ public class UnitMover : MonoBehaviour
 				Vector2 slideVel = tangent.normalized * v.magnitude;
 				resolved = ResolveWalls(currentCenter + slideVel * dt);
 			}
+		}
+
+		transform.position = resolved - _unitOffset;
+	}
+
+	// 거리 넉백 1스텝 — 벽을 따라 미끄러지지 않는다. 벽에 닿는 순간 벽 앞에서 남은 거리를 버린다.
+	// 이미 벽에 붙은 채 벽 쪽으로 밀리면 첫 스텝에서 바로 멈춰 제자리에 남는다.
+	// 유닛 충돌은 보지 않는다 — 넉백 대상(일반 몬스터)은 원래 유닛끼리 통과한다.
+	private void tickKnockback(float dt)
+	{
+		float step = Mathf.Min(dt, _knockbackRemaining);
+		_knockbackRemaining -= dt;
+
+		Vector2 currentCenter = (_owner != null) ? _owner.CachedPos : (Vector2)transform.position + _unitOffset;
+		Vector2 desired = currentCenter + _knockbackVelocity * step;
+		Vector2 resolved = ResolveWalls(desired);
+		if ((resolved - desired).sqrMagnitude > 1e-6f)
+		{
+			_knockbackRemaining = 0f;
+			_knockbackVelocity = Vector2.zero;
 		}
 
 		transform.position = resolved - _unitOffset;
@@ -349,6 +380,24 @@ public class UnitMover : MonoBehaviour
 	public void ClearImpulse()
 	{
 		_impulseVelocity = Vector2.zero;
+	}
+
+	// distance 만큼 duration 동안 등속으로 민다. 진행 중이던 넉백은 새 것으로 덮어쓴다.
+	public void Knockback(Vector2 direction, float distance, float duration)
+	{
+		if (distance <= 0f || duration <= 0f || direction.sqrMagnitude < 1e-6f)
+		{
+			return;
+		}
+
+		_knockbackVelocity = direction.normalized * (distance / duration);
+		_knockbackRemaining = duration;
+	}
+
+	public void ClearKnockback()
+	{
+		_knockbackVelocity = Vector2.zero;
+		_knockbackRemaining = 0f;
 	}
 
 	public void SetOverride(Vector2 velocity, bool pierceUnits = false)

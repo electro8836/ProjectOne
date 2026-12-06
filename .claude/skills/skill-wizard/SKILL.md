@@ -147,7 +147,7 @@ python "<SKILL_DIR>/scripts/xlsx_tool.py" build
 ## 코드로 확인된 주의사항 (설계서보다 우선)
 
 - `OnDamaged` / `OnKill` 은 트리거를 호출하는 곳이 없어서 **현재 발동하지 않는다**.
-- 코드에서 읽지 않는 컬럼이 있다. `Projectile.HitEffectID_2`, `Summon.ActionInterval`, `Force` 의 `Duration`(EffectParam_2) 이다. 그래서 묻지 않는다.
+- 코드에서 읽지 않는 컬럼이 있다. `Projectile.HitEffectID_2`, `Summon.ActionInterval` 이다. 그래서 묻지 않는다.
 - `CastingType=Passive` 인 스킬은 AnimName·SkillVFX·SkillSFX·Cooldown 을 읽지 않는다. `Aura` 는 Cooldown 을 무시한다.
 - `SkillCategory` 는 코드에서 Normal 인지 아닌지만 구분한다. 상시 적용 여부는 `CastingType=Passive` 가 결정한다.
 - EffectOrigin `Attacker` / `Victim` 은 코드상 `Target` 과 똑같이 처리된다.

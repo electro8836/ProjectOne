@@ -614,6 +614,8 @@ namespace EDT {
         Skill_Dagger_ShadowBlade,
         Skill_Dagger_BloodBloom,
         Skill_Dagger_ShadowBlade_Proc,
+        Skill_Common_Bash,
+        Skill_Common_Charge,
     }
 
     public enum SkillEffect {
@@ -742,6 +744,9 @@ namespace EDT {
         SE_Dagger_ShadowBlade_Damage,
         SE_Dagger_BloodBloom_Damage,
         SE_Dagger_BloodBloom_Bleed,
+        SE_Common_Bash_Stun,
+        SE_Common_Bash_Knockback,
+        SE_Common_Charge_NormalAttack,
     }
 
     public enum SkillModifier {
@@ -760,6 +765,8 @@ namespace EDT {
         SKM_Common_Smash_Cooldown,
         SKM_Common_Bombardment_HitCount,
         SKM_Common_PierceShot_Ratio,
+        SKM_Common_Bash_Level,
+        SKM_Common_Charge_Level,
     }
 
     public enum Stat {

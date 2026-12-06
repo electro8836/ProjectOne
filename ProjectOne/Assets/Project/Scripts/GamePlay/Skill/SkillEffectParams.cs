@@ -71,8 +71,8 @@ namespace ProjectOne.Skill
 	// Force — 밀기/당기기. 반드시 ChainEffectIDs 로 연결한다 (설계 5.6)
 	public struct ForceParams
 	{
-		public float Power;
-		public float Duration;
+		public float Distance;		// 밀거나 끌어당기는 거리(월드 유닛)
+		public float Duration;		// 그 거리를 이동하는 시간(초)
 		public ForceType ForceType;
 	}
 
@@ -126,6 +126,9 @@ namespace ProjectOne.Skill
 
 	public static class SkillEffectParams
 	{
+		// Force 의 Duration 빈 칸 — 짧게 밀려나는 손맛 기준값
+		private const float DEFAULT_FORCE_DURATION = 0.2f;
+
 		// ── 타입별 파싱 ───────────────────────────────────────────────
 
 		public static bool TryParseDamage(Table_SkillEffect.Row row, out DamageParams p)
@@ -291,8 +294,8 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
-			p.Power = readFloat(row, "Power", 0f);
-			p.Duration = readFloat(row, "Duration", 0f);
+			p.Distance = readFloat(row, "Distance", 0f);
+			p.Duration = readFloat(row, "Duration", DEFAULT_FORCE_DURATION);
 			p.ForceType = readEnum(row, "ForceType", ForceType.None);
 
 			if (p.ForceType == ForceType.None)

@@ -22,7 +22,9 @@ namespace ProjectOne.Skill
 
 		// origin 은 이 시전을 유발한 대상의 위치다 (조건 발동형 전용).
 		// 좌표 고정형(Location) 효과의 중심으로 쓴다 — 유발한 대상이 이미 죽었어도 좌표는 유효하다.
-		public static void Execute(EDT.Skill id, UnitBase caster, float useSpeed, bool hasOrigin, Vector2 origin)
+		// victims 는 이 시전을 유발한 타격에 맞은 대상이다 (콤보 발동 전용).
+		// ScanType=None · ApplyTarget=Enemy 인 스킬은 탐색 대신 이 대상들에게 효과를 건다 (강타).
+		public static void Execute(EDT.Skill id, UnitBase caster, float useSpeed, bool hasOrigin, Vector2 origin, List<UnitBase> victims = null)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -64,12 +66,12 @@ namespace ProjectOne.Skill
 				// 유지하다가 종료 순간에 공격 모션이 나가야 하고, 취소되면 모션이 나가면 안 된다.
 				caster.SkillContainer.BeginCasting(row.CastingParam, id, useSpeed);
 				playSkillVfx(row, caster);
-				scheduleEffects(resolved, caster, useSpeed, row.CastingParam, hasOrigin, origin);
+				scheduleEffects(resolved, caster, useSpeed, row.CastingParam, hasOrigin, origin, null);
 				return;
 			}
 
 			playSkillPresentation(row, caster, useSpeed);
-			scheduleEffects(resolved, caster, useSpeed, 0f, hasOrigin, origin);
+			scheduleEffects(resolved, caster, useSpeed, 0f, hasOrigin, origin, victims);
 		}
 
 		// Passive — 모션/딜레이/쿨타임 없이 효과만 상시 적용
@@ -87,7 +89,7 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			scheduleEffects(resolved, caster, 1f, 0f, false, Vector2.zero);
+			scheduleEffects(resolved, caster, 1f, 0f, false, Vector2.zero, null);
 		}
 
 		// SkillContainer 예약 디스패치 진입점 — 효과 1개를 대상 스냅샷에 적용한다.
@@ -150,7 +152,7 @@ namespace ProjectOne.Skill
 		// 탐색 1회 → 효과별 지연 예약. extraDelay 는 캐스팅 시간처럼 사이클 앞에 붙는 고정 지연이다.
 		//
 		// 효과 목록은 리졸브 결과가 소유한다 — 테이블은 2슬롯이지만 Append 모디파이어로 늘어날 수 있다.
-		static void scheduleEffects(ResolvedSkill resolved, UnitBase caster, float useSpeed, float extraDelay, bool hasOrigin, Vector2 origin)
+		static void scheduleEffects(ResolvedSkill resolved, UnitBase caster, float useSpeed, float extraDelay, bool hasOrigin, Vector2 origin, List<UnitBase> victims)
 		{
 			if (caster.SkillContainer == null)
 			{
@@ -159,8 +161,17 @@ namespace ProjectOne.Skill
 
 			Table_Skill.Row row = resolved.Row;
 
-			// scanned 는 TargetResolver 내부 버퍼 직참조 — ScheduleEffect 가 즉시 복사해 스냅샷을 만든다.
-			List<UnitBase> scanned = TargetResolver.ScanByType(row.ScanType, row.ApplyTarget, row.ScanRange, row.ScanParam, caster);
+			// scanned 는 TargetResolver 내부 버퍼(또는 호출자 버퍼) 직참조 — ScheduleEffect 가 즉시 복사해 스냅샷을 만든다.
+			// 탐색 없이 적을 대상으로 하는 스킬은 유발한 타격에 맞은 적을 그대로 쓴다.
+			List<UnitBase> scanned;
+			if (victims != null && row.ScanType == SkillScanTypes.None && row.ApplyTarget == SkillApplyTarget.Enemy)
+			{
+				scanned = victims;
+			}
+			else
+			{
+				scanned = TargetResolver.ScanByType(row.ScanType, row.ApplyTarget, row.ScanRange, row.ScanParam, caster);
+			}
 
 			SkillRuntime rt = caster.SkillContainer.GetRuntime(resolved.Id);
 			float actionTime = (rt != null) ? rt.GetActionTime(useSpeed) : 0f;
@@ -233,6 +244,30 @@ namespace ProjectOne.Skill
 				caster.SkillContainer.SetCastCenter(center);
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, null, center);
 			}
+		}
+
+		// 장착한 평타의 휘두르기 모션만 낸다 — 평타 재타격을 쓰는 코드 스킬(돌진)이 공격 모양을 보이게 한다.
+		public static void PlayBasicAttackMotion(UnitBase caster)
+		{
+			if (caster == null || caster.SkillContainer == null)
+			{
+				return;
+			}
+
+			EDT.Skill basic = caster.SkillContainer.GetBasicAttack();
+			if (basic == EDT.Skill.None)
+			{
+				return;
+			}
+
+			ResolvedSkill resolved = caster.Resolve(basic);
+			if (resolved == null || resolved.IsValid == false)
+			{
+				return;
+			}
+
+			float atkSpeed = (caster.Stats != null) ? caster.Stats.GetStat(Stat.Stat_AtkSpeed) : 1f;
+			playAnim(resolved.Row, caster, atkSpeed);
 		}
 
 		// 시전 연출 — Replace 정책. 새 사이클이 시작되면 이전 것을 즉시 밀어낸다 (설계 4.8).

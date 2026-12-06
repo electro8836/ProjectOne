@@ -222,6 +222,7 @@ namespace ProjectOne.Skill
 			bool swingHit = false;
 			Vector2 swingOrigin = Vector2.zero;
 			float nearestSqr = float.MaxValue;
+			List<UnitBase> victims = rentVictimList();
 
 			for (int i = 0; i < targets.Count; i++)
 			{
@@ -236,6 +237,7 @@ namespace ProjectOne.Skill
 				if (dealDamage(caster, target, skillId, row, p) == true)
 				{
 					swingHit = true;
+					victims.Add(target);
 					Vector2 hitCenter = target.HitCenter;
 					float sqr = (hitCenter - caster.HitCenter).sqrMagnitude;
 					if (sqr < nearestSqr)
@@ -249,8 +251,10 @@ namespace ProjectOne.Skill
 			// 루프 뒤로 targets 를 더 쓰지 않으므로 여기서 바로 통지해도 안전하다.
 			if (swingHit == true)
 			{
-				notifyNormalHit(caster, skillId, swingOrigin);
+				notifyNormalHit(caster, skillId, swingOrigin, victims);
 			}
+
+			returnVictimList(victims);
 		}
 
 		// 지속 회복의 2틱 이후. 회복량은 매 틱 재계산한다(시전자 스탯이 변할 수 있다).
@@ -372,6 +376,10 @@ namespace ProjectOne.Skill
 			Vector2 swingOrigin = Vector2.zero;
 			float nearestSqr = float.MaxValue;
 
+			// 첫 타격에 실제로 맞은 대상 — 콤보 스킬이 "맞은 적"을 대상으로 쓴다 (강타).
+			// dealDamage 안의 온히트 발동이 applyDamage 로 재진입하므로 정적 버퍼 하나를 공유하지 않고 빌려 쓴다.
+			List<UnitBase> victims = rentVictimList();
+
 			bool swingHit = false;
 			for (int i = 0; i < targets.Count; i++)
 			{
@@ -384,6 +392,7 @@ namespace ProjectOne.Skill
 				if (dealDamage(caster, target, skillId, row, p) == true)
 				{
 					swingHit = true;
+					victims.Add(target);
 					// 부채꼴·원형 탐색은 정렬돼 있지 않아 최근접을 여기서 직접 고른다.
 					Vector2 hitCenter = target.HitCenter;
 					float sqr = (hitCenter - caster.HitCenter).sqrMagnitude;
@@ -452,16 +461,38 @@ namespace ProjectOne.Skill
 			// 다단히트 2타보다 먼저 들어가 순서가 뒤집힌다. 스윙 집계를 끝낸 뒤 한 번에 알린다.
 			for (int s = 0; s < hitSwings; s++)
 			{
-				notifyNormalHit(caster, skillId, swingOrigin);
+				notifyNormalHit(caster, skillId, swingOrigin, victims);
 			}
 
+			returnVictimList(victims);
+
 			return anyHit;
+		}
+
+		// 피격 대상 목록 풀 — applyDamage 재진입마다 한 개씩 빌린다.
+		static readonly Stack<List<UnitBase>> _victimPool = new Stack<List<UnitBase>>(4);
+
+		static List<UnitBase> rentVictimList()
+		{
+			if (_victimPool.Count > 0)
+			{
+				return _victimPool.Pop();
+			}
+
+			return new List<UnitBase>(8);
+		}
+
+		static void returnVictimList(List<UnitBase> list)
+		{
+			list.Clear();
+			_victimPool.Push(list);
 		}
 
 		// 평타 1타가 누군가에게 실제로 데미지를 넣었을 때만 콤보를 센다 (회피·막기는 제외).
 		// 평타 여부 판정은 SkillContainer 가 한다 — 여기서는 스윙 단위로 알리기만 한다.
 		// origin 은 그 스윙에서 가장 가까웠던 피격 대상의 위치다 (좌표 고정형 콤보 스킬의 중심).
-		static void notifyNormalHit(UnitBase caster, EDT.Skill skillId, Vector2 origin)
+		// victims 는 그 스윙에 실제로 맞은 대상이다 (탐색 없이 맞은 적을 대상으로 쓰는 콤보 스킬용).
+		static void notifyNormalHit(UnitBase caster, EDT.Skill skillId, Vector2 origin, List<UnitBase> victims)
 		{
 			// 평타 재타격은 휘두른 평타가 아니다 — 콤보·OnSwingHit 를 다시 돌리면 추가 평타가 추가 평타를 낳는다.
 			// 튕긴 적중도 같은 스윙의 연장이라 다시 알리지 않는다.
@@ -470,7 +501,7 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			caster.SkillContainer.NotifyNormalAttackHit(skillId, origin);
+			caster.SkillContainer.NotifyNormalAttackHit(skillId, origin, victims);
 		}
 
 		// 후속 적중 중첩 깊이 — 0 보다 크면 지금 나는 피해가 튕긴 투사체의 적중이다(notifyNormalHit 이 본다).
@@ -972,19 +1003,30 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
+				// 엘리트·보스는 밀려나지 않는다 — 피격 넉백(UnitBase.HandleHit)과 같은 규칙
+				if (target.IsCrowdControlImmune == true)
+				{
+					continue;
+				}
+
 				Vector2 away = target.HitCenter - caster.HitCenter;
 				if (away.sqrMagnitude < 1e-6f)
 				{
-					away = Vector2.right;
+					// 완전히 겹쳤으면 시전자가 보는 방향으로 민다
+					away = (caster.Mover != null) ? caster.Mover.Facing : Vector2.right;
 				}
 
 				Vector2 dir = away.normalized;
+				float distance = p.Distance;
 				if (p.ForceType == ForceType.Pull)
 				{
 					dir = -dir;
+					// 끌어당김은 시전자 앞에서 멈춘다 — 시전자를 지나쳐 반대편으로 넘어가지 않게
+					distance = Mathf.Min(distance, Mathf.Max(0f, away.magnitude - target.Radius - caster.Radius));
 				}
 
-				target.Mover.AddImpulse(dir * p.Power);
+				// 벽 처리는 UnitMover 가 한다 — 벽에 닿으면 그 자리에서 멈춘다.
+				target.Mover.Knockback(dir, distance, p.Duration);
 				anyApplied = true;
 			}
 

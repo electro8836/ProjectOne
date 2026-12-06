@@ -1134,7 +1134,8 @@ namespace ProjectOne.Skill
 
 		// 평타가 실제로 적을 때렸을 때 콤보를 센다 — 휘두르기만 해서는 세지 않는다.
 		// 광역으로 여러 명을 맞춰도 타격 1회는 1 카운트다 (호출자가 스윙 단위로 부른다).
-		public void NotifyNormalAttackHit(EDT.Skill id, Vector2 origin)
+		// victims 는 그 스윙에 실제로 맞은 대상이다 — 콤보 스킬에 넘긴다.
+		public void NotifyNormalAttackHit(EDT.Skill id, Vector2 origin, List<UnitBase> victims)
 		{
 			if (isNormalSkill(id) == false)
 			{
@@ -1142,7 +1143,7 @@ namespace ProjectOne.Skill
 			}
 
 			_comboCount++;
-			TriggerOnCombo(origin);
+			TriggerOnCombo(origin, victims);
 
 			// 스윙 단위 확률 발동 — OnHit 과 달리 맞은 대상 수와 무관하게 스윙당 한 번 굴린다.
 			triggerByChance(SkillCastingTypes.OnSwingHit, origin);
@@ -1162,7 +1163,7 @@ namespace ProjectOne.Skill
 		}
 
 		// n번째 평타마다 발동. 카운터는 캐릭터당 1개를 공유하고 각 스킬이 count % n 으로 판정한다.
-		void TriggerOnCombo(Vector2 origin)
+		void TriggerOnCombo(Vector2 origin, List<UnitBase> victims)
 		{
 			if (_owner == null || _owner.IsDead == true)
 			{
@@ -1185,7 +1186,7 @@ namespace ProjectOne.Skill
 
 				if (_comboCount % period == 0)
 				{
-					SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin);
+					SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin, victims);
 					rt.StartCooldown(getCooldownSpeed(rt, 1f));
 				}
 			}

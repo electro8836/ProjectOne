@@ -613,6 +613,8 @@ namespace ProjectOne.Unit
 			if (_mover != null)
 			{
 				_mover.SetMoveEnabled(enabled: true);
+				// 풀 재사용 — 죽기 직전 받은 넉백이 남아 부활하자마자 밀려나는 것을 막는다
+				_mover.ClearKnockback();
 			}
 
 			// 풀 재사용 — 이전 생의 모션 잠금이 남아 조준이 굳는 것을 막는다
