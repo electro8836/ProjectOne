@@ -366,9 +366,27 @@ namespace ProjectOne.Field
 			publishAltarRun();
 		}
 
-		// 판의 첫 몬스터 — 정예는 N마리를 한 번에, 파괴는 대상을 세운다. 학살은 보충만으로 나온다.
+		// 판의 첫 몬스터 — 정예는 N마리를 한 번에, 파괴는 대상을 세운다. 학살은 동시 수만큼 한 번에 채운다.
 		private void spawnAltarOpening()
 		{
+			// 보충만으로 채우면 동시 수에 닿기까지 화면이 비어 보인다 — 시작하자마자 가득 채운다.
+			// 서버 상한(FieldAltarRules.GetMaxKills)이 "처음 동시 수 + 보충"이라 정산 검증과 맞는다.
+			if (_altar.AltarType == FieldAltarType.Slaughter)
+			{
+				for (int i = 0; i < _altar.MaxAlive; i++)
+				{
+					Table_MonsterSpawn.Row row = pickNormalRow();
+					if (row == null)
+					{
+						break;
+					}
+
+					spawnOne(row, pickSpawnPoint(_hero.CachedPos, -1));
+				}
+
+				return;
+			}
+
 			if (_altar.AltarType == FieldAltarType.Elite)
 			{
 				int[] groups = _altar.SpawnGroupIDs;

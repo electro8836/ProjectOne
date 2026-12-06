@@ -32,7 +32,8 @@ namespace ProjectOne.Unit.AI
 
 			// 후보 유형은 Blackboard 가 정한다 — 몬스터는 히어로를, 소환물은 몬스터를 노린다.
 			IReadOnlyList<UnitBase> heroes = UnitManager.Instance.GetByType(bb.TargetUnitType);
-			float detectSqr = bb.DetectRange * bb.DetectRange;
+			// 필드 방 몬스터는 방 어디에 있든 히어로를 찾아간다
+			float detectSqr = (bb.ChaseAnywhere == true) ? float.MaxValue : bb.DetectRange * bb.DetectRange;
 			float bestSqr = float.MaxValue;
 			UnitBase best = null;
 
@@ -72,6 +73,12 @@ namespace ProjectOne.Unit.AI
 		// 복귀를 시작했거나 진행 중이면 true — 호출자는 이동만 처리하고 전투 로직을 건너뛴다.
 		public static bool TickLeash(UnitBase self, Blackboard bb)
 		{
+			// 필드 방 몬스터는 복귀하지 않는다 — 방을 떠나면 방째 정리된다
+			if (bb.ChaseAnywhere == true)
+			{
+				return false;
+			}
+
 			Vector2 selfPos = self.CachedPos;
 			Vector2 toAnchor = bb.Anchor - selfPos;
 			float distSqr = toAnchor.sqrMagnitude;

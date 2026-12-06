@@ -27,6 +27,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3282edcd2aad59b468d5bcd4220fd293
+    m_Address: MapPrefab_FieldRoom_Grass_Altar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41a978abf66273449a86565089606faf
     m_Address: MapPrefab_RuinsDungeon_01
     m_ReadOnly: 0

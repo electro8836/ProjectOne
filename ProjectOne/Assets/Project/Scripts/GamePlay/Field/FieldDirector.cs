@@ -42,6 +42,9 @@ namespace ProjectOne.Field
 		// 스폰 지점 둘레에 흩뿌리는 반경
 		private const float SpawnScatter = 1.2f;
 
+		// 스폰 위치 보정에 쓰는 몬스터 반지름
+		private const float SpawnUnitRadius = 0.5f;
+
 		// [도전] 을 누른 뒤 조우 몬스터가 나오기까지(초)
 		private const float EncounterSpawnDelay = 1f;
 
@@ -738,9 +741,34 @@ namespace ProjectOne.Field
 		private void spawnOne(Table_MonsterSpawn.Row row, Vector2 center)
 		{
 			Vector2 offset = UnityEngine.Random.insideUnitCircle * SpawnScatter;
-			Vector3 desired = new Vector3(center.x + offset.x, center.y + offset.y, 0f);
-			Vector3 spawnPos = MapManager.Instance.ResolveSpawnPosition(desired, 0.5f);
-			MonsterSpawnManager.Instance.SpawnOneShot(row.MonsterID, spawnLevel(), spawnPos, row.RewardGroupID);
+			Vector2 scattered = clampInsideRoom(center + offset, SpawnUnitRadius);
+			Vector3 desired = new Vector3(scattered.x, scattered.y, 0f);
+			Vector3 spawnPos = MapManager.Instance.ResolveSpawnPosition(desired, SpawnUnitRadius);
+			spawnChaserAsync(row.MonsterID, spawnLevel(), spawnPos, row.RewardGroupID).Forget();
+		}
+
+		// 흩뿌린 지점을 테두리 벽 한 칸 안쪽으로 자른다 — 방 밖 좌표는 어느 격자에도 속하지 않아 벽 보정을 받지 못한다
+		private Vector2 clampInsideRoom(Vector2 pos, float radius)
+		{
+			if (_current == null)
+			{
+				return pos;
+			}
+
+			float inset = FieldRoom.CellSize + radius;
+			Vector2 min = _current.WorldMin + new Vector2(inset, inset);
+			Vector2 max = _current.WorldMax - new Vector2(inset, inset);
+			return new Vector2(Mathf.Clamp(pos.x, min.x, max.x), Mathf.Clamp(pos.y, min.y, max.y));
+		}
+
+		// 방 몬스터는 스폰 위치·감지 거리와 무관하게 히어로를 찾아온다 — 넓은 방에서 멀리 나온 몬스터가 서 있지 않게
+		private async UniTaskVoid spawnChaserAsync(int monsterId, int level, Vector3 pos, int rewardGroupId)
+		{
+			Monster monster = await MonsterSpawnManager.Instance.SpawnOneShotAsync(monsterId, level, pos, rewardGroupId);
+			if (monster != null && monster.Brain != null)
+			{
+				monster.Brain.Blackboard.ChaseAnywhere = true;
+			}
 		}
 
 		// ── 플로우필드 ────────────────────────────────────────────────
