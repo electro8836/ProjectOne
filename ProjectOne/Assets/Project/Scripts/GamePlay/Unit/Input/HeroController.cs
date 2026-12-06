@@ -47,6 +47,7 @@ namespace ProjectOne.Unit
 
 			if (_hero.IsDead == true)
 			{
+				_hero.SetManualMoving(false);
 				_mover.Stop();
 				return;
 			}
@@ -59,6 +60,7 @@ namespace ProjectOne.Unit
 
 			if (_input == null)
 			{
+				_hero.SetManualMoving(false);
 				return;
 			}
 
@@ -69,6 +71,9 @@ namespace ProjectOne.Unit
 			{
 				move = readTestKeyboardMove();
 			}
+
+			// 직접 이동 여부 — 자동전투 이동으로 채우기 전에 기록한다(이동기 자동 시전 억제용)
+			_hero.SetManualMoving(move.sqrMagnitude >= 0.01f);
 
 			// 조이스틱을 놓은 동안은 자동전투가 이동을 맡는다 — 잡으면 바로 직접 이동으로 돌아온다.
 			if (move.sqrMagnitude < 0.01f && SettingsManager.Instance.UseAutoBattle == true)

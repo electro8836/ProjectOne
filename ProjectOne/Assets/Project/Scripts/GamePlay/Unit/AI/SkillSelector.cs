@@ -20,14 +20,27 @@ namespace ProjectOne.Unit.AI
 			}
 
 			// 히어로는 평타 사거리 안에 적이 있을 때만 스킬을 쓴다 — 사거리 긴 스킬이 평타 없이 혼자 나가지 않게
-			if (self.GetUnitType() == UnitType.Hero && HasEnemyInBasicRange(self, sc) == false)
-			{
-				return;
-			}
+			// 단, 접근 스킬(돌진 등)은 평타 사거리 밖에서도 자기 사거리 안에 적이 있으면 쓴다
+			bool approachOnly = self.GetUnitType() == UnitType.Hero && HasEnemyInBasicRange(self, sc) == false;
+
+			// 플레이어가 직접 이동 중이면 접근 스킬(이동기)은 쓰지 않는다 — 조작 방향과 충돌하지 않게
+			Hero hero = self as Hero;
+			bool manualMoving = hero != null && hero.IsManualMoving == true;
 
 			IReadOnlyList<EDT.Skill> all = sc.GetAll();
 			for (int i = 0; i < all.Count; i++)
 			{
+				bool isApproach = SkillBehaviorRegistry.IsApproachSkill(all[i]);
+				if (approachOnly == true && isApproach == false)
+				{
+					continue;
+				}
+
+				if (manualMoving == true && isApproach == true)
+				{
+					continue;
+				}
+
 				if (CanCastNow(self, sc, all[i], castSpecial) == true && sc.TryCast(all[i]) == true)
 				{
 					return;

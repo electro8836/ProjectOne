@@ -6,14 +6,15 @@ using ProjectOne.Unit;
 namespace ProjectOne.Skill
 {
 	// 돌진 — 발동 스킬의 ScanRange 를 탐지 반경으로 가장 가까운 적을 찾아 밀착 위치까지 이동한 뒤 공격한다.
-	// 이동 거리 = 적까지 거리 − 적 반경 − 시전자 반경. 속도 = 이동 거리 / 지속시간(등속).
+	// 이동 거리 = 적까지 거리 − 적 반경 − 시전자 반경. 고정 속도로 이동하므로 가까울수록 빨리 끝난다.
 	// 거리 도달·막힘 시 이동을 멈추고 발동 스킬의 효과(EffectID_01/02)를 적용한다 — 공격 형태는 테이블이 정한다.
 	// 이미 붙어 있으면 이동 없이 바로 공격한다.
 	// SkillBehaviorRegistry 가 Skill ID ↔ 클래스를 명시 매핑한다.
 	public sealed class SkillDash : ISkillBehavior
 	{
 		private const float _fallbackDetectRange = 8f;     // 발동 스킬 Row 가 없을 때 폴백 탐지 반경
-		private const float _dashDuration = 0.15f;         // 이동 거리 주파 시간 (속도 = 거리 / 이 값)
+		private const float _dashSpeed = 20f;              // 대시 이동 속도 (초당 거리) — 대시 시간 = 이동 거리 / 이 값
+		private const float _arriveTolerance = 0.01f;      // 도착 판정 허용 오차
 
 		private UnitBase _caster;
 		private EDT.Skill _skillId;
@@ -22,6 +23,7 @@ namespace ProjectOne.Skill
 		private bool _moving;
 		private float _targetDistance;
 		private Vector2 _startPos;
+		private Vector2 _dir;
 		private UnitBase _target;
 
 		// 효과 적용용 대상 목록 재사용 버퍼 (할당 방지)
@@ -83,14 +85,10 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			Vector2 dir = toTarget / dist;
-
-			// 속도 = 목표 거리 / 지속시간 (지속시간 동안 등속 이동)
-			float speed = _targetDistance / _dashDuration;
-
+			_dir = toTarget / dist;
 			_startPos = _caster.transform.position;
 
-			_caster.Mover.SetOverride(dir * speed);
+			applyDashVelocity(_targetDistance);
 			_caster.BlockMove(nameof(SkillDash));   // 대시 중 이동 입력(플레이어/자동전투) 무시
 			_caster.BlockSkill(nameof(SkillDash));
 			_moving = true;
@@ -106,15 +104,23 @@ namespace ProjectOne.Skill
 			// 막힘 — 다음 이동 위치를 다른 유닛이 막거나 갈 수 없는 지역(벽)이면 정지 (UnitMover 충돌 판정 결과)
 			// 목표 거리(적 바로 앞) 도달 — 둘 다 그 자리에서 공격한다
 			bool blocked = _caster.Mover.OverrideBlocked;
-			bool arrived = ((Vector2)_caster.transform.position - _startPos).sqrMagnitude >= _targetDistance * _targetDistance;
-			if (blocked == true || arrived == true)
+			float remaining = _targetDistance - ((Vector2)_caster.transform.position - _startPos).magnitude;
+			if (blocked == true || remaining <= _arriveTolerance)
 			{
 				stopMoving();
 				strike();
 				return true;
 			}
 
+			applyDashVelocity(remaining);
 			return false;
+		}
+
+		// 대시 속도 적용 — 남은 거리가 고정 틱 한 번 이동량보다 짧으면 그 거리만큼만 가도록 속도를 줄인다(적을 지나쳐 겹침 방지).
+		private void applyDashVelocity(float remaining)
+		{
+			float speed = Mathf.Min(_dashSpeed, remaining / Time.fixedDeltaTime);
+			_caster.Mover.SetOverride(_dir * speed);
 		}
 
 		// 발동 스킬의 효과를 돌진 대상에게 적용한다 — 효과 ID 는 테이블에서 참조(하드코딩 없음).

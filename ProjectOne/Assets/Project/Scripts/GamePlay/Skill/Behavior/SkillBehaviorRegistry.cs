@@ -18,6 +18,17 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Common_Charge, () => new SkillDash() },
 		};
 
+		// 접근 스킬 — 적에게 다가가 치는 스킬. 히어로 자동전투가 평타 사거리 밖에서도 자기 사거리 기준으로 시전한다.
+		static readonly HashSet<EDT.Skill> _approachSkills = new HashSet<EDT.Skill>
+		{
+			EDT.Skill.Skill_Common_Charge,
+		};
+
+		public static bool IsApproachSkill(EDT.Skill id)
+		{
+			return _approachSkills.Contains(id);
+		}
+
 		public static ISkillBehavior Create(EDT.Skill id)
 		{
 			Func<ISkillBehavior> factory;

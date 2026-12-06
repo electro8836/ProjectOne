@@ -26,6 +26,19 @@ namespace ProjectOne.Unit
 			get { return _weapon; }
 		}
 
+		// 플레이어가 직접 이동 중인가(조이스틱·키보드) — 자동전투 이동은 포함하지 않는다. HeroController 가 매 프레임 설정한다.
+		private bool _isManualMoving;
+
+		public bool IsManualMoving
+		{
+			get { return _isManualMoving; }
+		}
+
+		public void SetManualMoving(bool value)
+		{
+			_isManualMoving = value;
+		}
+
 		protected override void Awake()
 		{
 			base.Awake();
