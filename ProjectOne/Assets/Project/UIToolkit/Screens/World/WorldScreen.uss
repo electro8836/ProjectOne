@@ -1,4 +1,4 @@
-/* 월드 탭 — 보라 제목 판 아래 월드 판 · [필드 | 월드보스] 토글.
+/* 모험 탭 — 보라 제목 판 아래 [필드 | 월드보스 | 길드] 토글 · 월드 판.
    필드: 층 칩 · 층 지도 판(남은 자리에 맞춰 배율) · 제단 도크 / 월드보스: 초상화 줄 · 큰 그림 · 설명 · 보상 · 버튼.
    네비게이션 바 위까지 쓴다 */
 
@@ -133,9 +133,9 @@
 .world-toggle {
 	flex-direction: row;
 	align-self: center;
-	width: 600px;
+	width: 840px;
 	height: 80px;
-	margin: 0 0 18px 0;
+	margin: 0 0 14px 0;
 	padding: 6px;
 	border-width: 4px;
 	border-radius: 40px;

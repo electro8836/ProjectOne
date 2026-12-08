@@ -4,14 +4,14 @@
 	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
 
-	<!-- 월드 탭 (월드진행 설계 8.3) — 월드 판 + [필드 | 월드보스] 토글. 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
+	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 월드보스 | 길드] 토글 + 월드 판. 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
 
 		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label text="월드" class="header__title text-pop" />
+				<ui:Label text="모험" class="header__title text-pop" />
 				<ui:VisualElement name="header-currencies" class="header__currencies">
 					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
 					<ui:VisualElement name="currency-1" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
@@ -22,6 +22,22 @@
 
 		<ui:VisualElement class="world__body">
 			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
+
+			<!-- 필드 · 월드보스 · 길드 전환 — 월드보스는 월드를 완료하기 전엔 잠김, 길드는 계급 시스템이 붙기 전까지 "준비 중" -->
+			<ui:VisualElement class="world-toggle">
+				<ui:Button name="mode-field" class="world-toggle__item">
+					<ui:Label text="필드" class="world-toggle__text" picking-mode="Ignore" />
+				</ui:Button>
+				<ui:Button name="mode-boss" class="world-toggle__item">
+					<ui:VisualElement class="world-toggle__crown" picking-mode="Ignore" />
+					<ui:Label text="월드보스" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
+				</ui:Button>
+				<ui:Button name="mode-guild" class="world-toggle__item">
+					<ui:Label text="길드" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:VisualElement class="world-toggle__lock" picking-mode="Ignore" />
+				</ui:Button>
+			</ui:VisualElement>
 
 			<!-- 월드 판 — 월드 그림 위에 월드 번호 · 이름 · 진행도. ◀ ▶ 로 열린 월드를 넘긴다 -->
 			<ui:VisualElement name="world-banner" class="world-banner">
@@ -38,18 +54,6 @@
 					</ui:VisualElement>
 				</ui:VisualElement>
 				<ui:Button name="world-next" text="▶" class="world-banner__arrow" />
-			</ui:VisualElement>
-
-			<!-- 필드 · 월드보스 전환 — 월드보스는 월드를 완료하기 전엔 잠김 -->
-			<ui:VisualElement class="world-toggle">
-				<ui:Button name="mode-field" class="world-toggle__item">
-					<ui:Label text="필드" class="world-toggle__text" picking-mode="Ignore" />
-				</ui:Button>
-				<ui:Button name="mode-boss" class="world-toggle__item">
-					<ui:VisualElement class="world-toggle__crown" picking-mode="Ignore" />
-					<ui:Label text="월드보스" class="world-toggle__text" picking-mode="Ignore" />
-					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
-				</ui:Button>
 			</ui:VisualElement>
 
 			<!-- ── 필드 ── -->

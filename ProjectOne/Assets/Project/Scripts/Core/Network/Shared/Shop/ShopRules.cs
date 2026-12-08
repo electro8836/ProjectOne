@@ -7,7 +7,7 @@ namespace ProjectOne.Shared
 {
 	// 상점 규칙 — 구매 횟수 한도·일일 리셋·가격 해석. 클라·서버 공용.
 	//
-	// 하루 경계는 ResetDay(KST 06시)다. 서버는 서버 시간으로, 클라는 DailyReset.GetResetDay() 로 today 를 넘긴다.
+	// 하루 경계는 ResetDay(KST 0시)다. 서버는 서버 시간으로, 클라는 DailyReset.GetResetDay() 로 today 를 넘긴다.
 	public static class ShopRules
 	{
 		// 무제한 상품의 남은 횟수 표기값.

@@ -12,10 +12,11 @@ using ProjectOne.Shared;
 
 namespace ProjectOne.UI
 {
-	// 월드 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.3). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
+	// 모험 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.3). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
 	//
-	// 네비게이션 바의 월드 탭이 연다 — 마을 · 필드 어디서나.
-	//   위    : 월드 판(◀ 월드 ▶ · 진행도) + [필드 | 월드보스] 토글. 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
+	// 네비게이션 바의 모험 탭이 연다 — 마을 · 필드 어디서나.
+	//   위    : [필드 | 월드보스 | 길드] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
+	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다. 길드는 계급 시스템이 붙기 전까지 "준비 중"이다.
 	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel) · 제단 도크(모든 월드 공통).
 	//           들어갈 수 있는 방이나 발견한 제단을 누르면 그 방으로 간다.
 	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
@@ -26,6 +27,7 @@ namespace ProjectOne.UI
 	{
 		private const string ComingSoon = "준비 중입니다";
 		private const string BossLocked = "마지막 층 보스를 처치하면 열립니다";
+		private const string ModePrefKey = "AdventureTab.BossMode";	// 마지막 토글 — 1 이면 월드보스
 
 		private sealed class FloorChip
 		{
@@ -75,6 +77,7 @@ namespace ProjectOne.UI
 
 		private Button _modeField;
 		private Button _modeBoss;
+		private Button _modeGuild;
 		private VisualElement _bossLock;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
@@ -117,11 +120,13 @@ namespace ProjectOne.UI
 
 			_modeField = root.Q<Button>("mode-field");
 			_modeBoss = root.Q<Button>("mode-boss");
+			_modeGuild = root.Q<Button>("mode-guild");
 			_bossLock = root.Q("boss-lock");
 			_fieldView = root.Q("field-view");
 			_bossView = root.Q("boss-view");
 			_modeField.clicked += onModeFieldClicked;
 			_modeBoss.RegisterCallback<ClickEvent>(onModeBossClicked);
+			_modeGuild.RegisterCallback<ClickEvent>(onComingSoonClicked);
 
 			_floors = root.Q<ScrollView>("floors");
 			_floors.AddManipulator(new ScrollDragManipulator(_floors));
@@ -181,7 +186,7 @@ namespace ProjectOne.UI
 			refreshAltars();
 
 			setWorld(FieldProgress.GetCurrentWorldId());
-			setMode(false);
+			setMode(PlayerPrefs.GetInt(ModePrefKey, 0) == 1 && isBossOpen() == true);
 			refreshStone();
 			return UniTask.CompletedTask;
 		}
@@ -265,7 +270,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// ── 필드 · 월드보스 전환 ──────────────────────────────────────
+		// ── 필드 · 월드보스 · 길드 전환 ───────────────────────────────
 
 		// 월드보스는 월드를 완료하고, 그 월드에 보스가 있어야 열린다.
 		private bool isBossOpen()
@@ -287,6 +292,7 @@ namespace ProjectOne.UI
 			if (_bossMode == true)
 			{
 				setMode(false);
+				saveMode();
 			}
 		}
 
@@ -306,6 +312,14 @@ namespace ProjectOne.UI
 
 			_bosses.scrollOffset = Vector2.zero;
 			setMode(true);
+			saveMode();
+		}
+
+		// 사용자가 고른 토글만 저장한다 — 잠긴 월드로 넘겨 필드로 돌아온 것은 저장하지 않는다.
+		private void saveMode()
+		{
+			PlayerPrefs.SetInt(ModePrefKey, (_bossMode == true) ? 1 : 0);
+			PlayerPrefs.Save();
 		}
 
 		// ── 층 선택 ───────────────────────────────────────────────────

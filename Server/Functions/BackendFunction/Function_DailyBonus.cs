@@ -8,7 +8,7 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 출석 — 오늘 몫 수령. 하루 경계는 서버 시간(ResetDay, KST 06시) 기준이다.
+	// 출석 — 오늘 몫 수령. 하루 경계는 서버 시간(ResetDay, KST 0시) 기준이다.
 	//
 	// 클라 DailyBonusBook 과 같은 규칙: 종류마다 "다음에 받을 일차" 와 "마지막 수령일" 을 들고,
 	// 수령하면 일차가 주기 끝에서 1로 돌아온다. 보상은 서버가 공유 코어(RewardRoller)로 굴린다.

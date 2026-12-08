@@ -8,7 +8,7 @@ namespace ProjectOne.Shop
 	// 상품별 구매 횟수. MaxPurchaseCount 가 1 이상인 상품의 남은 횟수를 판정한다.
 	//
 	// 원본은 서버(USER_SHOP)다 — 로그인 때 Set 으로 받고, 구매 성공 응답 후 같은 규칙(ShopRules)으로 따라 센다.
-	// 일일 리셋 경계는 서버와 같은 ResetDay(KST 06시)다.
+	// 일일 리셋 경계는 서버와 같은 ResetDay(KST 0시)다.
 	public static class ShopPurchaseCounter
 	{
 		// 무제한 상품의 남은 횟수 표기값.
