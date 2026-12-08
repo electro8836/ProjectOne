@@ -205,6 +205,25 @@
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
+/* 기간 한정 남은 시간 — 오른쪽 위 테두리에 걸친 붉은 알약 (리본과 반대편) */
+.shop-timer {
+	position: absolute;
+	top: -26px;
+	right: 20px;
+	height: 48px;
+	padding: 0 18px;
+	border-radius: 24px;
+	border-width: 3px;
+	border-color: #0A0814;
+	background-color: #D8434B;
+	-unity-text-align: middle-center;
+	font-size: 26px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
 .shop-count--lack {
 	color: #FF7A7A;
 }

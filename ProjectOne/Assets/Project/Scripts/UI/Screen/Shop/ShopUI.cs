@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using EDT;
+using ProjectOne.Shared;
 using ProjectOne.Shop;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -22,12 +23,16 @@ namespace ProjectOne.UI
 		private const long BUBBLE_PULSE_MS = 180;
 		private const long BUBBLE_SHINE_MS = 900;
 
+		// 기간 한정 — 남은 시간 배지를 고치고 판매 시작·종료를 확인하는 간격.
+		private const long SALE_TICK_MS = 1000;
+
 		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO
 		[SerializeField] private EDT.Currency[] _headerCurrencies = { EDT.Currency.Gold, EDT.Currency.Dia, EDT.Currency.Ruby };	// 제목 줄 재화 캡슐(최대 3)
 
 		public event Action<int> OnTabChanged;
 		public event Action<int> OnBuyClicked;
 		public event Action<int, int> OnSummonClicked;	// (goodsId, 소환 버튼 인덱스)
+		public event Action OnSalePeriodChanged;	// 지금 탭의 상품이 판매를 시작하거나 끝냈다 — 목록을 다시 그린다
 
 		private readonly ShopPresenter _presenter = new ShopPresenter();
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
@@ -43,6 +48,8 @@ namespace ProjectOne.UI
 		private readonly Dictionary<ShopCellKind, CellPool> _pools = new Dictionary<ShopCellKind, CellPool>();
 		private readonly List<Label> _titles = new List<Label>();
 		private readonly List<VisualElement> _grids = new List<VisualElement>();
+		private readonly List<Table_ShopGoods.Row> _onSale = new List<Table_ShopGoods.Row>();
+		private DateTime _nextSaleChangeUtc = DateTime.MaxValue;	// 지금 탭에서 다음으로 판매가 시작·종료되는 시각
 		private int _titleCursor;
 		private int _gridCursor;
 
@@ -61,6 +68,7 @@ namespace ProjectOne.UI
 			_list.AddManipulator(new ScrollDragManipulator(_list));
 			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, GetDestroyToken());
 			root.schedule.Execute(onBubbleTick).Every(BUBBLE_INTERVAL_MS);
+			root.schedule.Execute(onSaleTick).Every(SALE_TICK_MS);
 
 			_presenter.Initialize(this);
 		}
@@ -126,11 +134,15 @@ namespace ProjectOne.UI
 
 			VisualElement content = _list.contentContainer;
 			int order = 0;
+			DateTime now = DateTime.UtcNow;
+			_nextSaleChangeUtc = DateTime.MaxValue;
 
 			IReadOnlyList<Table_ShopGoodsGroup.Row> groups = ShopCatalog.GetGroups(category);
 			for (int g = 0; g < groups.Count; g++)
 			{
-				IReadOnlyList<Table_ShopGoods.Row> goods = ShopCatalog.GetGoods(groups[g].ID);
+				// 판매 기간 밖의 상품은 목록에 넣지 않는다. 다 빠진 그룹은 제목도 그리지 않는다.
+				List<Table_ShopGoods.Row> goods = _onSale;
+				collectOnSale(ShopCatalog.GetGoods(groups[g].ID), now);
 				if (goods.Count == 0)
 				{
 					continue;
@@ -176,6 +188,30 @@ namespace ProjectOne.UI
 			_list.scrollOffset = Vector2.zero;
 
 			await UniTask.WhenAll(_bindTasks).SuppressCancellationThrow();
+		}
+
+		// 판매 중인 상품만 모으고, 다음 판매 시작·종료 시각을 기억한다.
+		private void collectOnSale(IReadOnlyList<Table_ShopGoods.Row> goods, DateTime now)
+		{
+			_onSale.Clear();
+			for (int i = 0; i < goods.Count; i++)
+			{
+				Table_ShopGoods.Row row = goods[i];
+				if (ShopRules.TryGetSaleStart(row, out DateTime start) == true && start > now && start < _nextSaleChangeUtc)
+				{
+					_nextSaleChangeUtc = start;
+				}
+
+				if (ShopRules.TryGetSaleEnd(row, out DateTime end) == true && end > now && end < _nextSaleChangeUtc)
+				{
+					_nextSaleChangeUtc = end;
+				}
+
+				if (ShopRules.IsOnSale(row, now) == true)
+				{
+					_onSale.Add(row);
+				}
+			}
 		}
 
 		// 구매 직후 그 상품의 남은 횟수 표시만 갱신한다. 스킬 소환 칸은 소환권 보유량을 따르므로 소환권을 사도 같이 갱신한다.
@@ -408,6 +444,34 @@ namespace ProjectOne.UI
 			if (OnSummonClicked != null)
 			{
 				OnSummonClicked.Invoke(goodsId, buttonIndex);
+			}
+		}
+
+		// ── 내부: 기간 한정 ───────────────────────────────────────────────
+
+		// 남은 시간 배지를 고치고, 판매가 시작·종료될 때가 되면 목록을 다시 그리게 한다.
+		private void onSaleTick()
+		{
+			DateTime now = DateTime.UtcNow;
+			if (now >= _nextSaleChangeUtc)
+			{
+				_nextSaleChangeUtc = DateTime.MaxValue;
+				if (OnSalePeriodChanged != null)
+				{
+					OnSalePeriodChanged.Invoke();
+				}
+
+				return;
+			}
+
+			Dictionary<ShopCellKind, CellPool>.Enumerator e = _pools.GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				CellPool pool = e.Current.Value;
+				for (int i = 0; i < pool.cursor; i++)
+				{
+					pool.cells[i].RefreshSaleTimer(now);
+				}
 			}
 		}
 

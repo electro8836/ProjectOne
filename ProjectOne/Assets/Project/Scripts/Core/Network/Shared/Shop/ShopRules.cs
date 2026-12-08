@@ -19,6 +19,65 @@ namespace ProjectOne.Shared
 		// 스킬 소환을 한 번에 할 수 있는 최대 횟수 (상점 설계 6.2).
 		public const int SkillSummonBatchMax = 100;
 
+		// 판매 기간 시각 형식 — 한국 시간(UTC+9) 기준 (상점 설계 4.3).
+		private const string SaleTimeFormat = "yyyy-MM-dd HH:mm";
+
+		private static readonly TimeSpan KstOffset = TimeSpan.FromHours(9);
+
+		// 판매 기간 안인가. 시작이 비었으면 처음부터, 종료가 비었으면 끝없이 판다.
+		// 형식이 틀린 시각은 팔지 않는 쪽으로 본다 — 잘못 넣은 데이터로 의도치 않게 팔리지 않게.
+		public static bool IsOnSale(Table_ShopGoods.Row row, DateTime utcNow)
+		{
+			if (row == null)
+			{
+				return false;
+			}
+
+			if (string.IsNullOrEmpty(row.SaleStart) == false)
+			{
+				if (tryParseSaleTime(row.SaleStart, out DateTime startUtc) == false || utcNow < startUtc)
+				{
+					return false;
+				}
+			}
+
+			if (string.IsNullOrEmpty(row.SaleEnd) == false)
+			{
+				if (tryParseSaleTime(row.SaleEnd, out DateTime endUtc) == false || utcNow >= endUtc)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// 판매 시작 시각(UTC). 비었거나 형식이 틀리면 false.
+		public static bool TryGetSaleStart(Table_ShopGoods.Row row, out DateTime startUtc)
+		{
+			startUtc = DateTime.MinValue;
+			return row != null && string.IsNullOrEmpty(row.SaleStart) == false && tryParseSaleTime(row.SaleStart, out startUtc) == true;
+		}
+
+		// 판매 종료 시각(UTC). 비었거나 형식이 틀리면 false.
+		public static bool TryGetSaleEnd(Table_ShopGoods.Row row, out DateTime endUtc)
+		{
+			endUtc = DateTime.MaxValue;
+			return row != null && string.IsNullOrEmpty(row.SaleEnd) == false && tryParseSaleTime(row.SaleEnd, out endUtc) == true;
+		}
+
+		private static bool tryParseSaleTime(string text, out DateTime utc)
+		{
+			if (DateTime.TryParseExact(text.Trim(), SaleTimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime kst) == false)
+			{
+				utc = DateTime.MinValue;
+				return false;
+			}
+
+			utc = DateTime.SpecifyKind(kst - KstOffset, DateTimeKind.Utc);
+			return true;
+		}
+
 		// 지금까지의 구매 횟수. 일일 리셋 상품이 날을 넘겼으면 0 으로 본다.
 		public static int GetCount(ShopDto dto, Table_ShopGoods.Row row, int today)
 		{

@@ -19,6 +19,7 @@ namespace ProjectOne.UI
 	public sealed class ShopPresenter : Presenter<ShopUI>
 	{
 		private IReadOnlyList<Table_ShopCategory.Row> _categories;
+		private int _categoryIndex;	// 지금 그린 탭
 
 		private CancellationTokenSource _renderCts;	// 렌더 단위 취소 (아이콘 로드 경합 방지)
 
@@ -34,6 +35,7 @@ namespace ProjectOne.UI
 			view.OnTabChanged += onTabChanged;
 			view.OnBuyClicked += onBuyClicked;
 			view.OnSummonClicked += onSummonClicked;
+			view.OnSalePeriodChanged += onSalePeriodChanged;
 		}
 
 		protected override void OnDispose()
@@ -50,6 +52,7 @@ namespace ProjectOne.UI
 			view.OnTabChanged -= onTabChanged;
 			view.OnBuyClicked -= onBuyClicked;
 			view.OnSummonClicked -= onSummonClicked;
+			view.OnSalePeriodChanged -= onSalePeriodChanged;
 		}
 
 		public override UniTask OnOpenAsync(CancellationToken ct)
@@ -76,6 +79,12 @@ namespace ProjectOne.UI
 			render(index);
 		}
 
+		// 판매가 시작·종료된 상품이 보이고 사라지도록 지금 탭을 다시 그린다.
+		private void onSalePeriodChanged()
+		{
+			render(_categoryIndex);
+		}
+
 		private void onBuyClicked(int goodsId)
 		{
 			Table_ShopGoods.Row row = Table_ShopGoods.Get(goodsId);
@@ -87,6 +96,13 @@ namespace ProjectOne.UI
 			if (ShopPurchaseCounter.CanPurchase(row) == false)
 			{
 				Debug.Log($"[Shop] 구매 한도 도달 goodsId={row.ID} name={row.Name}");
+				return;
+			}
+
+			// 화면을 다시 그리기 전에 판매가 끝났으면 목록만 고친다 — 서버도 기간 밖 구매를 거절한다.
+			if (ShopRules.IsOnSale(row, System.DateTime.UtcNow) == false)
+			{
+				render(_categoryIndex);
 				return;
 			}
 
@@ -338,6 +354,7 @@ namespace ProjectOne.UI
 				_renderCts.Dispose();
 			}
 
+			_categoryIndex = categoryIndex;
 			_renderCts = CancellationTokenSource.CreateLinkedTokenSource(view.GetDestroyToken());
 			view.RenderCategoryAsync(_categories[categoryIndex].ID, _renderCts.Token).Forget();
 		}

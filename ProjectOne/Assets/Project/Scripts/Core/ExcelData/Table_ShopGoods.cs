@@ -21,6 +21,8 @@ namespace EDT {
             public int MaxPurchaseCount { get; set; } = 0;
             public bool UseDailyReset { get; set; } = false;
             public int GoodsValue { get; set; } = 0;
+            public string SaleStart { get; set; } = string.Empty;
+            public string SaleEnd { get; set; } = string.Empty;
         }
 
         public const string Filename = "edt_shopgoods.bytes";
@@ -57,6 +59,8 @@ namespace EDT {
                 row.MaxPurchaseCount = reader.ReadInt32();
                 row.UseDailyReset = reader.ReadBoolean();
                 row.GoodsValue = reader.ReadInt32();
+                row.SaleStart = reader.ReadString();
+                row.SaleEnd = reader.ReadString();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

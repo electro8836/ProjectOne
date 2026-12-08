@@ -5263,6 +5263,14 @@
     "WorldBoss.RecommendedPower": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "ShopGoods.SaleStart": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ShopGoods.SaleEnd": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

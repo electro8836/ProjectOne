@@ -32,6 +32,7 @@ namespace ProjectOne.UI
 	// 패스는 배너 그림 + 돋보기(패스 정보), 패키지는 구성 칸(누르면 아이템 정보), 상자는 돋보기(확률) + 자동분해,
 	// 스킬 소환은 돋보기(확률) + 보유 소환권 + 구매 버튼 대신 소환 버튼 3개(ShopSkillSummon).
 	// 남은 구매 횟수는 오른쪽 위 알약, 리본(1회 한정 · 최고 인기 · 매일 N회)은 왼쪽 위.
+	// 기간 한정 상품은 오른쪽 위 테두리에 남은 시간 배지(상점 설계 4.3).
 	public sealed class ShopProductCell
 	{
 		// 더 살 수 없는 상품의 가격 자리에 대신 넣는 문구.
@@ -55,6 +56,7 @@ namespace ProjectOne.UI
 		private readonly VisualElement _goodsIcon;
 		private readonly Label _limit;
 		private readonly Label _ribbon;
+		private readonly Label _saleTimer;
 		private readonly Button _buy;
 		private readonly VisualElement _priceIcon;
 		private readonly Label _price;
@@ -88,6 +90,9 @@ namespace ProjectOne.UI
 		private readonly List<UniTask> _tasks = new List<UniTask>();
 
 		private Table_ShopGoods.Row _row;
+		private bool _hasSaleEnd;
+		private DateTime _saleEndUtc;
+		private int _saleTimerMinutes = -1;	// 배지에 쓴 남은 분 — 바뀔 때만 다시 쓴다
 
 		public event Action<int> OnBuyClicked;
 		public event Action<int, int> OnSummonClicked;	// (goodsId, 버튼 인덱스)
@@ -148,6 +153,10 @@ namespace ProjectOne.UI
 			_ribbon.AddToClassList("shop-ribbon");
 			_ribbon.pickingMode = PickingMode.Ignore;
 
+			_saleTimer = new Label();
+			_saleTimer.AddToClassList("shop-timer");
+			_saleTimer.pickingMode = PickingMode.Ignore;
+
 			_buy = new Button();
 			_buy.AddToClassList("shop-buy");
 			_priceIcon = new VisualElement();
@@ -187,6 +196,7 @@ namespace ProjectOne.UI
 
 			_root.Add(_limit);
 			_root.Add(_ribbon);
+			_root.Add(_saleTimer);
 		}
 
 		private static string getKindClass(ShopCellKind kind)
@@ -411,6 +421,10 @@ namespace ProjectOne.UI
 
 			applyRibbon();
 			applyPurchaseLimit();
+			_hasSaleEnd = ShopRules.TryGetSaleEnd(row, out _saleEndUtc);
+			_saleTimerMinutes = -1;
+			setShown(_saleTimer, _hasSaleEnd);
+			RefreshSaleTimer(DateTime.UtcNow);
 
 			_tasks.Clear();
 			_tasks.Add(_icons.SetAsync(_priceIcon, getPriceIconAddress(), ct));
@@ -450,6 +464,38 @@ namespace ProjectOne.UI
 			if (_row != null)
 			{
 				applyPurchaseLimit();
+			}
+		}
+
+		// 남은 판매 시간 배지 — 분이 바뀔 때만 글자를 쓴다. 1시간 미만은 분만 보인다.
+		public void RefreshSaleTimer(DateTime utcNow)
+		{
+			if (_hasSaleEnd == false)
+			{
+				return;
+			}
+
+			TimeSpan left = _saleEndUtc - utcNow;
+			int minutes = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
+			if (minutes == _saleTimerMinutes)
+			{
+				return;
+			}
+
+			_saleTimerMinutes = minutes;
+			int days = minutes / (24 * 60);
+			int hours = (minutes / 60) % 24;
+			if (days > 0)
+			{
+				_saleTimer.text = $"{days}일 {hours}시간 남음";
+			}
+			else if (hours > 0)
+			{
+				_saleTimer.text = $"{hours}시간 {minutes % 60}분 남음";
+			}
+			else
+			{
+				_saleTimer.text = $"{minutes}분 남음";
 			}
 		}
 

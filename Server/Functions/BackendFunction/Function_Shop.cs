@@ -42,6 +42,12 @@ namespace BackendFunction
 					return FuncResult.Error("unknown goods: " + req.goodsId);
 				}
 
+				// 판매 기간 밖이면 거절한다 — 서버 시계로 판정한다(상점 설계 4.3).
+				if (ShopRules.IsOnSale(goods, DateTime.UtcNow) == false)
+				{
+					return FuncResult.Error("goods not on sale: " + req.goodsId);
+				}
+
 				if (goods.GoodsType == EDT.GoodsType.HeroPass)
 				{
 					return buyHeroPass();
