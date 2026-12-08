@@ -57,6 +57,9 @@ namespace ProjectOne.Dungeon
 		private UniTask<DungeonClearResponse> _clearTask;
 		private UniTaskCompletionSource<DungeonClearResponse> _clearTcs;
 
+		// 승급 시험 정산 응답 — 통신 실패면 null 로 끝난다.
+		private UniTaskCompletionSource<MercenaryTrialSettleResponse> _trialTcs;
+
 		// 사망창에서 '귀환'을 선택했는지 — true 면 결과창 없이 즉시 마을로 복귀(보상 없음).
 		private bool _forcedLobbyReturn;
 
@@ -290,6 +293,15 @@ namespace ProjectOne.Dungeon
 					return false;
 				}
 
+				// 승급 시험은 부활이 없다 — 패배를 알리고 마을로 보낸다(잃는 것은 없다).
+				if (result == DungeonResult.Defeat && _ctx.DungeonType == EDT.Dungeon.Trial)
+				{
+					_timerPaused = true;
+					await DeathSequence.PlayAsync(ct);
+					await showContinueAsync(ContinuePopupData.ForTrialDefeat(), ct);
+					return false;
+				}
+
 				if (result == DungeonResult.Defeat)
 				{
 					// 부활을 선택하면 같은 단계를 계속 진행한다.
@@ -322,8 +334,9 @@ namespace ProjectOne.Dungeon
 			// 장착 무기 마스터리의 누적 경험치는 늘기만 하고 줄지 않는다.
 			_expAtStageStart = currentExp();
 
-			_hasTimeLimit = _dungeon.TimeLimit > 0;
-			_remainTime = _hasTimeLimit ? _dungeon.TimeLimit : 0f;
+			int timeLimit = getTimeLimit();
+			_hasTimeLimit = timeLimit > 0;
+			_remainTime = _hasTimeLimit ? timeLimit : 0f;
 			_timedOut = false;
 			_timerPaused = false;
 			_timerStopped = false;
@@ -453,6 +466,15 @@ namespace ProjectOne.Dungeon
 			_ending = true;
 			Debug.Log($"[DungeonDirector] 던전 종료 victory={victory} — {_ctx.DungeonType} Stage {_ctx.Stage}");
 
+			// 승급 시험은 결과창·던전 정산이 없다 — 서버 승급 판정만 받고 마을로 간다.
+			if (_ctx.DungeonType == EDT.Dungeon.Trial)
+			{
+				await endTrialAsync(victory);
+				cleanupAll();
+				await GameFlow.Instance.ChangeStateAsync(new TownState());
+				return;
+			}
+
 			// 결과창에서 재도전·다음 단계를 고르면 다시 들어갈 컨텍스트. 없으면 마을로 간다.
 			DungeonContext restart = null;
 
@@ -508,6 +530,87 @@ namespace ProjectOne.Dungeon
 			}
 
 			await GameFlow.Instance.ChangeStateAsync(new TownState());
+		}
+
+		// ── 승급 시험 ─────────────────────────────────────────────────
+
+		// 제한 시간 — 승급 시험은 시험 행이, 나머지는 던전 행이 정한다.
+		private int getTimeLimit()
+		{
+			if (_ctx.DungeonType == EDT.Dungeon.Trial)
+			{
+				Table_MercenaryTrial.Row trial = Table_MercenaryTrial.Get(_ctx.Stage);
+				return (trial != null) ? trial.TimeLimit : 0;
+			}
+
+			return _dungeon.TimeLimit;
+		}
+
+		// 결과를 서버에 보내 승급을 확정한다. 클리어면 메시지를 띄워 두고 응답과 메시지 시간을 같이 기다린다.
+		// 실패(패배·시간 초과·강제 귀환)도 보내 런을 닫는다 — 응답은 기다리지 않는다.
+		private async UniTask endTrialAsync(bool victory)
+		{
+			bool cleared = victory == true && _forcedLobbyReturn == false;
+			if (_ctx.TrialRunId <= 0)
+			{
+				Debug.Log($"[DungeonDirector] 승급 시험 로컬 런 — 정산 없음 (cleared={cleared})");
+				return;
+			}
+
+			if (cleared == false)
+			{
+				NetworkManager.Instance.RequestMercenaryTrialSettle(_ctx.TrialRunId, false, null);
+				return;
+			}
+
+			DungeonMessage message = UIManager.HasInstance ? UIManager.Instance.DungeonMessage : null;
+			if (message != null)
+			{
+				message.ShowClear("시험 통과!");
+			}
+
+			UniTask delay = UniTask.Delay(System.TimeSpan.FromSeconds(ResultDelaySeconds), cancellationToken: _cts.Token);
+
+			_trialTcs = new UniTaskCompletionSource<MercenaryTrialSettleResponse>();
+			NetworkManager.Instance.RequestMercenaryTrialSettle(_ctx.TrialRunId, true, onTrialSettled);
+			MercenaryTrialSettleResponse resp = await _trialTcs.Task;
+			await delay;
+
+			if (resp == null || resp.mercenary == null)
+			{
+				return;
+			}
+
+			Account.Instance.Mercenary.ApplyServer(resp.mercenary, -1);
+			if (message == null)
+			{
+				return;
+			}
+
+			if (resp.promoted == true)
+			{
+				Table_MercenaryRank.Row row = Account.Instance.Mercenary.Row;
+				message.ShowClear(((row != null) ? row.Name : string.Empty) + " 계급 승급!");
+			}
+			else
+			{
+				Debug.LogWarning($"[DungeonDirector] 승급 거절: {resp.error}");
+				message.ShowFailed("승급 실패");
+			}
+
+			await UniTask.Delay(System.TimeSpan.FromSeconds(ResultDelaySeconds), cancellationToken: _cts.Token);
+		}
+
+		private void onTrialSettled(bool success, MercenaryTrialSettleResponse data, string error)
+		{
+			if (success == false || data == null)
+			{
+				Debug.LogError($"[DungeonDirector] 승급 시험 정산 실패: {error}");
+				_trialTcs.TrySetResult(null);
+				return;
+			}
+
+			_trialTcs.TrySetResult(data);
 		}
 
 		// 결과창 — 서버 확정 보상을 보여주고, 다음 단계가 있으면 도전 여부를 묻는다.

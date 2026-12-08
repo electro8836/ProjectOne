@@ -212,6 +212,12 @@ namespace ProjectOne.Dungeon
 					Table_RuinsDungeon.Row ruins = FindRuinsStage(stage);
 					return (ruins != null) ? ruins.MapID : 0;
 				}
+				case EDT.Dungeon.Trial:
+				{
+					// 승급 시험 — stage 는 시험을 보는 계급이다.
+					Table_MercenaryTrial.Row trial = Table_MercenaryTrial.Get(stage);
+					return (trial != null) ? trial.MapID : 0;
+				}
 			}
 
 			return 0;

@@ -709,7 +709,8 @@ namespace ProjectOne.UI
 				case EDT.Dungeon.Labyrinth:
 					return "UIPrefab_LabyrinthDungeon";
 				case EDT.Dungeon.Ruins:
-					return "UIPrefab_RuinsDungeon";
+				case EDT.Dungeon.Trial:
+					return "UIPrefab_RuinsDungeon";	// 승급 시험도 같은 상태줄(단계·남은 시간)을 쓴다
 			}
 
 			return string.Empty;

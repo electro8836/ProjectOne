@@ -26,5 +26,24 @@ namespace ProjectOne.Shared
 		{
 			return Table_MercenaryRank.Get(rank + 1) == null;
 		}
+
+		// ── 승급 시험 (계급 설계 3장) ──────────────────────────────────
+
+		// 시험 정산 허용 오차(초) — 입장 로딩·통신 지연만큼 제한 시간보다 늦게 와도 받아 준다.
+		public const int TrialSettleSlackSeconds = 30;
+
+		// 이보다 빨리 깬 클리어는 받지 않는다(입장 연출·로딩만으로도 이보다 길다).
+		public const int TrialMinClearSeconds = 5;
+
+		// 이 계급에서 볼 시험. 마지막 계급이거나 행이 없으면 null.
+		public static Table_MercenaryTrial.Row GetTrial(int rank)
+		{
+			if (IsMaxRank(rank) == true)
+			{
+				return null;
+			}
+
+			return Table_MercenaryTrial.Get(rank);
+		}
 	}
 }

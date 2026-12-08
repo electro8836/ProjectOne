@@ -173,6 +173,10 @@ namespace BackendFunction
 					return new MercenaryFunctions().ContractReport();
 				case FunctionName.ContractSwap:
 					return new MercenaryFunctions().ContractSwap();
+				case FunctionName.MercenaryTrialStart:
+					return new MercenaryFunctions().MercenaryTrialStart();
+				case FunctionName.MercenaryTrialSettle:
+					return new MercenaryFunctions().MercenaryTrialSettle();
 				default:
 					return FuncResult.Error("unknown action: " + action);
 			}

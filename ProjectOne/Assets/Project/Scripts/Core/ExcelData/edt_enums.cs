@@ -462,6 +462,7 @@ namespace EDT {
         Rift,
         Labyrinth,
         Ruins,
+        Trial,
     }
 
     public enum Option {
@@ -966,6 +967,7 @@ namespace EDT {
         TableFieldAltarStage,
         TableWorldBoss,
         TableMercenaryRank,
+        TableMercenaryTrial,
         TableContract,
         TableContractGradeWeight,
         TableMonster,

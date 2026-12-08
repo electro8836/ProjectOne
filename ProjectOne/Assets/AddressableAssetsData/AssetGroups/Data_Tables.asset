@@ -99,6 +99,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2d772c8346111894cb725ecc12cde554
+    m_Address: edt_mercenarytrial.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2faf3ec30bb580a4ea044bad01d6ff19
     m_Address: edt_ruinscorephase.bytes
     m_ReadOnly: 0

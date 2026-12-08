@@ -15,6 +15,18 @@ namespace ProjectOne.Shared
 		// 무료 교체 — swapDay(ResetDay 기준 날짜)가 오늘이 아니면 swapsUsed 는 0 으로 본다.
 		public int swapDay;
 		public int swapsUsed;
+
+		// 진행 중인 승급 시험 — 입장 때 서버가 발급하고 정산 때 지운다. 없으면 null.
+		public MercenaryTrialRunDto trialRun;
+	}
+
+	// 승급 시험 1판 — rank 는 시험을 볼 때의 계급(MercenaryTrial.ID)이다.
+	[System.Serializable]
+	public class MercenaryTrialRunDto
+	{
+		public int runId;
+		public int rank;
+		public long startUnixMs;
 	}
 
 	// 의뢰 한 칸 — Contract.ID 와 진행도.

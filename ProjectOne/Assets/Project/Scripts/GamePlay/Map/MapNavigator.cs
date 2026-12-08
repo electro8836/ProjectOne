@@ -31,6 +31,14 @@ namespace ProjectOne.Map
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
 
+		// 승급 시험 진입 — rank 는 시험을 보는 계급, runId 는 서버가 발급한 런(0 이면 로컬 런).
+		public static void StartTrial(int rank, int runId)
+		{
+			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.Trial, rank);
+			ctx.TrialRunId = runId;
+			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
+		}
+
 		// 균열 던전 진입 — 시작 웨이브(체크포인트)와 고른 균열 스킬을 싣는다.
 		public static void StartRiftDungeon(int startWave, int riftSkillId, ProjectOne.Shared.DungeonRunDto run)
 		{

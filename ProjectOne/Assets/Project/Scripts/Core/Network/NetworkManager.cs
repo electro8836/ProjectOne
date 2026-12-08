@@ -754,6 +754,33 @@ namespace ProjectOne.Network
 			_caller.Invoke<ContractSwapRequest, ContractSwapResponse>(FunctionName.ContractSwap, request, callback);
 		}
 
+		// 승급 시험 입장 — 지금 계급의 시험 런을 받는다.
+		public void RequestMercenaryTrialStart(int rank, ResponseCallback<MercenaryTrialStartResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			MercenaryTrialStartRequest request = new MercenaryTrialStartRequest();
+			request.rank = rank;
+			_caller.Invoke<MercenaryTrialStartRequest, MercenaryTrialStartResponse>(FunctionName.MercenaryTrialStart, request, callback);
+		}
+
+		// 승급 시험 종료 — 클리어면 서버가 계급을 올린다. 결과 연출 중이라 딤은 띄우지 않는다.
+		public void RequestMercenaryTrialSettle(int runId, bool cleared, ResponseCallback<MercenaryTrialSettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			MercenaryTrialSettleRequest request = new MercenaryTrialSettleRequest();
+			request.runId = runId;
+			request.cleared = cleared;
+			_caller.Invoke<MercenaryTrialSettleRequest, MercenaryTrialSettleResponse>(FunctionName.MercenaryTrialSettle, request, callback, false);
+		}
+
 		// ── 랭킹 ──────────────────────────────────────────────────────────
 
 		// 랭킹 목록 — offset 부터 50명. 첫 페이지(offset 0)에는 내 순위가 함께 온다.

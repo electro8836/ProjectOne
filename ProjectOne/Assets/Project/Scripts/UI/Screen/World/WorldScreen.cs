@@ -26,7 +26,7 @@ namespace ProjectOne.UI
 	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
 	//   용병  : 월드에 묶이지 않아 월드 판을 숨기고 제목을 "용병단"으로 바꾼다. 계급 판 · 다음 승급 시험 · 의뢰(계급 설계 5장).
-	//           의뢰 칸은 완료면 [보고], 아니면 [교체]. 승급 시험은 아직 없어 "준비 중"이다.
+	//           의뢰 칸은 완료면 [보고], 아니면 [교체]. [승급 시험]은 서버 런을 받아 시험 전투장으로 간다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이거나 마을이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
@@ -38,6 +38,7 @@ namespace ProjectOne.UI
 		private const string TitleMercenary = "용병단";
 		private const string ReportPending = "아직 집계 중인 처치가 있습니다. 잠시 후 다시 보고하세요";
 		private const string NotEnoughDia = "다이아가 부족합니다";
+		private const string TrialUnavailable = "지금은 시험에 들어갈 수 없습니다";
 
 		private const int ModeField = 0;
 		private const int ModeBoss = 1;
@@ -106,6 +107,7 @@ namespace ProjectOne.UI
 		private ScrollView _contractList;
 		private bool _contractPending;
 		private int _pendingSlot = -1;		// 보고·교체 요청 중인 칸 — 응답의 새 의뢰가 이 칸에 걸린다
+		private bool _trialPending;
 		private VisualElement _bossLock;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
@@ -157,7 +159,7 @@ namespace ProjectOne.UI
 			_mercTrialTitle = root.Q<Label>("merc-trial-title");
 			_mercTrialSub = root.Q<Label>("merc-trial-sub");
 			_mercTrialButton = root.Q<Button>("merc-trial-button");
-			_mercTrialButton.RegisterCallback<ClickEvent>(onComingSoonClicked);
+			_mercTrialButton.clicked += onTrialClicked;
 			_mercToggleBadge = root.Q("merc-toggle-badge");
 			_contractList = root.Q<ScrollView>("merc-contracts");
 			_contractList.AddManipulator(new ScrollDragManipulator(_contractList));
@@ -218,6 +220,7 @@ namespace ProjectOne.UI
 				_worldNext.clicked -= onWorldNextClicked;
 				_modeField.clicked -= onModeFieldClicked;
 				_modeMercenary.clicked -= onModeMercenaryClicked;
+				_mercTrialButton.clicked -= onTrialClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
 				_currencyBar.Dispose();
@@ -413,7 +416,56 @@ namespace ProjectOne.UI
 			}
 
 			_mercTrialTitle.text = $"다음 승급 시험 · {next.Name} 계급";
-			_mercTrialSub.text = "승급하면 " + formatRankStats(next);
+			_mercTrialSub.text = "승급하면 " + formatRankStats(next) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank));
+		}
+
+		private static string formatTimeLimit(Table_MercenaryTrial.Row trial)
+		{
+			if (trial == null || trial.TimeLimit <= 0)
+			{
+				return string.Empty;
+			}
+
+			int minutes = trial.TimeLimit / 60;
+			int seconds = trial.TimeLimit % 60;
+			string time = (seconds == 0) ? minutes + "분" : (minutes > 0 ? minutes + "분 " : string.Empty) + seconds + "초";
+			return " · 제한 시간 " + time;
+		}
+
+		// [승급 시험] — 서버에서 런을 받은 뒤 시험 전투장으로 간다. 조우·제단 판 중이면 들어가지 않는다.
+		private void onTrialClicked()
+		{
+			if (_trialPending == true)
+			{
+				return;
+			}
+
+			if (FieldDirector.HasInstance == true && FieldDirector.Instance.CanLeave == false)
+			{
+				UIManager.Instance.ShowTooltipAsync(TrialUnavailable, string.Empty, _mercTrialButton, _ct).Forget();
+				return;
+			}
+
+			_trialPending = true;
+			NetworkManager.Instance.RequestMercenaryTrialStart(Account.Instance.Mercenary.Rank, onTrialStarted);
+		}
+
+		private void onTrialStarted(bool success, MercenaryTrialStartResponse data, string error)
+		{
+			_trialPending = false;
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[WorldScreen] 승급 시험 입장 실패: {error}");
+				if (this != null)
+				{
+					UIManager.Instance.ShowTooltipAsync(TrialUnavailable, string.Empty, _mercTrialButton, _ct).Forget();
+				}
+
+				return;
+			}
+
+			MapNavigator.StartTrial(Account.Instance.Mercenary.Rank, data.runId);
+			UIManager.Instance.CloseWindowAsync().Forget();
 		}
 
 		// 의뢰 게시판 — 칸 수만큼 행을 만들어 두고 다시 그린다. 진행·보고·교체 때마다(MercenaryChangedEvent) 부른다.
@@ -439,8 +491,10 @@ namespace ProjectOne.UI
 			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable);
 		}
 
+		// 계급은 승급 시험 정산으로 바뀐다 — 계급 판도 같이 다시 그린다.
 		private void onMercenaryChanged(MercenaryChangedEvent e)
 		{
+			refreshMercenary();
 			refreshContracts();
 		}
 

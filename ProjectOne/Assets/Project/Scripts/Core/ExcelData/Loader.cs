@@ -524,6 +524,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - MercenaryTrial
+            {
+                CurrentFile = Table_MercenaryTrial.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_MercenaryTrial._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Contract
             {
                 CurrentFile = Table_Contract.Filename;

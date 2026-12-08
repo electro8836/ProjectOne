@@ -21,6 +21,8 @@ namespace ProjectOne.Dungeon
 					return new LabyrinthDungeonMode();
 				case EDT.Dungeon.Ruins:
 					return new RuinsDungeonMode();
+				case EDT.Dungeon.Trial:
+					return new TrialDungeonMode();
 				default:
 					Debug.LogError($"[StageModeFactory] 대응하는 모드가 없는 던전 종류: {dungeonType}");
 					return null;

@@ -38,6 +38,8 @@
 
 		// 서버가 입장 때 발급한 런(상자 시드·정산 식별). null 이면 로컬 런(미로그인·개발용 이동)이다.
 		public ProjectOne.Shared.DungeonRunDto Run;
+		// 승급 시험 런 번호(MercenaryTrialStart 발급). 0 이면 로컬 런이라 정산 요청을 보내지 않는다.
+		public int TrialRunId;
 
 		public DungeonContext(EDT.Dungeon dungeonType, int stage)
 		{

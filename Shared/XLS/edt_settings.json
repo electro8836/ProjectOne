@@ -5339,6 +5339,26 @@
     "ContractGradeWeight.Weight": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "MercenaryTrial.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryTrial.MapID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryTrial.MonsterSpawnGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryTrial.MonsterLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryTrial.TimeLimit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }
