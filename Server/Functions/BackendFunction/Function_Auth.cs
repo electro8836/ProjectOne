@@ -122,6 +122,13 @@ namespace BackendFunction
 
 				response.shop = JsonConvert.DeserializeObject<ShopDto>(shopJson);
 
+				if (ensureDomainRow("USER_MERCENARY", JsonConvert.SerializeObject(new MercenaryDto()), out string mercenaryJson, out string mercenaryErr) == false)
+				{
+					return FuncResult.Error(mercenaryErr);
+				}
+
+				response.mercenary = JsonConvert.DeserializeObject<MercenaryDto>(mercenaryJson);
+
 				// 히어로패스 — 시즌 기준일은 행이 처음 생기는 날(= 계정 생성일)이다.
 				HeroPassDto heroPassDefault = new HeroPassDto();
 				heroPassDefault.startResetDay = HeroPassOps.Today();

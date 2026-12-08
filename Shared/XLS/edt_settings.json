@@ -5271,6 +5271,38 @@
     "ShopGoods.SaleEnd": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "MercenaryRank.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.Icon": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.Opt1_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.Opt1_Val": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.Opt2_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.Opt2_Val": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.ContractSlot": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

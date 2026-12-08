@@ -8,6 +8,8 @@ using ProjectOne.Currency;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Map;
+using ProjectOne.Mercenaries;
+using ProjectOne.UserData;
 using ProjectOne.Shared;
 
 namespace ProjectOne.UI
@@ -15,19 +17,27 @@ namespace ProjectOne.UI
 	// 모험 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.3). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
 	//
 	// 네비게이션 바의 모험 탭이 연다 — 마을 · 필드 어디서나.
-	//   위    : [필드 | 월드보스 | 길드] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
-	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다. 길드는 계급 시스템이 붙기 전까지 "준비 중"이다.
+	//   위    : [필드 | 월드보스 | 용병] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
+	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다.
 	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel) · 제단 도크(모든 월드 공통).
 	//           들어갈 수 있는 방이나 발견한 제단을 누르면 그 방으로 간다.
 	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
+	//   용병  : 월드에 묶이지 않아 월드 판을 숨기고 제목을 "용병단"으로 바꾼다. 계급 판 · 다음 승급 시험 · 의뢰(계급 설계 5장).
+	//           승급 시험 · 의뢰 게시판은 아직 없어 "준비 중"이다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이거나 마을이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
 	{
 		private const string ComingSoon = "준비 중입니다";
 		private const string BossLocked = "마지막 층 보스를 처치하면 열립니다";
-		private const string ModePrefKey = "AdventureTab.BossMode";	// 마지막 토글 — 1 이면 월드보스
+		private const string ModePrefKey = "AdventureTab.Mode";	// 마지막 토글 — Mode* 값
+		private const string TitleAdventure = "모험";
+		private const string TitleMercenary = "용병단";
+
+		private const int ModeField = 0;
+		private const int ModeBoss = 1;
+		private const int ModeMercenary = 2;
 
 		private sealed class FloorChip
 		{
@@ -77,7 +87,15 @@ namespace ProjectOne.UI
 
 		private Button _modeField;
 		private Button _modeBoss;
-		private Button _modeGuild;
+		private Button _modeMercenary;
+		private Label _headerTitle;
+		private VisualElement _mercenaryView;
+		private Label _mercBadge;
+		private Label _mercRankName;
+		private Label _mercRankStats;
+		private Label _mercTrialTitle;
+		private Label _mercTrialSub;
+		private Button _mercTrialButton;
 		private VisualElement _bossLock;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
@@ -100,7 +118,7 @@ namespace ProjectOne.UI
 		private int _worldId;
 		private int _fieldId;
 		private int _bossId;
-		private bool _bossMode;
+		private int _mode;
 		private Vector2 _gridLayout;		// 마지막으로 배율을 건 (남은 자리 폭, 높이) — 바뀔 때만 다시 건다
 		private Vector2 _gridSize;
 
@@ -120,13 +138,22 @@ namespace ProjectOne.UI
 
 			_modeField = root.Q<Button>("mode-field");
 			_modeBoss = root.Q<Button>("mode-boss");
-			_modeGuild = root.Q<Button>("mode-guild");
+			_modeMercenary = root.Q<Button>("mode-mercenary");
+			_headerTitle = root.Q<Label>("header-title");
+			_mercenaryView = root.Q("mercenary-view");
+			_mercBadge = root.Q<Label>("merc-badge");
+			_mercRankName = root.Q<Label>("merc-rank-name");
+			_mercRankStats = root.Q<Label>("merc-rank-stats");
+			_mercTrialTitle = root.Q<Label>("merc-trial-title");
+			_mercTrialSub = root.Q<Label>("merc-trial-sub");
+			_mercTrialButton = root.Q<Button>("merc-trial-button");
+			_mercTrialButton.RegisterCallback<ClickEvent>(onComingSoonClicked);
 			_bossLock = root.Q("boss-lock");
 			_fieldView = root.Q("field-view");
 			_bossView = root.Q("boss-view");
 			_modeField.clicked += onModeFieldClicked;
 			_modeBoss.RegisterCallback<ClickEvent>(onModeBossClicked);
-			_modeGuild.RegisterCallback<ClickEvent>(onComingSoonClicked);
+			_modeMercenary.clicked += onModeMercenaryClicked;
 
 			_floors = root.Q<ScrollView>("floors");
 			_floors.AddManipulator(new ScrollDragManipulator(_floors));
@@ -170,6 +197,7 @@ namespace ProjectOne.UI
 				_worldPrev.clicked -= onWorldPrevClicked;
 				_worldNext.clicked -= onWorldNextClicked;
 				_modeField.clicked -= onModeFieldClicked;
+				_modeMercenary.clicked -= onModeMercenaryClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
 				_currencyBar.Dispose();
@@ -186,7 +214,15 @@ namespace ProjectOne.UI
 			refreshAltars();
 
 			setWorld(FieldProgress.GetCurrentWorldId());
-			setMode(PlayerPrefs.GetInt(ModePrefKey, 0) == 1 && isBossOpen() == true);
+			refreshMercenary();
+
+			int mode = PlayerPrefs.GetInt(ModePrefKey, ModeField);
+			if (mode == ModeBoss && isBossOpen() == false)
+			{
+				mode = ModeField;
+			}
+
+			setMode(mode);
 			refreshStone();
 			return UniTask.CompletedTask;
 		}
@@ -221,9 +257,9 @@ namespace ProjectOne.UI
 			buildBosses();
 			refreshWorld();
 
-			if (_bossMode == true && isBossOpen() == false)
+			if (_mode == ModeBoss && isBossOpen() == false)
 			{
-				setMode(false);
+				setMode(ModeField);
 			}
 		}
 
@@ -278,27 +314,40 @@ namespace ProjectOne.UI
 			return _bossCards.Count > 0 && FieldProgress.IsWorldCleared(_worldId) == true;
 		}
 
-		private void setMode(bool boss)
+		private void setMode(int mode)
 		{
-			_bossMode = boss;
-			_modeField.EnableInClassList("world-toggle__item--on", boss == false);
-			_modeBoss.EnableInClassList("world-toggle__item--on", boss == true);
-			_fieldView.EnableInClassList("world__view--hidden", boss == true);
-			_bossView.EnableInClassList("world__view--hidden", boss == false);
+			_mode = mode;
+			_modeField.EnableInClassList("world-toggle__item--on", mode == ModeField);
+			_modeBoss.EnableInClassList("world-toggle__item--on", mode == ModeBoss);
+			_modeMercenary.EnableInClassList("world-toggle__item--on", mode == ModeMercenary);
+			_fieldView.EnableInClassList("world__view--hidden", mode != ModeField);
+			_bossView.EnableInClassList("world__view--hidden", mode != ModeBoss);
+			_mercenaryView.EnableInClassList("world__view--hidden", mode != ModeMercenary);
+			setVisible(_banner, mode != ModeMercenary);
+			_headerTitle.text = (mode == ModeMercenary) ? TitleMercenary : TitleAdventure;
 		}
 
 		private void onModeFieldClicked()
 		{
-			if (_bossMode == true)
+			if (_mode != ModeField)
 			{
-				setMode(false);
+				setMode(ModeField);
+				saveMode();
+			}
+		}
+
+		private void onModeMercenaryClicked()
+		{
+			if (_mode != ModeMercenary)
+			{
+				setMode(ModeMercenary);
 				saveMode();
 			}
 		}
 
 		private void onModeBossClicked(ClickEvent e)
 		{
-			if (_bossMode == true)
+			if (_mode == ModeBoss)
 			{
 				return;
 			}
@@ -311,15 +360,61 @@ namespace ProjectOne.UI
 			}
 
 			_bosses.scrollOffset = Vector2.zero;
-			setMode(true);
+			setMode(ModeBoss);
 			saveMode();
 		}
 
 		// 사용자가 고른 토글만 저장한다 — 잠긴 월드로 넘겨 필드로 돌아온 것은 저장하지 않는다.
 		private void saveMode()
 		{
-			PlayerPrefs.SetInt(ModePrefKey, (_bossMode == true) ? 1 : 0);
+			PlayerPrefs.SetInt(ModePrefKey, _mode);
 			PlayerPrefs.Save();
+		}
+
+		// ── 용병 ──────────────────────────────────────────────────────
+
+		// 계급 판과 다음 승급 시험. 계급은 서버만 바꾸므로 열 때 한 번 그린다.
+		private void refreshMercenary()
+		{
+			MercenaryBook book = Account.Instance.Mercenary;
+			Table_MercenaryRank.Row row = book.Row;
+			_mercBadge.text = (row != null) ? row.Name : string.Empty;
+			_mercRankName.text = (row != null) ? row.Name + " 계급" : string.Empty;
+			_mercRankStats.text = formatRankStats(row);
+
+			Table_MercenaryRank.Row next = book.NextRow;
+			setVisible(_mercTrialButton, next != null);
+			if (next == null)
+			{
+				_mercTrialTitle.text = "최고 계급입니다";
+				_mercTrialSub.text = string.Empty;
+				return;
+			}
+
+			_mercTrialTitle.text = $"다음 승급 시험 · {next.Name} 계급";
+			_mercTrialSub.text = "승급하면 " + formatRankStats(next);
+		}
+
+		// 계급 행의 옵션 2개를 스탯 표시 형식(StatDetail.DisplayFormat)으로 잇는다.
+		private static string formatRankStats(Table_MercenaryRank.Row row)
+		{
+			if (row == null)
+			{
+				return string.Empty;
+			}
+
+			return formatRankOption(row.Opt1_ID, row.Opt1_Val) + " · " + formatRankOption(row.Opt2_ID, row.Opt2_Val);
+		}
+
+		private static string formatRankOption(EDT.Option option, float value)
+		{
+			StatDetail detail;
+			if (StatOptionText.TryGetStatDetail(option, out detail) == false)
+			{
+				return string.Empty;
+			}
+
+			return StatOptionText.FormatStat(detail, value, true);
 		}
 
 		// ── 층 선택 ───────────────────────────────────────────────────

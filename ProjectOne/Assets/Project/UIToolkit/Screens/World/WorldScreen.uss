@@ -1,4 +1,4 @@
-/* 모험 탭 — 보라 제목 판 아래 [필드 | 월드보스 | 길드] 토글 · 월드 판.
+/* 모험 탭 — 보라 제목 판 아래 [필드 | 월드보스 | 용병] 토글 · 월드 판(용병은 계급 판).
    필드: 층 칩 · 층 지도 판(남은 자리에 맞춰 배율) · 제단 도크 / 월드보스: 초상화 줄 · 큰 그림 · 설명 · 보상 · 버튼.
    네비게이션 바 위까지 쓴다 */
 
@@ -17,6 +17,9 @@
 .world__bosses,
 .boss-text,
 .boss-rewards,
+.merc-rank,
+.merc-trial,
+.merc-contracts__title,
 .boss-stone,
 .boss-actions {
 	flex-shrink: 0;
@@ -723,4 +726,127 @@
 .world .boss-action--challenge {
 	margin-left: 16px;
 	background-image: url("../../Violet/btn_active_large.png");
+}
+
+/* ── 용병 — 계급 판(휘장 · 계급 · 스탯) · 다음 승급 시험 · 의뢰 ── */
+.merc-rank {
+	flex-direction: row;
+	align-items: center;
+	height: 220px;
+	margin: 0 -16px 16px -16px;
+	padding: 0 32px;
+	border-width: 4px;
+	border-radius: 22px;
+	border-color: #FFE65A;
+	background-color: #2C2646;
+}
+
+.merc-rank__badge {
+	width: 156px;
+	height: 156px;
+	align-items: center;
+	justify-content: center;
+	border-width: 6px;
+	border-radius: 78px;
+	border-color: #C8964A;
+	background-color: #5A4024;
+}
+
+.merc-rank__badge-text {
+	margin: 0;
+	padding: 0;
+	font-size: 64px;
+	color: #FFE65A;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.merc-rank__info {
+	flex-grow: 1;
+	margin-left: 32px;
+}
+
+.merc-rank__caption {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #B4AAC8;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+.merc-rank__name {
+	margin: 2px 0 0 0;
+	padding: 0;
+	font-size: 54px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.merc-rank__stats {
+	margin: 4px 0 0 0;
+	padding: 0;
+	font-size: 28px;
+	color: #FFE65A;
+	-unity-font-style: bold;
+}
+
+.merc-trial {
+	flex-direction: row;
+	align-items: center;
+	height: 140px;
+	margin: 0 0 24px 0;
+	padding: 0 16px 0 28px;
+	border-width: 3px;
+	border-radius: 18px;
+	border-color: #8A5CD8;
+	background-color: #221C38;
+}
+
+.merc-trial__text {
+	flex-grow: 1;
+	flex-shrink: 1;
+}
+
+.merc-trial__title {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.merc-trial__sub {
+	margin: 4px 0 0 0;
+	padding: 0;
+	font-size: 24px;
+	color: #B4AAC8;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+.world .merc-trial__button {
+	width: 260px;
+	height: 100px;
+	margin: 0;
+	font-size: 38px;
+	color: #FFFFFF;
+	-unity-text-outline-width: 2px;
+	-unity-font-style: bold;
+	background-image: url("../../Violet/btn_active_large.png");
+}
+
+.merc-contracts__title {
+	margin: 0 0 12px 0;
+	padding: 0;
+	font-size: 34px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.merc-contracts {
+	flex-grow: 1;
+	border-width: 3px;
+	border-radius: 18px;
+	border-color: #6E5CAA;
+	background-color: #221C38;
 }

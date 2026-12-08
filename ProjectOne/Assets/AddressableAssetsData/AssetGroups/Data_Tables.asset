@@ -177,6 +177,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c8e031542be48c4a91812fd1d7e4c37
+    m_Address: edt_mercenaryrank.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 505a989178da0924e858086ceeb8fd4c
     m_Address: edt_shopgoods.bytes
     m_ReadOnly: 0

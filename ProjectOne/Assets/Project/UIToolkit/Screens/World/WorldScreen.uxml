@@ -4,14 +4,14 @@
 	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
 
-	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 월드보스 | 길드] 토글 + 월드 판. 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
+	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 월드보스 | 용병] 토글 + 월드 판(용병은 계급 판). 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
 
 		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label text="모험" class="header__title text-pop" />
+				<ui:Label name="header-title" text="모험" class="header__title text-pop" />
 				<ui:VisualElement name="header-currencies" class="header__currencies">
 					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
 					<ui:VisualElement name="currency-1" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
@@ -23,7 +23,7 @@
 		<ui:VisualElement class="world__body">
 			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
 
-			<!-- 필드 · 월드보스 · 길드 전환 — 월드보스는 월드를 완료하기 전엔 잠김, 길드는 계급 시스템이 붙기 전까지 "준비 중" -->
+			<!-- 필드 · 월드보스 · 용병 전환 — 월드보스는 월드를 완료하기 전엔 잠김. 용병은 월드에 묶이지 않아 월드 판을 숨긴다 -->
 			<ui:VisualElement class="world-toggle">
 				<ui:Button name="mode-field" class="world-toggle__item">
 					<ui:Label text="필드" class="world-toggle__text" picking-mode="Ignore" />
@@ -33,9 +33,8 @@
 					<ui:Label text="월드보스" class="world-toggle__text" picking-mode="Ignore" />
 					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
 				</ui:Button>
-				<ui:Button name="mode-guild" class="world-toggle__item">
-					<ui:Label text="길드" class="world-toggle__text" picking-mode="Ignore" />
-					<ui:VisualElement class="world-toggle__lock" picking-mode="Ignore" />
+				<ui:Button name="mode-mercenary" class="world-toggle__item">
+					<ui:Label text="용병" class="world-toggle__text" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>
 
@@ -144,6 +143,36 @@
 				<ui:VisualElement class="boss-actions">
 					<ui:Button name="boss-sweep" text="소탕" class="btn boss-action boss-action--sweep" />
 					<ui:Button name="boss-challenge" text="도전" class="btn boss-action boss-action--challenge" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+
+			<!-- ── 용병 (화면 제목 "용병단", 계급 설계 5장) ── -->
+			<ui:VisualElement name="mercenary-view" class="world__view world__view--hidden">
+				<!-- 계급 판 — 휘장 · 현재 계급 · 계급 스탯 -->
+				<ui:VisualElement class="merc-rank" picking-mode="Ignore">
+					<ui:VisualElement class="merc-rank__badge" picking-mode="Ignore">
+						<ui:Label name="merc-badge" class="merc-rank__badge-text" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="merc-rank__info" picking-mode="Ignore">
+						<ui:Label text="용병 계급" class="merc-rank__caption" picking-mode="Ignore" />
+						<ui:Label name="merc-rank-name" class="merc-rank__name" picking-mode="Ignore" />
+						<ui:Label name="merc-rank-stats" class="merc-rank__stats" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<!-- 다음 승급 시험 — 다음 계급 · 오를 스탯 · [승급 시험]. 마지막 계급이면 버튼 없이 안내만 -->
+				<ui:VisualElement class="merc-trial">
+					<ui:VisualElement class="merc-trial__text" picking-mode="Ignore">
+						<ui:Label name="merc-trial-title" class="merc-trial__title" picking-mode="Ignore" />
+						<ui:Label name="merc-trial-sub" class="merc-trial__sub" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Button name="merc-trial-button" text="승급 시험" class="btn merc-trial__button" />
+				</ui:VisualElement>
+
+				<!-- 의뢰 게시판 — 의뢰 슬롯 목록 자리 -->
+				<ui:Label text="의뢰" class="merc-contracts__title" picking-mode="Ignore" />
+				<ui:VisualElement class="merc-contracts" picking-mode="Ignore">
+					<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 		</ui:VisualElement>

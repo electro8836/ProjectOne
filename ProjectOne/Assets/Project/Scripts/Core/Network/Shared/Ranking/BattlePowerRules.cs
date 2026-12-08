@@ -11,10 +11,11 @@ namespace ProjectOne.Shared
 	// Percent 스탯은 기본값 초과분만 점수화한다.
 	//
 	// 화면에 보이는 전투력(BattlePowerCalculator — 살아 있는 히어로의 StatContainer)과 **같은 값이 나와야 한다.**
-	// 영구 출처는 세 갈래다. 새 출처(IHeroAspect)를 추가하면 여기에도 넣는다.
+	// 영구 출처는 네 갈래다. 새 출처(IHeroAspect)를 추가하면 여기에도 넣는다.
 	//   1. 기본 스탯   CharacterStat — 캐릭터 레벨 반영          (StatContainerFactory.ForCharacter)
 	//   2. 장비        장착 장비의 기본·해금 옵션                 (EquipmentAspect / EquipmentOptionCalculator)
 	//   3. 펫          보유 펫의 옵션                             (PetAspect)
+	//   4. 용병 계급   현재 계급의 옵션                           (MercenaryAspect)
 	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 공용 스킬은 장착한 4칸만 등급·레벨 점수로 센다(SkillRules.GetBattlePower).
 	public static class BattlePowerRules
 	{
@@ -49,7 +50,7 @@ namespace ProjectOne.Shared
 
 		private static bool _built;
 
-		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet)
+		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, MercenaryDto mercenary)
 		{
 			ensureBuilt();
 
@@ -61,6 +62,7 @@ namespace ProjectOne.Shared
 			EquipmentInstanceDto weapon = applyEquipment(buckets, skills, loadout, inventory);
 			applyWeapon(skills, weapon);
 			applyPets(buckets, pet);
+			applyMercenaryRank(buckets, mercenary);
 
 			float total = sumStats(buckets) + sumOptions(skills) + SumEquippedSkills(skill);
 			if (total < 0f)
@@ -218,6 +220,19 @@ namespace ProjectOne.Shared
 
 				applyStatOnly(buckets, row.Opt_ID, row.Opt_Val + row.Opt_Step * (entry.level - 1));
 			}
+		}
+
+		// 현재 용병 계급 행의 옵션 2개 — 행이 계급까지의 누적 값을 가진다.
+		private static void applyMercenaryRank(Dictionary<Stat, Bucket> buckets, MercenaryDto mercenary)
+		{
+			Table_MercenaryRank.Row row = MercenaryRules.GetRow(mercenary);
+			if (row == null)
+			{
+				return;
+			}
+
+			applyStatOnly(buckets, row.Opt1_ID, row.Opt1_Val);
+			applyStatOnly(buckets, row.Opt2_ID, row.Opt2_Val);
 		}
 
 		// ── 합산 ──────────────────────────────────────────────────────

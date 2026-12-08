@@ -28,6 +28,7 @@ namespace ProjectOne.Unit
 		private readonly SkillAspect _skillAspect = new SkillAspect();
 		private readonly HeroAvatarAspect _avatarAspect = new HeroAvatarAspect();
 		private readonly PetAspect _petAspect = new PetAspect();
+		private readonly MercenaryAspect _mercenaryAspect = new MercenaryAspect();
 
 		// 히어로 프리팹 Addressable 주소 — 캐릭터가 하나뿐이라 테이블이 아닌 부트에서 주입받는다.
 		private string _heroPrefabAddress = string.Empty;
@@ -73,6 +74,7 @@ namespace ProjectOne.Unit
 			HeroAspectRegistry.Instance.Register(_skillAspect);
 			HeroAspectRegistry.Instance.Register(_avatarAspect);
 			HeroAspectRegistry.Instance.Register(_petAspect);
+			HeroAspectRegistry.Instance.Register(_mercenaryAspect);
 			HeroAspectRegistry.Instance.ApplyAll(hero);
 
 			// 마을·필드 이동으로 새로 만든 히어로면 이전 히어로의 쿨타임을 이어받는다(던전 입장은 보관분이 비어 있다).
