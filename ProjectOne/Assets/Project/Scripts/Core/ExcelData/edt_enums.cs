@@ -158,6 +158,13 @@ namespace EDT {
         Destroy,
     }
 
+    public enum ContractTargetType {
+        None,
+        MonsterKill,
+        EliteKill,
+        AltarClear,
+    }
+
     public enum MonsterType {
         None,
         Normal,
@@ -959,6 +966,8 @@ namespace EDT {
         TableFieldAltarStage,
         TableWorldBoss,
         TableMercenaryRank,
+        TableContract,
+        TableContractGradeWeight,
         TableMonster,
         TableMonsterStat,
         TableMonsterSpawn,

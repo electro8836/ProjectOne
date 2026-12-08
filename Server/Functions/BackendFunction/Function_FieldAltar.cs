@@ -148,8 +148,20 @@ namespace BackendFunction
 
 				response.newStageOpened = FieldAltarRules.OpenNext(field, altar, run.stage);
 
+				// 제단 완료 의뢰 — 보상과 같은 트랜잭션으로 저장한다.
+				if (MercenaryOps.Load(out MercenaryDto mercenary, out string mercenaryErr) == false)
+				{
+					return FuncResult.Error(mercenaryErr);
+				}
+
+				TransactionValue mercenaryTx = null;
+				if (ContractRules.AddProgress(mercenary, ContractTargetType.AltarClear, 1) == true)
+				{
+					mercenaryTx = MercenaryOps.ToUpdate(mercenary);
+				}
+
 				int bonus = FieldAltarRules.GetCurrencyBonusPermille(altar, stage, req.killCount);
-				FieldRewardResult granted = FieldRewardGrant.Grant(stage.RewardGroupID, bonus, field, out string grantErr);
+				FieldRewardResult granted = FieldRewardGrant.Grant(stage.RewardGroupID, bonus, field, mercenaryTx, out string grantErr);
 				if (granted == null)
 				{
 					return FuncResult.Error(grantErr);

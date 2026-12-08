@@ -129,6 +129,16 @@ namespace BackendFunction
 
 				response.mercenary = JsonConvert.DeserializeObject<MercenaryDto>(mercenaryJson);
 
+				// 의뢰 게시판 빈 칸 채우기 — 첫 로그인·슬롯 증가·테이블에서 빠진 의뢰.
+				if (ContractRules.FillSlots(response.mercenary, new ServerRandomSource()) == true)
+				{
+					string fillErr = MercenaryOps.Save(response.mercenary);
+					if (fillErr != null)
+					{
+						return FuncResult.Error(fillErr);
+					}
+				}
+
 				// 히어로패스 — 시즌 기준일은 행이 처음 생기는 날(= 계정 생성일)이다.
 				HeroPassDto heroPassDefault = new HeroPassDto();
 				heroPassDefault.startResetDay = HeroPassOps.Today();

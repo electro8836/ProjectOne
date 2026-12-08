@@ -279,6 +279,11 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, heroPassErr);
 			}
 
+			if (MercenaryOps.Load(out MercenaryDto mercenary, out string mercenaryErr) == false)
+			{
+				return new SettleResult(SettleStatus.Error, mercenaryErr);
+			}
+
 			int levelKeyBefore = RankOps.LevelKey(character);
 
 			// 4. 처치별 검증 → 재현 → 주운 것만 지급
@@ -363,10 +368,15 @@ namespace BackendFunction
 				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType));
 			}
 
-			// 히어로패스 활동 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
+			// 히어로패스 활동·의뢰 진행 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
+			bool contractChanged = false;
 			for (int i = 0; i < kills.Count; i++)
 			{
 				HeroPassOps.CountKill(heroPass, kills[i].monsterId);
+				if (ContractRules.CountKill(mercenary, kills[i].monsterId) == true)
+				{
+					contractChanged = true;
+				}
 			}
 
 			field.nextKillIndex = kills[kills.Count - 1].killIndex + 1;
@@ -378,6 +388,11 @@ namespace BackendFunction
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), toParam(currency)));
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), toParam(character)));
 			result.dataTx.Add(HeroPassOps.ToUpdate(heroPass));
+			if (contractChanged == true)
+			{
+				result.dataTx.Add(MercenaryOps.ToUpdate(mercenary));
+			}
+
 			return result;
 		}
 

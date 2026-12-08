@@ -1,10 +1,27 @@
+using System.Collections.Generic;
+
 namespace ProjectOne.Shared
 {
 	// 용병단 저장 DTO — 서버-클라 공유 영속 스키마 (USER_MERCENARY, 계급 설계 6장).
-	// 계급은 MercenaryRank.ID(1 = F … 9 = SSS)다. 의뢰 슬롯·교체 횟수는 의뢰 게시판 구현 때 여기에 더한다.
+	// 계급은 MercenaryRank.ID(1 = F … 9 = SSS)다.
 	[System.Serializable]
 	public class MercenaryDto
 	{
 		public int rank = MercenaryRules.FirstRank;
+
+		// 의뢰 게시판 슬롯 — 순서가 곧 슬롯 번호다. 빈 칸은 서버가 로그인·보고·교체 때 채운다.
+		public List<ContractSlotDto> contracts = new List<ContractSlotDto>();
+
+		// 무료 교체 — swapDay(ResetDay 기준 날짜)가 오늘이 아니면 swapsUsed 는 0 으로 본다.
+		public int swapDay;
+		public int swapsUsed;
+	}
+
+	// 의뢰 한 칸 — Contract.ID 와 진행도.
+	[System.Serializable]
+	public class ContractSlotDto
+	{
+		public int contractId;
+		public int progress;
 	}
 }

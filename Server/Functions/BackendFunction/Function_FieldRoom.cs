@@ -297,6 +297,12 @@ namespace BackendFunction
 		// currencyBonusPermille — 재화 수량 보너스(퍼밀). 제단 학살의 처치 수 비례 보상이 쓴다.
 		public static FieldRewardResult Grant(int rewardGroupId, int currencyBonusPermille, FieldSessionDto field, out string error)
 		{
+			return Grant(rewardGroupId, currencyBonusPermille, field, null, out error);
+		}
+
+		// extraTx — 보상과 함께 저장할 행(제단 완료 의뢰 진행 등). 없으면 null.
+		public static FieldRewardResult Grant(int rewardGroupId, int currencyBonusPermille, FieldSessionDto field, TransactionValue extraTx, out string error)
+		{
 			error = null;
 
 			if (MyData.Load("USER_LOADOUT", out LoadoutDto loadout, out string loadoutErr) == false)
@@ -367,6 +373,11 @@ namespace BackendFunction
 			if (applier.SkillChanged == true)
 			{
 				tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), DungeonProgressOps.ToParam(skill)));
+			}
+
+			if (extraTx != null)
+			{
+				tx.Add(extraTx);
 			}
 
 			var txResult = Backend.GameData.TransactionWriteV2(tx);

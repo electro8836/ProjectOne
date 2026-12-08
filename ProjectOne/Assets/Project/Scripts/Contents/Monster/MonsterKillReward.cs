@@ -77,6 +77,9 @@ namespace ProjectOne.Monsters
 				dto.goldBonusPermille = goldBonusPermille;
 				dto.roomId = FieldDirector.HasInstance ? FieldDirector.Instance.GaugeRoomId : 0;
 				ledger.Register(dto, _granted.Count, exp);
+
+				// 의뢰 진행(표시용) — 서버도 이 배치를 정산할 때 같은 처치를 센다.
+				Account.Instance.Mercenary.CountKill(e.MonsterID);
 			}
 
 			spawnDrops(e, killIndex);

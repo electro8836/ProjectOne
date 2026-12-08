@@ -524,6 +524,28 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - Contract
+            {
+                CurrentFile = Table_Contract.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_Contract._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - ContractGradeWeight
+            {
+                CurrentFile = Table_ContractGradeWeight.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_ContractGradeWeight._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Monster
             {
                 CurrentFile = Table_Monster.Filename;

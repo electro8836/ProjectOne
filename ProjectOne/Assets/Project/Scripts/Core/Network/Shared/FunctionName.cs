@@ -52,5 +52,7 @@ namespace ProjectOne.Shared
 		public const string ChangeNickname = "ChangeNickname";
 		public const string ForgeCraft = "ForgeCraft";
 		public const string ForgeReforge = "ForgeReforge";
+		public const string ContractReport = "ContractReport";
+		public const string ContractSwap = "ContractSwap";
 	}
 }

@@ -169,6 +169,10 @@ namespace BackendFunction
 					return new ForgeFunctions().ForgeCraft();
 				case FunctionName.ForgeReforge:
 					return new ForgeFunctions().ForgeReforge();
+				case FunctionName.ContractReport:
+					return new MercenaryFunctions().ContractReport();
+				case FunctionName.ContractSwap:
+					return new MercenaryFunctions().ContractSwap();
 				default:
 					return FuncResult.Error("unknown action: " + action);
 			}

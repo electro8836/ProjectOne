@@ -9,6 +9,8 @@ using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Map;
 using ProjectOne.Mercenaries;
+using ProjectOne.Network;
+using ProjectOne.Reward;
 using ProjectOne.UserData;
 using ProjectOne.Shared;
 
@@ -24,7 +26,7 @@ namespace ProjectOne.UI
 	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
 	//   용병  : 월드에 묶이지 않아 월드 판을 숨기고 제목을 "용병단"으로 바꾼다. 계급 판 · 다음 승급 시험 · 의뢰(계급 설계 5장).
-	//           승급 시험 · 의뢰 게시판은 아직 없어 "준비 중"이다.
+	//           의뢰 칸은 완료면 [보고], 아니면 [교체]. 승급 시험은 아직 없어 "준비 중"이다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이거나 마을이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
@@ -34,6 +36,8 @@ namespace ProjectOne.UI
 		private const string ModePrefKey = "AdventureTab.Mode";	// 마지막 토글 — Mode* 값
 		private const string TitleAdventure = "모험";
 		private const string TitleMercenary = "용병단";
+		private const string ReportPending = "아직 집계 중인 처치가 있습니다. 잠시 후 다시 보고하세요";
+		private const string NotEnoughDia = "다이아가 부족합니다";
 
 		private const int ModeField = 0;
 		private const int ModeBoss = 1;
@@ -72,6 +76,8 @@ namespace ProjectOne.UI
 		private readonly List<FloorChip> _floorChips = new List<FloorChip>();
 		private readonly List<AltarCard> _altarCards = new List<AltarCard>();
 		private readonly List<BossCard> _bossCards = new List<BossCard>();
+		private readonly List<ContractRowView> _contractRows = new List<ContractRowView>();
+		private readonly List<GrantedReward> _granted = new List<GrantedReward>();
 
 		private HeaderCurrencyBar _currencyBar;
 		private FieldMapPanel _panel;
@@ -96,6 +102,10 @@ namespace ProjectOne.UI
 		private Label _mercTrialTitle;
 		private Label _mercTrialSub;
 		private Button _mercTrialButton;
+		private VisualElement _mercToggleBadge;
+		private ScrollView _contractList;
+		private bool _contractPending;
+		private int _pendingSlot = -1;		// 보고·교체 요청 중인 칸 — 응답의 새 의뢰가 이 칸에 걸린다
 		private VisualElement _bossLock;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
@@ -148,6 +158,9 @@ namespace ProjectOne.UI
 			_mercTrialSub = root.Q<Label>("merc-trial-sub");
 			_mercTrialButton = root.Q<Button>("merc-trial-button");
 			_mercTrialButton.RegisterCallback<ClickEvent>(onComingSoonClicked);
+			_mercToggleBadge = root.Q("merc-toggle-badge");
+			_contractList = root.Q<ScrollView>("merc-contracts");
+			_contractList.AddManipulator(new ScrollDragManipulator(_contractList));
 			_bossLock = root.Q("boss-lock");
 			_fieldView = root.Q("field-view");
 			_bossView = root.Q("boss-view");
@@ -186,6 +199,7 @@ namespace ProjectOne.UI
 
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<ResourceChangeEvent>(onResourceChanged);
+			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 		}
 
 		protected override void OnDestroy()
@@ -194,6 +208,12 @@ namespace ProjectOne.UI
 			{
 				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 				EventManager.Instance.Unsubscribe<ResourceChangeEvent>(onResourceChanged);
+				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
+				for (int i = 0; i < _contractRows.Count; i++)
+				{
+					_contractRows[i].OnButtonClicked -= onContractButtonClicked;
+				}
+
 				_worldPrev.clicked -= onWorldPrevClicked;
 				_worldNext.clicked -= onWorldNextClicked;
 				_modeField.clicked -= onModeFieldClicked;
@@ -215,6 +235,7 @@ namespace ProjectOne.UI
 
 			setWorld(FieldProgress.GetCurrentWorldId());
 			refreshMercenary();
+			refreshContracts();
 
 			int mode = PlayerPrefs.GetInt(ModePrefKey, ModeField);
 			if (mode == ModeBoss && isBossOpen() == false)
@@ -393,6 +414,117 @@ namespace ProjectOne.UI
 
 			_mercTrialTitle.text = $"다음 승급 시험 · {next.Name} 계급";
 			_mercTrialSub.text = "승급하면 " + formatRankStats(next);
+		}
+
+		// 의뢰 게시판 — 칸 수만큼 행을 만들어 두고 다시 그린다. 진행·보고·교체 때마다(MercenaryChangedEvent) 부른다.
+		private void refreshContracts()
+		{
+			MercenaryBook book = Account.Instance.Mercenary;
+			IReadOnlyList<ContractSlotDto> contracts = book.Contracts;
+			while (_contractRows.Count < contracts.Count)
+			{
+				ContractRowView row = new ContractRowView(_contractList.contentContainer, _contractRows.Count, _icons);
+				row.OnButtonClicked += onContractButtonClicked;
+				_contractRows.Add(row);
+			}
+
+			int freeLeft = book.FreeSwapsLeft;
+			int swapCost = book.SwapCost;
+			for (int i = 0; i < _contractRows.Count; i++)
+			{
+				_contractRows[i].Bind((i < contracts.Count) ? contracts[i] : null, freeLeft, swapCost, _ct);
+				_contractRows[i].SetInteractable(_contractPending == false);
+			}
+
+			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable);
+		}
+
+		private void onMercenaryChanged(MercenaryChangedEvent e)
+		{
+			refreshContracts();
+		}
+
+		private void onContractButtonClicked(ContractRowView row, bool report)
+		{
+			if (_contractPending == true)
+			{
+				return;
+			}
+
+			if (report == true)
+			{
+				_pendingSlot = row.Slot;
+				setContractPending(true);
+				NetworkManager.Instance.RequestContractReport(row.Slot, onContractReported);
+				return;
+			}
+
+			int cost = Account.Instance.Mercenary.SwapCost;
+			if (cost > 0 && CurrencyManager.Instance.GetAmount(EDT.Currency.Dia) < cost)
+			{
+				UIManager.Instance.ShowTooltipAsync(NotEnoughDia, string.Empty, row.Button, _ct).Forget();
+				return;
+			}
+
+			_pendingSlot = row.Slot;
+			setContractPending(true);
+			NetworkManager.Instance.RequestContractSwap(row.Slot, onContractSwapped);
+		}
+
+		// 화면이 닫힌 뒤에 와도 데이터는 반영한다 — 화면 갱신은 MercenaryChangedEvent 가 한다.
+		private void onContractReported(bool success, ContractReportResponse data, string error)
+		{
+			int slot = _pendingSlot;
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[WorldScreen] 의뢰 보고 실패 — 서버 진행도가 아직 따라오지 않았을 수 있다(바닥 드랍 미정산): {error}");
+				setContractPending(false);
+				if (this != null && _contractRows.Count > 0)
+				{
+					UIManager.Instance.ShowTooltipAsync(ReportPending, string.Empty, _contractList, _ct).Forget();
+				}
+
+				return;
+			}
+
+			_granted.Clear();
+			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, false);
+			_contractPending = false;
+			Account.Instance.Mercenary.ApplyServer(data.mercenary, slot);
+		}
+
+		private void onContractSwapped(bool success, ContractSwapResponse data, string error)
+		{
+			int slot = _pendingSlot;
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[WorldScreen] 의뢰 교체 실패: {error}");
+				setContractPending(false);
+				return;
+			}
+
+			if (data.diaSpent > 0)
+			{
+				CurrencyManager.Instance.TrySpend(EDT.Currency.Dia, data.diaSpent);
+			}
+
+			_contractPending = false;
+			Account.Instance.Mercenary.ApplyServer(data.mercenary, slot);
+		}
+
+		private void setContractPending(bool pending)
+		{
+			_contractPending = pending;
+			if (this == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < _contractRows.Count; i++)
+			{
+				_contractRows[i].SetInteractable(pending == false);
+			}
 		}
 
 		// 계급 행의 옵션 2개를 스탯 표시 형식(StatDetail.DisplayFormat)으로 잇는다.

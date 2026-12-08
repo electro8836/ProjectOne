@@ -286,6 +286,11 @@ namespace ProjectOne.Event
 			}
 		}
 
+		// 용병단 변경 알림 — 의뢰 진행·보고·교체. 용병단 화면과 알림 점이 구독한다.
+		public readonly struct MercenaryChangedEvent
+		{
+		}
+
 		// 공용 스킬 변경 알림 (지급·슬롯·레벨업·승급). Id 는 바뀐 공용 스킬(CommonSkill.ID), 슬롯 비우기면 0.
 		public readonly struct SkillBookChangeEvent
 		{

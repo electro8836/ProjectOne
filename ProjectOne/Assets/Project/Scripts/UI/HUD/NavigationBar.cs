@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Event;
+using ProjectOne.UserData;
 
 namespace ProjectOne.UI
 {
@@ -27,6 +28,7 @@ namespace ProjectOne.UI
 
 		private readonly Button[] _tabs = new Button[TAB_COUNT];
 		private VisualElement _nav;
+		private VisualElement _worldBadge;
 
 		private int _openedIndex = -1;
 		private bool _isSwitching;
@@ -36,6 +38,7 @@ namespace ProjectOne.UI
 		protected override void OnBind(VisualElement root)
 		{
 			_nav = root.Q("nav");
+			_worldBadge = root.Q("world-badge");
 			for (int i = 0; i < TAB_COUNT; i++)
 			{
 				Button tab = root.Q<Button>("tab-" + i);
@@ -46,7 +49,9 @@ namespace ProjectOne.UI
 
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Subscribe<WindowClosedEvent>(onWindowClosed);
+			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 			applyVisible();
+			refreshBadges();
 		}
 
 		protected override void OnDestroy()
@@ -55,6 +60,7 @@ namespace ProjectOne.UI
 			{
 				EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 				EventManager.Instance.Unsubscribe<WindowClosedEvent>(onWindowClosed);
+				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 			}
 
 			base.OnDestroy();
@@ -174,9 +180,21 @@ namespace ProjectOne.UI
 			_contextVisible = (_visibleContexts & context) != 0;
 			_hiddenByWindow = false;
 			applyVisible();
+			refreshBadges();
 
 			_openedIndex = -1;
 			select(-1);
+		}
+
+		private void onMercenaryChanged(MercenaryChangedEvent e)
+		{
+			refreshBadges();
+		}
+
+		// 탭 알림 점 — 모험: 보고할 의뢰가 있다. 로그인 데이터가 들어온 뒤의 상태 전이·의뢰 변경 때 다시 본다.
+		private void refreshBadges()
+		{
+			_worldBadge.EnableInClassList("nav-badge--on", Account.Instance.Mercenary.HasReportable);
 		}
 	}
 }

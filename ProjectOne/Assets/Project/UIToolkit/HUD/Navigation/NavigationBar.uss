@@ -85,3 +85,19 @@
 .nav-icon-world { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Tabs/Icon_World.png"); }
 .nav-icon-mastery { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Tabs/Icon_Mastery.png"); }
 .nav-icon-craft { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Tabs/Icon_Craft.png"); }
+
+/* 알림 점 — 받을 것이 있는 탭 (모험: 보고할 의뢰) */
+.nav-badge {
+	display: none;
+	position: absolute;
+	right: 24px;
+	top: 14px;
+	width: 36px;
+	height: 36px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Buttons/Alert_Dot_Red.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.nav-badge--on {
+	display: flex;
+}

@@ -5303,6 +5303,42 @@
     "MercenaryRank.ContractSlot": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Contract.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Contract.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Contract.TargetType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Contract.TargetCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Contract.RewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Contract.Weight": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGradeWeight.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGradeWeight.Diff": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGradeWeight.Weight": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

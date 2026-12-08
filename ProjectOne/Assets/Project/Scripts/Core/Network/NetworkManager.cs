@@ -725,6 +725,35 @@ namespace ProjectOne.Network
 			_caller.Invoke<HeroPassClaimRequest, HeroPassClaimResponse>(FunctionName.HeroPassClaim, request, callback);
 		}
 
+		// ── 용병단 ──────────────────────────────────────────────────────────
+
+		// 의뢰 보고 — 서버가 센 진행도로 판정한다. 밀린 처치를 먼저 보내 서버 진행도를 따라잡게 한다.
+		public void RequestContractReport(int slot, ResponseCallback<ContractReportResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			ContractReportRequest request = new ContractReportRequest();
+			request.slot = slot;
+			_caller.Invoke<ContractReportRequest, ContractReportResponse>(FunctionName.ContractReport, request, callback);
+		}
+
+		// 의뢰 교체 — 무료 횟수를 다 썼으면 서버가 다이아를 차감한다.
+		public void RequestContractSwap(int slot, ResponseCallback<ContractSwapResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ContractSwapRequest request = new ContractSwapRequest();
+			request.slot = slot;
+			_caller.Invoke<ContractSwapRequest, ContractSwapResponse>(FunctionName.ContractSwap, request, callback);
+		}
+
 		// ── 랭킹 ──────────────────────────────────────────────────────────
 
 		// 랭킹 목록 — offset 부터 50명. 첫 페이지(offset 0)에는 내 순위가 함께 온다.

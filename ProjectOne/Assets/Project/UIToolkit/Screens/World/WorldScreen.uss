@@ -845,8 +845,177 @@
 
 .merc-contracts {
 	flex-grow: 1;
+	flex-shrink: 1;
+}
+
+/* ── 의뢰 한 칸 (ContractRowView) ── */
+
+.merc-contract {
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	height: 150px;
+	margin: 0 0 14px 0;
+	padding: 0 16px 0 20px;
 	border-width: 3px;
 	border-radius: 18px;
-	border-color: #6E5CAA;
+	border-color: #4A3E78;
 	background-color: #221C38;
+}
+
+.merc-contract--done {
+	border-color: #FFE65A;
+	background-color: #2C2646;
+}
+
+.merc-contract__badge {
+	width: 88px;
+	height: 88px;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-width: 4px;
+	border-radius: 44px;
+	border-color: #C8964A;
+	background-color: #5A4024;
+}
+
+.merc-contract__grade {
+	margin: 0;
+	padding: 0;
+	font-size: 34px;
+	color: #FFE65A;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.merc-contract__body {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0 20px 0 22px;
+}
+
+.merc-contract__goal {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.merc-contract__bar-row {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 12px;
+}
+
+.merc-contract__bar {
+	flex-grow: 1;
+	height: 22px;
+	border-radius: 11px;
+	background-color: #16141F;
+	overflow: hidden;
+}
+
+.merc-contract__fill {
+	height: 100%;
+	width: 0;
+	border-radius: 11px;
+	background-color: var(--green);
+}
+
+.merc-contract--done .merc-contract__fill {
+	background-color: var(--gold);
+}
+
+.merc-contract__progress {
+	min-width: 120px;
+	margin: 0 0 0 14px;
+	padding: 0;
+	font-size: 24px;
+	-unity-text-align: middle-right;
+	color: #B4AAC8;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 0;
+}
+
+.merc-contract__rewards {
+	flex-direction: row;
+	flex-shrink: 0;
+	margin-right: 16px;
+}
+
+.merc-contract__reward {
+	width: 96px;
+	height: 96px;
+	margin-left: 8px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 14px;
+	background-color: #16141F;
+}
+
+.merc-contract__reward-icon {
+	width: 60px;
+	height: 60px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.merc-contract__reward-count {
+	position: absolute;
+	right: 6px;
+	bottom: 2px;
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.world .merc-contract__button {
+	flex-shrink: 0;
+	width: 190px;
+	min-width: 190px;
+	height: 104px;
+	margin: 0;
+	padding: 0 0 6px 0;
+	align-items: center;
+	justify-content: center;
+	background-image: url("../../Violet/btn_blue_large.png");
+}
+
+.world .merc-contract__button--report {
+	background-image: url("../../Violet/btn_gold_large.png");
+}
+
+.merc-contract__button-text {
+	margin: 0;
+	padding: 0;
+	font-size: 36px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.merc-contract__button-sub {
+	margin: -2px 0 0 0;
+	padding: 0;
+	font-size: 22px;
+	color: #FFE65A;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 0;
+}
+
+.world-toggle__badge {
+	display: none;
+	width: 30px;
+	height: 30px;
+	margin-left: 10px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Buttons/Alert_Dot_Red.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.world-toggle__badge--on {
+	display: flex;
 }
