@@ -9,7 +9,6 @@ namespace ProjectOne.Shared
 
 		// 진입점 내부 분기용 action 식별자. 클라가 body 의 "action" 에 담아 보내면 서버가 분기한다.
 		public const string GetUserData = "GetUserData";
-		public const string DungeonClear = "DungeonClear";
 		public const string SaveLoadout = "SaveLoadout";
 		public const string SaveStash = "SaveStash";
 		public const string FieldSettle = "FieldSettle";
@@ -18,9 +17,6 @@ namespace ProjectOne.Shared
 		public const string SkillLevelUp = "SkillLevelUp";
 		public const string SkillPromote = "SkillPromote";
 		public const string ShopBuy = "ShopBuy";
-		public const string DungeonEnter = "DungeonEnter";
-		public const string DungeonSweep = "DungeonSweep";
-		public const string DungeonRevive = "DungeonRevive";
 		public const string FieldBossKill = "FieldBossKill";
 		public const string BossSummon = "BossSummon";
 		public const string FieldRoomEnter = "FieldRoomEnter";

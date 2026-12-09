@@ -22,10 +22,6 @@ namespace ProjectOne.Quests
 			public int mapId;
 			public int killCount;			// MonsterKill 만
 
-			// DungeonClear
-			public EDT.Dungeon dungeon;
-			public int dungeonStage;
-
 			// ReachBattlePower — 최고 전투력 기준
 			public int reachBattlePower;
 
@@ -166,8 +162,6 @@ namespace ProjectOne.Quests
 			baked.row = row;
 			baked.mapId = target.mapId;
 			baked.killCount = target.killCount;
-			baked.dungeon = target.dungeon;
-			baked.dungeonStage = target.dungeonStage;
 			baked.reachBattlePower = target.reachBattlePower;
 			baked.isValid = isValid;
 			return baked;
@@ -259,14 +253,6 @@ namespace ProjectOne.Quests
 
 					break;
 
-				case QuestTargetType.DungeonClear:
-					if (Table_Dungeon.Get(baked.dungeon) == null)
-					{
-						Debug.LogWarning($"[QuestCatalog] Quest {row.ID} 의 던전 {baked.dungeon} 이 Dungeon 테이블에 없습니다.");
-						issues++;
-					}
-
-					break;
 			}
 
 			if (row.RewardGroupID > 0 && Reward.RewardCatalog.GetGroup(row.RewardGroupID).Count == 0)

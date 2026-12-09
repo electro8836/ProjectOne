@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5300037415722208659}
   - component: {fileID: 9138465616074866828}
   m_Layer: 0
-  m_Name: UIPrefab_RuinsDungeon
+  m_Name: UIPrefab_TrialDungeon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

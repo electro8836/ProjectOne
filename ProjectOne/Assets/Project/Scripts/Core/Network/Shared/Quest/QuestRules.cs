@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using EDT;
@@ -14,10 +13,6 @@ namespace ProjectOne.Shared
 		public int mapId;
 		public int killCount;			// MonsterKill / EliteKill 만
 
-		// DungeonClear
-		public EDT.Dungeon dungeon;
-		public int dungeonStage;
-
 		// ReachBattlePower — 최고 전투력 기준
 		public int reachBattlePower;
 	}
@@ -29,7 +24,6 @@ namespace ProjectOne.Shared
 	//   MonsterKill  Param1=MapID        Param2=처치 수   (그 맵에서 어떤 몬스터든 센다)
 	//   EliteKill    Param1=MapID        Param2=처치 수   (엘리트만)
 	//   BossKill     Param1=MapID        Param2=미사용
-	//   DungeonClear Param1=던전타입     Param2=스테이지
 	//   ReachBattlePower Param1=전투력  Param2=미사용 (최고 전투력 기준)
 	//
 	// 체인은 ID 오름차순이다 — 클리어한 마지막 ID 보다 큰 것 중 가장 작은 ID 가 다음 퀘스트다.
@@ -61,11 +55,6 @@ namespace ProjectOne.Shared
 					target.mapId = parseInt(row.QuestParam_1, 0);
 					return target.mapId > 0;
 
-				case QuestTargetType.DungeonClear:
-					target.dungeon = parseEnum<EDT.Dungeon>(row.QuestParam_1);
-					target.dungeonStage = parseInt(row.QuestParam_2, 1);
-					return target.dungeon != EDT.Dungeon.None;
-
 				case QuestTargetType.ReachBattlePower:
 					target.reachBattlePower = parseInt(row.QuestParam_1, 0);
 					return target.reachBattlePower > 0;
@@ -74,7 +63,7 @@ namespace ProjectOne.Shared
 			return false;
 		}
 
-		// 진행도 분모. BossKill / DungeonClear 는 조건 충족형이라 1 이다.
+		// 진행도 분모. BossKill 은 조건 충족형이라 1 이다.
 		public static int GetRequiredCount(QuestTarget target)
 		{
 			switch (target.type)
@@ -133,22 +122,6 @@ namespace ProjectOne.Shared
 			chain.Sort();
 			_chain = chain;
 			return _chain;
-		}
-
-		private static T parseEnum<T>(string text) where T : struct
-		{
-			if (string.IsNullOrEmpty(text) == true)
-			{
-				return default(T);
-			}
-
-			T value;
-			if (Enum.TryParse<T>(text.Trim(), false, out value) == true)
-			{
-				return value;
-			}
-
-			return default(T);
 		}
 
 		private static int parseInt(string text, int fallback)

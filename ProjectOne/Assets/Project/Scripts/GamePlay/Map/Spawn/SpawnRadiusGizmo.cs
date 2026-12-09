@@ -4,9 +4,7 @@ using UnityEditor;
 
 namespace ProjectOne.Map
 {
-	// 스폰 반경 씬뷰 표시 — DungeonSpawnSlot / DungeonWaypoint 공용.
-	//
-	// 둘이 같은 모양으로 보여야 하는데 각자 그리면 한쪽만 고쳐져 조용히 어긋난다.
+	// 스폰 반경 씬뷰 표시 — DungeonSpawnSlot 용.
 	//
 	// Gizmos.DrawWireSphere 가 아니라 Handles.DrawWireDisc 를 쓰는 이유 —
 	// 실제 스폰은 RandomPosition() 의 Random.insideUnitCircle 로 **XY 평면의 원** 안에서 뽑는다.

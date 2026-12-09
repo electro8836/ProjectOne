@@ -110,21 +110,6 @@ namespace EDT {
         Dungeon,
     }
 
-    public enum RuinsHazardType {
-        None,
-        HorizontalLine,
-        PointCircle,
-        PointDonut,
-        TargetCircle,
-    }
-
-    public enum DungeonChestGrade {
-        None,
-        Normal,
-        Advanced,
-        Premium,
-    }
-
     public enum PathSide {
         None,
         Up,
@@ -221,7 +206,6 @@ namespace EDT {
         MonsterKill_Normal,
         MonsterKill_Elite,
         MonsterKill_Boss,
-        DungeonClear,
     }
 
     public enum QuestCompleteType {
@@ -234,7 +218,6 @@ namespace EDT {
         None,
         MonsterKill,
         BossKill,
-        DungeonClear,
         ReachBattlePower,
         EliteKill,
     }
@@ -458,10 +441,6 @@ namespace EDT {
 
     public enum Dungeon {
         None,
-        Gold,
-        Rift,
-        Labyrinth,
-        Ruins,
         Trial,
     }
 
@@ -553,11 +532,6 @@ namespace EDT {
         Skill_Monster_Boss_Doom_01,
         Skill_SummonSpark_Attack,
         Skill_GreatSword_Passive_02,
-        Skill_Rift_Burst,
-        Skill_Rift_Bind,
-        Skill_Rift_Storm,
-        Skill_Rift_Spirit,
-        Skill_Rift_Collapse,
         Skill_Monster_Boss_MeleeAttack_01,
         Skill_GreatSword_Smash,
         Skill_GreatSword_Whirlwind,
@@ -652,13 +626,6 @@ namespace EDT {
         SE_GreatSword_Passive_02_Summon,
         SE_GreatSword_AtkSpeedUp_StatChange,
         SE_GreatSword_Active_01_AtkSpeedBuff,
-        SE_Rift_Burst_Damage,
-        SE_Rift_Bind_Stun,
-        SE_Rift_Bind_Damage,
-        SE_Rift_Storm_Damage,
-        SE_Rift_Spirit_Summon,
-        SE_Rift_Collapse_Damage,
-        SE_Ruins_Hazard_Damage,
         SE_Rifle_Attack_Projectile,
         SE_GreatSword_Smash_Damage,
         SE_GreatSword_Whirlwind_Damage,
@@ -956,13 +923,6 @@ namespace EDT {
         TableFieldRoom,
         TableFieldEncounter,
         TableDungeon,
-        TableGoldDungeon,
-        TableRiftDungeon,
-        TableRiftSkill,
-        TableLabyrinthDungeon,
-        TableRuinsDungeon,
-        TableRuinsCorePhase,
-        TableRuinsHazard,
         TableFieldAltar,
         TableFieldAltarStage,
         TableWorldBoss,

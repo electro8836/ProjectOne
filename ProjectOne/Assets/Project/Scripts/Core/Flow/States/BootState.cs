@@ -11,7 +11,6 @@ using ProjectOne.UI;
 using ProjectOne.Consumables;
 using ProjectOne.Costumes;
 using ProjectOne.DailyBonuses;
-using ProjectOne.Dungeon;
 using ProjectOne.HeroPasses;
 using ProjectOne.Items;
 using ProjectOne.Pets;
@@ -63,7 +62,6 @@ namespace ProjectOne.Flow
 			HeroPassCatalog.Build();
 			ConsumableCatalog.Build();
 			QuestCatalog.Build();	// RewardCatalog 이후여야 한다 — 상자의 보상 그룹 존재를 검증한다
-			DungeonProgress.Build();
 			ShopCatalog.Build();
 
 			// 2) FMOD 뱅크 로드 대기 + 샘플 데이터 선로드 — 첫 재생 끊김 방지

@@ -136,8 +136,6 @@ namespace ProjectOne.UI
 					return "엘리트 처치";
 				case QuestTargetType.BossKill:
 					return "보스 처치";
-				case QuestTargetType.DungeonClear:
-					return "던전 클리어";
 				case QuestTargetType.ReachBattlePower:
 					return "전투력";
 				default:

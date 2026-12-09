@@ -32,7 +32,7 @@
 
 | 층 | PanelSettings | 정렬 | 내용 |
 |---|---|---|---|
-| HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 던전 HUD, 던전 메시지, 타이틀 |
+| HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 시험 HUD, 던전 메시지, 타이틀 |
 | Window | `PanelSettings_Window` | 200 | 전체 창(장비·스킬·상점 …) |
 | Navigation | `PanelSettings_Navigation` | 300 | 하단 네비게이션 바 |
 | Popup | `PanelSettings_Popup` | 350 | 팝업, 툴팁 |
@@ -40,7 +40,7 @@
 | Loading | `PanelSettings_Loading` | 999 | 로딩 화면 — 층 구조의 유일한 예외 |
 | World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지, 피해 숫자 |
 
-- HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 던전 HUD → 던전 메시지. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
+- HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 시험 HUD → 던전 메시지. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
 - 타이틀(`TitleHUD`)은 2.Title 씬에 놓인 화면이라 `Start` 에서 `UIManager.AttachToHudLayer` 로 스스로 붙고, 씬이 내려가면 떨어진다.
 - 로딩 화면(`LoadingUI`)은 `LoadingManager` 가 UIManager 와 따로 띄우고 모든 UI 를 덮어야 해서, 층에 붙지 않고 자기 UIDocument 를 가진다.
 - 모든 PanelSettings 는 기준 해상도 1080 x 1920 · Match Height(1) 이고 테마 `Theme.tss`(기본 테마 + `Theme.uss`)를 쓴다. 층 루트에 바로 붙는 요소(툴팁·네트워크 딤)도 테마를 받는다. 각 UXML 도 `<Style>` 로 `Theme.uss` 를 가져온다.
@@ -83,7 +83,7 @@ public abstract class ToolkitScreen : UIScreen
 
 - 화면은 계속 프리펩(Addressable)이다. 캐릭터 미리보기처럼 MonoBehaviour 부품이 필요한 화면이 있기 때문이다.
 - `UIManager.OpenWindowAsync` 는 프리펩을 UIManager 아래에 생성한 뒤 Window 층 루트에 `Attach` 한다. 닫을 때는 파괴(→ `Detach`)·Release 한다.
-- 상시 UI 도 같은 방식이다: 조이스틱·메인 HUD·던전 HUD·던전 메시지 → HUD 층, 네비게이션 바 → Navigation 층, 알림 메시지·획득 로그 → System 층.
+- 상시 UI 도 같은 방식이다: 조이스틱·메인 HUD·시험 HUD·던전 메시지 → HUD 층, 네비게이션 바 → Navigation 층, 알림 메시지·획득 로그 → System 층.
 - View 는 `ToolkitScreen` 을 상속하고 화면의 `IView` 를 구현한다.
 
 ### 3.2 View 규칙
@@ -237,7 +237,7 @@ Assets/Project/Scripts/UI/
 | 2. 팝업 | 공통 → 보상 → 아이템 정보 → 나머지 | 팝업별 플레이 확인 |
 | 3. 상시 UI | 네비게이션 바 · 알림 메시지 · 로딩 · 네트워크 딤 | 층 정렬 확인 |
 | 4. HUD | 메인 HUD · 획득 로그 · 조이스틱 | 마을·필드·보스 전투에서 확인 |
-| 5. 나머지 | 타이틀 · 던전(입장 팝업·HUD·메시지·결과·이어하기) | 타이틀 로그인, 던전 입장~결과 확인 |
+| 5. 나머지 | 타이틀 · 승급 시험(HUD·메시지·이어하기) | 타이틀 로그인, 시험 입장~종료 확인 |
 | 6. 정리 | 옛 UGUI 화면·부품 스크립트와 프리펩, UIManager 의 화면 Canvas 삭제 | 화면 UI 에 `UnityEngine.UI` 사용처 없음, 컴파일 확인 |
 
 - 층·프리펩은 에디터 메뉴 `ProjectOne/UI Toolkit/층·프리펩 전체 만들기`(`ToolkitSetupBuilder`)로 만든다. 새 UI Toolkit 화면·팝업을 추가하면 이 빌더에 함께 등록한다.

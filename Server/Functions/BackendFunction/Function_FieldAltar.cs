@@ -64,8 +64,8 @@ namespace BackendFunction
 				field.altarRun = run;
 
 				List<TransactionValue> tx = new List<TransactionValue>();
-				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field)));
-				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), DungeonProgressOps.ToParam(currency)));
+				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
+				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), MyData.ToParam(currency)));
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())
 				{
@@ -192,7 +192,7 @@ namespace BackendFunction
 
 		private static string saveField(FieldSessionDto field)
 		{
-			var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field));
+			var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), MyData.ToParam(field));
 			if (!updateResult.IsSuccess())
 			{
 				return "USER_FIELD update failed: " + updateResult.GetErrorCode();

@@ -2,7 +2,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using ProjectOne.Dungeon;
 using ProjectOne.Event;
 using ProjectOne.Loading;
 using ProjectOne.Mail;
@@ -163,9 +162,6 @@ namespace ProjectOne.Flow
 				{
 					Account.Instance.SetLoadout(data.loadout);
 				}
-
-				// 던전 진행도(최고 단계·입장 횟수) — 서버가 소유한다.
-				DungeonProgress.Apply(data.dungeonProgress);
 
 				if (data.costume != null)
 				{

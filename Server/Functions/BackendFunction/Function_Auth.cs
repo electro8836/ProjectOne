@@ -73,13 +73,6 @@ namespace BackendFunction
 
 				response.costume = JsonConvert.DeserializeObject<CostumeDto>(costumeJson);
 
-				if (ensureDomainRow("USER_DUNGEON", JsonConvert.SerializeObject(new DungeonProgressDto()), out string dungeonJson, out string dungeonErr) == false)
-				{
-					return FuncResult.Error(dungeonErr);
-				}
-
-				response.dungeonProgress = JsonConvert.DeserializeObject<DungeonProgressDto>(dungeonJson);
-
 				if (ensureDomainRow("USER_CHARACTER", JsonConvert.SerializeObject(new CharacterDto()), out string characterJson, out string characterErr) == false)
 				{
 					return FuncResult.Error(characterErr);

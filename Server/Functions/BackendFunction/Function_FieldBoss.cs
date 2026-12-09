@@ -149,25 +149,25 @@ namespace BackendFunction
 
 				// 5. 원자 저장
 				List<TransactionValue> tx = new List<TransactionValue>();
-				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field)));
-				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), DungeonProgressOps.ToParam(inventory)));
-				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), DungeonProgressOps.ToParam(currency)));
-				tx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), DungeonProgressOps.ToParam(character)));
+				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
+				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), MyData.ToParam(inventory)));
+				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), MyData.ToParam(currency)));
+				tx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), MyData.ToParam(character)));
 				tx.Add(HeroPassOps.ToUpdate(heroPass));
 
 				if (applier.PetChanged == true)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_PET", new Where(), DungeonProgressOps.ToParam(pet)));
+					tx.Add(TransactionValue.SetUpdate("USER_PET", new Where(), MyData.ToParam(pet)));
 				}
 
 				if (applier.CostumeChanged == true)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), DungeonProgressOps.ToParam(costume)));
+					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), MyData.ToParam(costume)));
 				}
 
 				if (applier.SkillChanged == true)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), DungeonProgressOps.ToParam(skill)));
+					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), MyData.ToParam(skill)));
 				}
 
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
@@ -265,8 +265,8 @@ namespace BackendFunction
 
 				// 4. 원자 저장
 				List<TransactionValue> tx = new List<TransactionValue>();
-				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field)));
-				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), DungeonProgressOps.ToParam(inventory)));
+				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
+				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), MyData.ToParam(inventory)));
 
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())

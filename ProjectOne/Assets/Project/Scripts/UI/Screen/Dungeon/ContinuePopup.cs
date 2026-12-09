@@ -1,13 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 using UnityEngine.UIElements;
-using EDT;
 using ProjectOne.CameraSystem;
-using ProjectOne.Currency;
-using ProjectOne.Dungeon;
-using ProjectOne.Network;
-using ProjectOne.Shared;
 
 namespace ProjectOne.UI
 {
@@ -16,12 +10,11 @@ namespace ProjectOne.UI
 	{
 		Exit,     // 나가기 — 마을로 복귀
 		Revive,   // 무료 부활 — 필드
-		Retry,    // 유료 부활 — 던전 (서버 재화 차감까지 끝난 상태)
 	}
 
 	// 계속하기 팝업 표시 데이터.
 	//
-	// **문구와 비용 공식을 여기 팩토리에 모은다.** 호출부(WorldDirector·DungeonDirector)가
+	// **문구를 여기 팩토리에 모은다.** 호출부(WorldDirector·DungeonDirector)가
 	// 각자 문자열을 들면 같은 문구가 세 군데로 흩어져 한쪽만 고쳐지는 사고가 난다.
 	// 호출부는 ForFieldDeath() 처럼 의도만 적는다.
 	public struct ContinuePopupData
@@ -30,11 +23,7 @@ namespace ProjectOne.UI
 		public string desc;
 
 		public bool showRevive;   // 무료 부활 (필드)
-		public bool showRetry;    // 유료 부활 (던전)
 		public bool showExit;
-
-		public EDT.Currency costType;
-		public int cost;
 
 		// 필드 사망 — 같은 방 입구에서 부활하고 방 게이지가 줄어든다 (월드진행 설계 4.5).
 		public static ContinuePopupData ForFieldDeath()
@@ -66,43 +55,6 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 던전 사망 — 남은 부활 횟수가 있으면 유료 부활을 제안하고, 없으면 나가기만 남긴다.
-		//
-		// 비용 = RevivalCost + (부활횟수 - 1) × RevivalCostRatioStep × RevivalCost
-		// 부활횟수는 이번에 시도하는 회차이므로 usedCount + 1 이다.
-		public static ContinuePopupData ForDungeonDeath(Table_Dungeon.Row dungeon, int usedCount)
-		{
-			ContinuePopupData data = new ContinuePopupData();
-			data.title = "당신은 사망했습니다.";
-			data.showExit = true;
-
-			int max = (dungeon != null) ? dungeon.MaxRevivalCount : 0;
-			int remaining = max - usedCount;
-			if (remaining <= 0)
-			{
-				data.desc = "부활 횟수를 모두 사용해서 더이상 부활 할 수 없습니다.";
-				return data;
-			}
-
-			int tryCount = usedCount + 1;
-			data.desc = "재화를 사용하여 " + remaining + "회 부활 할 수 있습니다.\n부활 하시겠습니까?";
-			data.showRetry = true;
-			data.costType = dungeon.RevivalCostType;
-			data.cost = DungeonRules.GetRevivalCost(dungeon, tryCount);
-			return data;
-		}
-
-		// 미궁 불에 닿음 — 부활 없이 즉시 실패다. 나가기만 남긴다.
-		public static ContinuePopupData ForLabyrinthFire()
-		{
-			ContinuePopupData data = new ContinuePopupData();
-			data.title = "당신은 사망했습니다.";
-			data.desc = "무너지는 미궁에 휩쓸렸습니다.\n정비를 위해 마을로 돌아갑니다.";
-			data.showExit = true;
-			return data;
-		}
-
-		// 제한시간 초과 — 되돌릴 수 없다. 나가기만 남긴다.
 		// 승급 시험 패배 — 부활 없이 끝난다. 잃는 것이 없다(계급 설계 3.4).
 		public static ContinuePopupData ForTrialDefeat()
 		{
@@ -113,6 +65,7 @@ namespace ProjectOne.UI
 			return data;
 		}
 
+		// 제한시간 초과 — 되돌릴 수 없다. 나가기만 남긴다.
 		public static ContinuePopupData ForTimeout()
 		{
 			ContinuePopupData data = new ContinuePopupData();
@@ -164,46 +117,31 @@ namespace ProjectOne.UI
 
 	// 사망·시간초과 시 뜨는 계속하기 팝업(UIPrefab_ContinuePopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Dungeon/ContinuePopup.uxml.
 	//
-	// 세 상황(필드 사망 / 던전 사망 / 시간 초과)이 같은 프리팹을 쓰고, 무엇을 보여줄지는
+	// 세 상황(필드 사망 / 시험 패배 / 시간 초과)이 같은 프리팹을 쓰고, 무엇을 보여줄지는
 	// ContinuePopupData 가 정한다. 게임 정지(Time.timeScale)는 호출부가 담당한다.
 	public class ContinuePopup : ToolkitScreen
 	{
-		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
-
 		private Label _titleText;
 		private Label _descText;
-		private Button _retryButton;	// 유료 부활
 		private Button _exitButton;
 		private Button _reviveButton;	// 무료 부활
-		private VisualElement _costIcon;
-		private Label _costText;
 
 		private ContinuePopupData _data;
 		private UniTaskCompletionSource<ContinueChoice> _choiceSource;
-
-		// 부활 요청 응답 대기 중 — 연타로 두 번 차감되지 않게 막는다.
-		private bool _isReviving;
-		private bool _isDestroyed;
 
 		protected override void OnBind(VisualElement root)
 		{
 			_titleText = root.Q<Label>("title");
 			_descText = root.Q<Label>("desc");
-			_retryButton = root.Q<Button>("retry");
 			_exitButton = root.Q<Button>("exit");
 			_reviveButton = root.Q<Button>("revive");
-			_costIcon = root.Q("cost-icon");
-			_costText = root.Q<Label>("cost");
 
-			_retryButton.clicked += onRetryClicked;
 			_exitButton.clicked += onExitClicked;
 			_reviveButton.clicked += onReviveClicked;
 		}
 
 		protected override void OnDestroy()
 		{
-			_isDestroyed = true;
-			_icons.ReleaseAll();
 			_choiceSource?.TrySetCanceled();
 			base.OnDestroy();
 		}
@@ -227,23 +165,8 @@ namespace ProjectOne.UI
 			_titleText.text = _data.title;
 			_descText.text = _data.desc;
 
-			setShown(_retryButton, _data.showRetry);
 			setShown(_exitButton, _data.showExit);
 			setShown(_reviveButton, _data.showRevive);
-
-			if (_data.showRetry == false)
-			{
-				return;
-			}
-
-			_costText.text = _data.cost.ToString();
-
-			// 잔액이 모자라면 누를 수 없다. 소모 실패로 조용히 아무 일도 안 일어나는 것보다 낫다.
-			_retryButton.SetEnabled(CurrencyManager.Instance.GetAmount(_data.costType) >= _data.cost);
-
-			Table_Currency.Row row = Table_Currency.Get(_data.costType);
-			string address = (row != null) ? row.Icon : string.Empty;
-			_icons.SetAsync(_costIcon, address, this.GetCancellationTokenOnDestroy()).Forget();
 		}
 
 		private static void setShown(VisualElement element, bool shown)
@@ -252,45 +175,6 @@ namespace ProjectOne.UI
 		}
 
 		// ── 입력 ──────────────────────────────────────────────────────
-
-		// 서버(DungeonRevive)가 부활 상한 판정과 재화 차감을 해야 부활이 확정된다.
-		// 버튼이 비활성이라 정상 흐름에선 잔액 부족에 도달하지 않는다.
-		private void onRetryClicked()
-		{
-			if (_isReviving == true)
-			{
-				return;
-			}
-
-			DungeonReviveRequest request = new DungeonReviveRequest();
-			request.runId = DungeonRunLedger.Instance.RunId;
-			_isReviving = true;
-			NetworkManager.Instance.RequestDungeonRevive(request, onRevived);
-		}
-
-		// 차감은 서버에 이미 저장됐다 — 로컬도 같은 양을 뺀다(증감 반영). 실패하면 팝업을 그대로 두어 나가기를 고를 수 있게 한다.
-		private void onRevived(bool success, DungeonReviveResponse data, string error)
-		{
-			_isReviving = false;
-
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[ContinuePopup] 던전 부활 실패: {error}");
-				return;
-			}
-
-			if (data.spent != null)
-			{
-				CurrencyManager.Instance.TrySpend((EDT.Currency)data.spent.currencyId, data.spent.amount);
-			}
-
-			if (_isDestroyed == true)
-			{
-				return;
-			}
-
-			_choiceSource?.TrySetResult(ContinueChoice.Retry);
-		}
 
 		private void onReviveClicked()
 		{

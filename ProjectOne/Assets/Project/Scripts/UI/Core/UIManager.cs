@@ -95,12 +95,8 @@ namespace ProjectOne.UI
 		private CancellationTokenSource _rankingCts;
 		private CancellationTokenSource _playerInfoCts;
 
-		// 공용 보상 팝업은 다른 팝업(균열 소탕 등) 위에 뜬다 — 아래 팝업의 CTS 를 취소하면 안 되므로 전용이다.
+		// 공용 보상 팝업은 다른 팝업(메일 등) 위에 뜬다 — 아래 팝업의 CTS 를 취소하면 안 되므로 전용이다.
 		private CancellationTokenSource _rewardPopupCts;
-
-		// 균열 팝업도 전용이다 — 소탕 보상 팝업의 칸을 누르면 정보 팝업이 _popupCts 를 취소하는데,
-		// 같이 쓰면 그 아래의 균열 팝업까지 닫혀 버린다.
-		private CancellationTokenSource _riftPopupCts;
 
 		// 메일함 팝업은 슬롯을 누르면 메일 팝업이, 메일 팝업은 수령하면 보상 팝업이 위에 뜬다.
 		// 위에 뜨는 팝업이 아래 팝업의 CTS 를 취소하면 안 되므로 둘 다 전용 CTS 를 쓴다.
@@ -564,7 +560,6 @@ namespace ProjectOne.UI
 			cancelPopup(ref _rankingCts);
 			cancelPopup(ref _playerInfoCts);
 			cancelPopup(ref _rewardPopupCts);
-			cancelPopup(ref _riftPopupCts);
 			cancelPopup(ref _mailBoxCts);
 			cancelPopup(ref _mailSlotCts);
 			cancelPopup(ref _accountPopupCts);
@@ -702,15 +697,8 @@ namespace ProjectOne.UI
 		{
 			switch (type)
 			{
-				case EDT.Dungeon.Gold:
-					return "UIPrefab_GoldDungeon";
-				case EDT.Dungeon.Rift:
-					return "UIPrefab_RiftDungeon";
-				case EDT.Dungeon.Labyrinth:
-					return "UIPrefab_LabyrinthDungeon";
-				case EDT.Dungeon.Ruins:
 				case EDT.Dungeon.Trial:
-					return "UIPrefab_RuinsDungeon";	// 승급 시험도 같은 상태줄(단계·남은 시간)을 쓴다
+					return "UIPrefab_TrialDungeon";
 			}
 
 			return string.Empty;
@@ -1287,7 +1275,6 @@ namespace ProjectOne.UI
 		private const string CURRENCY_LIST_POPUP_ADDRESS = "UIPrefab_CurrencyListPopup";
 		private const string MATERIAL_LIST_POPUP_ADDRESS = "UIPrefab_MaterialListPopup";
 		private const string MENU_POPUP_ADDRESS = "UIPrefab_MenuPopup";
-		private const string DUNGEON_LIST_POPUP_ADDRESS = "UIPrefab_DungeonListPopup";
 		private const string QUEST_LIST_POPUP_ADDRESS = "UIPrefab_QuestListPopup";
 		private const string DAILY_BONUS_POPUP_ADDRESS = "UIPrefab_DailyBonusPopup";
 		private const string MAP_SCREEN_ADDRESS = "UIPrefab_MapScreen";
@@ -1366,39 +1353,6 @@ namespace ProjectOne.UI
 			if (ResourceManager.HasInstance)
 			{
 				ResourceManager.Instance.Release(MENU_POPUP_ADDRESS);
-			}
-
-			return result;
-		}
-
-		// 던전 고르기 팝업을 열고 고른 던전을 돌려준다. 그냥 닫으면 None.
-		public async UniTask<EDT.Dungeon> ShowDungeonListPopupAsync(CancellationToken ct)
-		{
-			_popupCts?.Cancel();
-			_popupCts?.Dispose();
-			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(DUNGEON_LIST_POPUP_ADDRESS, _popupCts.Token);
-			if (prefab == null)
-			{
-				return EDT.Dungeon.None;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			DungeonListPopup popup = go.GetComponent<DungeonListPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(DUNGEON_LIST_POPUP_ADDRESS);
-				return EDT.Dungeon.None;
-			}
-
-			EDT.Dungeon result = await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(DUNGEON_LIST_POPUP_ADDRESS);
 			}
 
 			return result;
@@ -1698,37 +1652,6 @@ namespace ProjectOne.UI
 			return recipeId;
 		}
 
-		// 골드던전 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
-		public async UniTask ShowGoldDungeonPopupAsync(string address, CancellationToken ct)
-		{
-			_popupCts?.Cancel();
-			_popupCts?.Dispose();
-			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _popupCts.Token);
-			if (prefab == null)
-			{
-				return;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			GoldDungeonPopup popup = go.GetComponent<GoldDungeonPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(address);
-				return;
-			}
-
-			await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(address);
-			}
-		}
-
 		// 제단 활성화 팝업을 팝업 층에 열고 닫힘을 기다린다. 판 시작은 팝업이 FieldDirector 에 요청한다.
 		public async UniTask ShowFieldAltarPopupAsync(string address, int altarId, CancellationToken ct)
 		{
@@ -1753,99 +1676,6 @@ namespace ProjectOne.UI
 
 			popup.SetAltar(altarId);
 			await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(address);
-			}
-		}
-
-		// 미궁던전 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
-		public async UniTask ShowLabyrinthDungeonPopupAsync(string address, CancellationToken ct)
-		{
-			_popupCts?.Cancel();
-			_popupCts?.Dispose();
-			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _popupCts.Token);
-			if (prefab == null)
-			{
-				return;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			LabyrinthDungeonPopup popup = go.GetComponent<LabyrinthDungeonPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(address);
-				return;
-			}
-
-			await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(address);
-			}
-		}
-
-		// 유적던전 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
-		public async UniTask ShowRuinsDungeonPopupAsync(string address, CancellationToken ct)
-		{
-			_popupCts?.Cancel();
-			_popupCts?.Dispose();
-			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _popupCts.Token);
-			if (prefab == null)
-			{
-				return;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			RuinsDungeonPopup popup = go.GetComponent<RuinsDungeonPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(address);
-				return;
-			}
-
-			await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(address);
-			}
-		}
-
-		// 균열던전 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다. 전용 CTS 를 쓴다(_riftPopupCts 참고).
-		public async UniTask ShowRiftDungeonPopupAsync(string address, CancellationToken ct)
-		{
-			_riftPopupCts?.Cancel();
-			_riftPopupCts?.Dispose();
-			_riftPopupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _riftPopupCts.Token);
-			if (prefab == null)
-			{
-				return;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			RiftDungeonPopup popup = go.GetComponent<RiftDungeonPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(address);
-				return;
-			}
-
-			await popup.ShowAsync(_riftPopupCts.Token);
 			Destroy(go);
 
 			if (ResourceManager.HasInstance)

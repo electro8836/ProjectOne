@@ -563,31 +563,6 @@ namespace BackendFunction
 				maxLevel = Math.Max(maxLevel, row.Level);
 			}
 
-			// 던전은 스폰 행 레벨 대신 단계 레벨로 소환한다.
-			Dictionary<int, Table_GoldDungeon.Row>.Enumerator ge = Table_GoldDungeon.All().GetEnumerator();
-			while (ge.MoveNext() == true)
-			{
-				maxLevel = Math.Max(maxLevel, ge.Current.Value.MonsterLevel);
-			}
-
-			Dictionary<int, Table_RiftDungeon.Row>.Enumerator re = Table_RiftDungeon.All().GetEnumerator();
-			while (re.MoveNext() == true)
-			{
-				maxLevel = Math.Max(maxLevel, re.Current.Value.MonsterLevel);
-			}
-
-			Dictionary<int, Table_LabyrinthDungeon.Row>.Enumerator le = Table_LabyrinthDungeon.All().GetEnumerator();
-			while (le.MoveNext() == true)
-			{
-				maxLevel = Math.Max(maxLevel, le.Current.Value.MonsterLevel);
-			}
-
-			Dictionary<int, Table_RuinsDungeon.Row>.Enumerator ue = Table_RuinsDungeon.All().GetEnumerator();
-			while (ue.MoveNext() == true)
-			{
-				maxLevel = Math.Max(maxLevel, ue.Current.Value.MonsterLevel);
-			}
-
 			// 필드 방도 스폰 행 레벨 대신 방 레벨로 소환한다.
 			Dictionary<int, Table_FieldRoom.Row>.Enumerator fe = Table_FieldRoom.All().GetEnumerator();
 			while (fe.MoveNext() == true)

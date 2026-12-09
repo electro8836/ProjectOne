@@ -135,12 +135,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 574727eebe0023c4185f003d24ef1ecd
-    m_Address: UIPrefab_LabyrinthDungeon
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5a60b78e670ccfa429ad275934e8699f
     m_Address: UIPrefab_EquipmentToolkit
     m_ReadOnly: 0
@@ -195,20 +189,8 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8b9f154b535b8ed448319153f51f16be
-    m_Address: UIPrefab_GoldDungeon
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8ecf9efcb816a734ba341b93856ce421
     m_Address: UIPrefab_BoxRewardPopup
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 96b02f081f1c6304088bcd125fae6e67
-    m_Address: UIPrefab_DungeonListPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -239,12 +221,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a4aebce4e42002647a366f85c973755a
     m_Address: UIPrefab_InteractionGage
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a805099d3f702c0448dd875c036fd00d
-    m_Address: UIPrefab_LabyrinthDungeonPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -285,12 +261,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c0a8a2022bdf23e4e87c92e63999989e
-    m_Address: UIPrefab_DungeonResult
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3e3ead41fc8ef7429624321c933c7ef
     m_Address: UIPrefab_MapScreen
     m_ReadOnly: 0
@@ -299,12 +269,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c73fb314f5c9c7744bbbba6e536de27d
     m_Address: MissText
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: ce48805683dfe7449b0c6013f25d21bc
-    m_Address: UIPrefab_RiftDungeon
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -321,20 +285,8 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: db254615e0747bf409aceb270a167119
-    m_Address: UIPrefab_RiftDungeonPopup
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: db84d6b0f4b2ebe4f8b23295234a1a0a
     m_Address: HealText
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: dc78e7d9170e92a4ab45982296effb7b
-    m_Address: UIPrefab_RuinsDungeonPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -352,7 +304,7 @@ MonoBehaviour:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e2aebeffb126a3841833d6d3965f1777
-    m_Address: UIPrefab_RuinsDungeon
+    m_Address: UIPrefab_TrialDungeon
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -383,12 +335,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eebc1bbe6b2ec514d8744ce21aad6221
     m_Address: UIPrefab_Joystick
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: f94d0cc731a9b6644b34d976bd757552
-    m_Address: UIPrefab_GoldDungeonPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

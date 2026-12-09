@@ -13,14 +13,6 @@ namespace ProjectOne.Dungeon
 		{
 			switch (dungeonType)
 			{
-				case EDT.Dungeon.Gold:
-					return new GoldDungeonMode();
-				case EDT.Dungeon.Rift:
-					return new RiftDungeonMode();
-				case EDT.Dungeon.Labyrinth:
-					return new LabyrinthDungeonMode();
-				case EDT.Dungeon.Ruins:
-					return new RuinsDungeonMode();
 				case EDT.Dungeon.Trial:
 					return new TrialDungeonMode();
 				default:

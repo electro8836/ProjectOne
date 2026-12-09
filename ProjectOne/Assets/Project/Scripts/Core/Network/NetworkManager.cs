@@ -172,21 +172,6 @@ namespace ProjectOne.Network
 			_caller.Invoke<GetUserDataRequest, GetUserDataResponse>(FunctionName.GetUserData, new GetUserDataRequest(), callback, false);
 		}
 
-		// 던전 클리어 — 서버가 보상(exp 등)을 가산 저장 후 반환.
-		public void RequestDungeonClear(DungeonClearRequest request, ResponseCallback<DungeonClearResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			// 필드 처치 배치를 먼저 큐에 넣는다 — SendQueue 가 순서대로 처리하므로 서버는 배치를 먼저 반영한 뒤 클리어를 계산한다.
-			FlushFieldBatch();
-
-			// 종료 정산은 DungeonDirector 가 클리어 메시지로 대기를 연출한다 — 딤을 띄우지 않는다.
-			_caller.Invoke<DungeonClearRequest, DungeonClearResponse>(FunctionName.DungeonClear, request, callback, false);
-		}
-
 		// 장착 저장 — 8슬롯 전체를 서버가 보유 검증 후 갱신.
 		public void RequestSaveLoadout(SaveLoadoutRequest request, ResponseCallback<SaveLoadoutResponse> callback)
 		{
@@ -404,42 +389,6 @@ namespace ProjectOne.Network
 
 			FlushFieldBatch();
 			_caller.Invoke<ItemSpendRequest, ItemSpendResponse>(FunctionName.ItemSpend, request, callback, false);
-		}
-
-		// ── 던전 런 ───────────────────────────────────────────────────────
-
-		// 던전 입장 — 서버가 해금·남은 횟수를 확인해 차감하고 런(시드)을 발급한다.
-		public void RequestDungeonEnter(DungeonEnterRequest request, ResponseCallback<DungeonEnterResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			_caller.Invoke<DungeonEnterRequest, DungeonEnterResponse>(FunctionName.DungeonEnter, request, callback);
-		}
-
-		// 균열 소탕 — 입장 1회 + 입장보상.
-		public void RequestDungeonSweep(DungeonSweepRequest request, ResponseCallback<DungeonSweepResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			_caller.Invoke<DungeonSweepRequest, DungeonSweepResponse>(FunctionName.DungeonSweep, request, callback);
-		}
-
-		// 던전 유료 부활 — 서버가 부활 상한을 판정하고 재화를 차감한다.
-		public void RequestDungeonRevive(DungeonReviveRequest request, ResponseCallback<DungeonReviveResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			FlushFieldBatch();
-			_caller.Invoke<DungeonReviveRequest, DungeonReviveResponse>(FunctionName.DungeonRevive, request, callback);
 		}
 
 		// ── 상점 ──────────────────────────────────────────────────────────

@@ -269,7 +269,7 @@ namespace BackendFunction
 
 		private static string saveField(FieldSessionDto field)
 		{
-			var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field));
+			var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), MyData.ToParam(field));
 			if (!updateResult.IsSuccess())
 			{
 				return "USER_FIELD update failed: " + updateResult.GetErrorCode();
@@ -356,23 +356,23 @@ namespace BackendFunction
 			applier.ApplyAll(rolled);
 
 			List<TransactionValue> tx = new List<TransactionValue>();
-			tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), DungeonProgressOps.ToParam(field)));
-			tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), DungeonProgressOps.ToParam(inventory)));
-			tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), DungeonProgressOps.ToParam(currency)));
+			tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
+			tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), MyData.ToParam(inventory)));
+			tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), MyData.ToParam(currency)));
 
 			if (applier.PetChanged == true)
 			{
-				tx.Add(TransactionValue.SetUpdate("USER_PET", new Where(), DungeonProgressOps.ToParam(pet)));
+				tx.Add(TransactionValue.SetUpdate("USER_PET", new Where(), MyData.ToParam(pet)));
 			}
 
 			if (applier.CostumeChanged == true)
 			{
-				tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), DungeonProgressOps.ToParam(costume)));
+				tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), MyData.ToParam(costume)));
 			}
 
 			if (applier.SkillChanged == true)
 			{
-				tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), DungeonProgressOps.ToParam(skill)));
+				tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), MyData.ToParam(skill)));
 			}
 
 			if (extraTx != null)

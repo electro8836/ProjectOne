@@ -17,13 +17,11 @@ namespace ProjectOne.HeroPasses
 			base.Awake();
 
 			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
-			EventManager.Instance.Subscribe<DungeonStageClearedEvent>(onDungeonStageCleared);
 		}
 
 		protected override void OnDestroy()
 		{
 			EventManager.Instance.Unsubscribe<MonsterKillEvent>(onMonsterKill);
-			EventManager.Instance.Unsubscribe<DungeonStageClearedEvent>(onDungeonStageCleared);
 
 			base.OnDestroy();
 		}
@@ -51,11 +49,6 @@ namespace ProjectOne.HeroPasses
 			}
 
 			Account.Instance.HeroPass.AddCount(type);
-		}
-
-		private void onDungeonStageCleared(DungeonStageClearedEvent e)
-		{
-			Account.Instance.HeroPass.AddCount(HeroPassExpType.DungeonClear);
 		}
 
 		private static HeroPassExpType toExpType(MonsterType monsterType)

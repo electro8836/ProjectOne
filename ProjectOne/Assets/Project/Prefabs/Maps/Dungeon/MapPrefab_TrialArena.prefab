@@ -1233,7 +1233,7 @@ GameObject:
   - component: {fileID: 119983088559141146}
   - component: {fileID: 6734605647444036075}
   m_Layer: 0
-  m_Name: MapPrefab_GoldDungeon_1
+  m_Name: MapPrefab_TrialArena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

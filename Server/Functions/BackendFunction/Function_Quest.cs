@@ -11,7 +11,7 @@ namespace BackendFunction
 	// 퀘스트 — 완료(보상 지급 + 체인 전진), 처치 카운터 저장. 목표 해석은 클라와 같은 QuestRules 로 한다.
 	//
 	// 처치형 목표의 카운터는 클라 값을 신뢰한다(보상이 고정·소량이라 조작 이득이 작다 — 알려진 한계).
-	// 던전 클리어는 USER_DUNGEON, 레벨은 USER_LOADOUT 저장값으로 직접 판정한다.
+	// 레벨은 USER_LOADOUT 저장값으로 직접 판정한다.
 	public class QuestFunctions
 	{
 		public Stream QuestComplete()
@@ -194,23 +194,6 @@ namespace BackendFunction
 				if (counter < QuestRules.GetRequiredCount(target))
 				{
 					err = "kill objective not met: " + counter;
-					return false;
-				}
-
-				return true;
-			}
-
-			if (target.type == QuestTargetType.DungeonClear)
-			{
-				if (MyData.Load("USER_DUNGEON", out DungeonProgressDto dungeon, out err) == false)
-				{
-					return false;
-				}
-
-				DungeonEntryDto entry = DungeonProgressOps.GetEntry(dungeon, target.dungeon);
-				if (entry.highestStage < target.dungeonStage)
-				{
-					err = "dungeon objective not met: " + target.dungeon + " " + entry.highestStage + "/" + target.dungeonStage;
 					return false;
 				}
 

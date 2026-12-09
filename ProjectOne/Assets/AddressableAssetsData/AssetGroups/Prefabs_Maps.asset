@@ -33,12 +33,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 41a978abf66273449a86565089606faf
-    m_Address: MapPrefab_RuinsDungeon_01
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4c1c5e8197be76b46a46fad7c838ffee
     m_Address: MapPrefab_FieldRoom_Grass_Large
     m_ReadOnly: 0
@@ -69,12 +63,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b5bbcbba2d430b24e81dc41144c4b58d
-    m_Address: MapPrefab_LabyrinthDungeon_1
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b62a5bce0bf3aa745b489f3c153722b1
     m_Address: MapPrefab_FieldRoom_Grass_Small
     m_ReadOnly: 0
@@ -88,19 +76,7 @@ MonoBehaviour:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8b41f1922c9b3046b4470107dc77ca7
-    m_Address: MapPrefab_GoldDungeon_1
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e73212f23ce0b2c47aca95e24461e9ab
-    m_Address: MapPrefab_RiftDungeon_1
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: fc6a5bfc61d37fc4ab4a81ed2cb99553
-    m_Address: MapPrefab_TestDungeon_1
+    m_Address: MapPrefab_TrialArena
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

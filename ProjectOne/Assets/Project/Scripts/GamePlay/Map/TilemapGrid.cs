@@ -50,18 +50,6 @@ namespace ProjectOne.Map
 		// 타일이 아니라 오브젝트로 놓인 장애물 — InitializeFlowField 가 사각형을 캐시한다.
 		private MapBlocker[] _blockers;
 
-		// 균열 던전 몬스터 이동 경로 — Index 오름차순.
-		private DungeonWaypoint[] _waypoints;
-
-		public IReadOnlyList<DungeonWaypoint> Waypoints
-		{
-			get
-			{
-				ensureMarkers();
-				return _waypoints;
-			}
-		}
-
 		// SlotIndex 오름차순. 던전 매니저가 이 순서로 채운다.
 		public IReadOnlyList<DungeonSpawnSlot> Slots
 		{
@@ -103,20 +91,13 @@ namespace ProjectOne.Map
 			_npcPoints = this.GetComponentsInChildren<NpcSpawnPoint>(true);
 			_anchor = this.GetComponentInChildren<MapAnchor>(true);
 			_blockers = this.GetComponentsInChildren<MapBlocker>(true);
-			_waypoints = this.GetComponentsInChildren<DungeonWaypoint>(true);
 
 			System.Array.Sort(_slots, compareSlotIndex);
-			System.Array.Sort(_waypoints, compareWaypointIndex);
 		}
 
 		private static int compareSlotIndex(DungeonSpawnSlot a, DungeonSpawnSlot b)
 		{
 			return a.SlotIndex.CompareTo(b.SlotIndex);
-		}
-
-		private static int compareWaypointIndex(DungeonWaypoint a, DungeonWaypoint b)
-		{
-			return a.Index.CompareTo(b.Index);
 		}
 
 		public void InitializeFlowField()

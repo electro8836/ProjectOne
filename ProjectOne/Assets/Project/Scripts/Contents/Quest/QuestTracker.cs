@@ -27,7 +27,6 @@ namespace ProjectOne.Quests
 			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
 			EventManager.Instance.Subscribe<CharacterChangeEvent>(onCharacterChanged);
 			EventManager.Instance.Subscribe<PetChangeEvent>(onPetChanged);
-			EventManager.Instance.Subscribe<DungeonStageClearedEvent>(onDungeonStageCleared);
 		}
 
 		protected override void OnDestroy()
@@ -35,7 +34,6 @@ namespace ProjectOne.Quests
 			EventManager.Instance.Unsubscribe<MonsterKillEvent>(onMonsterKill);
 			EventManager.Instance.Unsubscribe<CharacterChangeEvent>(onCharacterChanged);
 			EventManager.Instance.Unsubscribe<PetChangeEvent>(onPetChanged);
-			EventManager.Instance.Unsubscribe<DungeonStageClearedEvent>(onDungeonStageCleared);
 
 			base.OnDestroy();
 		}
@@ -124,12 +122,6 @@ namespace ProjectOne.Quests
 
 		// 펫 보유 효과는 Loadout 을 거치지 않고 다시 굽는다 — 전투력이 바뀌므로 같은 재평가를 한다.
 		private void onPetChanged(PetChangeEvent e)
-		{
-			CheckCompletable();
-			publishActive();
-		}
-
-		private void onDungeonStageCleared(DungeonStageClearedEvent e)
 		{
 			CheckCompletable();
 			publishActive();

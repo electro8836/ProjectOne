@@ -83,8 +83,6 @@ namespace BackendFunction
 			{
 				case FunctionName.GetUserData:
 					return new Auth().GetUserData();
-				case FunctionName.DungeonClear:
-					return new Dungeon().DungeonClear();
 				case FunctionName.SaveLoadout:
 					return new Loadout().SaveLoadout();
 				case FunctionName.SaveStash:
@@ -101,12 +99,6 @@ namespace BackendFunction
 					return new SkillFunctions().SkillPromote();
 				case FunctionName.ShopBuy:
 					return new ShopFunctions().ShopBuy();
-				case FunctionName.DungeonEnter:
-					return new DungeonRun().DungeonEnter();
-				case FunctionName.DungeonSweep:
-					return new DungeonRun().DungeonSweep();
-				case FunctionName.DungeonRevive:
-					return new DungeonRun().DungeonRevive();
 				case FunctionName.ItemSpend:
 					return new ItemFunctions().ItemSpend();
 				case FunctionName.MailList:

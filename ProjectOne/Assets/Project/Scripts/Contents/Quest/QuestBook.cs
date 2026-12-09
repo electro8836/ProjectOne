@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using EDT;
 using UnityEngine;
-using ProjectOne.Dungeon;
 using ProjectOne.Event;
 using ProjectOne.Network;
 using ProjectOne.Ranking;
@@ -18,7 +17,7 @@ namespace ProjectOne.Quests
 	// - ID 오름차순이 곧 진행 순서다. 이전 퀘스트를 클리어해야 다음 퀘스트가 열린다.
 	//
 	// 목표 판정은 counter 를 쌓는 MonsterKill / EliteKill / BossKill 만 상태를 갖고,
-	// DungeonClear / ReachBattlePower 는 조건 충족형이라 매번 재평가한다 — 그래야 이미 조건을
+	// ReachBattlePower 는 조건 충족형이라 매번 재평가한다 — 그래야 이미 조건을
 	// 만족한 채로 퀘스트가 열려도 즉시 달성된다.
 	public sealed class QuestBook
 	{
@@ -107,9 +106,6 @@ namespace ProjectOne.Quests
 				case QuestTargetType.BossKill:
 					return _current.counter >= GetRequiredCount(baked);
 
-				case QuestTargetType.DungeonClear:
-					return DungeonProgress.GetHighestStage(baked.dungeon) >= baked.dungeonStage;
-
 				case QuestTargetType.ReachBattlePower:
 					return MyPlayerProfile.BestBattlePower >= baked.reachBattlePower;
 			}
@@ -117,7 +113,7 @@ namespace ProjectOne.Quests
 			return false;
 		}
 
-		// 진행도 분모. BossKill / DungeonClear 는 조건 충족형이라 1 이다.
+		// 진행도 분모. BossKill 은 조건 충족형이라 1 이다.
 		public static int GetRequiredCount(QuestCatalog.BakedQuest baked)
 		{
 			switch (baked.row.QuestTargetType)
@@ -142,9 +138,6 @@ namespace ProjectOne.Quests
 				case QuestTargetType.EliteKill:
 				case QuestTargetType.BossKill:
 					return _current.counter;
-
-				case QuestTargetType.DungeonClear:
-					return IsObjectiveMet(baked.row.ID) ? 1 : 0;
 
 				case QuestTargetType.ReachBattlePower:
 					return Mathf.Min(MyPlayerProfile.BestBattlePower, baked.reachBattlePower);

@@ -199,25 +199,6 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 웨이브 시작 알림 (웨이브 모드 던전). 배너 표시와 진행 게이지 초기화의 근거다.
-		//
-		// 몬스터 스폰은 이 알림 뒤 고정 지연 후에 일어난다 — UI 연출 시간과 무관하다.
-		public readonly struct WaveStartedEvent
-		{
-				public readonly int CurrentWave;   // 1-based 현재 웨이브
-				public readonly int TotalWaves;
-
-				// 이 웨이브에서 처치해야 하는 총 몬스터 수
-				public readonly int RequiredKills;
-
-				public WaveStartedEvent(int currentWave, int totalWaves, int requiredKills)
-				{
-						this.CurrentWave = currentWave;
-						this.TotalWaves = totalWaves;
-						this.RequiredKills = requiredKills;
-				}
-		}
-
 		// 스택 아이템 수량 변경 알림 (재료·소모품·수집품). 인벤토리 UI 등에서 구독.
 		public readonly struct InventoryChangeEvent
 		{
@@ -354,57 +335,7 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 던전 단계 클리어. QuestTargetType.DungeonClear 판정의 입구다.
-		// 최고 클리어 단계 갱신(DungeonProgress)과 같은 시점에 발행된다.
-		public readonly struct DungeonStageClearedEvent
-		{
-				public readonly EDT.Dungeon DungeonType;
-				public readonly int Stage;
-
-				public DungeonStageClearedEvent(EDT.Dungeon dungeonType, int stage)
-				{
-						this.DungeonType = dungeonType;
-						this.Stage = stage;
-				}
-		}
-
-		// 균열 던전 라이프 변경 — 도착지점에 닿은 몬스터만큼 깎인다. 시작 시 1회 발행한다.
-		public readonly struct RiftLifeChangedEvent
-		{
-				public readonly int Life;
-				public readonly int MaxLife;
-
-				public RiftLifeChangedEvent(int life, int maxLife)
-				{
-						this.Life = life;
-						this.MaxLife = maxLife;
-				}
-		}
-
-		// 균열 스킬 게이지 변경. 시작 시 1회 발행해 HUD 가 고른 스킬을 알게 한다.
-		public readonly struct RiftGaugeChangedEvent
-		{
-				public readonly int RiftSkillId;	// RiftSkill.ID
-				public readonly int Gauge;
-				public readonly int ReqGauge;
-				public readonly int MaxGauge;
-
-				public RiftGaugeChangedEvent(int riftSkillId, int gauge, int reqGauge, int maxGauge)
-				{
-						this.RiftSkillId = riftSkillId;
-						this.Gauge = gauge;
-						this.ReqGauge = reqGauge;
-						this.MaxGauge = maxGauge;
-				}
-		}
-
-		// HUD 의 균열 스킬 버튼 입력. 사용 가능 판정과 게이지 차감은 RiftDungeonMode 가 한다.
-		public readonly struct RiftSkillUseRequestedEvent
-		{
-		}
-
-		// 던전 단계 시작 (첫 입장 / 결과창에서 재도전·다음 단계).
-		// 재진입은 씬·상태를 유지한 채 단계만 바꾸므로 GameStateChangedEvent 로는 잡히지 않는다.
+		// 던전 단계 시작 — 승급 시험 HUD 가 표시를 처음 상태로 돌린다.
 		public readonly struct DungeonStageStartedEvent
 		{
 				public readonly EDT.Dungeon DungeonType;
@@ -414,19 +345,6 @@ namespace ProjectOne.Event
 				{
 						this.DungeonType = dungeonType;
 						this.Stage = stage;
-				}
-		}
-
-		// 미궁 던전 상자 개봉 수 변경. 시작 시 1회(0/총수) 발행한다.
-		public readonly struct LabyrinthChestChangedEvent
-		{
-				public readonly int Opened;
-				public readonly int Total;
-
-				public LabyrinthChestChangedEvent(int opened, int total)
-				{
-						this.Opened = opened;
-						this.Total = total;
 				}
 		}
 

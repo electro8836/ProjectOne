@@ -17,7 +17,6 @@ namespace ProjectOne.Shared
 		public CurrencyDto currency;
 		public InventoryDto inventory;
 		public LoadoutDto loadout;
-		public DungeonProgressDto dungeonProgress;
 		public CostumeDto costume;
 		public CharacterDto character;
 		public SkillDto skill;

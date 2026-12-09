@@ -33,12 +33,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 0a28895be907fdd489890f7373097bae
-    m_Address: edt_ruinsdungeon.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0c6a6ae3838bcda44a439f265196dbaf
     m_Address: edt_summon.bytes
     m_ReadOnly: 0
@@ -53,12 +47,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0df7a88bb1e61ba41a9d276004d68d5d
     m_Address: edt_option.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 10c21ff88bb88a1448a395a88968fcea
-    m_Address: edt_riftskill.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -101,12 +89,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2d772c8346111894cb725ecc12cde554
     m_Address: edt_mercenarytrial.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2faf3ec30bb580a4ea044bad01d6ff19
-    m_Address: edt_ruinscorephase.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -159,12 +141,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 398873331bfae2f4cb88793af818c9c4
-    m_Address: edt_ruinshazard.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3e4b10306746c6648a7d79c591a40ab4
     m_Address: edt_quest.bytes
     m_ReadOnly: 0
@@ -173,12 +149,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 42efde9899e967248a64aa8c54c87d41
     m_Address: edt_forgereforge.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 45fe4a6b731d810499162a6e0bf1b5d3
-    m_Address: edt_riftdungeon.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -387,12 +357,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d5b3b9505cbee7c42b949b054ff5ca5d
-    m_Address: edt_labyrinthdungeon.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: de6c6331af96eca489d2c98996b8ab7c
     m_Address: edt_commonskillgrade.bytes
     m_ReadOnly: 0
@@ -431,12 +395,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f136c5205089ccf45bb811fc1bdb681c
     m_Address: edt_petpromotion.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: f199db3362b507942ac9491b5fff56e2
-    m_Address: edt_golddungeon.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

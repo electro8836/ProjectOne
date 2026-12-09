@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -53,12 +52,6 @@ namespace ProjectOne.Dungeon
 		protected static bool AreMonstersCleared()
 		{
 			return MonsterSpawnManager.Instance.ActiveCount <= 0;
-		}
-
-		// 단계가 쓸 스폰 그룹들. **배열 순서가 곧 웨이브 순서**다 (몬스터 설계 8장).
-		protected static int[] GetSpawnGroups(int[] groups)
-		{
-			return (groups != null) ? groups : Array.Empty<int>();
 		}
 
 		private static bool AllHeroesDead()

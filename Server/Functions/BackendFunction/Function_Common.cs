@@ -236,5 +236,13 @@ namespace BackendFunction
 			err = null;
 			return true;
 		}
+
+		// 저장용 Param — DTO 를 "Data" 컬럼 JSON 으로 싣는다.
+		public static Param ToParam(object dto)
+		{
+			Param param = new Param();
+			param.Add("Data", JsonConvert.SerializeObject(dto));
+			return param;
+		}
 	}
 }

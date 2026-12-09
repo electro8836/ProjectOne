@@ -6,11 +6,11 @@ using ProjectOne.Event;
 
 namespace ProjectOne.UI
 {
-	// 유적던전의 진행 표시(UI Toolkit, UIToolkit/HUD/Dungeon/RuinsDungeonHud.uxml). 미궁 HUD 와 같이 던전 입장 시 UIManager.EnsureDungeonHudAsync 가 만들고 종료 시 파괴한다.
+	// 승급 시험의 진행 표시(UI Toolkit, UIToolkit/HUD/Dungeon/TrialDungeonHud.uxml). 시험 입장 시 UIManager.EnsureDungeonHudAsync 가 만들고 종료 시 파괴한다.
 	//
 	// 구성 (입장 안내는 DungeonMessage 가 띄운다)
-	//  - Stage / Time : 단계("n단계"), 남은 시간
-	public class RuinsDungeonUI : ToolkitScreen
+	//  - Stage / Time : 올라갈 계급("E 계급"), 남은 시간
+	public class TrialDungeonUI : ToolkitScreen
 	{
 		private Label _stageText;
 		private Label _timeText;
@@ -46,18 +46,12 @@ namespace ProjectOne.UI
 
 		// ── 이벤트 ────────────────────────────────────────────────────
 
-		// 재도전·다음 단계도 같은 HUD 로 다시 시작한다 — 표시를 처음 상태로 돌린다.
 		private void onStageStarted(DungeonStageStartedEvent evt)
 		{
-			// 승급 시험도 이 HUD 를 쓴다 — 단계 대신 "E 계급"처럼 올라갈 계급을 적는다(상태줄 폭 185px).
-			if (evt.DungeonType != EDT.Dungeon.Ruins && evt.DungeonType != EDT.Dungeon.Trial)
-			{
-				return;
-			}
-
+			// 단계 대신 올라갈 계급을 적는다(상태줄 폭 185px).
 			if (_stageText != null)
 			{
-				_stageText.text = (evt.DungeonType == EDT.Dungeon.Trial) ? trialTitle(evt.Stage) : evt.Stage + "단계";
+				_stageText.text = trialTitle(evt.Stage);
 			}
 
 			_lastRemainSecond = -1;

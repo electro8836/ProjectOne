@@ -28,9 +28,6 @@ namespace BackendFunction
 			switch (action)
 			{
 				case FunctionName.ShopBuy:
-				case FunctionName.DungeonEnter:
-				case FunctionName.DungeonSweep:
-				case FunctionName.DungeonRevive:
 				case FunctionName.EquipmentPromote:
 				case FunctionName.EquipmentTransfer:
 				case FunctionName.EquipmentDecompose:

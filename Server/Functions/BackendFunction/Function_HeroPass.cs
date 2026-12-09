@@ -8,7 +8,7 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 히어로패스 진행도 공용 조작 — 처치·던전 클리어 정산 경로(FieldSettle·FieldBossKill·DungeonClear)가 같이 쓴다.
+	// 히어로패스 진행도 공용 조작 — 처치 정산 경로(FieldSettle·FieldBossKill)가 같이 쓴다.
 	// 규칙은 클라와 같은 HeroPassRules 다. 시즌은 매번 EnsureSeason 으로 서버 시간 기준 맞춘다.
 	public static class HeroPassOps
 	{
@@ -33,11 +33,6 @@ namespace BackendFunction
 			}
 
 			HeroPassRules.AddCount(dto, HeroPassRules.ToKillType(monster.MonsterType));
-		}
-
-		public static void CountDungeonClear(HeroPassDto dto)
-		{
-			HeroPassRules.AddCount(dto, HeroPassExpType.DungeonClear);
 		}
 
 		public static TransactionValue ToUpdate(HeroPassDto dto)
