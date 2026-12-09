@@ -148,6 +148,7 @@ namespace EDT {
         MonsterKill,
         EliteKill,
         AltarClear,
+        Bounty,
     }
 
     public enum MonsterType {
@@ -948,6 +949,9 @@ namespace EDT {
         TableMercenaryTrial,
         TableContract,
         TableContractGradeWeight,
+        TableContractGrade,
+        TableContractKind,
+        TableBounty,
         TableMonster,
         TableMonsterStat,
         TableMonsterSpawn,

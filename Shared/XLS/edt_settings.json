@@ -5395,6 +5395,90 @@
     "ForgeReforge.StoneCount": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Field.ContractRewardGroup": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.BountyEquipRewardGroup": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.AcceptLimit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryTrial.RequiredMerit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGradeWeight.Rank": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGradeWeight.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.RewardRatio": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.Merit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.BountyTraits": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.BountyLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.BountyEquip": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractGrade.BonusRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractKind.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractKind.TargetType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ContractKind.Ratio": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Bounty.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Bounty.WorldID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Bounty.MonsterID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Bounty.Weight": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

@@ -57,6 +57,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1da0f83367497914fb7b8df483f407a8
+    m_Address: edt_contractkind.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 201cfad64982fdd40b9c1f5d817a8a8a
     m_Address: edt_skill.bytes
     m_ReadOnly: 0
@@ -255,6 +261,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9624f9f55fb5abc45b5730907d9f4e93
+    m_Address: edt_bounty.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b3a6dbb5e9145a44a5860cbd607f9e1
     m_Address: edt_npc.bytes
     m_ReadOnly: 0
@@ -359,6 +371,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: de6c6331af96eca489d2c98996b8ab7c
     m_Address: edt_commonskillgrade.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e538a1bb8f8cabe4da7b45dcdefc5ae8
+    m_Address: edt_contractgrade.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

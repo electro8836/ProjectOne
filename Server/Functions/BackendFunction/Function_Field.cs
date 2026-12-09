@@ -373,7 +373,7 @@ namespace BackendFunction
 			for (int i = 0; i < kills.Count; i++)
 			{
 				HeroPassOps.CountKill(heroPass, kills[i].monsterId);
-				if (ContractRules.CountKill(mercenary, kills[i].monsterId) == true)
+				if (ContractRules.CountKill(mercenary, kills[i].roomId, kills[i].monsterId) == true)
 				{
 					contractChanged = true;
 				}

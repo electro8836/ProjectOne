@@ -480,6 +480,39 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - ContractGrade
+            {
+                CurrentFile = Table_ContractGrade.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_ContractGrade._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - ContractKind
+            {
+                CurrentFile = Table_ContractKind.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_ContractKind._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - Bounty
+            {
+                CurrentFile = Table_Bounty.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_Bounty._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Monster
             {
                 CurrentFile = Table_Monster.Filename;

@@ -26,7 +26,9 @@ namespace ProjectOne.UI
 	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
 	//   용병  : 월드에 묶이지 않아 월드 판을 숨기고 제목을 "용병단"으로 바꾼다. 계급 판 · 다음 승급 시험 · 의뢰(계급 설계 5장).
-	//           의뢰 칸은 완료면 [보고], 아니면 [교체]. [승급 시험]은 서버 런을 받아 시험 전투장으로 간다.
+	//           의뢰 칸은 받지 않음 [수락][교체] · 받음 [이동][포기] · 완료 [보고]. [이동]은 필드 토글로 바꿔 걸린 방의 방 정보 시트를 연다.
+	//           [승급 시험]은 누적 공적이 모자라면 꺼지고, 아니면 서버 런을 받아 시험 전투장으로 간다.
+	// 방 칸 · 의뢰 [이동] → 방 정보 시트(월드진행 설계 8.4)의 [이동]으로 간다. 제단 도크는 바로 간다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이거나 마을이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
@@ -39,6 +41,7 @@ namespace ProjectOne.UI
 		private const string ReportPending = "아직 집계 중인 처치가 있습니다. 잠시 후 다시 보고하세요";
 		private const string NotEnoughDia = "다이아가 부족합니다";
 		private const string TrialUnavailable = "지금은 시험에 들어갈 수 없습니다";
+		private const string AcceptFull = "동시에 받을 수 있는 의뢰를 모두 받았습니다";
 
 		private const int ModeField = 0;
 		private const int ModeBoss = 1;
@@ -70,6 +73,7 @@ namespace ProjectOne.UI
 		}
 
 		[SerializeField] private EDT.Currency[] _headerCurrencies = { EDT.Currency.Gold, EDT.Currency.Dia };	// 제목 줄 재화 캡슐(최대 3)
+		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO — 의뢰 등급 색
 
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private readonly List<int> _worlds = new List<int>();
@@ -82,6 +86,7 @@ namespace ProjectOne.UI
 
 		private HeaderCurrencyBar _currencyBar;
 		private FieldMapPanel _panel;
+		private RoomInfoSheet _sheet;
 		private CancellationToken _ct;
 
 		private VisualElement _banner;
@@ -103,6 +108,9 @@ namespace ProjectOne.UI
 		private Label _mercTrialTitle;
 		private Label _mercTrialSub;
 		private Button _mercTrialButton;
+		private VisualElement _mercMeritFill;
+		private Label _mercMeritText;
+		private Label _contractTitle;
 		private VisualElement _mercToggleBadge;
 		private ScrollView _contractList;
 		private bool _contractPending;
@@ -161,6 +169,9 @@ namespace ProjectOne.UI
 			_mercTrialSub = root.Q<Label>("merc-trial-sub");
 			_mercTrialButton = root.Q<Button>("merc-trial-button");
 			_mercTrialButton.clicked += onTrialClicked;
+			_mercMeritFill = root.Q("merc-merit-fill");
+			_mercMeritText = root.Q<Label>("merc-merit-text");
+			_contractTitle = root.Q<Label>("merc-contracts-title");
 			_mercToggleBadge = root.Q("merc-toggle-badge");
 			_contractList = root.Q<ScrollView>("merc-contracts");
 			_contractList.AddManipulator(new ScrollDragManipulator(_contractList));
@@ -197,7 +208,12 @@ namespace ProjectOne.UI
 			root.Q<Button>("boss-challenge").RegisterCallback<ClickEvent>(onComingSoonClicked);
 
 			_panel = new FieldMapPanel(root);
+			_panel.GradeColors = _gradeColors;
 			_panel.OnRoomClicked += onRoomClicked;
+			_sheet = new RoomInfoSheet(_fieldView, _gradeColors, _icons, _ct);
+			_sheet.OnMoveClicked += moveTo;
+			_sheet.OnClosed += onSheetClosed;
+			_fieldView.RegisterCallback<ClickEvent>(onFieldViewClicked);
 
 			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, _ct);
 
@@ -215,7 +231,7 @@ namespace ProjectOne.UI
 				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 				for (int i = 0; i < _contractRows.Count; i++)
 				{
-					_contractRows[i].OnButtonClicked -= onContractButtonClicked;
+					_contractRows[i].OnAction -= onContractAction;
 				}
 
 				_worldPrev.clicked -= onWorldPrevClicked;
@@ -225,6 +241,8 @@ namespace ProjectOne.UI
 				_mercTrialButton.clicked -= onTrialClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
+				_sheet.OnMoveClicked -= moveTo;
+				_sheet.OnClosed -= onSheetClosed;
 				_currencyBar.Dispose();
 			}
 
@@ -426,6 +444,12 @@ namespace ProjectOne.UI
 			_mercRankName.text = (row != null) ? row.Name + " 계급" : string.Empty;
 			_mercRankStats.text = formatRankStats(row);
 
+			// 공적 바 — 누적 / 다음 시험 필요. 마지막 계급이면 누적만.
+			int required = book.RequiredMerit;
+			float ratio = (required > 0) ? Mathf.Clamp01((float)book.Merit / required) : 1f;
+			_mercMeritFill.style.width = Length.Percent(ratio * 100f);
+			_mercMeritText.text = (required > 0) ? book.Merit.ToString("N0") + " / " + required.ToString("N0") : book.Merit.ToString("N0");
+
 			Table_MercenaryRank.Row next = book.NextRow;
 			setVisible(_mercTrialButton, next != null);
 			if (next == null)
@@ -435,8 +459,12 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			bool enough = book.HasEnoughMerit;
+			_mercTrialButton.SetEnabled(enough);
 			_mercTrialTitle.text = $"다음 승급 시험 · {next.Name} 계급";
-			_mercTrialSub.text = "승급하면 " + formatRankStats(next) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank));
+			_mercTrialSub.text = (enough == true)
+				? "승급하면 " + formatRankStats(next) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank))
+				: "공적 " + required.ToString("N0") + " 필요 · 의뢰를 보고해 공적을 쌓으세요";
 		}
 
 		private static string formatTimeLimit(Table_MercenaryTrial.Row trial)
@@ -495,18 +523,21 @@ namespace ProjectOne.UI
 			IReadOnlyList<ContractSlotDto> contracts = book.Contracts;
 			while (_contractRows.Count < contracts.Count)
 			{
-				ContractRowView row = new ContractRowView(_contractList.contentContainer, _contractRows.Count, _icons);
-				row.OnButtonClicked += onContractButtonClicked;
+				ContractRowView row = new ContractRowView(_contractList.contentContainer, _contractRows.Count, _icons, _gradeColors);
+				row.OnAction += onContractAction;
 				_contractRows.Add(row);
 			}
 
 			int freeLeft = book.FreeSwapsLeft;
 			int swapCost = book.SwapCost;
+			bool canAccept = book.AcceptedCount < book.AcceptLimit;
 			for (int i = 0; i < _contractRows.Count; i++)
 			{
-				_contractRows[i].Bind((i < contracts.Count) ? contracts[i] : null, freeLeft, swapCost, _ct);
+				_contractRows[i].Bind((i < contracts.Count) ? contracts[i] : null, freeLeft, swapCost, canAccept, _ct);
 				_contractRows[i].SetInteractable(_contractPending == false);
 			}
+
+			_contractTitle.text = "의뢰    수락 " + book.AcceptedCount + " / " + book.AcceptLimit;
 
 			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable == true && ContentLock.IsUnlocked(UnlockContent.Mercenary) == true);
 		}
@@ -516,33 +547,111 @@ namespace ProjectOne.UI
 		{
 			refreshMercenary();
 			refreshContracts();
+			_panel.Refresh();
+			if (_sheet.IsOpen == true)
+			{
+				_sheet.Refresh();
+			}
 		}
 
-		private void onContractButtonClicked(ContractRowView row, bool report)
+		private void onContractAction(ContractRowView row, ContractRowView.ContractAction action)
 		{
 			if (_contractPending == true)
 			{
 				return;
 			}
 
-			if (report == true)
+			switch (action)
 			{
-				_pendingSlot = row.Slot;
-				setContractPending(true);
-				NetworkManager.Instance.RequestContractReport(row.Slot, onContractReported);
+				case ContractRowView.ContractAction.Report:
+					_pendingSlot = row.Slot;
+					setContractPending(true);
+					NetworkManager.Instance.RequestContractReport(row.Slot, onContractReported);
+					return;
+
+				case ContractRowView.ContractAction.Accept:
+					if (Account.Instance.Mercenary.CanAccept(row.Slot) == false)
+					{
+						UIManager.Instance.ShowTooltipAsync(AcceptFull, string.Empty, row.Button, _ct).Forget();
+						return;
+					}
+
+					_pendingSlot = row.Slot;
+					setContractPending(true);
+					NetworkManager.Instance.RequestContractAccept(row.Slot, onContractAccepted);
+					return;
+
+				case ContractRowView.ContractAction.Abandon:
+					_pendingSlot = row.Slot;
+					setContractPending(true);
+					NetworkManager.Instance.RequestContractAbandon(row.Slot, onContractAbandoned);
+					return;
+
+				case ContractRowView.ContractAction.Move:
+					showContractRoom(row.Slot);
+					return;
+
+				case ContractRowView.ContractAction.Swap:
+				{
+					int cost = Account.Instance.Mercenary.SwapCost;
+					if (cost > 0 && CurrencyManager.Instance.GetAmount(EDT.Currency.Dia) < cost)
+					{
+						UIManager.Instance.ShowTooltipAsync(NotEnoughDia, string.Empty, row.Button, _ct).Forget();
+						return;
+					}
+
+					_pendingSlot = row.Slot;
+					setContractPending(true);
+					NetworkManager.Instance.RequestContractSwap(row.Slot, onContractSwapped);
+					return;
+				}
+			}
+		}
+
+		// [이동] — 필드 토글로 바꾸고 걸린 방의 월드 · 층을 고른 뒤 방 정보 시트를 연다(계급 설계 5장).
+		private void showContractRoom(int slotIndex)
+		{
+			ContractSlotDto slot = Account.Instance.Mercenary.GetSlot(slotIndex);
+			Table_FieldRoom.Row room = (slot != null) ? Table_FieldRoom.Get(slot.roomId) : null;
+			Table_Field.Row field = (room != null) ? Table_Field.Get(room.FieldID) : null;
+			if (field == null)
+			{
 				return;
 			}
 
-			int cost = Account.Instance.Mercenary.SwapCost;
-			if (cost > 0 && CurrencyManager.Instance.GetAmount(EDT.Currency.Dia) < cost)
+			setMode(ModeField);
+			saveMode();
+			if (field.WorldID != _worldId)
 			{
-				UIManager.Instance.ShowTooltipAsync(NotEnoughDia, string.Empty, row.Button, _ct).Forget();
+				setWorld(field.WorldID);
+			}
+
+			selectField(field.ID);
+			showSheet(room.ID);
+		}
+
+		private void onContractAccepted(bool success, ContractAcceptResponse data, string error)
+		{
+			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "수락");
+		}
+
+		private void onContractAbandoned(bool success, ContractAbandonResponse data, string error)
+		{
+			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "포기");
+		}
+
+		private void applyContractResponse(bool success, MercenaryDto mercenary, string error, string label)
+		{
+			int slot = _pendingSlot;
+			if (success == false || mercenary == null)
+			{
+				Debug.LogWarning($"[WorldScreen] 의뢰 {label} 실패: {error}");
+				setContractPending(false);
 				return;
 			}
 
-			_pendingSlot = row.Slot;
-			setContractPending(true);
-			NetworkManager.Instance.RequestContractSwap(row.Slot, onContractSwapped);
+			_contractPending = false;
+			Account.Instance.Mercenary.ApplyServer(mercenary, slot);
 		}
 
 		// 화면이 닫힌 뒤에 와도 데이터는 반영한다 — 화면 갱신은 MercenaryChangedEvent 가 한다.
@@ -689,6 +798,12 @@ namespace ProjectOne.UI
 
 		private void selectField(int fieldId)
 		{
+			Table_FieldRoom.Row shown = Table_FieldRoom.Get(_sheet.RoomId);
+			if (shown != null && shown.FieldID != fieldId)
+			{
+				_sheet.Close();
+			}
+
 			_fieldId = fieldId;
 			_panel.SetField(fieldId);
 			refreshFloors();
@@ -924,9 +1039,45 @@ namespace ProjectOne.UI
 
 		// ── 이동 ──────────────────────────────────────────────────────
 
+		// 방 칸 → 방 정보 시트. 이동은 시트의 [이동]이 한다(월드진행 설계 8.4).
 		private void onRoomClicked(int roomId)
 		{
-			moveTo(roomId);
+			showSheet(roomId);
+		}
+
+		private void showSheet(int roomId)
+		{
+			_panel.SelectedRoomId = roomId;
+			_fieldView.AddToClassList("world__view--sheet");
+			_sheet.Show(roomId);
+		}
+
+		private void onSheetClosed()
+		{
+			_panel.SelectedRoomId = 0;
+			_fieldView.RemoveFromClassList("world__view--sheet");
+		}
+
+		// 시트 · 방 칸이 아닌 곳을 누르면 시트를 닫는다.
+		private void onFieldViewClicked(ClickEvent e)
+		{
+			if (_sheet.IsOpen == false)
+			{
+				return;
+			}
+
+			VisualElement target = e.target as VisualElement;
+			while (target != null && target != _fieldView)
+			{
+				if (target == _sheet.Root || target.ClassListContains("field-map-cell") == true)
+				{
+					return;
+				}
+
+				target = target.parent;
+			}
+
+			_sheet.Close();
 		}
 
 		// 지금 층이면 순간이동, 아니면 그 층 씬을 다시 띄워 그 방에서 시작한다. 갈 수 없으면 반응하지 않는다.
@@ -968,6 +1119,11 @@ namespace ProjectOne.UI
 		private void onProgressChanged(FieldProgressChangedEvent e)
 		{
 			_panel.Refresh();
+			if (_sheet.IsOpen == true)
+			{
+				_sheet.Refresh();
+			}
+
 			refreshFloors();
 			refreshAltars();
 			refreshWorld();

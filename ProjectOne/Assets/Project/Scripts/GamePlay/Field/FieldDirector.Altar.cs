@@ -575,7 +575,7 @@ namespace ProjectOne.Field
 			FieldProgress.SetAltar(data.altar);
 			if (data.cleared == true)
 			{
-				Account.Instance.Mercenary.CountAltarClear();
+				Account.Instance.Mercenary.CountAltarClear((_altar != null) ? _altar.RoomID : 0);
 			}
 
 			_altarGranted.Clear();

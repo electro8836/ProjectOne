@@ -8,7 +8,8 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public int Diff { get; set; } = 0;
+            public int Rank { get; set; } = 0;
+            public ItemGradeType Grade { get; set; } = ItemGradeType.None;
             public int Weight { get; set; } = 0;
         }
 
@@ -33,7 +34,8 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Diff = reader.ReadInt32();
+                row.Rank = reader.ReadInt32();
+                row.Grade = (ItemGradeType)reader.ReadInt32();
                 row.Weight = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {

@@ -136,8 +136,8 @@ namespace ProjectOne.Editor
 			buildView(WindowDir + "UIPrefab_CraftInfo.prefab", typeof(UI.CraftUI), ScreensDir + "Craft/CraftScreen.uxml", true, false);
 			buildView(WindowDir + "UIPrefab_CostumeInfo.prefab", typeof(UI.CostumeInfoUI), ScreensDir + "Costume/CostumeScreen.uxml", true, true);
 			buildView(WindowDir + "UIPrefab_PetInfo.prefab", typeof(UI.PetInfoUI), ScreensDir + "Pet/PetScreen.uxml", true, false);
-			buildView(WindowDir + "UIPrefab_FieldMapScreen.prefab", typeof(UI.FieldMapScreen), ScreensDir + "FieldMap/FieldMapScreen.uxml", false, false);
-			buildView(WindowDir + "UIPrefab_WorldScreen.prefab", typeof(UI.WorldScreen), ScreensDir + "World/WorldScreen.uxml", false, false);
+			buildView(WindowDir + "UIPrefab_FieldMapScreen.prefab", typeof(UI.FieldMapScreen), ScreensDir + "FieldMap/FieldMapScreen.uxml", true, false);
+			buildView(WindowDir + "UIPrefab_WorldScreen.prefab", typeof(UI.WorldScreen), ScreensDir + "World/WorldScreen.uxml", true, false);
 
 			buildView("Assets/Project/Prefabs/UI/NavigationBar/UIPrefab_NavigationBar.prefab", typeof(UI.NavigationBar), "Assets/Project/UIToolkit/HUD/Navigation/NavigationBar.uxml", false, false);
 

@@ -45,5 +45,19 @@ namespace ProjectOne.Shared
 
 			return Table_MercenaryTrial.Get(rank);
 		}
+
+		// 지금 계급의 시험에 필요한 누적 공적. 시험이 없으면 0.
+		public static int GetRequiredMerit(int rank)
+		{
+			Table_MercenaryTrial.Row trial = GetTrial(rank);
+			return (trial != null) ? trial.RequiredMerit : 0;
+		}
+
+		// 누적 공적이 지금 계급 시험의 필요 공적 이상인가 (계급 설계 3.1).
+		public static bool HasEnoughMerit(MercenaryDto dto)
+		{
+			int merit = (dto != null) ? dto.merit : 0;
+			return merit >= GetRequiredMerit(GetRank(dto));
+		}
 	}
 }

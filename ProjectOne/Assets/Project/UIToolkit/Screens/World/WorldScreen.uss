@@ -18,6 +18,7 @@
 .boss-text,
 .boss-rewards,
 .merc-rank,
+.merc-merit,
 .merc-trial,
 .merc-contracts__title,
 .boss-stone,
@@ -345,6 +346,19 @@
 	font-size: 24px;
 	color: #B4AAC8;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+/* 방 정보 시트가 열리면 제단 도크 · 안내 자리를 시트가 쓰고, 격자는 남은 자리에 맞춰 다시 줄어든다 */
+.world .room-sheet {
+	position: relative;
+	flex-shrink: 0;
+	margin-top: 12px;
+}
+
+.world__view--sheet .world__altar-head,
+.world__view--sheet .world__altars,
+.world__view--sheet .field-map__hint {
+	display: none;
 }
 
 .world__altars {
@@ -791,6 +805,54 @@
 	-unity-font-style: bold;
 }
 
+/* 공적 바 — 누적 / 다음 시험 필요 */
+.merc-merit {
+	flex-direction: row;
+	align-items: center;
+	margin: 0 0 16px 0;
+	padding: 0 4px;
+}
+
+.merc-merit__label {
+	width: 90px;
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.merc-merit__gauge {
+	flex-grow: 1;
+	height: 40px;
+	border-width: 2px;
+	border-radius: 20px;
+	border-color: #4A3E78;
+	background-color: #16141F;
+	overflow: hidden;
+	justify-content: center;
+}
+
+.merc-merit__fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 0;
+	border-radius: 18px;
+	background-color: var(--gold);
+}
+
+.merc-merit__text {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #FFFFFF;
+	-unity-text-align: middle-center;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
 .merc-trial {
 	flex-direction: row;
 	align-items: center;
@@ -899,9 +961,39 @@
 	-unity-text-outline-width: 2px;
 }
 
+/* 받지 않은 의뢰 — 흐린 카드 */
+.merc-contract--idle {
+	border-color: #3A3258;
+	background-color: #1C1830;
+}
+
+.merc-contract--empty {
+	border-color: #2C2646;
+	background-color: #1A1729;
+}
+
+.merc-contract__kind {
+	margin: 8px 0 0 0;
+	padding: 0;
+	font-size: 26px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+}
+
+.merc-contract__room {
+	margin: 2px 0 0 0;
+	padding: 0;
+	font-size: 20px;
+	color: #B4AAC8;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
 .merc-contract__goal {
 	height: 76px;
-	margin: 14px 0 0 0;
+	margin: 10px 0 0 0;
 	padding: 0;
 	font-size: 26px;
 	white-space: normal;
@@ -957,6 +1049,26 @@
 	background-color: #16141F;
 }
 
+.merc-contract__reward--merit {
+	background-color: #3A2C14;
+}
+
+.merc-contract__merit-caption {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	color: #B4AAC8;
+	-unity-font-style: bold;
+}
+
+.merc-contract__merit {
+	margin: 0;
+	padding: 0;
+	font-size: 28px;
+	color: #FFD447;
+	-unity-font-style: bold;
+}
+
 .merc-contract__reward-icon {
 	width: 56px;
 	height: 56px;
@@ -974,15 +1086,28 @@
 	-unity-font-style: bold;
 }
 
-.world .merc-contract__button {
+.merc-contract__buttons {
+	flex-direction: row;
 	flex-shrink: 0;
 	align-self: stretch;
-	height: 96px;
 	margin: 16px 0 0 0;
+}
+
+.world .merc-contract__button {
+	flex-grow: 1;
+	flex-basis: 0;
+	min-width: 0;
+	height: 96px;
+	margin: 0;
 	padding: 0 0 6px 0;
 	align-items: center;
 	justify-content: center;
 	background-image: url("../../Violet/btn_blue_large.png");
+}
+
+.world .merc-contract__button--sub {
+	margin-left: 10px;
+	background-image: url("../../Violet/btn_danger_large.png");
 }
 
 .world .merc-contract__button--report {

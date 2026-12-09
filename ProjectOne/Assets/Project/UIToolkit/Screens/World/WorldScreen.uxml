@@ -79,7 +79,7 @@
 				<ui:VisualElement name="grid-area" class="world__grid-area">
 					<ui:VisualElement name="grid" class="field-map__grid" />
 				</ui:VisualElement>
-				<ui:Label text="가 본 방을 누르면 그 방으로 들어갑니다." class="field-map__hint" picking-mode="Ignore" />
+				<ui:Label text="방을 누르면 방 정보가 열립니다." class="field-map__hint" picking-mode="Ignore" />
 
 				<!-- 제단 도크 — 모든 월드의 제단. 칸은 WorldScreen 이 만든다 -->
 				<ui:VisualElement class="world__altar-head">
@@ -162,7 +162,16 @@
 					</ui:VisualElement>
 				</ui:VisualElement>
 
-				<!-- 다음 승급 시험 — 다음 계급 · 오를 스탯 · [승급 시험]. 마지막 계급이면 버튼 없이 안내만 -->
+				<!-- 공적 — 의뢰 보고로 쌓는 누적 공적 / 다음 승급 시험에 필요한 공적 -->
+				<ui:VisualElement class="merc-merit" picking-mode="Ignore">
+					<ui:Label text="공적" class="merc-merit__label" picking-mode="Ignore" />
+					<ui:VisualElement class="merc-merit__gauge" picking-mode="Ignore">
+						<ui:VisualElement name="merc-merit-fill" class="merc-merit__fill" picking-mode="Ignore" />
+						<ui:Label name="merc-merit-text" class="merc-merit__text" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<!-- 다음 승급 시험 — 다음 계급 · 오를 스탯 · [승급 시험]. 공적이 모자라면 버튼을 끈다. 마지막 계급이면 버튼 없이 안내만 -->
 				<ui:VisualElement class="merc-trial">
 					<ui:VisualElement class="merc-trial__text" picking-mode="Ignore">
 						<ui:Label name="merc-trial-title" class="merc-trial__title" picking-mode="Ignore" />
@@ -171,8 +180,8 @@
 					<ui:Button name="merc-trial-button" text="승급 시험" class="btn merc-trial__button" />
 				</ui:VisualElement>
 
-				<!-- 의뢰 게시판 — 칸마다 등급 · 목표 · 진행 · 보상 · [보고]/[교체]. 행은 코드(ContractRowView)가 만든다 -->
-				<ui:Label text="의뢰" class="merc-contracts__title" picking-mode="Ignore" />
+				<!-- 의뢰 게시판 — 칸마다 등급 · 종류 · 방 · 목표 · 진행 · 보상 · 공적 · 상태 버튼. 행은 코드(ContractRowView)가 만든다 -->
+				<ui:Label name="merc-contracts-title" text="의뢰" class="merc-contracts__title" picking-mode="Ignore" />
 				<ui:ScrollView name="merc-contracts" class="merc-contracts" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
 		</ui:VisualElement>

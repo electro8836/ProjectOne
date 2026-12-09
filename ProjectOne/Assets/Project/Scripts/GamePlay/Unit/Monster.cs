@@ -11,6 +11,8 @@ namespace ProjectOne.Unit
 	[RequireComponent(typeof(UnitMover), typeof(UnitAnimator))]
 	public class Monster : UnitBase, IDamageable, IPoolable
 	{
+		private const string BountySource = "Bounty";
+
 		// 스폰 원점 — 리쉬(복귀) 판정과 필드 개체 리젠의 기준이다 (몬스터 설계 5장 · 8장).
 		// 풀에서 재사용되므로 스폰마다 다시 찍힌다.
 		public Vector3 SpawnOrigin { get; private set; }
@@ -32,6 +34,9 @@ namespace ProjectOne.Unit
 		// 처치 보상은 배치 정산이 아니라 FieldBossKill 로 즉시 정산된다.
 		public int FieldBossFieldId { get; private set; }
 		public int FieldBossSpawnId { get; private set; }
+
+		// 수배 몬스터 표시 — 수배 의뢰로 나온 개체만 true. 경험치 · 드랍 · 방 게이지 없이 수배 정산으로 간다(계급 설계 4.6).
+		public bool IsBounty { get; private set; }
 
 		// 필드보스 구역 — 히어로가 이 안에 있을 때만 싸울 수 있다. 밖이면 보스는 초기화되고 피해를 받지 않는다.
 		// 필드보스만 갖는다. null 이면 구역 규칙이 없다(던전 보스·일반 몬스터).
@@ -82,6 +87,28 @@ namespace ProjectOne.Unit
 			FieldBossFieldId = 0;
 			FieldBossSpawnId = 0;
 			BossArea = null;
+			IsBounty = false;
+		}
+
+		// 수배 몬스터로 표시하고 특성 스탯을 건다. 최대 체력이 바뀌므로 체력을 가득 채운다.
+		public void SetBounty(IReadOnlyList<int> traits)
+		{
+			IsBounty = true;
+			_stats.RemoveAllFromSource(BountySource);
+			for (int i = 0; i < traits.Count; i++)
+			{
+				StatDetail detail;
+				float value;
+				if (ProjectOne.Shared.MonsterTraitRules.TryGetStat((ProjectOne.Shared.MonsterTrait)traits[i], out detail, out value) == true)
+				{
+					_stats.AddModifier(detail, value, BountySource);
+				}
+			}
+
+			if (_vitals != null)
+			{
+				_vitals.FullHeal();
+			}
 		}
 
 		public void SetFieldBoss(int fieldId, int spawnId, BossArea area)
@@ -161,7 +188,7 @@ namespace ProjectOne.Unit
 
 			if (wasAlive == true)
 			{
-				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId, FieldBossFieldId, FieldBossSpawnId));
+				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId, FieldBossFieldId, FieldBossSpawnId, IsBounty));
 			}
 		}
 

@@ -165,6 +165,14 @@ namespace BackendFunction
 					return new MercenaryFunctions().ContractReport();
 				case FunctionName.ContractSwap:
 					return new MercenaryFunctions().ContractSwap();
+				case FunctionName.ContractAccept:
+					return new MercenaryFunctions().ContractAccept();
+				case FunctionName.ContractAbandon:
+					return new MercenaryFunctions().ContractAbandon();
+				case FunctionName.ContractBountyStart:
+					return new MercenaryFunctions().ContractBountyStart();
+				case FunctionName.ContractBountySettle:
+					return new MercenaryFunctions().ContractBountySettle();
 				case FunctionName.MercenaryTrialStart:
 					return new MercenaryFunctions().MercenaryTrialStart();
 				case FunctionName.MercenaryTrialSettle:

@@ -12,6 +12,7 @@ namespace EDT {
             public int MonsterSpawnGroupID { get; set; } = 0;
             public int MonsterLevel { get; set; } = 0;
             public int TimeLimit { get; set; } = 0;
+            public int RequiredMerit { get; set; } = 0;
         }
 
         public const string Filename = "edt_mercenarytrial.bytes";
@@ -39,6 +40,7 @@ namespace EDT {
                 row.MonsterSpawnGroupID = reader.ReadInt32();
                 row.MonsterLevel = reader.ReadInt32();
                 row.TimeLimit = reader.ReadInt32();
+                row.RequiredMerit = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

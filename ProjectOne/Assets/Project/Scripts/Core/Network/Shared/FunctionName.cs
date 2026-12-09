@@ -50,6 +50,10 @@ namespace ProjectOne.Shared
 		public const string ForgeReforge = "ForgeReforge";
 		public const string ContractReport = "ContractReport";
 		public const string ContractSwap = "ContractSwap";
+		public const string ContractAccept = "ContractAccept";
+		public const string ContractAbandon = "ContractAbandon";
+		public const string ContractBountyStart = "ContractBountyStart";
+		public const string ContractBountySettle = "ContractBountySettle";
 		public const string MercenaryTrialStart = "MercenaryTrialStart";
 		public const string MercenaryTrialSettle = "MercenaryTrialSettle";
 	}

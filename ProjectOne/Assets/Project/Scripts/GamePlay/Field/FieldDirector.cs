@@ -27,6 +27,7 @@ namespace ProjectOne.Field
 	//   조우     : [도전] → StartChallenge. 이기면 클리어 + 연결된 방 열림, 지면 게이지 50%. 조우 중에는 문·순간이동이 잠긴다.
 	//   사망     : 그 방 입구에서 부활, 방 게이지 -20%.
 	//   제단     : 제단 방에서 [활성화] → 판 진행 → 정산 (FieldDirector.Altar.cs, 설계 10장).
+	//   수배     : 받은 수배 의뢰가 걸린 방에서 출현 처치 수를 채우면 수배 몬스터 (FieldDirector.Bounty.cs, 계급 설계 4.6).
 	//
 	// 로그인 상태면 입장·보상·클리어·실패는 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
 	public sealed partial class FieldDirector : MonoBehaviour
@@ -436,6 +437,7 @@ namespace ProjectOne.Field
 			}
 
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
+			resetBounty();
 			collectSpawnRows(room.Data.NormalSpawnGroupIDs);
 			refreshDoors();
 			placeAltar(room);
@@ -594,6 +596,7 @@ namespace ProjectOne.Field
 
 			updateAltarZone(pos);
 			updateSpawn(pos);
+			updateBounty(pos);
 			tryClaimBox();
 		}
 
@@ -794,6 +797,13 @@ namespace ProjectOne.Field
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
+			// 수배 몬스터는 방 게이지를 주지 않는다 — 처치는 수배 정산으로 보낸다.
+			if (e.IsBounty == true)
+			{
+				onBountyKilled();
+				return;
+			}
+
 			if (_altarRunning == true)
 			{
 				onAltarKill(e);

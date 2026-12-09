@@ -706,6 +706,59 @@ namespace ProjectOne.Network
 			_caller.Invoke<ContractSwapRequest, ContractSwapResponse>(FunctionName.ContractSwap, request, callback);
 		}
 
+		// 의뢰 수락 — 동시 수락 수는 서버가 확인한다.
+		public void RequestContractAccept(int slot, ResponseCallback<ContractAcceptResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ContractAcceptRequest request = new ContractAcceptRequest();
+			request.slot = slot;
+			_caller.Invoke<ContractAcceptRequest, ContractAcceptResponse>(FunctionName.ContractAccept, request, callback);
+		}
+
+		// 의뢰 포기 — 진행도가 사라진다.
+		public void RequestContractAbandon(int slot, ResponseCallback<ContractAbandonResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ContractAbandonRequest request = new ContractAbandonRequest();
+			request.slot = slot;
+			_caller.Invoke<ContractAbandonRequest, ContractAbandonResponse>(FunctionName.ContractAbandon, request, callback);
+		}
+
+		// 수배 출현 — 수배 런을 받는다. 전투 중이라 딤은 띄우지 않는다.
+		public void RequestContractBountyStart(int slot, ResponseCallback<ContractBountyStartResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ContractBountyStartRequest request = new ContractBountyStartRequest();
+			request.slot = slot;
+			_caller.Invoke<ContractBountyStartRequest, ContractBountyStartResponse>(FunctionName.ContractBountyStart, request, callback, false);
+		}
+
+		// 수배 처치 — 밀린 처치를 먼저 보내 서버 출현 처치 수를 따라잡게 한다. 전투 중이라 딤은 띄우지 않는다.
+		public void RequestContractBountySettle(int runId, ResponseCallback<ContractBountySettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			ContractBountySettleRequest request = new ContractBountySettleRequest();
+			request.runId = runId;
+			_caller.Invoke<ContractBountySettleRequest, ContractBountySettleResponse>(FunctionName.ContractBountySettle, request, callback, false);
+		}
+
 		// 승급 시험 입장 — 지금 계급의 시험 런을 받는다.
 		public void RequestMercenaryTrialStart(int rank, ResponseCallback<MercenaryTrialStartResponse> callback)
 		{

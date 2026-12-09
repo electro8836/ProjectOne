@@ -9,6 +9,7 @@ using ProjectOne.Field;
 using ProjectOne.Network;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
+using ProjectOne.UserData;
 
 namespace ProjectOne.UI
 {
@@ -20,7 +21,8 @@ namespace ProjectOne.UI
 	//   발견한 방 : 방문한 방과 문으로 이어진 방 — "?" + 잠김 표시
 	//   그 외     : 빈 칸 (최종 방도 발견 전에는 보이지 않는다)
 	// 열린 층의 시작 방은 가 보지 않았어도 방문한 방처럼 보인다 — 그 층의 입구다.
-	// 들어갈 수 있는 칸(IsEnterable)을 누르면 OnRoomClicked(방 ID). 실제 이동은 소유 화면이 정한다.
+	// 정예 방은 "정예" 표시, 받은 의뢰가 걸린 방은 등급 색 의뢰 표시(종류 첫 글자)를 그린다(계급 설계 5장).
+	// 들어갈 수 있는 칸(IsEnterable)을 누르면 OnRoomClicked(방 ID) — 소유 화면이 방 정보 시트를 띄운다.
 	public sealed class FieldMapPanel
 	{
 		private sealed class Cell
@@ -44,7 +46,28 @@ namespace ProjectOne.UI
 		private bool _rewardRequesting;
 		private bool _disposed;
 
+		private int _selectedRoomId;
+
 		public event Action<int> OnRoomClicked;
+
+		// 의뢰 표시 색 — 소유 화면이 넘긴다. 없으면 흰색.
+		public ItemGradeColorTable GradeColors { get; set; }
+
+		// 방 정보 시트가 보여 주는 방 — 칸에 선택 표시를 한다. 0 이면 없음.
+		public int SelectedRoomId
+		{
+			get { return _selectedRoomId; }
+			set
+			{
+				if (_selectedRoomId == value)
+				{
+					return;
+				}
+
+				_selectedRoomId = value;
+				Refresh();
+			}
+		}
 
 		public FieldMapPanel(VisualElement root)
 		{
@@ -155,6 +178,7 @@ namespace ProjectOne.UI
 			root.RemoveFromClassList("field-map-cell--cleared");
 			root.RemoveFromClassList("field-map-cell--found");
 			root.RemoveFromClassList("field-map-cell--current");
+			root.RemoveFromClassList("field-map-cell--selected");
 			root.RemoveFromClassList("sfx-click");
 
 			Table_FieldRoom.Row room = cell.room;
@@ -171,6 +195,7 @@ namespace ProjectOne.UI
 				root.EnableInClassList("field-map-cell--cleared", state == FieldRoomState.Cleared);
 				root.EnableInClassList("field-map-cell--current", room.ID == currentRoomId);
 				root.EnableInClassList("sfx-click", room.ID != currentRoomId);
+				root.EnableInClassList("field-map-cell--selected", room.ID == _selectedRoomId);
 
 				addLabel(root, "field-map-cell__name", room.Name);
 				addLabel(root, "field-map-cell__level", "Lv." + room.MonsterLevel.ToString());
@@ -183,6 +208,7 @@ namespace ProjectOne.UI
 				VisualElement power = addElement(root, "field-map-cell__power");
 				addElement(power, "field-map-cell__power-icon");
 				addLabel(power, "field-map-cell__power-text", room.RecommendedPower.ToString("N0"));
+				drawMarks(root, room);
 				return;
 			}
 
@@ -195,6 +221,31 @@ namespace ProjectOne.UI
 					addElement(root, "field-map-cell__lock");
 				}
 			}
+		}
+
+		// 정예 방 표시 · 받은 의뢰 표시 (계급 설계 5장)
+		private void drawMarks(VisualElement root, Table_FieldRoom.Row room)
+		{
+			if (ContractRules.IsEliteRoom(room) == true)
+			{
+				addLabel(root, "field-map-cell__elite", "정예");
+			}
+
+			int slot = Account.Instance.Mercenary.FindAcceptedSlot(room.ID);
+			ContractSlotDto contract = Account.Instance.Mercenary.GetSlot(slot);
+			Table_Contract.Row row = (contract != null) ? Table_Contract.Get(contract.contractId) : null;
+			if (row == null)
+			{
+				return;
+			}
+
+			string kind = ContractRowView.FormatKind(row.TargetType);
+			Label mark = new Label(kind.Length > 0 ? kind.Substring(0, 1) : string.Empty);
+			mark.AddToClassList("field-map-cell__contract");
+			mark.EnableInClassList("field-map-cell__contract--done", ContractRules.IsComplete(contract));
+			mark.pickingMode = PickingMode.Ignore;
+			ContractRowView.SetBorderColor(mark, ContractRowView.GetGradeColor(GradeColors, row.Grade));
+			root.Add(mark);
 		}
 
 		// 방문한 방과 문으로 이어진 안 가 본 방

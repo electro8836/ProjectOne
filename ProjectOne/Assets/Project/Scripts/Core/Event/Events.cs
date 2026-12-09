@@ -41,8 +41,12 @@ namespace ProjectOne.Event
 				public readonly int FieldBossFieldID;
 				public readonly int FieldBossSpawnID;
 
-				public MonsterKillEvent(int monsterID, int level, Vector2 position, int spawnRewardGroupID, int fieldBossFieldID, int fieldBossSpawnID)
+				// 수배 몬스터 — 경험치 · 드랍 · 방 게이지가 없고 처치는 수배 정산으로 간다.
+				public readonly bool IsBounty;
+
+				public MonsterKillEvent(int monsterID, int level, Vector2 position, int spawnRewardGroupID, int fieldBossFieldID, int fieldBossSpawnID, bool isBounty)
 				{
+						this.IsBounty = isBounty;
 						this.MonsterID = monsterID;
 						this.Level = level;
 						this.Position = position;

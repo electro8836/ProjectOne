@@ -55,6 +55,12 @@ namespace ProjectOne.Monsters
 				return;
 			}
 
+			// 수배 몬스터는 경험치 · 드랍이 없다 — 처치는 수배 정산(FieldDirector)이 따로 보낸다(계급 설계 4.6).
+			if (e.IsBounty == true)
+			{
+				return;
+			}
+
 			// 보너스는 처치 시점 값을 퍼밀 정수로 고정한다 — 서버가 같은 값으로 재계산한다.
 			int expBonusPermille = GetExpBonusPermille();
 			int goldBonusPermille = RewardGranter.GetGoldBonusPermille();
@@ -79,7 +85,7 @@ namespace ProjectOne.Monsters
 				ledger.Register(dto, _granted.Count, exp);
 
 				// 의뢰 진행(표시용) — 서버도 이 배치를 정산할 때 같은 처치를 센다.
-				Account.Instance.Mercenary.CountKill(e.MonsterID);
+				Account.Instance.Mercenary.CountKill(dto.roomId, e.MonsterID);
 			}
 
 			spawnDrops(e, killIndex);

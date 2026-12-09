@@ -122,17 +122,6 @@ namespace BackendFunction
 
 				response.mercenary = JsonConvert.DeserializeObject<MercenaryDto>(mercenaryJson);
 
-				// 의뢰 게시판 빈 칸 채우기 — 첫 로그인·슬롯 증가·테이블에서 빠진 의뢰. 용병단 해금 전에는 비워 둔다(해금 퀘스트 완료 때 채운다).
-				if (QuestRules.IsUnlocked(EDT.UnlockContent.Mercenary, response.quest.clearedQuestId) == true
-					&& ContractRules.FillSlots(response.mercenary, new ServerRandomSource()) == true)
-				{
-					string fillErr = MercenaryOps.Save(response.mercenary);
-					if (fillErr != null)
-					{
-						return FuncResult.Error(fillErr);
-					}
-				}
-
 				// 히어로패스 — 시즌 기준일은 행이 처음 생기는 날(= 계정 생성일)이다.
 				HeroPassDto heroPassDefault = new HeroPassDto();
 				heroPassDefault.startResetDay = HeroPassOps.Today();
@@ -157,6 +146,18 @@ namespace BackendFunction
 				}
 
 				response.field = field;
+
+				// 의뢰 게시판 빈 칸 채우기 — 첫 로그인 · 슬롯 증가 · 구조 버전 변경 · 테이블에서 빠진 의뢰 · 걸 방이 없던 칸.
+				// 걸 방은 필드 진행(클리어한 방 · 발견한 제단)으로 고른다. 용병단 해금 전에는 비워 둔다(해금 퀘스트 완료 때 채운다).
+				if (QuestRules.IsUnlocked(EDT.UnlockContent.Mercenary, response.quest.clearedQuestId) == true
+					&& ContractRules.FillSlots(response.mercenary, field, new ServerRandomSource()) == true)
+				{
+					string fillErr = MercenaryOps.Save(response.mercenary);
+					if (fillErr != null)
+					{
+						return FuncResult.Error(fillErr);
+					}
+				}
 
 				// 4. 신규 계정 — 최초 지급(Reward 그룹) + USER_INFO 생성을 하나의 트랜잭션으로 묶는다.
 				//    USER_INFO 가 지급과 함께 생기므로, 실패하면 다음 로그인에 다시 시도되고 성공하면 다시 지급되지 않는다.

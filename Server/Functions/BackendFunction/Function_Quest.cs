@@ -79,7 +79,12 @@ namespace BackendFunction
 						return FuncResult.Error(mercErr);
 					}
 
-					if (ContractRules.FillSlots(mercenary, new ServerRandomSource()) == true)
+					if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
+					{
+						return FuncResult.Error(fieldErr);
+					}
+
+					if (ContractRules.FillSlots(mercenary, field, new ServerRandomSource()) == true)
 					{
 						tx.Add(MercenaryOps.ToUpdate(mercenary));
 					}

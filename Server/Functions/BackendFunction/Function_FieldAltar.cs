@@ -160,7 +160,7 @@ namespace BackendFunction
 				}
 
 				TransactionValue mercenaryTx = null;
-				if (ContractRules.AddProgress(mercenary, ContractTargetType.AltarClear, 1) == true)
+				if (ContractRules.CountAltarClear(mercenary, altar.RoomID) == true)
 				{
 					mercenaryTx = MercenaryOps.ToUpdate(mercenary);
 				}
