@@ -59,6 +59,8 @@ namespace ProjectOne.UI
 		private const string MSG_MAX_GRADE = "최대 등급입니다.";
 		private const string MSG_NOT_MAX_LEVEL = "강화 레벨을 최대로 올려야 승급할 수 있습니다.";
 		private const string MSG_MAX_QUALITY = "품질이 이미 최대입니다.";
+		private const string MSG_NO_REFORGE = "재련할 수 없는 장비입니다.";
+		private const string MSG_NO_STONE = " 개수가 부족합니다.";
 
 		// 그리드 정렬 기준 — Button_Sorting 클릭 시 선언 순서대로 순환한다 (EquipmentPresenter 와 같은 규칙).
 		private enum SortModes
@@ -82,6 +84,11 @@ namespace ProjectOne.UI
 		private long _sourceUid;
 		private long _targetUid;
 
+		// 재련에 보호석·재련석을 넣을지. 모자라면 다시 그릴 때 꺼진다.
+		private bool _useProtect;
+		private bool _useStone;
+		private int _reforgeFromQuality;	// 응답 문구용 — 요청 시점 품질
+
 		// 이번 rebuild 끝에 실행 성공 연출을 재생할지. 실행 성공 응답에서만 채운다.
 		private bool _pendingPop;
 		private bool _pendingForgePop;	// 제작 성공 — 결과 칸 강조
@@ -92,6 +99,7 @@ namespace ProjectOne.UI
 
 		private readonly List<CraftSlotData> _gridData = new List<CraftSlotData>();
 		private readonly List<UpgradeCost> _costs = new List<UpgradeCost>(3);
+		private readonly List<ForgeItemCost> _reforgeItems = new List<ForgeItemCost>(4);
 
 		// 승급 후 미리보기용 가상 인스턴스. 인벤토리에 넣지 않고 표시에만 쓴다.
 		private readonly EquipmentInstance _previewInstance = new EquipmentInstance();
@@ -109,6 +117,7 @@ namespace ProjectOne.UI
 			view.OnActionHeld += onActionHeld;
 			view.OnCancelClicked += onCancelClicked;
 			view.OnSortClicked += onSortClicked;
+			view.OnReforgeStoneClicked += onReforgeStoneClicked;
 
 			EventManager.Instance.Subscribe<EquipmentChangeEvent>(onEquipmentChanged);
 			EventManager.Instance.Subscribe<InventoryChangeEvent>(onInventoryChanged);
@@ -141,6 +150,7 @@ namespace ProjectOne.UI
 			view.OnActionHeld -= onActionHeld;
 			view.OnCancelClicked -= onCancelClicked;
 			view.OnSortClicked -= onSortClicked;
+			view.OnReforgeStoneClicked -= onReforgeStoneClicked;
 
 			EventManager.Instance.Unsubscribe<EquipmentChangeEvent>(onEquipmentChanged);
 			EventManager.Instance.Unsubscribe<InventoryChangeEvent>(onInventoryChanged);
@@ -149,11 +159,12 @@ namespace ProjectOne.UI
 		}
 
 		// 열 때마다 제작 모드·전체 탭·빈 등록 칸에서 시작한다. 조합법 탭과 고른 조합법은 이어서 보인다.
-		// 제작이 아직 잠겼으면(장비 강화만 해금) 강화 모드에서 시작한다.
+		// 제작이 아직 잠겼으면(장비 강화만 해금) 강화 모드에서 시작한다. 재련도 제작과 함께 열린다.
 		public override UniTask OnOpenAsync(CancellationToken ct)
 		{
 			bool craftLocked = ContentLock.IsUnlocked(UnlockContent.Craft) == false;
 			view.SetModeLocked((int)CraftMode.Craft, craftLocked);
+			view.SetModeLocked((int)CraftMode.Reforge, craftLocked);
 
 			_mode = (craftLocked == true) ? CraftMode.Enhance : CraftMode.Craft;
 			_filterTab = TAB_ALL;
@@ -371,8 +382,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			ForgeService.GetReforgeCosts(instance, _costs);
-			if (EquipmentUpgrade.IsAffordable(_costs) == false)
+			if (ForgeService.IsReforgeAffordable(instance, _useProtect, _useStone) == false)
 			{
 				return;
 			}
@@ -380,8 +390,48 @@ namespace ProjectOne.UI
 			ForgeReforgeRequest request = new ForgeReforgeRequest();
 			request.uid = instance.uid;
 			request.fromQuality = instance.quality;
+			request.useProtect = _useProtect;
+			request.useStone = _useStone;
+			_reforgeFromQuality = instance.quality;
 			_pendingGrowth = true;
 			NetworkManager.Instance.RequestForgeReforge(request, onReforgeResponse);
+		}
+
+		// 돌 칸 — 넣기/빼기. 모자라면 넣지 않고 알린다.
+		private void onReforgeStoneClicked(int index)
+		{
+			EquipmentInstance instance = findEquipment(_reforgeUid);
+			if (instance == null || ForgeService.GetReforgeBlock(instance) != ReforgeBlock.None)
+			{
+				return;
+			}
+
+			bool isProtect = index == CraftUI.REFORGE_PROTECT;
+			bool turnOn = isProtect ? (_useProtect == false) : (_useStone == false);
+			if (turnOn == true)
+			{
+				ForgeItemCost protect;
+				ForgeItemCost stone;
+				ForgeService.GetReforgeStones(instance, out protect, out stone);
+				ForgeItemCost cost = isProtect ? protect : stone;
+				if (cost.IsEnough == false)
+				{
+					Table_Item.Row row = Table_Item.Get(cost.itemId);
+					UIManager.Instance.ShowAlertMessage(((row != null) ? row.Name : string.Empty) + MSG_NO_STONE);
+					return;
+				}
+			}
+
+			if (isProtect == true)
+			{
+				_useProtect = turnOn;
+			}
+			else
+			{
+				_useStone = turnOn;
+			}
+
+			rebuild();
 		}
 
 		// 계정 반영은 창이 닫혔어도 한다 — 서버에는 이미 저장됐다.
@@ -402,9 +452,10 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			if (data.rise > 0)
+			// rolled 가 0 이면 상태만 맞춘 응답이다.
+			if (data.rolled > 0 && data.equipment != null)
 			{
-				UIManager.Instance.ShowAlertMessage("품질 +" + EquipmentQuality.Format(data.rise) + "%");
+				UIManager.Instance.ShowAlertMessage(getReforgeMessage(_reforgeFromQuality, data.rolled, data.equipment.quality));
 				_pendingPop = true;
 			}
 
@@ -580,39 +631,62 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 재련 — 칸 하나 + 품질 안내(지금 품질 · 한 번에 오르는 범위).
+		// 재련 — 보호석 · 칸 · 재련석 + 지금 품질 안내 + 비용(재료 · 재화).
 		private async UniTask renderReforgeAsync(CancellationToken ct)
 		{
 			EquipmentInstance instance = findEquipment(_reforgeUid);
 			await view.RenderRegisteredAsync(CraftSlotRoot.Reforge, instance, ct);
 
 			string disableMessage = null;
-			string info = "품질을 올릴 장비를 고르세요";
+			string info = "품질을 다시 굴릴 장비를 고르세요";
+			bool canRun = false;
+			ForgeItemCost protect = new ForgeItemCost();
+			ForgeItemCost stone = new ForgeItemCost();
+			_reforgeItems.Clear();
 			_costs.Clear();
 			if (instance != null)
 			{
-				int min;
-				int max;
-				ForgeRules.GetReforgeRise(instance.grade, out min, out max);
-				info = "품질 " + EquipmentQuality.Format(instance.quality) + "% · 한 번에 +" + EquipmentQuality.Format(min) + "~" + EquipmentQuality.Format(max) + "%";
+				info = "지금 품질 " + EquipmentQuality.Format(instance.quality) + "% · 새 품질은 무작위";
 
 				ReforgeBlock block = ForgeService.GetReforgeBlock(instance);
 				if (block == ReforgeBlock.MaxQuality)
 				{
 					disableMessage = MSG_MAX_QUALITY;
 				}
-				else if (block == ReforgeBlock.None)
+				else if (block == ReforgeBlock.Invalid)
 				{
-					ForgeService.GetReforgeCosts(instance, _costs);
+					disableMessage = MSG_NO_REFORGE;
+				}
+				else
+				{
+					ForgeService.GetReforgeStones(instance, out protect, out stone);
+
+					// 넣기로 한 돌이 다 떨어졌으면 끈다.
+					_useProtect = _useProtect && protect.IsEnough;
+					_useStone = _useStone && stone.IsEnough;
+
+					ForgeService.GetReforgeCosts(instance, _reforgeItems, _costs);
+					canRun = ForgeService.IsReforgeAffordable(instance, _useProtect, _useStone);
 				}
 			}
 
 			view.SetReforgeInfo(info);
-			await view.RenderRequirementAsync(CraftMode.Reforge, instance != null, _costs, disableMessage, ct);
+			await view.RenderReforgeStonesAsync(protect.itemId > 0, protect, _useProtect, stone, _useStone, ct);
+			await view.RenderRequirementAsync(CraftMode.Reforge, instance != null, _reforgeItems, _costs, disableMessage, ct);
 
-			bool canRun = disableMessage == null && EquipmentUpgrade.IsAffordable(_costs);
-			view.SetActionInteractable(CraftMode.Reforge, instance != null && canRun);
+			view.SetActionInteractable(CraftMode.Reforge, canRun);
 			view.SetCancelVisible(CraftMode.Reforge, instance != null);
+		}
+
+		// 재련 결과 문구 — 보호석으로 지켰으면 굴린 값도 알려 준다.
+		private static string getReforgeMessage(int from, int rolled, int now)
+		{
+			if (now != rolled)
+			{
+				return "보호석 발동 — " + EquipmentQuality.Format(rolled) + "% 대신 " + EquipmentQuality.Format(now) + "% 유지";
+			}
+
+			return "품질 " + EquipmentQuality.Format(from) + "% → " + EquipmentQuality.Format(now) + "%";
 		}
 
 		private async UniTask renderEnhanceAsync(CancellationToken ct)
@@ -976,6 +1050,8 @@ namespace ProjectOne.UI
 		private void clearAllRegistrations()
 		{
 			_reforgeUid = 0;
+			_useProtect = false;
+			_useStone = false;
 			_enhanceUid = 0;
 			_promoteUid = 0;
 			_sourceUid = 0;

@@ -45,14 +45,7 @@ namespace ProjectOne.Forge
 			}
 
 			ForgeRules.GetItemCosts(recipe, count, _rawItems);
-			for (int i = 0; i < _rawItems.Count; i++)
-			{
-				ForgeItemCost cost;
-				cost.itemId = _rawItems[i].itemId;
-				cost.count = _rawItems[i].count;
-				cost.owned = Account.Instance.Inventory.GetCount(_rawItems[i].itemId);
-				buffer.Add(cost);
-			}
+			fillItemCosts(_rawItems, buffer);
 		}
 
 		public static void GetCurrencyCosts(Table_ForgeRecipe.Row recipe, int count, List<UpgradeCost> buffer)
@@ -157,18 +150,7 @@ namespace ProjectOne.Forge
 		public static void ApplyCraftResponse(ForgeCraftResponse response)
 		{
 			spendCurrencies(response.spent);
-
-			if (response.spentItems != null)
-			{
-				for (int i = 0; i < response.spentItems.Length; i++)
-				{
-					OwnedItemDto spent = response.spentItems[i];
-					if (Account.Instance.Inventory.TrySpend(spent.itemId, spent.count) == false)
-					{
-						Debug.LogWarning($"[ForgeService] 서버 차감분이 로컬 보유량보다 큽니다 — item:{spent.itemId} count:{spent.count}");
-					}
-				}
-			}
+			spendItems(response.spentItems);
 
 			if (response.gainedItems != null)
 			{
@@ -217,24 +199,61 @@ namespace ProjectOne.Forge
 				return ReforgeBlock.Invalid;
 			}
 
-			return ForgeRules.GetReforgeBlock(instance.itemId, instance.grade, instance.quality);
+			return ForgeRules.GetReforgeBlock(instance.itemId, instance.quality);
 		}
 
-		public static void GetReforgeCosts(EquipmentInstance instance, List<UpgradeCost> buffer)
+		// 기본 비용(보호석·재련석 제외) — 재료는 보유량을 붙여 준다.
+		public static void GetReforgeCosts(EquipmentInstance instance, List<ForgeItemCost> items, List<UpgradeCost> currencies)
 		{
-			buffer.Clear();
+			items.Clear();
+			currencies.Clear();
 			if (instance == null)
 			{
 				return;
 			}
 
-			ForgeRules.GetReforgeCosts(instance.grade, _rawCurrencies);
-			EquipmentUpgrade.FillCosts(_rawCurrencies, buffer);
+			ForgeRules.GetReforgeCosts(instance.itemId, _rawItems, _rawCurrencies);
+			fillItemCosts(_rawItems, items);
+			EquipmentUpgrade.FillCosts(_rawCurrencies, currencies);
+		}
+
+		// 그 장비 티어의 보호석·재련석 1회분(보유량 포함).
+		public static void GetReforgeStones(EquipmentInstance instance, out ForgeItemCost protect, out ForgeItemCost stone)
+		{
+			ItemCost rawProtect;
+			ItemCost rawStone;
+			ForgeRules.GetReforgeStones(instance.itemId, out rawProtect, out rawStone);
+			protect = toForgeItemCost(rawProtect);
+			stone = toForgeItemCost(rawStone);
+		}
+
+		// 보호석·재련석까지 넣어 실행할 수 있는지 (재료·재화 보유량).
+		public static bool IsReforgeAffordable(EquipmentInstance instance, bool useProtect, bool useStone)
+		{
+			ForgeRules.GetReforgeItemCosts(instance.itemId, useProtect, useStone, _rawItems, _rawCurrencies);
+			for (int i = 0; i < _rawItems.Count; i++)
+			{
+				if (Account.Instance.Inventory.GetCount(_rawItems[i].itemId) < _rawItems[i].count)
+				{
+					return false;
+				}
+			}
+
+			for (int i = 0; i < _rawCurrencies.Count; i++)
+			{
+				if (CurrencyManager.Instance.GetAmount(_rawCurrencies[i].currency) < _rawCurrencies[i].amount)
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		public static void ApplyReforgeResponse(ForgeReforgeResponse response)
 		{
 			spendCurrencies(response.spent);
+			spendItems(response.spentItems);
 			if (response.equipment == null)
 			{
 				return;
@@ -251,6 +270,40 @@ namespace ProjectOne.Forge
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
+
+		private static void fillItemCosts(List<ItemCost> raw, List<ForgeItemCost> buffer)
+		{
+			for (int i = 0; i < raw.Count; i++)
+			{
+				buffer.Add(toForgeItemCost(raw[i]));
+			}
+		}
+
+		private static ForgeItemCost toForgeItemCost(ItemCost raw)
+		{
+			ForgeItemCost cost;
+			cost.itemId = raw.itemId;
+			cost.count = raw.count;
+			cost.owned = (raw.itemId > 0) ? Account.Instance.Inventory.GetCount(raw.itemId) : 0;
+			return cost;
+		}
+
+		private static void spendItems(OwnedItemDto[] spentItems)
+		{
+			if (spentItems == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < spentItems.Length; i++)
+			{
+				OwnedItemDto spent = spentItems[i];
+				if (Account.Instance.Inventory.TrySpend(spent.itemId, spent.count) == false)
+				{
+					Debug.LogWarning($"[ForgeService] 서버 차감분이 로컬 보유량보다 큽니다 — item:{spent.itemId} count:{spent.count}");
+				}
+			}
+		}
 
 		private static void spendCurrencies(CurrencyAmountDto[] spent)
 		{

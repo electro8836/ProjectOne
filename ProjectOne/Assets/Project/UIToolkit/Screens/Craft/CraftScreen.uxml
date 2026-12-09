@@ -56,9 +56,11 @@
 				<ui:Label name="forge-empty" text="아래에서 조합법을 고르세요" class="forge-empty" />
 			</ui:VisualElement>
 
-			<!-- 재련: 칸 하나 -->
+			<!-- 재련: 보호석 · 칸 · 재련석. 돌 칸(칸 + 개수 + 이름)은 CraftUI 가 만들고, 누르면 넣기/빼기 -->
 			<ui:VisualElement name="panel-1" class="craft-panel">
+				<ui:VisualElement name="reforge-protect" class="forge-mat reforge-stone" />
 				<ui:VisualElement name="slot-reforge" class="craft-slot"><ui:Label text="장비 선택" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="reforge-stone" class="forge-mat reforge-stone" />
 			</ui:VisualElement>
 
 			<!-- 강화: 칸 하나 -->
@@ -80,7 +82,7 @@
 				<ui:VisualElement name="slot-transfer-target" class="craft-slot"><ui:Label text="대상 장비" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 			</ui:VisualElement>
 
-			<!-- 재련 품질 안내 (재련 모드만) -->
+			<!-- 재련 안내 — 지금 품질 (재련 모드만) -->
 			<ui:Label name="reforge-info" text="" class="reforge-info" />
 
 			<!-- 재료 띠 (제작 외 모드 공용) — 재료 또는 불가 문구. 등록한 것이 없으면 자리만 남기고 숨긴다 -->

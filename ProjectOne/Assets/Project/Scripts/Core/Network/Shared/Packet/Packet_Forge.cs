@@ -1,6 +1,6 @@
 namespace ProjectOne.Shared
 {
-	// 제작·재련 패킷. 판정·비용은 서버가 ForgeRules 로 직접 하고, 확률은 서버가 굴린다.
+	// 제작·재련 패킷. 판정·비용은 서버가 ForgeRules 로 직접 하고, 확률·품질은 서버가 굴린다.
 
 	// 제작 — 재료 조합·기초 제작·티어 올리기 공용.
 	// uid 는 티어 올리기에서만 쓴다(이전 장비). count 는 재료 조합에서만 쓴다(묶음 수, 나머지는 1).
@@ -25,19 +25,24 @@ namespace ProjectOne.Shared
 		public OwnedItemDto[] gainedItems;
 	}
 
-	// 재련 — 품질을 올린다. 서버 품질이 fromQuality 와 다르면 바꾸지 않고 현재 상태를 돌려준다.
+	// 재련 — 품질을 새로 굴린다. 서버 품질이 fromQuality 와 다르면 바꾸지 않고 현재 상태를 돌려준다.
+	// useProtect: 보호석 — 낮게 나오면 지금 품질 유지. useStone: 재련석 — 높은 구간 가중치 보정.
 	[System.Serializable]
 	public class ForgeReforgeRequest
 	{
 		public long uid;
 		public int fromQuality;
+		public bool useProtect;
+		public bool useStone;
 	}
 
+	// rolled 는 굴린 품질(0.1% 단위), 상태만 맞춘 응답이면 0. 보호석으로 지켰으면 equipment.quality 가 rolled 보다 높다.
 	[System.Serializable]
 	public class ForgeReforgeResponse : ServerResponse
 	{
 		public EquipmentInstanceDto equipment;
+		public OwnedItemDto[] spentItems;
 		public CurrencyAmountDto[] spent;
-		public int rise;	// 이번에 오른 품질(0.1% 단위). 상태만 맞춘 응답이면 0
+		public int rolled;
 	}
 }

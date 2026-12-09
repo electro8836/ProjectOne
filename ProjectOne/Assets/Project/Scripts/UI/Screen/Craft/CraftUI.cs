@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using ProjectOne.Forge;
 using ProjectOne.Items;
 using ProjectOne.Upgrade;
 using UnityEngine;
@@ -47,6 +48,7 @@ namespace ProjectOne.UI
 		{
 			public bool visible;
 			public string disableMessage;
+			public readonly List<ForgeItemCost> items = new List<ForgeItemCost>();	// 재료 — 재련만 쓴다
 			public readonly List<UpgradeCost> costs = new List<UpgradeCost>();
 			public bool actionInteractable = true;
 			public bool cancelVisible;
@@ -261,9 +263,24 @@ namespace ProjectOne.UI
 		// 비용 영역 — visible 이 false 면(등록된 것이 없음) 모두 숨긴다. disableMessage 가 있으면 불가 문구만 보인다.
 		public UniTask RenderRequirementAsync(CraftMode mode, bool visible, IReadOnlyList<UpgradeCost> costs, string disableMessage, CancellationToken ct)
 		{
+			return RenderRequirementAsync(mode, visible, null, costs, disableMessage, ct);
+		}
+
+		// 재료 비용이 있는 모드(재련) — 재료를 먼저, 재화를 뒤에 그린다.
+		public UniTask RenderRequirementAsync(CraftMode mode, bool visible, IReadOnlyList<ForgeItemCost> items, IReadOnlyList<UpgradeCost> costs, string disableMessage, CancellationToken ct)
+		{
 			ModeState state = _modeStates[(int)mode];
 			state.visible = visible;
 			state.disableMessage = disableMessage;
+			state.items.Clear();
+			if (items != null)
+			{
+				for (int i = 0; i < items.Count; i++)
+				{
+					state.items.Add(items[i]);
+				}
+			}
+
 			state.costs.Clear();
 			if (costs != null)
 			{
@@ -338,14 +355,24 @@ namespace ProjectOne.UI
 			}
 
 			_bindTasks.Clear();
+			int index = 0;
+			for (int i = 0; i < state.items.Count; i++)
+			{
+				CostView view = getOrCreateCost(index);
+				index++;
+				view.SetShown(true);
+				_bindTasks.Add(view.BindItemAsync(state.items[i].itemId, state.items[i].count, state.items[i].IsEnough, ct));
+			}
+
 			for (int i = 0; i < state.costs.Count; i++)
 			{
-				CostView view = getOrCreateCost(i);
+				CostView view = getOrCreateCost(index);
+				index++;
 				view.SetShown(true);
 				_bindTasks.Add(view.BindAsync(state.costs[i], ct));
 			}
 
-			for (int i = state.costs.Count; i < _costViews.Count; i++)
+			for (int i = index; i < _costViews.Count; i++)
 			{
 				_costViews[i].SetShown(false);
 			}

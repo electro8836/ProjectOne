@@ -8,13 +8,12 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public ItemGradeType Grade { get; set; } = ItemGradeType.None;
-            public float MinRise { get; set; } = 0f;
-            public float MaxRise { get; set; } = 0f;
-            public Currency Cur1_ID { get; set; } = Currency.None;
-            public int Cur1_Count { get; set; } = 0;
-            public Currency Cur2_ID { get; set; } = Currency.None;
-            public int Cur2_Count { get; set; } = 0;
+            public int Tier { get; set; } = 0;
+            public int CostRate { get; set; } = 0;
+            public int ProtectItemID { get; set; } = 0;
+            public int ProtectCount { get; set; } = 0;
+            public int StoneItemID { get; set; } = 0;
+            public int StoneCount { get; set; } = 0;
         }
 
         public const string Filename = "edt_forgereforge.bytes";
@@ -38,13 +37,12 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Grade = (ItemGradeType)reader.ReadInt32();
-                row.MinRise = reader.ReadSingle();
-                row.MaxRise = reader.ReadSingle();
-                row.Cur1_ID = (Currency)reader.ReadInt32();
-                row.Cur1_Count = reader.ReadInt32();
-                row.Cur2_ID = (Currency)reader.ReadInt32();
-                row.Cur2_Count = reader.ReadInt32();
+                row.Tier = reader.ReadInt32();
+                row.CostRate = reader.ReadInt32();
+                row.ProtectItemID = reader.ReadInt32();
+                row.ProtectCount = reader.ReadInt32();
+                row.StoneItemID = reader.ReadInt32();
+                row.StoneCount = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

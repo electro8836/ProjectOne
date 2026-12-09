@@ -279,6 +279,31 @@
 	display: flex;
 }
 
+/* 재련 칸 양옆 보호석 · 재련석 — 재료 칸 모양. 넣으면 금색 테두리 + 체크, 안 넣으면 흐리게 */
+.reforge-stone {
+	align-items: center;
+	width: 170px;
+	margin: 0 40px;
+}
+
+.reforge-stone .forge-cell {
+	opacity: 0.45;
+}
+
+.reforge-stone--on .forge-cell {
+	opacity: 1;
+}
+
+.reforge-stone--on .item-cell {
+	border-width: 4px;
+	border-color: #F0C850;
+	border-radius: 28px;
+}
+
+.reforge-stone--on .forge-check {
+	display: flex;
+}
+
 /* ── 분류 탭 (모양은 Violet.uss) ───────────────────── */
 
 .craft .tab {

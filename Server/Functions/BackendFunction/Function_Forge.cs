@@ -9,7 +9,7 @@ using ProjectOne.Shared;
 namespace BackendFunction
 {
 	// 제작(재료 조합·기초 제작·티어 올리기)·재련. 판정·비용은 클라와 같은 공유 규칙(ForgeRules)으로 하고,
-	// 확률(성공·상승량)은 여기서만 굴린다.
+	// 확률(성공·품질)은 여기서만 굴린다.
 	//
 	// 재료(INVENTORY.items)·장비(INVENTORY.equipments)·재화(CURRENCY)를 트랜잭션 하나로 저장한다.
 	public class ForgeFunctions
@@ -107,8 +107,11 @@ namespace BackendFunction
 						int rate = ForgeRules.GetSuccessRate(recipe, target.forgeFails);
 						if (ForgeRules.RollSuccess(rate, rng) == true)
 						{
-							// 같은 UID — 등급·강화·품질은 그대로, 장비 행만 다음 티어로 바뀐다.
+							// 같은 UID — 등급·강화는 그대로, 장비 행은 다음 티어로 바뀌고 품질은 이전 품질 보정을 얹어 새로 굴린다.
+							int quality;
+							EquipmentRoll.TryRollQuality(rng, target.quality, false, out quality);
 							target.itemId = recipe.ResultItemID;
+							target.quality = quality;
 							target.forgeFails = 0;
 							target.locked = true;
 						}
@@ -173,28 +176,41 @@ namespace BackendFunction
 				// 품질이 어긋났으면(앞 요청 반영 전 등) 바꾸지 않고 현재 상태로 맞추게 한다.
 				if (target.quality != req.fromQuality)
 				{
+					response.spentItems = new OwnedItemDto[0];
 					response.spent = new CurrencyAmountDto[0];
 					return FuncResult.Json(response);
 				}
 
-				ItemGradeType grade = (ItemGradeType)target.grade;
-				ReforgeBlock block = ForgeRules.GetReforgeBlock(target.itemId, grade, target.quality);
+				ReforgeBlock block = ForgeRules.GetReforgeBlock(target.itemId, target.quality);
 				if (block != ReforgeBlock.None)
 				{
 					return FuncResult.Error("cannot reforge: " + block);
 				}
 
+				// 재료(보호석·재련석 포함) → 재화 순으로 검사를 끝낸 뒤 차감한다.
+				List<ItemCost> itemCosts = new List<ItemCost>(6);
 				List<CurrencyCost> costs = new List<CurrencyCost>(2);
-				ForgeRules.GetReforgeCosts(grade, costs);
-				if (costs.Count == 0 || CurrencyUtil.TrySpendAll(currency, costs) == false)
+				ForgeRules.GetReforgeItemCosts(target.itemId, req.useProtect, req.useStone, itemCosts, costs);
+				if (hasItems(inventory, itemCosts) == false)
+				{
+					return FuncResult.Error("not enough items");
+				}
+
+				if (CurrencyUtil.TrySpendAll(currency, costs) == false)
 				{
 					return FuncResult.Error("not enough currency");
 				}
 
-				int next = ForgeRules.RollReforge(grade, target.quality, new ServerRandomSource());
-				response.rise = next - target.quality;
+				for (int i = 0; i < itemCosts.Count; i++)
+				{
+					InventoryUtil.TrySpendItem(inventory, itemCosts[i].itemId, itemCosts[i].count);
+				}
+
+				int rolled;
+				target.quality = ForgeRules.RollReforge(target.quality, req.useProtect, req.useStone, new ServerRandomSource(), out rolled);
+				response.rolled = rolled;
+				response.spentItems = toItemDto(itemCosts);
 				response.spent = CurrencyUtil.ToSpentDto(costs);
-				target.quality = next;
 
 				List<TransactionValue> tx = new List<TransactionValue>();
 				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), toParam(inventory)));

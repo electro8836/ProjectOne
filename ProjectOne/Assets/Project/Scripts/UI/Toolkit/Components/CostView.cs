@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace ProjectOne.UI
 {
-	// 재화 아이콘 + "x수량" 1칸 (UI Toolkit). 비용 1건의 필요량을 표시하고 보유량이 모자라면 빨갛게 칠한다.
+	// 재화(또는 재료) 아이콘 + "x수량" 1칸 (UI Toolkit). 비용 1건의 필요량을 표시하고 보유량이 모자라면 빨갛게 칠한다.
 	// 스타일은 Theme.uss 의 .cost.
 	public sealed class CostView
 	{
@@ -47,6 +47,16 @@ namespace ProjectOne.UI
 			_count.style.color = cost.IsEnough ? new StyleColor(StyleKeyword.Null) : new StyleColor(LackColor);
 
 			Table_Currency.Row row = Table_Currency.Get(cost.currency);
+			return _icons.SetAsync(_icon, (row != null) ? row.Icon : string.Empty, ct);
+		}
+
+		// 재료(스택 아이템) 비용 — 아이콘은 Item.Icon.
+		public UniTask BindItemAsync(int itemId, int count, bool enough, CancellationToken ct)
+		{
+			_count.text = "x" + count.ToString();
+			_count.style.color = enough ? new StyleColor(StyleKeyword.Null) : new StyleColor(LackColor);
+
+			Table_Item.Row row = Table_Item.Get(itemId);
 			return _icons.SetAsync(_icon, (row != null) ? row.Icon : string.Empty, ct);
 		}
 

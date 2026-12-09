@@ -5363,6 +5363,38 @@
     "Quest.UnlockContent": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "EquipQuality.UpgradeBonus": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "EquipQuality.StoneBonus": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeReforge.Tier": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeReforge.CostRate": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeReforge.ProtectItemID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeReforge.ProtectCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeReforge.StoneItemID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeReforge.StoneCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

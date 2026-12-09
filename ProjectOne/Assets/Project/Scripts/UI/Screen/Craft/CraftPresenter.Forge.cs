@@ -81,7 +81,7 @@ namespace ProjectOne.UI
 		private static readonly string[] SUBS_ACCESSORY = { "전체", "반지", "목걸이" };
 		private static readonly EquipSlotTypes[] SUB_ACCESSORY_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Ring, EquipSlotTypes.Amulet };
 
-		private const string HINT_UPGRADE = "실패 시 재료만 소모 · 실패할수록 확률 상승";
+		private const string HINT_UPGRADE = "실패 시 재료만 소모 · 실패할수록 확률 상승 · 품질은 새로 정해짐";
 		private const string HINT_BASE = "품질은 무작위";
 		private const string RATE_PREFIX = "확률 ";
 

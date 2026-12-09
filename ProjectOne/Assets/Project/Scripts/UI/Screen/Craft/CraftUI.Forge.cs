@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using EDT;
+using ProjectOne.Forge;
 using ProjectOne.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -53,11 +54,16 @@ namespace ProjectOne.UI
 		public event Action<int> OnRecipeSelected;
 		public event Action OnForgeActionClicked;
 		public event Action OnMaterialListClicked;
-		public event Action<ItemCellView> OnForgeCellClicked;	// 트리의 칸 — 무엇인지는 칸의 Tag(FORGE_TAG_* · 재료 itemId · 재화)로 가린다
+		public event Action<ItemCellView> OnForgeCellClicked;
+		public event Action<int> OnReforgeStoneClicked;	// 재련 칸 양옆 — REFORGE_PROTECT / REFORGE_STONE	// 트리의 칸 — 무엇인지는 칸의 Tag(FORGE_TAG_* · 재료 itemId · 재화)로 가린다
 
 		// 트리 칸 Tag — 재료 칸은 itemId(int), 재화 칸은 EDT.Currency 를 싣는다
 		public const string FORGE_TAG_RESULT = "result";
 		public const string FORGE_TAG_SOURCE = "source";
+
+		// 재련 칸 양옆 돌 칸 순서
+		public const int REFORGE_PROTECT = 0;
+		public const int REFORGE_STONE = 1;
 
 		private readonly Button[] _recipeTabs = new Button[RECIPE_TAB_COUNT];
 		private readonly List<ForgeMatView> _matViews = new List<ForgeMatView>();
@@ -78,6 +84,7 @@ namespace ProjectOne.UI
 		private Label _recipeEmpty;
 		private ScrollView _recipeList;
 		private Label _reforgeInfo;
+		private readonly ForgeMatView[] _stoneViews = new ForgeMatView[2];
 
 		private void bindForge(VisualElement root)
 		{
@@ -108,6 +115,8 @@ namespace ProjectOne.UI
 			_recipeList.AddManipulator(new ScrollDragManipulator(_recipeList));
 
 			_reforgeInfo = root.Q<Label>("reforge-info");
+			_stoneViews[REFORGE_PROTECT] = createStoneView(root.Q("reforge-protect"), REFORGE_PROTECT);
+			_stoneViews[REFORGE_STONE] = createStoneView(root.Q("reforge-stone"), REFORGE_STONE);
 		}
 
 		// ── Presenter 가 호출하는 표시 API ─────────────────────────────────
@@ -139,6 +148,16 @@ namespace ProjectOne.UI
 		public void SetReforgeInfo(string text)
 		{
 			_reforgeInfo.text = text;
+		}
+
+		// 재련 칸 양옆 보호석·재련석. 넣기로 하면 금색 테두리 + 체크, 안 넣으면 흐리게, 모자라면 빨간 개수.
+		// shown 이 false 면(재련할 장비가 없음) 자리만 남기고 숨긴다.
+		public UniTask RenderReforgeStonesAsync(bool shown, ForgeItemCost protect, bool protectOn, ForgeItemCost stone, bool stoneOn, CancellationToken ct)
+		{
+			_forgeTasks.Clear();
+			bindStone(_stoneViews[REFORGE_PROTECT], shown, protect, protectOn, ct);
+			bindStone(_stoneViews[REFORGE_STONE], shown, stone, stoneOn, ct);
+			return UniTask.WhenAll(_forgeTasks).SuppressCancellationThrow();
 		}
 
 		public async UniTask RenderRecipeListAsync(IReadOnlyList<RecipeRowData> data, IReadOnlyList<RecipeCostIcon> costs, int selectedId, CancellationToken ct)
@@ -262,6 +281,22 @@ namespace ProjectOne.UI
 			view.root.EnableInClassList("forge-mat--owned", owned >= need);
 			view.cell.Tag = currency;
 			_forgeTasks.Add(bindCurrencyCell(view.cell, currency, ct));
+		}
+
+		private void bindStone(ForgeMatView view, bool shown, ForgeItemCost cost, bool on, CancellationToken ct)
+		{
+			view.root.style.visibility = (shown == true && cost.itemId > 0) ? Visibility.Visible : Visibility.Hidden;
+			if (shown == false || cost.itemId <= 0)
+			{
+				return;
+			}
+
+			Table_Item.Row row = Table_Item.Get(cost.itemId);
+			view.name.text = (row != null) ? row.Name : cost.itemId.ToString();
+			view.count.text = cost.owned + "/" + cost.count;
+			view.root.EnableInClassList("forge-mat--short", cost.IsEnough == false);
+			view.root.EnableInClassList("reforge-stone--on", on);
+			_forgeTasks.Add(bindItemCell(view.cell, cost.itemId, ItemGradeType.None, ct));
 		}
 
 		// 테이블 행으로 칸을 그린다 — grade 가 None 이 아니면 등급 틀을 그 등급으로 칠한다. 개수 글자는 쓰지 않는다.
@@ -394,13 +429,35 @@ namespace ProjectOne.UI
 			return view;
 		}
 
+		// 재련 돌 칸 — 재료 칸과 같은 모양(칸 + 개수 + 이름), 누르면 넣기/빼기. root 는 UXML 의 자리 요소.
+		private ForgeMatView createStoneView(VisualElement parent, int index)
+		{
+			VisualElement box = new VisualElement();
+			box.AddToClassList("forge-cell");
+			parent.Add(box);
+
+			ForgeMatView view = createMatView(box, true, onStoneCellClicked);
+			view.root = parent;
+			view.cell.Tag = index;
+			view.name = new Label();
+			view.name.AddToClassList("forge-name");
+			view.name.pickingMode = PickingMode.Ignore;
+			parent.Add(view.name);
+			return view;
+		}
+
 		// 칸 상자 안에 ItemCellView + 얹는 표시들을 만든다. root 는 상자 자신(결과 칸) — 재료 칸은 호출자가 열로 바꾼다.
 		private ForgeMatView createMatView(VisualElement box, bool withShort)
+		{
+			return createMatView(box, withShort, onForgeCellClicked);
+		}
+
+		private ForgeMatView createMatView(VisualElement box, bool withShort, Action<ItemCellView, long, int> onClicked)
 		{
 			ForgeMatView view = new ForgeMatView();
 			view.root = box;
 			view.cell = new ItemCellView(box, _gradeColors, _icons);
-			view.cell.OnClicked += onForgeCellClicked;
+			view.cell.OnClicked += onClicked;
 
 			if (withShort == true)
 			{
@@ -539,6 +596,14 @@ namespace ProjectOne.UI
 			if (OnForgeCellClicked != null)
 			{
 				OnForgeCellClicked.Invoke(sender);
+			}
+		}
+
+		private void onStoneCellClicked(ItemCellView sender, long uid, int itemId)
+		{
+			if (OnReforgeStoneClicked != null)
+			{
+				OnReforgeStoneClicked.Invoke((int)sender.Tag);
 			}
 		}
 
