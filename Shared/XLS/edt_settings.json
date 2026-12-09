@@ -5359,6 +5359,10 @@
     "MercenaryTrial.TimeLimit": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Quest.UnlockContent": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

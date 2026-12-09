@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EDT;
 using ProjectOne.Currency;
+using ProjectOne.Event;
 using ProjectOne.Items;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
@@ -180,6 +181,12 @@ namespace ProjectOne.Forge
 			if (response.equipment == null)
 			{
 				return;
+			}
+
+			// 장비가 만들어졌다(기초 제작·티어 올리기 성공) — 퀘스트 제작 카운터.
+			if (response.crafted == true)
+			{
+				EventManager.Instance.Publish(new EquipmentCraftedEvent());
 			}
 
 			EquipmentInstance instance = Account.Instance.Inventory.GetEquipment(response.equipment.uid);

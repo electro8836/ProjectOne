@@ -22,6 +22,11 @@ namespace BackendFunction
 					return FuncResult.Error(loadErr);
 				}
 
+				if (QuestOps.CheckUnlocked(UnlockContent.Altar, out string lockErr) == false)
+				{
+					return FuncResult.Error(lockErr);
+				}
+
 				FieldAltarStartRequest req = parse<FieldAltarStartRequest>();
 				Table_FieldAltar.Row altar = (req != null) ? Table_FieldAltar.Get(req.altarId) : null;
 				if (altar == null)

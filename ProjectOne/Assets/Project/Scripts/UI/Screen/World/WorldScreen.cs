@@ -109,6 +109,7 @@ namespace ProjectOne.UI
 		private int _pendingSlot = -1;		// 보고·교체 요청 중인 칸 — 응답의 새 의뢰가 이 칸에 걸린다
 		private bool _trialPending;
 		private VisualElement _bossLock;
+		private VisualElement _mercLock;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
 
@@ -164,6 +165,7 @@ namespace ProjectOne.UI
 			_contractList = root.Q<ScrollView>("merc-contracts");
 			_contractList.AddManipulator(new ScrollDragManipulator(_contractList));
 			_bossLock = root.Q("boss-lock");
+			_mercLock = root.Q("merc-lock");
 			_fieldView = root.Q("field-view");
 			_bossView = root.Q("boss-view");
 			_modeField.clicked += onModeFieldClicked;
@@ -242,6 +244,13 @@ namespace ProjectOne.UI
 
 			int mode = PlayerPrefs.GetInt(ModePrefKey, ModeField);
 			if (mode == ModeBoss && isBossOpen() == false)
+			{
+				mode = ModeField;
+			}
+
+			bool mercenaryOpen = ContentLock.IsUnlocked(UnlockContent.Mercenary);
+			setVisible(_mercLock, mercenaryOpen == false);
+			if (mode == ModeMercenary && mercenaryOpen == false)
 			{
 				mode = ModeField;
 			}
@@ -333,9 +342,10 @@ namespace ProjectOne.UI
 		// ── 필드 · 월드보스 · 길드 전환 ───────────────────────────────
 
 		// 월드보스는 월드를 완료하고, 그 월드에 보스가 있어야 열린다.
+		// 월드보스는 메인 퀘스트 해금 + 그 월드를 끝까지 깬 뒤에 열린다.
 		private bool isBossOpen()
 		{
-			return _bossCards.Count > 0 && FieldProgress.IsWorldCleared(_worldId) == true;
+			return ContentLock.IsUnlocked(UnlockContent.WorldBoss) == true && _bossCards.Count > 0 && FieldProgress.IsWorldCleared(_worldId) == true;
 		}
 
 		private void setMode(int mode)
@@ -362,6 +372,11 @@ namespace ProjectOne.UI
 
 		private void onModeMercenaryClicked()
 		{
+			if (ContentLock.CheckOrNotify(UnlockContent.Mercenary) == false)
+			{
+				return;
+			}
+
 			if (_mode != ModeMercenary)
 			{
 				setMode(ModeMercenary);
@@ -379,6 +394,11 @@ namespace ProjectOne.UI
 			if (isBossOpen() == false)
 			{
 				string message = (_bossCards.Count == 0) ? ComingSoon : BossLocked;
+				if (_bossCards.Count > 0 && ContentLock.IsUnlocked(UnlockContent.WorldBoss) == false)
+				{
+					message = ContentLock.GetGuide(UnlockContent.WorldBoss);
+				}
+
 				UIManager.Instance.ShowTooltipAsync(message, string.Empty, (VisualElement)e.currentTarget, _ct).Forget();
 				return;
 			}
@@ -488,7 +508,7 @@ namespace ProjectOne.UI
 				_contractRows[i].SetInteractable(_contractPending == false);
 			}
 
-			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable);
+			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable == true && ContentLock.IsUnlocked(UnlockContent.Mercenary) == true);
 		}
 
 		// 계급은 승급 시험 정산으로 바뀐다 — 계급 판도 같이 다시 그린다.

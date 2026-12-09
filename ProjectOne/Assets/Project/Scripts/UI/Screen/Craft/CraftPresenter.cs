@@ -101,6 +101,7 @@ namespace ProjectOne.UI
 		protected override void OnInitialize()
 		{
 			view.OnModeSelected += onModeSelected;
+			view.OnLockedModeClicked += onLockedModeClicked;
 			view.OnFilterSelected += onFilterSelected;
 			view.OnGridSlotClicked += onGridSlotClicked;
 			view.OnRegisteredSlotClicked += onRegisteredSlotClicked;
@@ -132,6 +133,7 @@ namespace ProjectOne.UI
 			}
 
 			view.OnModeSelected -= onModeSelected;
+			view.OnLockedModeClicked -= onLockedModeClicked;
 			view.OnFilterSelected -= onFilterSelected;
 			view.OnGridSlotClicked -= onGridSlotClicked;
 			view.OnRegisteredSlotClicked -= onRegisteredSlotClicked;
@@ -147,9 +149,13 @@ namespace ProjectOne.UI
 		}
 
 		// 열 때마다 제작 모드·전체 탭·빈 등록 칸에서 시작한다. 조합법 탭과 고른 조합법은 이어서 보인다.
+		// 제작이 아직 잠겼으면(장비 강화만 해금) 강화 모드에서 시작한다.
 		public override UniTask OnOpenAsync(CancellationToken ct)
 		{
-			_mode = CraftMode.Craft;
+			bool craftLocked = ContentLock.IsUnlocked(UnlockContent.Craft) == false;
+			view.SetModeLocked((int)CraftMode.Craft, craftLocked);
+
+			_mode = (craftLocked == true) ? CraftMode.Enhance : CraftMode.Craft;
 			_filterTab = TAB_ALL;
 			clearAllRegistrations();
 
@@ -201,6 +207,11 @@ namespace ProjectOne.UI
 
 			view.ShowMode(_mode);
 			rebuild();
+		}
+
+		private void onLockedModeClicked(int index)
+		{
+			ContentLock.CheckOrNotify(UnlockContent.Craft);
 		}
 
 		private void onFilterSelected(int index)

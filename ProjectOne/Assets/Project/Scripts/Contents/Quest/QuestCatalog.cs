@@ -13,17 +13,11 @@ namespace ProjectOne.Quests
 	// RewardCatalog / ConsumableCatalog 와 동일 패턴 — BootState 가 테이블 로드 직후 Build() 를 호출한다.
 	public static class QuestCatalog
 	{
-		// 파싱이 끝난 퀘스트 1개. 목표 타입별로 쓰는 필드가 다르다.
+		// 파싱이 끝난 퀘스트 1개. 목표 타입별로 쓰는 필드가 다르다 (QuestTarget).
 		public sealed class BakedQuest
 		{
 			public Table_Quest.Row row;
-
-			// MonsterKill / BossKill
-			public int mapId;
-			public int killCount;			// MonsterKill 만
-
-			// ReachBattlePower — 최고 전투력 기준
-			public int reachBattlePower;
+			public QuestTarget target;
 
 			// 파싱에 실패한 퀘스트는 진행 대상에서 제외한다. 경고는 Build 가 이미 냈다.
 			public bool isValid;
@@ -160,9 +154,7 @@ namespace ProjectOne.Quests
 
 			BakedQuest baked = new BakedQuest();
 			baked.row = row;
-			baked.mapId = target.mapId;
-			baked.killCount = target.killCount;
-			baked.reachBattlePower = target.reachBattlePower;
+			baked.target = target;
 			baked.isValid = isValid;
 			return baked;
 		}
@@ -209,6 +201,7 @@ namespace ProjectOne.Quests
 		private static int validateQuests()
 		{
 			int issues = 0;
+			HashSet<UnlockContent> unlocks = new HashSet<UnlockContent>();
 
 			Dictionary<int, BakedQuest>.Enumerator e = _byId.GetEnumerator();
 			while (e.MoveNext() == true)
@@ -219,6 +212,12 @@ namespace ProjectOne.Quests
 				if (row.CompleteType == QuestCompleteType.None)
 				{
 					Debug.LogWarning($"[QuestCatalog] Quest {row.ID} 의 CompleteType 이 비었습니다 — 수령 방식이 없어 영원히 완료되지 않습니다.");
+					issues++;
+				}
+
+				if (row.UnlockContent != UnlockContent.None && unlocks.Add(row.UnlockContent) == false)
+				{
+					Debug.LogWarning($"[QuestCatalog] Quest {row.ID} 의 UnlockContent {row.UnlockContent} 가 다른 행에도 있습니다 — 해금 퀘스트는 콘텐츠마다 하나입니다.");
 					issues++;
 				}
 
@@ -239,21 +238,38 @@ namespace ProjectOne.Quests
 		{
 			int issues = 0;
 			Table_Quest.Row row = baked.row;
+			QuestTarget target = baked.target;
 
 			switch (row.QuestTargetType)
 			{
-				case QuestTargetType.MonsterKill:
-				case QuestTargetType.EliteKill:
-				case QuestTargetType.BossKill:
-					if (Table_Map.Get(baked.mapId) == null)
-					{
-						Debug.LogWarning($"[QuestCatalog] Quest {row.ID} 의 맵 {baked.mapId} 가 Map 테이블에 없습니다.");
-						issues++;
-					}
-
+				case QuestTargetType.RoomClear:
+					issues += warnIf(Table_FieldRoom.Get(target.roomId) == null, row, $"방 {target.roomId} 가 FieldRoom 에 없습니다.");
 					break;
 
+				case QuestTargetType.FloorBossKill:
+					issues += warnIf(FieldRoomRules.FindFinalRoom(target.fieldId) == null, row, $"층 {target.fieldId} 의 최종 방이 없습니다.");
+					break;
+
+				case QuestTargetType.RankUp:
+					issues += warnIf(Table_MercenaryRank.Get(target.rank) == null, row, $"계급 {target.rank} 가 MercenaryRank 에 없습니다.");
+					break;
+
+				case QuestTargetType.AltarClear:
+					issues += warnIf(Table_FieldAltar.Get(target.altarId) == null, row, $"제단 {target.altarId} 가 FieldAltar 에 없습니다.");
+					// 마지막 단계는 깨도 다음 단계가 열리지 않아 기록이 남지 않는다 (QuestRules.IsAltarStageCleared).
+					issues += warnIf(target.stage >= FieldAltarRules.GetMaxStage(target.altarId), row, $"제단 단계 {target.stage} 는 마지막 단계 이상이라 달성 기록이 남지 않습니다.");
+					break;
+
+				case QuestTargetType.WorldBossKill:
+					issues += warnIf(target.worldBossId > 0 && Table_WorldBoss.Get(target.worldBossId) == null, row, $"월드보스 {target.worldBossId} 가 WorldBoss 에 없습니다.");
+					break;
 			}
+
+			// 정의되지 않은 슬롯에 값이 있으면 오타일 가능성이 크다 (설계 8장).
+			bool usesParam2 = row.QuestTargetType == QuestTargetType.EquipWear
+				|| row.QuestTargetType == QuestTargetType.AltarClear
+				|| row.QuestTargetType == QuestTargetType.WorldBossKill;
+			issues += warnIf(usesParam2 == false && string.IsNullOrEmpty(row.QuestParam_2) == false, row, $"{row.QuestTargetType} 는 QuestParam_2 를 쓰지 않습니다 — 값 '{row.QuestParam_2}' 무시.");
 
 			if (row.RewardGroupID > 0 && Reward.RewardCatalog.GetGroup(row.RewardGroupID).Count == 0)
 			{
@@ -262,6 +278,17 @@ namespace ProjectOne.Quests
 			}
 
 			return issues;
+		}
+
+		private static int warnIf(bool condition, Table_Quest.Row row, string message)
+		{
+			if (condition == false)
+			{
+				return 0;
+			}
+
+			Debug.LogWarning($"[QuestCatalog] Quest {row.ID} — {message}");
+			return 1;
 		}
 
 		private static int validateNpcs()

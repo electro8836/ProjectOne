@@ -23,6 +23,11 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
+				if (QuestOps.CheckUnlocked(UnlockContent.Craft, out string lockErr) == false)
+				{
+					return FuncResult.Error(lockErr);
+				}
+
 				Table_ForgeRecipe.Row recipe = Table_ForgeRecipe.Get(req.recipeId);
 				ForgeRecipeKind kind = ForgeRules.GetKind(recipe);
 				if (kind == ForgeRecipeKind.Invalid)
@@ -148,6 +153,11 @@ namespace BackendFunction
 				if (begin(out ForgeReforgeRequest req, out InventoryDto inventory, out CurrencyDto currency, out string err) == false)
 				{
 					return FuncResult.Error(err);
+				}
+
+				if (QuestOps.CheckUnlocked(UnlockContent.Craft, out string lockErr) == false)
+				{
+					return FuncResult.Error(lockErr);
 				}
 
 				EquipmentInstanceDto target = findEquipment(inventory, req.uid);

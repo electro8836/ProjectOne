@@ -172,6 +172,11 @@ namespace ProjectOne.UI
 				data.questId = row.ID;
 				data.name = row.Name;
 				data.desc = row.Desc;
+				if (row.UnlockContent != EDT.UnlockContent.None)
+				{
+					// 해금 퀘스트는 무엇이 열리는지 함께 보인다 (퀘스트 설계 2.4).
+					data.desc = row.Desc + " (완료 시 " + ContentLock.GetName(row.UnlockContent) + " 해금)";
+				}
 				data.isCurrent = row.ID == currentId;
 				data.isCleared = row.ID <= clearedId;
 				data.isClaimable = data.isCurrent

@@ -101,3 +101,27 @@
 .nav-badge--on {
 	display: flex;
 }
+
+/* 잠긴 탭 — 메인 퀘스트로 열리는 콘텐츠(퀘스트 설계 2.4). 아이콘·이름을 어둡게 하고 알림 점 자리에 자물쇠를 단다 */
+.nav-tab__lock {
+	display: none;
+	position: absolute;
+	right: 22px;
+	top: 12px;
+	width: 44px;
+	height: 44px;
+	background-image: url("../../Violet/icon_lock.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.nav-tab--locked .nav-tab__lock {
+	display: flex;
+}
+
+.nav-tab--locked .nav-tab__icon {
+	-unity-background-image-tint-color: rgb(110, 108, 140);
+}
+
+.nav-tab--locked .nav-tab__label {
+	color: #8C8AA8;
+}

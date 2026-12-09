@@ -35,6 +35,7 @@
 				</ui:Button>
 				<ui:Button name="mode-mercenary" class="world-toggle__item">
 					<ui:Label text="용병" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:VisualElement name="merc-lock" class="world-toggle__lock" picking-mode="Ignore" />
 					<ui:VisualElement name="merc-toggle-badge" class="world-toggle__badge" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>

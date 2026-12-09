@@ -1,4 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
+using EDT;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Event;
@@ -10,6 +11,8 @@ namespace ProjectOne.UI
 	// UIManager 가 Navigation 층(300)에 한 번 세워 두고, 보일 맥락(마을·필드)과 창이 가리는지에 따라 스스로 숨는다.
 	//
 	// 탭을 누르면 그 화면으로 창을 교체하고, 열린 탭을 다시 누르면 창을 모두 닫는다.
+	// 메인 퀘스트로 열리는 탭은 해금 전 자물쇠를 달고, 누르면 해금 안내만 띄운다 (퀘스트 설계 2.4).
+	// 콘텐츠가 열리면 해금 팝업도 여기서 띄운다 — 마을·필드 내내 살아 있는 화면이라서다.
 	public class NavigationBar : ToolkitScreen
 	{
 		private const int TAB_COUNT = 5;
@@ -23,6 +26,20 @@ namespace ProjectOne.UI
 			UIScreenId.Skill,
 			UIScreenId.Craft
 		};
+
+		// 탭을 여는 콘텐츠 — 제작 탭은 강화·승급·전이를 품고 있어 장비 강화가 연다(조합은 제작 화면 안에서 따로 잠근다).
+		private static readonly UnlockContent[] TabContents =
+		{
+			UnlockContent.None,
+			UnlockContent.None,
+			UnlockContent.None,
+			UnlockContent.CommonSkill,
+			UnlockContent.EquipEnhance
+		};
+
+		private const string LockedClass = "nav-tab--locked";
+		private const string UnlockTitle = "콘텐츠 해금";
+		private const string UnlockConfirm = "확인";
 
 		[SerializeField] private HudContext _visibleContexts = HudContext.Town | HudContext.Field;
 
@@ -45,13 +62,24 @@ namespace ProjectOne.UI
 				tab.userData = i;
 				tab.RegisterCallback<ClickEvent>(onTabClicked);
 				_tabs[i] = tab;
+
+				if (TabContents[i] != UnlockContent.None)
+				{
+					VisualElement lockMark = new VisualElement();
+					lockMark.AddToClassList("nav-tab__lock");
+					lockMark.pickingMode = PickingMode.Ignore;
+					tab.Add(lockMark);
+				}
 			}
 
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Subscribe<WindowClosedEvent>(onWindowClosed);
 			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
+			EventManager.Instance.Subscribe<QuestChangeEvent>(onQuestChanged);
+			EventManager.Instance.Subscribe<ContentUnlockedEvent>(onContentUnlocked);
 			applyVisible();
 			refreshBadges();
+			refreshLocks();
 		}
 
 		protected override void OnDestroy()
@@ -61,6 +89,8 @@ namespace ProjectOne.UI
 				EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 				EventManager.Instance.Unsubscribe<WindowClosedEvent>(onWindowClosed);
 				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
+				EventManager.Instance.Unsubscribe<QuestChangeEvent>(onQuestChanged);
+				EventManager.Instance.Unsubscribe<ContentUnlockedEvent>(onContentUnlocked);
 			}
 
 			base.OnDestroy();
@@ -85,6 +115,11 @@ namespace ProjectOne.UI
 			if (index < 0)
 			{
 				Debug.Log($"[NavigationBar] {screen} 에 연결된 탭이 없습니다.");
+				return UniTask.FromResult<UIScreen>(null);
+			}
+
+			if (ContentLock.CheckOrNotify(TabContents[index]) == false)
+			{
 				return UniTask.FromResult<UIScreen>(null);
 			}
 
@@ -137,6 +172,11 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			if (ContentLock.CheckOrNotify(TabContents[index]) == false)
+			{
+				return;
+			}
+
 			select(index);
 			switchScreenAsync(TabScreens[index], index).Forget();
 		}
@@ -181,6 +221,7 @@ namespace ProjectOne.UI
 			_hiddenByWindow = false;
 			applyVisible();
 			refreshBadges();
+			refreshLocks();
 
 			_openedIndex = -1;
 			select(-1);
@@ -191,10 +232,38 @@ namespace ProjectOne.UI
 			refreshBadges();
 		}
 
-		// 탭 알림 점 — 모험: 보고할 의뢰가 있다. 로그인 데이터가 들어온 뒤의 상태 전이·의뢰 변경 때 다시 본다.
+		// 퀘스트 완료(체인 전진)마다 잠금을 다시 본다 — 진행도 갱신에도 오지만 비교만 하므로 가볍다.
+		private void onQuestChanged(QuestChangeEvent e)
+		{
+			refreshLocks();
+			refreshBadges();
+		}
+
+		// 해금 팝업 — 수령 직후 열린 콘텐츠를 알린다.
+		private void onContentUnlocked(ContentUnlockedEvent e)
+		{
+			CommonPopupData data;
+			data.title = UnlockTitle;
+			data.desc = "「" + ContentLock.GetName(e.Content) + "」 콘텐츠가 열렸습니다.";
+			data.button1Text = UnlockConfirm;
+			data.button2Text = string.Empty;
+			data.isDanger = false;
+			UIManager.Instance.ShowCommonPopupAsync(data, this.GetCancellationTokenOnDestroy()).Forget();
+		}
+
+		private void refreshLocks()
+		{
+			for (int i = 0; i < TAB_COUNT; i++)
+			{
+				_tabs[i].EnableInClassList(LockedClass, ContentLock.IsUnlocked(TabContents[i]) == false);
+			}
+		}
+
+		// 탭 알림 점 — 모험: 보고할 의뢰가 있다(용병단 해금 뒤). 로그인 데이터가 들어온 뒤의 상태 전이·의뢰 변경 때 다시 본다.
 		private void refreshBadges()
 		{
-			_worldBadge.EnableInClassList("nav-badge--on", Account.Instance.Mercenary.HasReportable);
+			bool reportable = ContentLock.IsUnlocked(UnlockContent.Mercenary) == true && Account.Instance.Mercenary.HasReportable == true;
+			_worldBadge.EnableInClassList("nav-badge--on", reportable);
 		}
 	}
 }

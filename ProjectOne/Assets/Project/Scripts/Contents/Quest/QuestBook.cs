@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using EDT;
 using UnityEngine;
 using ProjectOne.Event;
+using ProjectOne.Field;
+using ProjectOne.Items;
 using ProjectOne.Network;
 using ProjectOne.Ranking;
 using ProjectOne.Reward;
@@ -16,8 +18,8 @@ namespace ProjectOne.Quests
 	// - 진행 중 퀘스트는 항상 1개다. 메인/서브 구분이 없고 포기할 수 없다.
 	// - ID 오름차순이 곧 진행 순서다. 이전 퀘스트를 클리어해야 다음 퀘스트가 열린다.
 	//
-	// 목표 판정은 counter 를 쌓는 MonsterKill / EliteKill / BossKill 만 상태를 갖고,
-	// ReachBattlePower 는 조건 충족형이라 매번 재평가한다 — 그래야 이미 조건을
+	// 목표 판정은 counter 를 쌓는 카운터형(EquipCraft / WorldBossKill)만 상태를 갖고,
+	// 나머지는 조건 충족형이라 매번 재평가한다 — 그래야 이미 조건을
 	// 만족한 채로 퀘스트가 열려도 즉시 달성된다.
 	public sealed class QuestBook
 	{
@@ -31,7 +33,7 @@ namespace ProjectOne.Quests
 		// 완료 요청을 보낸 퀘스트 — 응답 전 재요청(자동 완료 재판정·연타)을 막는다. 0 = 없음.
 		private int _pendingCompleteId;
 
-		// 처치 카운터가 서버에 미반영인지 — 앱 일시정지·종료 때 SaveQuestProgress 로 보낸다.
+		// 카운터가 서버에 미반영인지 — 앱 일시정지·종료 때 SaveQuestProgress 로 보낸다.
 		private bool _counterDirty;
 
 		public QuestBook(QuestDto dto)
@@ -99,102 +101,104 @@ namespace ProjectOne.Quests
 				return false;
 			}
 
-			switch (baked.row.QuestTargetType)
-			{
-				case QuestTargetType.MonsterKill:
-				case QuestTargetType.EliteKill:
-				case QuestTargetType.BossKill:
-					return _current.counter >= GetRequiredCount(baked);
-
-				case QuestTargetType.ReachBattlePower:
-					return MyPlayerProfile.BestBattlePower >= baked.reachBattlePower;
-			}
-
-			return false;
+			return GetCurrentCount(baked) >= GetRequiredCount(baked);
 		}
 
-		// 진행도 분모. BossKill 은 조건 충족형이라 1 이다.
+		// 진행도 분모 — 서버와 같은 규칙(QuestRules.GetRequiredCount).
 		public static int GetRequiredCount(QuestCatalog.BakedQuest baked)
 		{
-			switch (baked.row.QuestTargetType)
-			{
-				case QuestTargetType.MonsterKill:
-				case QuestTargetType.EliteKill:
-					return baked.killCount;
-
-				case QuestTargetType.ReachBattlePower:
-					return baked.reachBattlePower;
-			}
-
-			return 1;
+			return QuestRules.GetRequiredCount(baked.target);
 		}
 
-		// 진행도 분자. ReachBattlePower 는 카운터가 아니라 최고 전투력을 쓴다 — 목표를 넘겨도 분모에서 멈춘다.
+		// 진행도 분자. 카운터형은 카운터, 나머지는 지금 상태를 재평가한다 — 목표를 넘겨도 분모에서 멈춘다.
+		// 그래서 이미 조건을 채운 채로 퀘스트가 열리면 즉시 달성된다 (설계 6.4).
 		public int GetCurrentCount(QuestCatalog.BakedQuest baked)
 		{
-			switch (baked.row.QuestTargetType)
+			QuestTarget target = baked.target;
+			int required = QuestRules.GetRequiredCount(target);
+
+			if (QuestRules.IsCounterTarget(target.type) == true)
 			{
-				case QuestTargetType.MonsterKill:
-				case QuestTargetType.EliteKill:
-				case QuestTargetType.BossKill:
-					return _current.counter;
+				return Mathf.Min(_current.counter, required);
+			}
+
+			switch (target.type)
+			{
+				case QuestTargetType.RoomClear:
+					return toCount(FieldProgress.GetState(target.roomId) == FieldRoomState.Cleared);
+
+				case QuestTargetType.FloorBossKill:
+				{
+					Table_FieldRoom.Row final = FieldRoomRules.FindFinalRoom(target.fieldId);
+					return toCount(final != null && FieldProgress.GetState(final.ID) == FieldRoomState.Cleared);
+				}
+
+				case QuestTargetType.ReachLevel:
+					return Mathf.Min(Account.Instance.Character.Level, required);
 
 				case QuestTargetType.ReachBattlePower:
-					return Mathf.Min(MyPlayerProfile.BestBattlePower, baked.reachBattlePower);
+					return Mathf.Min(MyPlayerProfile.BestBattlePower, required);
+
+				case QuestTargetType.EquipWear:
+				case QuestTargetType.EquipEnhance:
+					return Mathf.Min(countEquipment(target), required);
+
+				case QuestTargetType.RankUp:
+					return toCount(Account.Instance.Mercenary.Rank >= target.rank);
+
+				case QuestTargetType.AltarClear:
+					return toCount(QuestRules.IsAltarStageCleared(FieldProgress.GetAltarOpenStage(target.altarId), target.stage));
 			}
 
 			return 0;
 		}
 
+		// EquipEnhance = 보유 장비 중 최고 강화 단계, EquipWear = 그 등급 이상 장비를 장착한 부위 수.
+		private static int countEquipment(QuestTarget target)
+		{
+			IReadOnlyList<EquipmentInstance> equipments = Account.Instance.Inventory.GetAllEquipments();
+			int value = 0;
+			for (int i = 0; i < equipments.Count; i++)
+			{
+				EquipmentInstance equipment = equipments[i];
+				if (target.type == QuestTargetType.EquipEnhance)
+				{
+					value = Mathf.Max(value, equipment.level);
+				}
+				else if (equipment.IsEquipped == true && equipment.grade >= target.grade)
+				{
+					value++;
+				}
+			}
+
+			return value;
+		}
+
+		private static int toCount(bool met)
+		{
+			return met == true ? 1 : 0;
+		}
+
+		// 콘텐츠가 열렸는가 — 해금 기록은 따로 없고 클리어한 퀘스트 ID 로 판정한다 (설계 2.1).
+		public bool IsUnlocked(UnlockContent content)
+		{
+			return QuestRules.IsUnlocked(content, _clearedQuestId);
+		}
+
 		// ── 진행도 갱신 ───────────────────────────────────────────────
 
-		// 몬스터 처치. mapId 는 사망 좌표로 역산한 맵, monsterType 은 그 몬스터의 등급이다.
-		// 진행도가 바뀌었으면 true — 호출자가 완료 판정을 이어서 한다.
-		public bool AddKill(int mapId, MonsterType monsterType)
+		// 장비 제작 1회 — EquipCraft 카운터. 진행도가 바뀌었으면 true.
+		public bool AddCraft()
 		{
 			QuestCatalog.BakedQuest baked = GetCurrentBaked();
-			if (baked == null || baked.mapId != mapId)
+			if (baked == null || baked.target.type != QuestTargetType.EquipCraft || _current.counter >= baked.target.count)
 			{
 				return false;
 			}
 
-			if (baked.row.QuestTargetType == QuestTargetType.MonsterKill)
-			{
-				if (_current.counter >= baked.killCount)
-				{
-					return false;
-				}
-
-				_current.counter++;
-				_counterDirty = true;
-				return true;
-			}
-
-			if (baked.row.QuestTargetType == QuestTargetType.EliteKill)
-			{
-				if (monsterType != MonsterType.Elite || _current.counter >= baked.killCount)
-				{
-					return false;
-				}
-
-				_current.counter++;
-				_counterDirty = true;
-				return true;
-			}
-
-			if (baked.row.QuestTargetType == QuestTargetType.BossKill)
-			{
-				if (monsterType != MonsterType.Boss || _current.counter >= 1)
-				{
-					return false;
-				}
-
-				_current.counter = 1;
-				_counterDirty = true;
-				return true;
-			}
-
-			return false;
+			_current.counter++;
+			_counterDirty = true;
+			return true;
 		}
 
 		// ── 완료 ──────────────────────────────────────────────────────
@@ -224,7 +228,7 @@ namespace ProjectOne.Quests
 		}
 
 		// 퀘스트 보상은 고정값이다 — 서버가 굴려 지급한 결과를 그대로 반영한다.
-		// 실패하면 그대로 둔다 — 다음 판정(처치·레벨업·던전 클리어·수령 버튼)에서 다시 요청한다.
+		// 실패하면 그대로 둔다 — 수령 버튼을 다시 누르면 다시 요청한다.
 		private void onCompleted(bool success, QuestCompleteResponse data, string error)
 		{
 			int questId = _pendingCompleteId;
@@ -240,12 +244,24 @@ namespace ProjectOne.Quests
 			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
 			RewardGranter.ApplyAll(_granted, false);
 
-			// 체인은 여기서만 전진한다. NPC 등장 조건도 이 값을 본다.
+			// 체인은 여기서만 전진한다. NPC 등장 조건·콘텐츠 해금도 이 값을 본다.
 			_clearedQuestId = questId;
 			_current.Clear();
 			_counterDirty = false;
 
+			// 용병단 해금 — 서버가 이번에 채운 의뢰 게시판.
+			if (data.mercenary != null)
+			{
+				Account.Instance.Mercenary.ApplyServer(data.mercenary, -1);
+			}
+
 			EventManager.Instance.Publish(new QuestChangeEvent(questId));
+
+			Table_Quest.Row row = Table_Quest.Get(questId);
+			if (row != null && row.UnlockContent != UnlockContent.None)
+			{
+				EventManager.Instance.Publish(new ContentUnlockedEvent(row.UnlockContent));
+			}
 
 			// 다음 퀘스트를 바로 연다 — 서버도 같은 규칙(QuestRules.GetNextQuestId)으로 열어 두었다.
 			RefreshCurrent();

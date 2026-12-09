@@ -14,6 +14,7 @@ namespace EDT {
             public QuestTargetType QuestTargetType { get; set; } = QuestTargetType.None;
             public string QuestParam_1 { get; set; } = string.Empty;
             public string QuestParam_2 { get; set; } = string.Empty;
+            public UnlockContent UnlockContent { get; set; } = UnlockContent.None;
             public int RewardGroupID { get; set; } = 0;
         }
 
@@ -44,6 +45,7 @@ namespace EDT {
                 row.QuestTargetType = (QuestTargetType)reader.ReadInt32();
                 row.QuestParam_1 = reader.ReadString();
                 row.QuestParam_2 = reader.ReadString();
+                row.UnlockContent = (UnlockContent)reader.ReadInt32();
                 row.RewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {

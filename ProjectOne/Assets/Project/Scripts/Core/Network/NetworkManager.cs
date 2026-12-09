@@ -603,7 +603,8 @@ namespace ProjectOne.Network
 		// ── 퀘스트·출석 ──────────────────────────────────────────────────
 
 		// 퀘스트 완료 — 서버가 목표를 판정하고 보상을 굴려 지급한다.
-		// 자동 완료는 전투 중에 일어나므로 딤으로 입력을 막지 않는다. 레벨 목표·주운 장비를 위해 배치를 먼저 보낸다.
+		// 자동 완료는 전투 중에 일어나므로 딤으로 입력을 막지 않는다.
+		// 서버는 저장된 값으로 판정하므로 레벨·장비(처치 배치)·장착·묶어 둔 강화를 먼저 보낸다(SendQueue 순서).
 		public void RequestQuestComplete(QuestCompleteRequest request, ResponseCallback<QuestCompleteResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
@@ -612,6 +613,8 @@ namespace ProjectOne.Network
 			}
 
 			FlushFieldBatch();
+			FlushLoadoutIfDirty();
+			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
 			_caller.Invoke<QuestCompleteRequest, QuestCompleteResponse>(FunctionName.QuestComplete, request, callback, false);
 		}
 

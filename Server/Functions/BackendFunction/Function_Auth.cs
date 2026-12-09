@@ -122,8 +122,9 @@ namespace BackendFunction
 
 				response.mercenary = JsonConvert.DeserializeObject<MercenaryDto>(mercenaryJson);
 
-				// 의뢰 게시판 빈 칸 채우기 — 첫 로그인·슬롯 증가·테이블에서 빠진 의뢰.
-				if (ContractRules.FillSlots(response.mercenary, new ServerRandomSource()) == true)
+				// 의뢰 게시판 빈 칸 채우기 — 첫 로그인·슬롯 증가·테이블에서 빠진 의뢰. 용병단 해금 전에는 비워 둔다(해금 퀘스트 완료 때 채운다).
+				if (QuestRules.IsUnlocked(EDT.UnlockContent.Mercenary, response.quest.clearedQuestId) == true
+					&& ContractRules.FillSlots(response.mercenary, new ServerRandomSource()) == true)
 				{
 					string fillErr = MercenaryOps.Save(response.mercenary);
 					if (fillErr != null)

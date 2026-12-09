@@ -5,6 +5,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
 using ProjectOne.Quests;
+using ProjectOne.Shared;
 using ProjectOne.UserData;
 
 namespace ProjectOne.UI
@@ -17,6 +18,8 @@ namespace ProjectOne.UI
 	public sealed class HudQuestInfo
 	{
 		private const long SlideMs = 350;
+		private const string FinishedTitle = "메인 퀘스트 완료";
+		private const string FinishedDesc = "다음 업데이트에서 이야기가 이어집니다.";
 
 		private readonly VisualElement _info;
 		private readonly VisualElement _frame;
@@ -80,7 +83,14 @@ namespace ProjectOne.UI
 			QuestCatalog.BakedQuest baked = book.GetCurrentBaked();
 			if (baked == null)
 			{
-				_info.style.display = DisplayStyle.None;
+				// 체인을 끝까지 깼다 — 카드는 남기고 다음 업데이트를 알린다.
+				bool finished = book.ClearedQuestId > 0 && QuestRules.GetNextQuestId(book.ClearedQuestId) == 0;
+				_info.style.display = (finished == true) ? DisplayStyle.Flex : DisplayStyle.None;
+				if (finished == true && _lastQuestId != 0)
+				{
+					showFinished();
+				}
+
 				return;
 			}
 
@@ -125,19 +135,47 @@ namespace ProjectOne.UI
 			}
 		}
 
+		private void showFinished()
+		{
+			_lastQuestId = 0;
+			_lastDesc = FinishedDesc;
+			_lastCount = string.Empty;
+			_lastRatio = 1f;
+			_lastMet = 0;
+
+			_title.text = FinishedTitle;
+			_desc.text = FinishedDesc;
+			_label.text = string.Empty;
+			_count.text = string.Empty;
+			_fill.style.width = Length.Percent(100f);
+			_info.EnableInClassList("quest-info--met", false);
+		}
+
 		// 진행도 앞에 붙는 목표 종류 — 퀘스트 목록 팝업도 쓴다
 		public static string GetTargetLabel(QuestTargetType type)
 		{
 			switch (type)
 			{
-				case QuestTargetType.MonsterKill:
-					return "몬스터 처치";
-				case QuestTargetType.EliteKill:
-					return "엘리트 처치";
-				case QuestTargetType.BossKill:
-					return "보스 처치";
+				case QuestTargetType.RoomClear:
+					return "방 클리어";
+				case QuestTargetType.FloorBossKill:
+					return "층 보스 처치";
+				case QuestTargetType.ReachLevel:
+					return "레벨";
 				case QuestTargetType.ReachBattlePower:
 					return "전투력";
+				case QuestTargetType.EquipWear:
+					return "장비 착용";
+				case QuestTargetType.EquipEnhance:
+					return "장비 강화";
+				case QuestTargetType.EquipCraft:
+					return "장비 제작";
+				case QuestTargetType.RankUp:
+					return "용병 승급";
+				case QuestTargetType.AltarClear:
+					return "제단 시련";
+				case QuestTargetType.WorldBossKill:
+					return "월드보스 처치";
 				default:
 					return string.Empty;
 			}

@@ -238,6 +238,12 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			// 장비 강화 해금 전에는 팝업을 닫지 않고 안내만 띄운다.
+			if (ContentLock.CheckOrNotify(UnlockContent.EquipEnhance) == false)
+			{
+				return;
+			}
+
 			view.CloseFromInput();
 			openCraftAsync(_craftMode, _uid).Forget();
 		}

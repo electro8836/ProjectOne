@@ -63,6 +63,11 @@
 	-unity-text-align: middle-center;
 }
 
+/* 잠긴 모드(메인 퀘스트로 열리는 제작) — 더 어둡게. 누르면 해금 안내만 뜬다 */
+.craft-seg__item--locked {
+	color: #4A4E68;
+}
+
 .craft-seg__item--on {
 	background-color: #3D4566;
 	color: #FFFFFF;

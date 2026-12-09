@@ -45,7 +45,12 @@ namespace ProjectOne.UI
 
 			if (_altarId > 0)
 			{
-				FieldDirector.Instance.OpenAltarPopup();
+				// 제단은 메인 퀘스트로 열린다 — 잠겼으면 안내만 (퀘스트 설계 2.4).
+				if (ContentLock.CheckOrNotify(UnlockContent.Altar) == true)
+				{
+					FieldDirector.Instance.OpenAltarPopup();
+				}
+
 				return;
 			}
 

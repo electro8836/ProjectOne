@@ -60,6 +60,11 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
+				if (QuestOps.CheckUnlocked(UnlockContent.Mercenary, out string lockErr) == false)
+				{
+					return FuncResult.Error(lockErr);
+				}
+
 				if (ContractRules.IsValidSlot(mercenary, req.slot) == false)
 				{
 					return FuncResult.Error("invalid slot " + req.slot);
@@ -128,6 +133,11 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
+				if (QuestOps.CheckUnlocked(UnlockContent.Mercenary, out string lockErr) == false)
+				{
+					return FuncResult.Error(lockErr);
+				}
+
 				if (ContractRules.IsValidSlot(mercenary, req.slot) == false)
 				{
 					return FuncResult.Error("invalid slot " + req.slot);
@@ -189,6 +199,11 @@ namespace BackendFunction
 				if (begin(out MercenaryTrialStartRequest req, out MercenaryDto mercenary, out string err) == false)
 				{
 					return FuncResult.Error(err);
+				}
+
+				if (QuestOps.CheckUnlocked(UnlockContent.Mercenary, out string lockErr) == false)
+				{
+					return FuncResult.Error(lockErr);
 				}
 
 				int rank = MercenaryRules.GetRank(mercenary);

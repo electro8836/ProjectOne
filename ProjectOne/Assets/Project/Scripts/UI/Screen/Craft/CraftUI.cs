@@ -33,6 +33,7 @@ namespace ProjectOne.UI
 
 		// ── 입력 이벤트 (Presenter 가 구독) ────────────────────────────────
 		public event Action<int> OnModeSelected;
+		public event Action<int> OnLockedModeClicked;	// 잠긴 모드 탭 — 선택은 바꾸지 않는다
 		public event Action<int> OnFilterSelected;
 		public event Action<long> OnGridSlotClicked;
 		public event Action<CraftSlotRoot> OnRegisteredSlotClicked;
@@ -64,6 +65,7 @@ namespace ProjectOne.UI
 		private readonly List<UniTask> _bindTasks = new List<UniTask>();
 
 		private readonly Button[] _modeTabs = new Button[MODE_COUNT];
+		private readonly bool[] _modeLocked = new bool[MODE_COUNT];
 		private readonly VisualElement[] _panels = new VisualElement[MODE_COUNT];
 		private readonly ModeState[] _modeStates = new ModeState[MODE_COUNT];
 		private readonly Button[] _filterTabs = new Button[FILTER_COUNT];
@@ -173,6 +175,13 @@ namespace ProjectOne.UI
 		}
 
 		// 탭만 선택(OnModeSelected 를 발행하지 않음 — 초기 표시용).
+		// 메인 퀘스트로 열리는 모드(제작) — 해금 전에는 어둡게 두고 눌러도 선택되지 않는다.
+		public void SetModeLocked(int index, bool locked)
+		{
+			_modeLocked[index] = locked;
+			_modeTabs[index].EnableInClassList("craft-seg__item--locked", locked);
+		}
+
 		public void SelectModeTab(int index)
 		{
 			selectTabs(_modeTabs, index, MODE_TAB_ON);
@@ -423,6 +432,12 @@ namespace ProjectOne.UI
 		private void onModeTabClicked(ClickEvent evt)
 		{
 			int index = (int)((VisualElement)evt.currentTarget).userData;
+			if (_modeLocked[index] == true)
+			{
+				if (OnLockedModeClicked != null) { OnLockedModeClicked.Invoke(index); }
+				return;
+			}
+
 			SelectModeTab(index);
 			_grid.scrollOffset = Vector2.zero;	// 탭을 바꾸면 목록을 맨 위부터 보인다
 			if (OnModeSelected != null) { OnModeSelected.Invoke(index); }

@@ -1,15 +1,15 @@
 using EDT;
 using ProjectOne.Event;
-using ProjectOne.Map;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
 
 namespace ProjectOne.Quests
 {
-	// 퀘스트 진행 추적 — 게임 이벤트를 QuestBook 의 진행도 갱신으로 옮긴다.
+	// 퀘스트 진행 추적 — 게임 이벤트를 QuestBook 의 진행도 갱신으로 옮긴다 (설계 6.2).
 	//
-	// MonsterKillReward 와 같은 골격의 이벤트 구독형 MonoSingleton 이다.
-	// 다른 점은 **영속**이라는 것 — 마을·필드·던전을 가로질러 살아 있어야 한다.
+	// 카운터형(제작)만 여기서 값을 쌓고, 나머지 목표는 판정 때마다 현재 상태를 재평가하므로
+	// 계기 이벤트가 오면 QuestChangeEvent 만 다시 알린다 — HUD 와 목록 팝업은 그 이벤트로만 갱신한다.
+	// 마을·필드·던전을 가로질러 살아 있어야 해서 **영속** MonoSingleton 이다.
 	public sealed class QuestTracker : MonoSingleton<QuestTracker>
 	{
 		protected override bool Persistent => true;
@@ -24,16 +24,26 @@ namespace ProjectOne.Quests
 		{
 			base.Awake();
 
-			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
+			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onFieldProgressChanged);
+			EventManager.Instance.Subscribe<CharacterLevelUpEvent>(onLevelUp);
 			EventManager.Instance.Subscribe<CharacterChangeEvent>(onCharacterChanged);
 			EventManager.Instance.Subscribe<PetChangeEvent>(onPetChanged);
+			EventManager.Instance.Subscribe<EquipmentChangeEvent>(onEquipmentChanged);
+			EventManager.Instance.Subscribe<PresetChangeEvent>(onPresetChanged);
+			EventManager.Instance.Subscribe<EquipmentCraftedEvent>(onEquipmentCrafted);
+			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 		}
 
 		protected override void OnDestroy()
 		{
-			EventManager.Instance.Unsubscribe<MonsterKillEvent>(onMonsterKill);
+			EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onFieldProgressChanged);
+			EventManager.Instance.Unsubscribe<CharacterLevelUpEvent>(onLevelUp);
 			EventManager.Instance.Unsubscribe<CharacterChangeEvent>(onCharacterChanged);
 			EventManager.Instance.Unsubscribe<PetChangeEvent>(onPetChanged);
+			EventManager.Instance.Unsubscribe<EquipmentChangeEvent>(onEquipmentChanged);
+			EventManager.Instance.Unsubscribe<PresetChangeEvent>(onPresetChanged);
+			EventManager.Instance.Unsubscribe<EquipmentCraftedEvent>(onEquipmentCrafted);
+			EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 
 			base.OnDestroy();
 		}
@@ -87,47 +97,60 @@ namespace ProjectOne.Quests
 
 		// ── 이벤트 ────────────────────────────────────────────────────
 
-		private void onMonsterKill(MonsterKillEvent e)
+		// 방 클리어·층 보스·제단 단계 — 방 상태와 제단 기록이 바뀔 때마다 온다.
+		private void onFieldProgressChanged(FieldProgressChangedEvent e)
 		{
-			// 지역 한정 목표는 "어디서 잡았는가"를 본다. 그리드맵이 10000 간격이라
-			// 사망 좌표만으로 지역이 확정된다.
-			int mapId = 0;
-			if (MapManager.HasInstance == true)
-			{
-				mapId = MapManager.Instance.GetMapIdAt(e.Position);
-			}
-
-			// 이벤트에는 등급이 실리지 않는다 — EliteKill / BossKill 판정은 테이블로 역조회한다.
-			MonsterType monsterType = MonsterType.None;
-			Table_Monster.Row monster = Table_Monster.Get(e.MonsterID);
-			if (monster != null)
-			{
-				monsterType = monster.MonsterType;
-			}
-
-			if (Account.Instance.Quests.AddKill(mapId, monsterType) == true)
-			{
-				publishActive();
-			}
-
-			CheckCompletable();
+			reevaluate();
 		}
 
-		// 영구 능력치 변경(장착·강화·마스터리) — ReachBattlePower 목표가 풀릴 수 있어 재평가한다.
+		private void onLevelUp(CharacterLevelUpEvent e)
+		{
+			reevaluate();
+		}
+
+		// 영구 능력치 변경(장착·강화·스킬) — ReachBattlePower 목표가 풀릴 수 있어 재평가한다.
 		private void onCharacterChanged(CharacterChangeEvent e)
 		{
-			CheckCompletable();
-			publishActive();
+			reevaluate();
 		}
 
 		// 펫 보유 효과는 Loadout 을 거치지 않고 다시 굽는다 — 전투력이 바뀌므로 같은 재평가를 한다.
 		private void onPetChanged(PetChangeEvent e)
 		{
+			reevaluate();
+		}
+
+		// 강화 단계(EquipEnhance)·획득한 장비.
+		private void onEquipmentChanged(EquipmentChangeEvent e)
+		{
+			reevaluate();
+		}
+
+		// 장착 부위(EquipWear).
+		private void onPresetChanged(PresetChangeEvent e)
+		{
+			reevaluate();
+		}
+
+		private void onEquipmentCrafted(EquipmentCraftedEvent e)
+		{
+			Account.Instance.Quests.AddCraft();
+			reevaluate();
+		}
+
+		// 계급(RankUp).
+		private void onMercenaryChanged(MercenaryChangedEvent e)
+		{
+			reevaluate();
+		}
+
+		private void reevaluate()
+		{
 			CheckCompletable();
 			publishActive();
 		}
 
-		// 진행도가 바뀐 퀘스트를 알린다. HUD 는 이 이벤트로만 갱신한다.
+		// 진행도가 바뀌었을 수 있는 퀘스트를 알린다. HUD 는 이 이벤트로만 갱신한다.
 		private void publishActive()
 		{
 			QuestProgress current = Account.Instance.Quests.Current;

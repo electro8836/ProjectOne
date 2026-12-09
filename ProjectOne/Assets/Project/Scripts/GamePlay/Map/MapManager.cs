@@ -401,26 +401,6 @@ namespace ProjectOne.Map
 			}
 		}
 
-		// 좌표가 속한 맵의 ID. 어디에도 안 들어가면 0. 퀘스트의 지역 한정 처치가 쓴다.
-		public int GetMapIdAt(Vector2 worldPos)
-		{
-			if (_lastHit != null && _lastHit.grid != null && _lastHit.grid.ContainsWorldPos(worldPos) == true)
-			{
-				return _lastHit.mapId;
-			}
-
-			for (int i = 0; i < _ordered.Count; i++)
-			{
-				Entry entry = _ordered[i];
-				if (entry.grid != null && entry.grid.ContainsWorldPos(worldPos) == true)
-				{
-					return entry.mapId;
-				}
-			}
-
-			return 0;
-		}
-
 		// 던전 슬롯 — SlotIndex 오름차순.
 		public IReadOnlyList<DungeonSpawnSlot> GetSlots(int mapId)
 		{

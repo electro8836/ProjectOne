@@ -216,10 +216,28 @@ namespace EDT {
 
     public enum QuestTargetType {
         None,
-        MonsterKill,
-        BossKill,
+        RoomClear,
+        FloorBossKill,
+        ReachLevel,
         ReachBattlePower,
-        EliteKill,
+        EquipWear,
+        EquipEnhance,
+        EquipCraft,
+        RankUp,
+        AltarClear,
+        WorldBossKill,
+    }
+
+    public enum UnlockContent {
+        None,
+        EquipEnhance,
+        CommonSkill,
+        Mercenary,
+        Altar,
+        Craft,
+        WorldBoss,
+        Codex,
+        Engrave,
     }
 
     public enum RewardType {

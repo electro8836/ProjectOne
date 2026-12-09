@@ -10,8 +10,8 @@ namespace BackendFunction
 {
 	// 퀘스트 — 완료(보상 지급 + 체인 전진), 처치 카운터 저장. 목표 해석은 클라와 같은 QuestRules 로 한다.
 	//
-	// 처치형 목표의 카운터는 클라 값을 신뢰한다(보상이 고정·소량이라 조작 이득이 작다 — 알려진 한계).
-	// 레벨은 USER_LOADOUT 저장값으로 직접 판정한다.
+	// 카운터형 목표(제작·월드보스)는 클라 값을 신뢰한다(보상이 고정·소량이라 조작 이득이 작다 — 알려진 한계).
+	// 나머지 목표는 방·레벨·장비·계급·제단 저장값으로 직접 판정한다.
 	public class QuestFunctions
 	{
 		public Stream QuestComplete()
@@ -70,6 +70,21 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), toParam(inventory)));
 				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), toParam(currency)));
 
+				// 용병단 해금 — 로그인 때 비워 둔 의뢰 게시판을 지금 채운다.
+				MercenaryDto mercenary = null;
+				if (row.UnlockContent == UnlockContent.Mercenary)
+				{
+					if (MyData.Load("USER_MERCENARY", out mercenary, out string mercErr) == false)
+					{
+						return FuncResult.Error(mercErr);
+					}
+
+					if (ContractRules.FillSlots(mercenary, new ServerRandomSource()) == true)
+					{
+						tx.Add(MercenaryOps.ToUpdate(mercenary));
+					}
+				}
+
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())
 				{
@@ -81,6 +96,7 @@ namespace BackendFunction
 				response.rewards = applier.Granted;
 				response.equipments = applier.Equipments;
 				response.nextQuestId = nextQuestId;
+				response.mercenary = mercenary;
 				return FuncResult.Json(response);
 			}
 			catch (Exception ex)
@@ -89,7 +105,7 @@ namespace BackendFunction
 			}
 		}
 
-		// 진행 중 퀘스트의 처치 카운터 저장 — 진행 중(없으면 다음) 퀘스트와 같을 때만, 목표치를 상한으로 저장한다.
+		// 진행 중 퀘스트의 카운터 저장(제작·월드보스) — 진행 중(없으면 다음) 퀘스트와 같을 때만, 목표치를 상한으로 저장한다.
 		public Stream SaveQuestProgress()
 		{
 			try
@@ -106,9 +122,9 @@ namespace BackendFunction
 				}
 
 				Table_Quest.Row row = Table_Quest.Get(req.questId);
-				if (row == null || QuestRules.TryParseTarget(row, out QuestTarget target) == false || QuestRules.IsKillTarget(target.type) == false)
+				if (row == null || QuestRules.TryParseTarget(row, out QuestTarget target) == false || QuestRules.IsCounterTarget(target.type) == false)
 				{
-					return FuncResult.Error("not a kill quest: " + req.questId);
+					return FuncResult.Error("not a counter quest: " + req.questId);
 				}
 
 				int required = QuestRules.GetRequiredCount(target);
@@ -184,41 +200,129 @@ namespace BackendFunction
 			return true;
 		}
 
-		// 목표 달성 판정 — 처치형은 클라 카운터, 던전·레벨은 서버 저장값.
+		// 목표 달성 판정 — 카운터형(제작·월드보스)은 클라 카운터, 나머지는 서버 저장값으로 재평가한다.
+		// 이미 조건을 채운 채로 퀘스트가 열려도 즉시 달성된다 (설계 6.4).
 		private static bool isObjectiveMet(QuestTarget target, int counter, out string err)
 		{
 			err = null;
 
-			if (QuestRules.IsKillTarget(target.type) == true)
+			if (QuestRules.IsCounterTarget(target.type) == true)
 			{
 				if (counter < QuestRules.GetRequiredCount(target))
 				{
-					err = "kill objective not met: " + counter;
+					err = "counter objective not met: " + counter;
 					return false;
 				}
 
 				return true;
 			}
 
-			// 최고 전투력 기준 — 현재 전투력이 떨어져도 달성은 취소되지 않는다 (퀘스트 설계 3.3).
-			if (target.type == QuestTargetType.ReachBattlePower)
+			switch (target.type)
 			{
-				if (RankOps.TryGetBestBattlePower(out int best, out err) == false)
+				case QuestTargetType.RoomClear:
+				case QuestTargetType.FloorBossKill:
+				case QuestTargetType.AltarClear:
+					return isFieldObjectiveMet(target, out err);
+
+				case QuestTargetType.ReachLevel:
 				{
-					return false;
+					if (MyData.Load("USER_CHARACTER", out CharacterDto character, out err) == false)
+					{
+						return false;
+					}
+
+					int level = CharacterRules.LevelFromExp(character.totalExp);
+					return check(level >= target.level, "level " + level + "/" + target.level, out err);
 				}
 
-				if (best < target.reachBattlePower)
+				// 최고 전투력 기준 — 현재 전투력이 떨어져도 달성은 취소되지 않는다 (퀘스트 설계 5.2).
+				case QuestTargetType.ReachBattlePower:
 				{
-					err = "battle power objective not met: " + best + "/" + target.reachBattlePower;
-					return false;
+					if (RankOps.TryGetBestBattlePower(out int best, out err) == false)
+					{
+						return false;
+					}
+
+					return check(best >= target.battlePower, "battle power " + best + "/" + target.battlePower, out err);
 				}
 
-				return true;
+				case QuestTargetType.EquipWear:
+				case QuestTargetType.EquipEnhance:
+					return isEquipObjectiveMet(target, out err);
+
+				case QuestTargetType.RankUp:
+				{
+					if (MyData.Load("USER_MERCENARY", out MercenaryDto mercenary, out err) == false)
+					{
+						return false;
+					}
+
+					int rank = MercenaryRules.GetRank(mercenary);
+					return check(rank >= target.rank, "rank " + rank + "/" + target.rank, out err);
+				}
 			}
 
 			err = "unsupported objective: " + target.type;
 			return false;
+		}
+
+		// 방·층 보스·제단 — USER_FIELD 의 방 상태와 제단 기록.
+		private static bool isFieldObjectiveMet(QuestTarget target, out string err)
+		{
+			if (MyData.Load("USER_FIELD", out FieldSessionDto field, out err) == false)
+			{
+				return false;
+			}
+
+			switch (target.type)
+			{
+				case QuestTargetType.RoomClear:
+					return check(FieldRoomRules.GetState(field, target.roomId) == FieldRoomState.Cleared, "room not cleared: " + target.roomId, out err);
+
+				case QuestTargetType.FloorBossKill:
+					return check(QuestRules.IsFloorBossCleared(field, target.fieldId), "floor boss not cleared: " + target.fieldId, out err);
+
+				case QuestTargetType.AltarClear:
+				{
+					int openStage = FieldAltarRules.GetOpenStage(field, target.altarId);
+					return check(QuestRules.IsAltarStageCleared(openStage, target.stage), "altar stage " + openStage + "/" + target.stage, out err);
+				}
+			}
+
+			err = "unsupported objective: " + target.type;
+			return false;
+		}
+
+		// 장착 등급·최고 강화 단계 — USER_INVENTORY 의 장비 인스턴스(equippedSlot 은 SaveLoadout 이 맞춰 둔다).
+		private static bool isEquipObjectiveMet(QuestTarget target, out string err)
+		{
+			if (MyData.Load("USER_INVENTORY", out InventoryDto inventory, out err) == false)
+			{
+				return false;
+			}
+
+			int value = 0;
+			for (int i = 0; i < inventory.equipments.Count; i++)
+			{
+				EquipmentInstanceDto equipment = inventory.equipments[i];
+				if (target.type == QuestTargetType.EquipEnhance)
+				{
+					value = Math.Max(value, equipment.level);
+				}
+				else if (equipment.equippedSlot != 0 && equipment.grade >= (int)target.grade)
+				{
+					value++;
+				}
+			}
+
+			int required = QuestRules.GetRequiredCount(target);
+			return check(value >= required, target.type + " " + value + "/" + required, out err);
+		}
+
+		private static bool check(bool met, string reason, out string err)
+		{
+			err = met == true ? null : "objective not met: " + reason;
+			return met;
 		}
 
 		private static Param toParam(object dto)
@@ -226,6 +330,39 @@ namespace BackendFunction
 			Param param = new Param();
 			param.Add("Data", JsonConvert.SerializeObject(dto));
 			return param;
+		}
+	}
+}
+
+namespace BackendFunction
+{
+	// 콘텐츠 해금 서버 차단 — 메인 퀘스트가 여는 콘텐츠는 해금 전 요청을 거절한다 (퀘스트 설계 2장).
+	// 해금 기록은 따로 없다 — USER_QUEST.clearedQuestId 와 해금 퀘스트 ID 를 비교한다(공유 QuestRules).
+	public static class QuestOps
+	{
+		// 열려 있으면 true. 잠겼거나 퀘스트를 읽지 못하면 false 와 사유.
+		public static bool CheckUnlocked(UnlockContent content, out string err)
+		{
+			err = null;
+
+			// 체인에 해금 퀘스트가 없는 콘텐츠는 잠글 지점이 없다 — 테이블을 읽지 않는다.
+			if (QuestRules.GetUnlockQuestId(content) <= 0)
+			{
+				return true;
+			}
+
+			if (MyData.Load("USER_QUEST", out QuestDto quest, out err) == false)
+			{
+				return false;
+			}
+
+			if (QuestRules.IsUnlocked(content, quest.clearedQuestId) == false)
+			{
+				err = "content locked: " + content;
+				return false;
+			}
+
+			return true;
 		}
 	}
 }

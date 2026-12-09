@@ -223,6 +223,11 @@ namespace ProjectOne.Event
 				}
 		}
 
+		// 장비 제작(조합법) 1회 성공 — 퀘스트 EquipCraft 카운터가 구독한다.
+		public readonly struct EquipmentCraftedEvent
+		{
+		}
+
 		// 장착 슬롯 변경 알림 (Uid=0 은 해제). 캐릭터는 하나뿐이므로 슬롯만 싣는다. 장비 UI 등에서 구독.
 		public readonly struct PresetChangeEvent
 		{
@@ -333,6 +338,17 @@ namespace ProjectOne.Event
 				{
 						this.QuestId = questId;
 				}
+		}
+
+		// 메인 퀘스트 완료로 콘텐츠가 열렸다 — 해금 팝업을 띄우고 잠금 표시를 다시 그린다 (퀘스트 설계 2.4).
+		public readonly struct ContentUnlockedEvent
+		{
+			public readonly EDT.UnlockContent Content;
+
+			public ContentUnlockedEvent(EDT.UnlockContent content)
+			{
+				this.Content = content;
+			}
 		}
 
 		// 던전 단계 시작 — 승급 시험 HUD 가 표시를 처음 상태로 돌린다.

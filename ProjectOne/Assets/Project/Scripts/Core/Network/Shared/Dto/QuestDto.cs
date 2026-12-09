@@ -1,7 +1,7 @@
 namespace ProjectOne.Shared
 {
 	// 진행 중인 퀘스트 1개 (직렬화 DTO).
-	// counter 는 MonsterKill / BossKill 만 쓴다 — 나머지 목표는 조건 충족형(0/1)이라 매번 재평가한다.
+	// counter 는 카운터형 목표(EquipCraft / WorldBossKill)만 쓴다 — 나머지 목표는 조건 충족형이라 매번 재평가한다.
 	[System.Serializable]
 	public class QuestProgressDto
 	{
@@ -16,7 +16,7 @@ namespace ProjectOne.Shared
 	[System.Serializable]
 	public class QuestDto
 	{
-		// 클리어한 마지막 퀘스트 ID. 다음 퀘스트 해금과 NPC 등장 조건의 유일한 근거다.
+		// 클리어한 마지막 퀘스트 ID. 다음 퀘스트·콘텐츠 해금·NPC 등장 조건의 유일한 근거다.
 		public int clearedQuestId;
 
 		// 진행 중 퀘스트. questId 가 0이면 진행 중이 아니다.
