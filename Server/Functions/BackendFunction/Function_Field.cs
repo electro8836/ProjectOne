@@ -509,7 +509,7 @@ namespace BackendFunction
 				}
 			}
 
-			// TODO — 몬스터별 레벨 범위. 던전 코어처럼 스폰 그룹 밖에서 단계 레벨로 소환되는 경로가 있어 지금은 전체 최대치로 본다.
+			// TODO — 몬스터별 레벨 범위. 승급 시험처럼 스폰 그룹 밖에서 시험 레벨로 소환되는 경로가 있어 지금은 전체 최대치로 본다.
 			if (kill.level < 1 || kill.level > _maxMonsterLevel)
 			{
 				return "invalid level " + kill.level;
@@ -568,6 +568,13 @@ namespace BackendFunction
 			while (fe.MoveNext() == true)
 			{
 				maxLevel = Math.Max(maxLevel, fe.Current.Value.MonsterLevel);
+			}
+
+			// 승급 시험도 시험 레벨로 소환하고, 그 처치도 배치 정산으로 올라온다.
+			Dictionary<int, Table_MercenaryTrial.Row>.Enumerator te = Table_MercenaryTrial.All().GetEnumerator();
+			while (te.MoveNext() == true)
+			{
+				maxLevel = Math.Max(maxLevel, te.Current.Value.MonsterLevel);
 			}
 
 			dailyMonsters.ExceptWith(otherMonsters);
