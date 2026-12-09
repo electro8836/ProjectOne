@@ -9,13 +9,15 @@ using ProjectOne.Shared;
 
 namespace ProjectOne.UI
 {
-	// 의뢰 게시판 한 칸 — 등급 배지 · 목표 · 진행 막대 · 보상 · [보고]/[교체] (계급 설계 5장).
+	// 의뢰 게시판 한 칸 — 3열 격자의 세로 카드. 위에서부터 등급 배지 · 목표 · 진행 막대 · 보상 · [보고]/[교체] (계급 설계 5장).
+	// 바깥 칸(.merc-contract-cell)이 1/3 폭과 간격을 맡고, 안의 카드(.merc-contract)가 모양을 맡는다.
 	// 스타일은 UIToolkit/Screens/World/WorldScreen.uss 의 .merc-contract*.
 	public sealed class ContractRowView
 	{
 		private const int MaxRewards = 2;
 
 		private readonly ToolkitIconLoader _icons;
+		private readonly VisualElement _cell;
 		private readonly VisualElement _root;
 		private readonly Label _grade;
 		private readonly Label _goal;
@@ -47,17 +49,16 @@ namespace ProjectOne.UI
 			Slot = slot;
 			_icons = icons;
 
-			_root = addElement(parent, "merc-contract");
+			_cell = addElement(parent, "merc-contract-cell");
+			_root = addElement(_cell, "merc-contract");
 
 			VisualElement badge = addElement(_root, "merc-contract__badge");
 			_grade = addLabel(badge, "merc-contract__grade");
 
-			VisualElement body = addElement(_root, "merc-contract__body");
-			_goal = addLabel(body, "merc-contract__goal");
-			VisualElement barRow = addElement(body, "merc-contract__bar-row");
-			VisualElement bar = addElement(barRow, "merc-contract__bar");
+			_goal = addLabel(_root, "merc-contract__goal");
+			VisualElement bar = addElement(_root, "merc-contract__bar");
 			_fill = addElement(bar, "merc-contract__fill");
-			_progress = addLabel(barRow, "merc-contract__progress");
+			_progress = addLabel(_root, "merc-contract__progress");
 
 			VisualElement rewards = addElement(_root, "merc-contract__rewards");
 			for (int i = 0; i < MaxRewards; i++)
@@ -82,11 +83,11 @@ namespace ProjectOne.UI
 			Table_Contract.Row row = (slot != null) ? Table_Contract.Get(slot.contractId) : null;
 			if (row == null)
 			{
-				_root.style.display = DisplayStyle.None;
+				_cell.style.display = DisplayStyle.None;
 				return;
 			}
 
-			_root.style.display = DisplayStyle.Flex;
+			_cell.style.display = DisplayStyle.Flex;
 
 			if (row.ID != _contractId)
 			{
