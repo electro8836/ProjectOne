@@ -1050,13 +1050,13 @@
 	visibility: hidden;
 }
 
-/* 필드 정보 — 위쪽 가운데. 퀘스트 카드(왼쪽, 250~404 · 폭 ~467)와 미니맵(오른쪽, 831~)을 피해 386~814 에 둔다.
-   판(층·방·게이지) 아래 가운데에 [수호자 도전] 탭이 매달린다 */
+/* 필드 정보 — 위쪽 가운데, 보스 배너와 같은 자리(156~924, 폭 768). 보스 배너가 뜨면 숨는다(.hud--boss).
+   판(층·방·게이지·의뢰) 아래 가운데에 [수호자 도전] 탭이 매달린다. 판 + 탭이 ~400 까지 쓰므로 필드에서는 퀘스트를 그 아래로 내린다 */
 .field-info {
 	position: absolute;
-	left: 386px;
+	left: 156px;
+	right: 156px;
 	top: 122px;
-	width: 428px;
 	align-items: center;
 	display: none;
 }
@@ -1065,27 +1065,77 @@
 	display: flex;
 }
 
+/* 판 — 보스 배너와 같은 모서리 깎은 남색 판(9슬라이스, 테두리 3px 포함) */
 .field-info__panel {
 	align-self: stretch;
-	padding: 8px 18px 14px 18px;
-	border-width: 4px;
-	border-radius: 22px;
-	border-color: #0A0814;
-	background-color: rgba(20, 17, 34, 0.9);
+	padding: 12px 26px 20px 26px;
+	background-image: url("../../Violet/boss_panel.png");
+	-unity-slice-left: 40;
+	-unity-slice-right: 40;
+	-unity-slice-top: 40;
+	-unity-slice-bottom: 40;
+	-unity-slice-scale: 0.5px;
 }
 
 .field-info__floor {
 	margin: 0;
 	padding: 0;
-	font-size: 22px;
+	height: 34px;
+	font-size: 26px;
 	color: #B4AAC8;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-align: middle-center;
 	-unity-text-outline-width: 0;
 }
 
+/* 방향 표시 토글 — 판 오른쪽 위 원 버튼. 켜면 보라, 꺼지면 어두운 판색 */
+.field-info__toggle {
+	position: absolute;
+	right: 14px;
+	top: 10px;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	width: 60px;
+	height: 60px;
+	border-width: 4px;
+	border-radius: 30px;
+	border-color: #0A0814;
+	background-color: #26223A;
+	align-items: center;
+	justify-content: center;
+}
+
+.field-info__toggle:hover:enabled {
+	background-color: #26223A;
+	border-color: #0A0814;
+}
+
+.field-info__toggle:active {
+	scale: 0.94 0.94;
+}
+
+.field-info__toggle--on,
+.field-info__toggle--on:hover:enabled {
+	background-color: #7C4DFF;
+}
+
+/* 화살촉 그림(오른쪽을 가리킨다)을 위로 돌려 쓴다 */
+.field-info__toggle-icon {
+	width: 28px;
+	height: 32px;
+	rotate: -90deg;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Fill.png");
+	-unity-background-scale-mode: stretch-to-fill;
+	-unity-background-image-tint-color: #968FAA;
+}
+
+.field-info__toggle--on .field-info__toggle-icon {
+	-unity-background-image-tint-color: #FFFFFF;
+}
+
 .field-info__room {
-	font-size: 32px;
+	font-size: 40px;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-align: middle-center;
 	-unity-text-outline-width: 2px;
@@ -1134,10 +1184,10 @@
 
 /* 필드 정보 — 방 게이지 · 수호자 도전 */
 .field-info__gauge {
-	margin-top: 6px;
-	height: 28px;
-	border-width: 2px;
-	border-radius: 14px;
+	margin-top: 8px;
+	height: 38px;
+	border-width: 3px;
+	border-radius: 19px;
 	border-color: #0A0814;
 	background-color: #08060E;
 	overflow: hidden;
@@ -1170,19 +1220,74 @@
 }
 
 .field-info__gauge-text {
-	font-size: 18px;
+	font-size: 24px;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-align: middle-center;
 	-unity-text-outline-width: 2px;
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
+/* 받은 의뢰 진행 — 걸린 방에 있을 때만 게이지 아래에 뜬다. 종류 칩 테두리는 코드가 의뢰 등급색으로 쓴다 */
+.field-info__contract {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 10px;
+	height: 46px;
+	padding: 0 14px 0 8px;
+	border-radius: 12px;
+	background-color: rgba(255, 255, 255, 0.07);
+	display: none;
+}
+
+.field-info__contract--shown {
+	display: flex;
+}
+
+.field-info__contract-kind,
+.field-info__contract-goal,
+.field-info__contract-progress {
+	margin: 0;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+	white-space: nowrap;
+}
+
+.field-info__contract-kind {
+	flex-shrink: 0;
+	padding: 2px 12px;
+	margin-right: 12px;
+	font-size: 20px;
+	border-width: 3px;
+	border-radius: 10px;
+	border-color: #FFFFFF;
+	background-color: #08060E;
+}
+
+.field-info__contract-goal {
+	flex-grow: 1;
+	flex-shrink: 1;
+	padding: 0;
+	font-size: 24px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.field-info__contract-progress {
+	flex-shrink: 0;
+	padding: 0;
+	margin-left: 12px;
+	font-size: 24px;
+	color: #FFDC6E;
+}
+
 /* 수호자 도전 탭 — 판 아래 가운데에 매달린다(위 테두리를 판 아래 테두리에 겹친다) */
 .field-gate {
 	margin: -4px 0 0 0;
 	padding: 0;
-	width: 240px;
-	height: 58px;
+	width: 300px;
+	height: 66px;
 	border-width: 4px;
 	border-top-width: 0;
 	border-radius: 0;
@@ -1209,7 +1314,7 @@
 }
 
 .field-gate__text {
-	font-size: 26px;
+	font-size: 30px;
 	color: #FFFFFF;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-outline-width: 2px;
@@ -1248,6 +1353,16 @@
 /* ── 필드 미니맵 — 원형 링 안에 지금 방. 지도 이미지 대신 코드가 그린다 ── */
 .minimap--field {
 	display: flex;
+}
+
+/* 필드에서는 미니맵을 쓰지 않는다(전체 지도는 모험 탭) — 링 코드는 남겨 두고 숨기기만 한다.
+   퀘스트 카드는 커진 필드 정보 판(+ 수호자 도전 탭, ~400) 아래로 내린다. hud--field 는 HudFieldInfo 가 붙인다 */
+.hud--field .minimap {
+	display: none;
+}
+
+.hud--field .quest-info {
+	top: 412px;
 }
 
 .field-room-view {
@@ -1313,4 +1428,96 @@
 	border-radius: 9px;
 	border-color: #0A0814;
 	background-color: #FFE65A;
+}
+
+/* ── 필드 문 방향 화살표 — 방향 표시를 켜면, 화면 밖에 있는 문마다 히어로 둘레 원 위 문 쪽 자리에 뜬다.
+   이 영역 밖이면 화면 밖으로 친다 — 위는 상단 바, 아래는 하단 네비 높이만큼 비운다. 위치(left/top)는 코드가 이 영역 기준으로 쓴다 ── */
+.door-markers {
+	position: absolute;
+	left: 16px;
+	right: 16px;
+	top: 120px;
+	bottom: 176px;
+}
+
+/* 문 하나의 마커 — 크기 0 점, 원이 이 점을 중심으로 놓인다 */
+.door-marker {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+/* 원 — 검정 바탕 + 상태색 테(열림 초록 · 잠김 빨강 · 다음 층 출구 금색). 테 색은 상태 클래스가 정한다 */
+.door-marker__orb {
+	position: absolute;
+	width: 76px;
+	height: 76px;
+	margin-left: -38px;
+	margin-top: -38px;
+	border-width: 6px;
+	border-radius: 38px;
+	border-color: #5ADC78;
+	background-color: #1A1626;
+	align-items: center;
+	justify-content: center;
+}
+
+.door-marker__icon {
+	width: 40px;
+	height: 40px;
+	-unity-background-scale-mode: scale-to-fit;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Location.Png");
+}
+
+.door-marker--locked .door-marker__orb {
+	border-color: #DC3C3C;
+}
+
+.door-marker--locked .door-marker__icon {
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Lock.Png");
+}
+
+.door-marker--exit .door-marker__orb {
+	border-color: #E6B43C;
+}
+
+.door-marker--exit .door-marker__icon {
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Star.Png");
+}
+
+/* 방향 화살표 — 문 쪽을 가리킨다. 회전은 코드가 쓴다 */
+.door-marker__arrow {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+}
+
+/* 화살촉 — 채움은 상태색, 테는 검정 */
+.door-marker__arrow-fill,
+.door-marker__arrow-outline {
+	position: absolute;
+	left: 30px;
+	top: -23px;
+	width: 40px;
+	height: 46px;
+	-unity-background-scale-mode: stretch-to-fill;
+}
+
+.door-marker__arrow-fill {
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Fill.png");
+	-unity-background-image-tint-color: #5ADC78;
+}
+
+.door-marker--locked .door-marker__arrow-fill {
+	-unity-background-image-tint-color: #DC3C3C;
+}
+
+.door-marker--exit .door-marker__arrow-fill {
+	-unity-background-image-tint-color: #E6B43C;
+}
+
+.door-marker__arrow-outline {
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Outline.png");
 }

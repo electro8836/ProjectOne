@@ -142,7 +142,7 @@ namespace ProjectOne.Editor
 			buildView("Assets/Project/Prefabs/UI/NavigationBar/UIPrefab_NavigationBar.prefab", typeof(UI.NavigationBar), "Assets/Project/UIToolkit/HUD/Navigation/NavigationBar.uxml", false, false);
 
 			buildNotices();
-			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_MainHUD.prefab", typeof(UI.MainHud), "Assets/Project/UIToolkit/HUD/MainHud/MainHud.uxml", false, false);
+			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_MainHUD.prefab", typeof(UI.MainHud), "Assets/Project/UIToolkit/HUD/MainHud/MainHud.uxml", true, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_Joystick.prefab", typeof(UI.JoystickController), "Assets/Project/UIToolkit/HUD/Joystick/Joystick.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_SystemLogInfo.prefab", typeof(UI.SystemLogInfo), "Assets/Project/UIToolkit/HUD/SystemLog/SystemLogInfo.uxml", true, false);
 			buildLoading();
@@ -167,6 +167,7 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_CurrencyListPopup.prefab", typeof(UI.CurrencyListPopup), PopupsDir + "Currency/CurrencyListPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_MaterialListPopup.prefab", typeof(UI.MaterialListPopup), PopupsDir + "Material/MaterialListPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_FieldAltarPopup.prefab", typeof(UI.FieldAltarPopup), PopupsDir + "Field/FieldAltarPopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_RoomInfoPopup.prefab", typeof(UI.RoomInfoPopup), PopupsDir + "Field/RoomInfoPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_ContinuePopup.prefab", typeof(UI.ContinuePopup), PopupsDir + "Dungeon/ContinuePopup.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_TrialDungeon.prefab", typeof(UI.TrialDungeonUI), "Assets/Project/UIToolkit/HUD/Dungeon/TrialDungeonHud.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_DungeonMessage.prefab", typeof(UI.DungeonMessage), "Assets/Project/UIToolkit/HUD/Dungeon/DungeonMessage.uxml", false, false);

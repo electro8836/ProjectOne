@@ -8,7 +8,8 @@ namespace ProjectOne.UI
 	{
 		None = 0,
 
-		Common
+		Common,
+		RoomInfo
 	}
 
 	// UIPopupId → Addressable 주소. UIScreenCatalog 와 같은 방식 — 주소는 이 표 한 곳이 소유한다.
@@ -16,7 +17,8 @@ namespace ProjectOne.UI
 	{
 		private static readonly Dictionary<UIPopupId, string> _addresses = new Dictionary<UIPopupId, string>
 		{
-			{ UIPopupId.Common,	"UIPrefab_CommonPopupToolkit" }
+			{ UIPopupId.Common,	"UIPrefab_CommonPopupToolkit" },
+			{ UIPopupId.RoomInfo,	"UIPrefab_RoomInfoPopup" }
 		};
 
 		// 주소를 못 찾으면 빈 문자열. 호출자(UIManager)가 에러를 낸다.

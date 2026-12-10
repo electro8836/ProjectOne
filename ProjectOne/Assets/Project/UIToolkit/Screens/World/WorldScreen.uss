@@ -348,19 +348,6 @@
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
 }
 
-/* 방 정보 시트가 열리면 제단 도크 · 안내 자리를 시트가 쓰고, 격자는 남은 자리에 맞춰 다시 줄어든다 */
-.world .room-sheet {
-	position: relative;
-	flex-shrink: 0;
-	margin-top: 12px;
-}
-
-.world__view--sheet .world__altar-head,
-.world__view--sheet .world__altars,
-.world__view--sheet .field-map__hint {
-	display: none;
-}
-
 .world__altars {
 	height: 112px;
 }

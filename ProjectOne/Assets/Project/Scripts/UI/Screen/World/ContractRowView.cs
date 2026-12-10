@@ -204,7 +204,7 @@ namespace ProjectOne.UI
 			_secondary.SetEnabled(interactable);
 		}
 
-		// ── 문장 (방 정보 시트와 같이 쓴다) ─────────────────────────────
+		// ── 문장 (방 정보 팝업과 같이 쓴다) ─────────────────────────────
 
 		public static string FormatKind(ContractTargetType type)
 		{

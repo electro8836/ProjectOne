@@ -1,0 +1,52 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="RoomInfoPopup.uss" />
+
+	<!-- 방 정보 팝업(월드진행 설계 8.4) — 모험 탭 격자 · 전체 지도에서 방 칸을 누르면 뜬다.
+	     제목 = 방 이름. 종류 · 정예 칩 + 정보 줄 / 바인딩 보상(제단 방이면 제단 줄) / 받은 의뢰(없으면 숨김) / 이유 + [이동] -->
+	<ui:VisualElement name="popup" class="popup theme-violet room-info">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window">
+			<ui:VisualElement class="px-wood popup__head item-head room-info__head">
+				<ui:Label name="name" text="" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__body">
+				<ui:VisualElement class="room-info__chips">
+					<ui:Label name="type" text="" class="room-info__chip" />
+					<ui:Label name="elite" text="정예 방" class="room-info__chip room-info__chip--elite" />
+				</ui:VisualElement>
+				<ui:Label name="info" text="" class="room-info__info" />
+
+				<ui:VisualElement class="room-info__box room-info__line">
+					<ui:Label name="reward-caption" text="" class="room-info__caption" />
+					<ui:VisualElement name="reward-0" class="room-info__reward"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
+					<ui:VisualElement name="reward-1" class="room-info__reward"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
+					<ui:VisualElement name="reward-2" class="room-info__reward"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
+					<ui:Label name="altar" text="" class="room-info__altar" />
+				</ui:VisualElement>
+
+				<ui:VisualElement name="contract" class="room-info__box room-info__contract">
+					<ui:Label name="contract-grade" text="" class="room-info__contract-grade" />
+					<ui:VisualElement class="room-info__contract-body">
+						<ui:Label name="contract-goal" text="" class="room-info__contract-goal" />
+						<ui:VisualElement class="room-info__contract-bar">
+							<ui:VisualElement name="contract-fill" class="room-info__contract-fill" />
+						</ui:VisualElement>
+					</ui:VisualElement>
+					<ui:Label name="contract-progress" text="" class="room-info__contract-progress" />
+					<ui:VisualElement name="contract-reward-0" class="room-info__reward room-info__reward--contract"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
+					<ui:VisualElement name="contract-reward-1" class="room-info__reward room-info__reward--contract"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
+				</ui:VisualElement>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="room-info__foot">
+				<ui:Label name="reason" text="" class="room-info__reason" />
+				<ui:Button name="move" text="이동" class="btn popup__button room-info__move" />
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,338 @@
+using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.UIElements;
+using EDT;
+using ProjectOne.Currency;
+using ProjectOne.Event;
+using ProjectOne.Field;
+using ProjectOne.Reward;
+using ProjectOne.Shared;
+using ProjectOne.UserData;
+
+namespace ProjectOne.UI
+{
+	// 방 정보 팝업 (UIPrefab_RoomInfoPopup, 월드진행 설계 8.4). 레이아웃은 UIToolkit/Popups/Field/RoomInfoPopup.uxml.
+	// 모험 탭 격자 · 전체 지도가 방 칸을 누르면 ShowPopupAsync 로 열고, [이동]을 누르면 그 방 ID 를, 닫으면 0 을 돌려받는다.
+	//
+	//   제목   : 방 이름
+	//   머리   : 종류 · 정예 방 칩 + Lv · 권장 전투력 · 클리어 여부와 게이지
+	//   보상   : 바인딩 보상(제단 방이면 제단 이름 · 열린 단계 · 인장 보유)
+	//   의뢰   : 이 방에 걸린 받은 의뢰의 등급 · 종류 · 목표 · 진행도 · 보상 (없으면 숨긴다)
+	//   [이동] : 오른쪽 아래 고정. 갈 수 없으면 꺼 두고 이유를 쓴다
+	// 떠 있는 동안 진행 · 의뢰가 바뀌면 다시 그린다. 방 변이는 아직 없어 줄을 두지 않는다.
+	public class RoomInfoPopup : UIPopup<int, int>
+	{
+		private const int MaxRewards = 3;
+		private const int MaxContractRewards = 2;
+
+		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO — 의뢰 등급 색
+
+		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
+		private readonly List<RewardPreviewItem> _preview = new List<RewardPreviewItem>(4);
+		private readonly VisualElement[] _rewardChips = new VisualElement[MaxRewards];
+		private readonly VisualElement[] _rewardIcons = new VisualElement[MaxRewards];
+		private readonly Label[] _rewardCounts = new Label[MaxRewards];
+		private readonly VisualElement[] _contractChips = new VisualElement[MaxContractRewards];
+		private readonly VisualElement[] _contractIcons = new VisualElement[MaxContractRewards];
+		private readonly Label[] _contractCounts = new Label[MaxContractRewards];
+
+		private CancellationToken _ct;
+		private Label _name;
+		private Label _type;
+		private Label _elite;
+		private Label _info;
+		private Label _rewardCaption;
+		private Label _altarText;
+		private VisualElement _contract;
+		private Label _contractGrade;
+		private Label _contractGoal;
+		private VisualElement _contractFill;
+		private Label _contractProgress;
+		private Label _reason;
+		private Button _move;
+
+		private int _roomId;
+
+		protected override void OnBind(VisualElement root)
+		{
+			_ct = this.GetCancellationTokenOnDestroy();
+			_name = root.Q<Label>("name");
+			_type = root.Q<Label>("type");
+			_elite = root.Q<Label>("elite");
+			_info = root.Q<Label>("info");
+			_rewardCaption = root.Q<Label>("reward-caption");
+			_altarText = root.Q<Label>("altar");
+			_contract = root.Q("contract");
+			_contractGrade = root.Q<Label>("contract-grade");
+			_contractGoal = root.Q<Label>("contract-goal");
+			_contractFill = root.Q("contract-fill");
+			_contractProgress = root.Q<Label>("contract-progress");
+			_reason = root.Q<Label>("reason");
+			_move = root.Q<Button>("move");
+
+			for (int i = 0; i < MaxRewards; i++)
+			{
+				_rewardChips[i] = root.Q("reward-" + i);
+				_rewardIcons[i] = _rewardChips[i].Q(className: "room-info__reward-icon");
+				_rewardCounts[i] = _rewardChips[i].Q<Label>(className: "room-info__reward-count");
+			}
+
+			for (int i = 0; i < MaxContractRewards; i++)
+			{
+				_contractChips[i] = root.Q("contract-reward-" + i);
+				_contractIcons[i] = _contractChips[i].Q(className: "room-info__reward-icon");
+				_contractCounts[i] = _contractChips[i].Q<Label>(className: "room-info__reward-count");
+			}
+
+			_move.clicked += onMoveClicked;
+			root.Q<Button>("close").clicked += onCloseClicked;
+			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
+
+			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
+			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
+		}
+
+		protected override void OnDestroy()
+		{
+			if (IsBound == true)
+			{
+				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
+				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
+				_icons.ReleaseAll();
+			}
+
+			base.OnDestroy();
+		}
+
+		protected override void OnShow(int roomId)
+		{
+			_roomId = roomId;
+			refresh();
+		}
+
+		// 바깥 취소(씬 전환 등)로 닫히면 이동하지 않는다.
+		protected override int CancelledResult
+		{
+			get { return 0; }
+		}
+
+		// ── 입력 · 이벤트 ─────────────────────────────────────────────
+
+		private void onMoveClicked()
+		{
+			Close(_roomId);
+		}
+
+		private void onCloseClicked()
+		{
+			Close(0);
+		}
+
+		private void onDimClicked(ClickEvent e)
+		{
+			Close(0);
+		}
+
+		private void onProgressChanged(FieldProgressChangedEvent e)
+		{
+			refresh();
+		}
+
+		private void onMercenaryChanged(MercenaryChangedEvent e)
+		{
+			refresh();
+		}
+
+		// ── 내용 ──────────────────────────────────────────────────────
+
+		private void refresh()
+		{
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(_roomId);
+			if (room == null)
+			{
+				return;
+			}
+
+			_name.text = room.Name;
+			_type.text = formatRoomType(room.RoomType);
+			setDisplay(_elite, ContractRules.IsEliteRoom(room));
+
+			bool isAltar = room.RoomType == FieldRoomType.Altar;
+			bindHead(room, isAltar);
+			bindReward(room, isAltar);
+			bindContract(room);
+			bindMove(room);
+		}
+
+		private void bindHead(Table_FieldRoom.Row room, bool isAltar)
+		{
+			if (isAltar == true)
+			{
+				setDisplay(_info, false);
+				return;
+			}
+
+			setDisplay(_info, true);
+			string state;
+			if (FieldProgress.GetState(room.ID) == FieldRoomState.Cleared)
+			{
+				int gauge = (room.GaugeMax > 0) ? FieldProgress.GetGauge(room.ID) * 100 / room.GaugeMax : 0;
+				state = "클리어 · 게이지 " + gauge + "%";
+			}
+			else
+			{
+				state = "미클리어";
+			}
+
+			_info.text = "Lv." + room.MonsterLevel + " · 권장 전투력 " + room.RecommendedPower.ToString("N0") + " · " + state;
+		}
+
+		private void bindReward(Table_FieldRoom.Row room, bool isAltar)
+		{
+			if (isAltar == true)
+			{
+				_rewardCaption.text = "제단";
+				hideRewards(0);
+				Table_FieldAltar.Row altar = FieldAltarRules.FindByRoom(room.ID);
+				setDisplay(_altarText, altar != null);
+				if (altar != null)
+				{
+					int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
+					_altarText.text = altar.Name + " · " + FieldProgress.GetAltarOpenStage(altar.ID) + "단계 열림 · 인장 " + seals.ToString("N0");
+				}
+
+				return;
+			}
+
+			setDisplay(_altarText, false);
+			_rewardCaption.text = "바인딩 보상";
+			_preview.Clear();
+			RewardPreview.Build(room.BoundRewardGroupID, _preview);
+
+			// 아이템 풀만 있는 그룹은 미리보기가 비어 격자 칸과 같은 상자 아이콘 하나로 보인다.
+			bool poolOnly = _preview.Count == 0 && room.BoundRewardGroupID > 0;
+			_rewardIcons[0].EnableInClassList("room-info__reward-icon--chest", poolOnly);
+			if (poolOnly == true)
+			{
+				setDisplay(_rewardChips[0], true);
+				_rewardIcons[0].style.backgroundImage = StyleKeyword.Null;
+				_rewardCounts[0].text = string.Empty;
+				hideRewards(1);
+				return;
+			}
+
+			for (int i = 0; i < MaxRewards && i < _preview.Count; i++)
+			{
+				setDisplay(_rewardChips[i], true);
+				_rewardCounts[i].text = CurrencyFormat.Short(_preview[i].count);
+				_icons.SetAsync(_rewardIcons[i], ContractRowView.GetIconAddress(_preview[i]), _ct).Forget();
+			}
+
+			hideRewards(_preview.Count);
+		}
+
+		private void hideRewards(int from)
+		{
+			for (int i = from; i < MaxRewards; i++)
+			{
+				setDisplay(_rewardChips[i], false);
+			}
+		}
+
+		private void bindContract(Table_FieldRoom.Row room)
+		{
+			int slotIndex = Account.Instance.Mercenary.FindAcceptedSlot(room.ID);
+			ContractSlotDto slot = Account.Instance.Mercenary.GetSlot(slotIndex);
+			Table_Contract.Row row = (slot != null) ? Table_Contract.Get(slot.contractId) : null;
+			setDisplay(_contract, row != null);
+			if (row == null)
+			{
+				return;
+			}
+
+			Color gradeColor = ContractRowView.GetGradeColor(_gradeColors, row.Grade);
+			_contractGrade.text = ItemGradeNames.Get(row.Grade) + "\n" + ContractRowView.FormatKind(row.TargetType);
+			_contractGrade.style.color = gradeColor;
+			ContractRowView.SetBorderColor(_contract, gradeColor);
+			_contractGoal.text = ContractRowView.FormatGoal(slot).Replace("\n", " · ");
+			_contractFill.style.width = Length.Percent(ContractRowView.GetProgressRatio(slot) * 100f);
+			_contractProgress.text = ContractRowView.FormatProgress(slot);
+
+			// 보상 — 의뢰 카드와 같은 미리보기(층 의뢰 보상 앞 2개 × 배율)
+			ContractRowView.BuildRewardPreview(slot, _preview);
+			for (int i = 0; i < MaxContractRewards; i++)
+			{
+				bool has = i < _preview.Count;
+				setDisplay(_contractChips[i], has);
+				if (has == true)
+				{
+					_contractCounts[i].text = CurrencyFormat.Short(_preview[i].count);
+					_icons.SetAsync(_contractIcons[i], ContractRowView.GetIconAddress(_preview[i]), _ct).Forget();
+				}
+			}
+		}
+
+		private void bindMove(Table_FieldRoom.Row room)
+		{
+			string reason = GetMoveBlockReason(room);
+			_move.SetEnabled(reason == null);
+			_reason.text = (reason != null) ? reason : string.Empty;
+		}
+
+		// 이동할 수 없으면 이유, 갈 수 있으면 null (설계 7.2 · 7.4).
+		public static string GetMoveBlockReason(Table_FieldRoom.Row room)
+		{
+			if (FieldMapPanel.IsEnterable(room) == false)
+			{
+				return "아직 갈 수 없는 방입니다";
+			}
+
+			if (FieldDirector.HasInstance == false)
+			{
+				return null;
+			}
+
+			FieldDirector director = FieldDirector.Instance;
+			if (director.CurrentRoomId == room.ID)
+			{
+				return "지금 있는 방입니다";
+			}
+
+			if (director.CanLeave == false)
+			{
+				return (director.InEncounter == true) ? "수호자 조우 중입니다" : "제단 진행 중입니다";
+			}
+
+			if (director.CurrentFieldId == room.FieldID && director.CanTeleport(room.ID) == false)
+			{
+				return "지금은 이동할 수 없습니다";
+			}
+
+			return null;
+		}
+
+		private static string formatRoomType(FieldRoomType type)
+		{
+			switch (type)
+			{
+				case FieldRoomType.Start:
+					return "입구";
+				case FieldRoomType.Side:
+					return "곁가지";
+				case FieldRoomType.Final:
+					return "층 보스";
+				case FieldRoomType.Altar:
+					return "제단";
+				default:
+					return "일반";
+			}
+		}
+
+		private static void setDisplay(VisualElement element, bool visible)
+		{
+			element.style.display = (visible == true) ? DisplayStyle.Flex : DisplayStyle.None;
+		}
+	}
+}

@@ -86,7 +86,6 @@ namespace ProjectOne.UI
 
 		private HeaderCurrencyBar _currencyBar;
 		private FieldMapPanel _panel;
-		private RoomInfoSheet _sheet;
 		private CancellationToken _ct;
 
 		private VisualElement _banner;
@@ -210,10 +209,6 @@ namespace ProjectOne.UI
 			_panel = new FieldMapPanel(root);
 			_panel.GradeColors = _gradeColors;
 			_panel.OnRoomClicked += onRoomClicked;
-			_sheet = new RoomInfoSheet(_fieldView, _gradeColors, _icons, _ct);
-			_sheet.OnMoveClicked += moveTo;
-			_sheet.OnClosed += onSheetClosed;
-			_fieldView.RegisterCallback<ClickEvent>(onFieldViewClicked);
 
 			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, _ct);
 
@@ -241,8 +236,6 @@ namespace ProjectOne.UI
 				_mercTrialButton.clicked -= onTrialClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
-				_sheet.OnMoveClicked -= moveTo;
-				_sheet.OnClosed -= onSheetClosed;
 				_currencyBar.Dispose();
 			}
 
@@ -548,10 +541,6 @@ namespace ProjectOne.UI
 			refreshMercenary();
 			refreshContracts();
 			_panel.Refresh();
-			if (_sheet.IsOpen == true)
-			{
-				_sheet.Refresh();
-			}
 		}
 
 		private void onContractAction(ContractRowView row, ContractRowView.ContractAction action)
@@ -608,7 +597,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// [이동] — 필드 토글로 바꾸고 걸린 방의 월드 · 층을 고른 뒤 방 정보 시트를 연다(계급 설계 5장).
+		// [이동] — 필드 토글로 바꾸고 걸린 방의 월드 · 층을 고른 뒤 방 정보 팝업을 연다(계급 설계 5장).
 		private void showContractRoom(int slotIndex)
 		{
 			ContractSlotDto slot = Account.Instance.Mercenary.GetSlot(slotIndex);
@@ -627,7 +616,7 @@ namespace ProjectOne.UI
 			}
 
 			selectField(field.ID);
-			showSheet(room.ID);
+			showRoomAsync(room.ID).Forget();
 		}
 
 		private void onContractAccepted(bool success, ContractAcceptResponse data, string error)
@@ -798,12 +787,6 @@ namespace ProjectOne.UI
 
 		private void selectField(int fieldId)
 		{
-			Table_FieldRoom.Row shown = Table_FieldRoom.Get(_sheet.RoomId);
-			if (shown != null && shown.FieldID != fieldId)
-			{
-				_sheet.Close();
-			}
-
 			_fieldId = fieldId;
 			_panel.SetField(fieldId);
 			refreshFloors();
@@ -1039,45 +1022,27 @@ namespace ProjectOne.UI
 
 		// ── 이동 ──────────────────────────────────────────────────────
 
-		// 방 칸 → 방 정보 시트. 이동은 시트의 [이동]이 한다(월드진행 설계 8.4).
+		// 방 칸 → 방 정보 팝업. 이동은 팝업의 [이동]이 한다(월드진행 설계 8.4).
 		private void onRoomClicked(int roomId)
 		{
-			showSheet(roomId);
+			showRoomAsync(roomId).Forget();
 		}
 
-		private void showSheet(int roomId)
+		// 팝업이 떠 있는 동안 그 칸을 선택 표시하고, [이동]으로 닫히면 그 방으로 간다.
+		private async UniTask showRoomAsync(int roomId)
 		{
 			_panel.SelectedRoomId = roomId;
-			_fieldView.AddToClassList("world__view--sheet");
-			_sheet.Show(roomId);
-		}
-
-		private void onSheetClosed()
-		{
-			_panel.SelectedRoomId = 0;
-			_fieldView.RemoveFromClassList("world__view--sheet");
-		}
-
-		// 시트 · 방 칸이 아닌 곳을 누르면 시트를 닫는다.
-		private void onFieldViewClicked(ClickEvent e)
-		{
-			if (_sheet.IsOpen == false)
+			int target = await UIManager.Instance.ShowPopupAsync<RoomInfoPopup, int, int>(UIPopupId.RoomInfo, roomId, _ct);
+			if (this == null)
 			{
 				return;
 			}
 
-			VisualElement target = e.target as VisualElement;
-			while (target != null && target != _fieldView)
+			_panel.SelectedRoomId = 0;
+			if (target != 0)
 			{
-				if (target == _sheet.Root || target.ClassListContains("field-map-cell") == true)
-				{
-					return;
-				}
-
-				target = target.parent;
+				moveTo(target);
 			}
-
-			_sheet.Close();
 		}
 
 		// 지금 층이면 순간이동, 아니면 그 층 씬을 다시 띄워 그 방에서 시작한다. 갈 수 없으면 반응하지 않는다.
@@ -1119,11 +1084,6 @@ namespace ProjectOne.UI
 		private void onProgressChanged(FieldProgressChangedEvent e)
 		{
 			_panel.Refresh();
-			if (_sheet.IsOpen == true)
-			{
-				_sheet.Refresh();
-			}
-
 			refreshFloors();
 			refreshAltars();
 			refreshWorld();

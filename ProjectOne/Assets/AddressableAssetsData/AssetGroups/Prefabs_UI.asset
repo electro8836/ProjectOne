@@ -279,6 +279,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d27de2ae8348b9a4b8c879d1666b35f3
+    m_Address: UIPrefab_RoomInfoPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: da9d88360ec4cee42b218c3e063e1701
     m_Address: UIPrefab_SystemMessage
     m_ReadOnly: 0
