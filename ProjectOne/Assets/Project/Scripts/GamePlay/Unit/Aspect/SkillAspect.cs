@@ -11,9 +11,9 @@ namespace ProjectOne.Unit
 	//
 	//   장착 무기의 NormalAttackSkill   평타
 	//   장착 무기의 EquipSkill          장비 스킬 (없을 수 있다)
-	//   공용 스킬 슬롯 4칸              무기와 무관하다 — 무기를 벗어도 남는다 (설계 3.3)
+	//   공용 스킬 슬롯의 연쇄 모듈      연쇄 모듈이 만들어 내는 공격 (설계 8.1)
 	//
-	// 공용 스킬의 레벨·승급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4).
+	// 공용 스킬 모듈 값과 레벨·승급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
 	public sealed class SkillAspect : IHeroAspect
 	{
 		public const string Source = "SkillBook";
@@ -114,7 +114,8 @@ namespace ProjectOne.Unit
 			return weapon.Equipment;
 		}
 
-		// 슬롯 4칸에 낀 공용 스킬만 등록한다. 보유만 한 스킬은 작동하지 않는다 (설계 7.1).
+		// 슬롯 4칸에 낀 연쇄 모듈만 스킬로 등록한다 — 연쇄 모듈이 만들어 내는 공격이다 (설계 8.1).
+		// 나머지 모듈은 스킬로 등록하지 않고 SkillResolver 가 평타·장비 스킬에 붙인다 (설계 12.6).
 		private void registerSlots(Hero hero, SkillBook book)
 		{
 			for (int i = 0; i < SkillRules.SlotCount; i++)
@@ -129,6 +130,11 @@ namespace ProjectOne.Unit
 				if (row == null)
 				{
 					Debug.LogWarning($"[SkillAspect] 테이블에 없는 공용 스킬이 슬롯에 있습니다 — 등록하지 않음: slot:{i} id:{id}");
+					continue;
+				}
+
+				if (row.Category != ModuleCategory.Chain)
+				{
 					continue;
 				}
 

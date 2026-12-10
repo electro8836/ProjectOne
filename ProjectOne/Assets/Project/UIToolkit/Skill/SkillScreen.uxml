@@ -42,6 +42,14 @@
 					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /></ui:VisualElement>
 					<ui:Label text="" class="slot__label" />
 				</ui:VisualElement>
+				<ui:VisualElement name="slot-4" class="slot">
+					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /><ui:VisualElement class="slot__lock" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:Label text="" class="slot__label" />
+				</ui:VisualElement>
+				<ui:VisualElement name="slot-5" class="slot">
+					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="비어 있음" class="slot__empty" picking-mode="Ignore" /><ui:VisualElement class="slot__lock" picking-mode="Ignore" /></ui:VisualElement>
+					<ui:Label text="" class="slot__label" />
+				</ui:VisualElement>
 			</ui:VisualElement>
 
 			<!-- 스킬 목록 — 정렬 버튼(기본 → 등급순 → 레벨순) + 행(SkillRow.uxml) -->

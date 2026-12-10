@@ -306,6 +306,8 @@ namespace ProjectOne.Skill
 				return;
 			}
 
+			// 첫 발과 같은 부채꼴을 유지해야 한다 — 발 수·각도를 첫 발과 똑같이 맞춘다.
+			addModuleShots(caster, skillId, ref p);
 			launchShot(caster, targets, skillId, projectile, p, shotIndex);
 		}
 
@@ -545,8 +547,17 @@ namespace ProjectOne.Skill
 			// 튕긴 투사체의 후속 적중은 온히트(적중 시 발동·흡혈)를 켜지 않는다 — 한 발이 연달아 발동을 일으키지 않게.
 			bool triggersOnHit = row.OnHitTrigger == true && _followUpHitDepth == 0;
 
-			DamageCalculator.Result result = DamageCalculator.Calculate(caster, target, p.ScaleStat, p.Ratio, p.FlatValue, triggersOnHit,
-				isNormalAttackDamage(caster, skillId));
+			// 공격의 사거리 태그(근접/원거리 보너스)와 집속 보너스(평타만) — 스킬성장 설계 3.4·12.2
+			bool isNormal = isNormalAttackDamage(caster, skillId);
+			ResolvedSkill resolved = caster.Resolve(skillId);
+			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
+			float extraBonus = (isNormal == true) ? BeamFocus.GetBonus(caster, target) : 0f;
+
+			// 크기·개수 모듈의 대가 — 피해 배율 (스킬성장 설계 12.5)
+			float moduleScale = (resolved != null) ? resolved.Module.DamageScale : 1f;
+
+			DamageCalculator.Result result = DamageCalculator.Calculate(caster, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
+				isNormal, range, extraBonus);
 			if (result.IsAvoided == true)
 			{
 				// 무효화는 TakeDamage 를 타지 않아 DamageTakenEvent 가 나가지 않는다 — 여기서 따로 알린다.
@@ -608,6 +619,30 @@ namespace ProjectOne.Skill
 		// 평타 피해인가 — 평타 스킬(SkillCategory=Normal)이 낸 피해만 평타다.
 		// 평타를 다시 치는 효과(NormalAttack)는 평타 스킬 ID 로 피해를 내므로 여기서 함께 평타로 잡힌다.
 		// 소환물의 평타는 주인의 스킬이 만든 피해라 스킬 피해로 본다.
+		// 공용 스킬 다중 발사 — 추가 갈래는 원래 발과 함께 부채꼴로 나간다 (스킬성장 설계 12.4).
+		// 원래 부채꼴이 없는 공격(Angle 0)은 기본 간격으로 벌린다.
+		static void addModuleShots(UnitBase caster, EDT.Skill skillId, ref ProjectileParams p)
+		{
+			AttackModule module = getModule(caster, skillId);
+			if (module.count <= 0)
+			{
+				return;
+			}
+
+			p.Count += module.count;
+			if (p.Angle == 0f)
+			{
+				p.Angle = SkillConstants.MODULE_SPREAD_ANGLE;
+			}
+		}
+
+		// 이 스킬 리졸브 사본에 실린 공용 스킬 모듈 값. 히어로의 평타·장비 스킬이 아니면 빈 값.
+		static AttackModule getModule(UnitBase caster, EDT.Skill skillId)
+		{
+			ResolvedSkill resolved = caster.Resolve(skillId);
+			return (resolved != null) ? resolved.Module : default(AttackModule);
+		}
+
 		static bool isNormalAttackDamage(UnitBase caster, EDT.Skill skillId)
 		{
 			if (caster.Owner != null)
@@ -835,6 +870,8 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
+			addModuleShots(caster, skillId, ref p);
+
 			// Interval 이 0이면 Count 개를 같은 프레임에 부채꼴로 뿌린다.
 			if (p.Interval <= 0f)
 			{
@@ -884,6 +921,13 @@ namespace ProjectOne.Skill
 			data.speedRate = (p.SpeedRate > 0f) ? p.SpeedRate : 1f;
 			data.pierce = projectile.Pierce;
 			data.bounce = projectile.Bounce;
+
+			// 공용 스킬 모듈 — 거대화·관통·도탄 (스킬성장 설계 12.4)
+			AttackModule module = getModule(caster, skillId);
+			data.sizeScale = module.SizeScale;
+			data.speedRate *= module.SpeedScale;
+			data.pierce += module.pierce;
+			data.bounce += module.bounce;
 
 			// 평타 투사체 튕김 증가 (수리검 연환) — 평타 피해를 내는 투사체에만 붙는다.
 			if (caster.Stats != null && isNormalAttackDamage(caster, skillId) == true)

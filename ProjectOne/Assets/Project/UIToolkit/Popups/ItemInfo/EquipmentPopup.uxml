@@ -31,9 +31,35 @@
 				</ui:VisualElement>
 			</ui:VisualElement>
 
-			<!-- 설명 · 기본 옵션 · 등급 옵션 — 한 덩어리로 스크롤. 짧으면 내용만큼, 길면 최대 높이에서 스크롤된다 -->
+			<!-- 설명 · 공격(무기만) · 기본 옵션 · 등급 옵션 — 한 덩어리로 스크롤. 짧으면 내용만큼, 길면 최대 높이에서 스크롤된다 -->
 			<ui:ScrollView name="scroll" class="equip-info-scroll popup__body" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
 				<ui:Label name="desc" text="" class="popup-text equip-info-desc" />
+				<!-- 공격 — 무기일 때만. 평타 줄 + 장비 스킬(없으면 평타 줄만) -->
+				<ui:VisualElement name="attack">
+					<ui:Label text="공격" class="section-title" />
+					<ui:VisualElement class="px-inset option-box">
+						<ui:VisualElement class="attack-line">
+							<ui:Label text="평타" class="attack-line__kind" />
+							<ui:Label name="attack-normal-name" text="" class="attack-line__name" />
+							<ui:Label name="attack-normal-form" text="" class="chip attack-tag" />
+							<ui:Label name="attack-normal-range" text="" class="chip chip--gray attack-tag" />
+						</ui:VisualElement>
+						<ui:VisualElement name="attack-skill" class="attack-skill">
+							<ui:VisualElement name="attack-skill-icon" class="attack-skill__icon" />
+							<ui:VisualElement class="attack-skill__body">
+								<ui:VisualElement class="attack-line">
+									<ui:Label name="attack-skill-name" text="" class="attack-line__name" />
+									<ui:Label name="attack-skill-cooldown" text="" class="attack-skill__cooldown" />
+								</ui:VisualElement>
+								<ui:VisualElement class="attack-line">
+									<ui:Label name="attack-skill-form" text="" class="chip attack-tag" />
+									<ui:Label name="attack-skill-range" text="" class="chip chip--gray attack-tag" />
+								</ui:VisualElement>
+								<ui:Label name="attack-skill-desc" text="" class="attack-skill__desc" />
+							</ui:VisualElement>
+						</ui:VisualElement>
+					</ui:VisualElement>
+				</ui:VisualElement>
 				<ui:Label text="기본 옵션" class="section-title" />
 				<ui:VisualElement name="basic-options" class="px-inset option-box" />
 				<ui:Label text="등급 옵션" class="section-title" />

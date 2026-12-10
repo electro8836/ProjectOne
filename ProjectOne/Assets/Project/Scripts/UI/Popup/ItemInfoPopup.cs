@@ -11,7 +11,7 @@ using ProjectOne.Resources;
 namespace ProjectOne.UI
 {
 	// 장비 정보 팝업(UIPrefab_EquipmentPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/ItemInfo/EquipmentPopup.uxml.
-	// 이름·등급·레벨·품질·설명, 기본 옵션(아이콘+문구), 등급 옵션(등급 표시+문구+범위, 잠긴 줄은 회색)을 보여 주고
+	// 이름·등급·레벨·품질·설명, 공격(무기만 — 평타·장비 스킬), 기본 옵션(아이콘+문구), 등급 옵션(등급 표시+문구+범위, 잠긴 줄은 회색)을 보여 주고
 	// 장착·강화·보관·분해·잠금 버튼을 둔다. 읽기 전용이면 버튼 줄을 감춘다. 결정은 ItemInfoPresenter 가 한다.
 	public class ItemInfoPopup : ToolkitScreen, IView
 	{
@@ -51,6 +51,17 @@ namespace ProjectOne.UI
 		private Label _level;
 		private Label _quality;
 		private Label _desc;
+		private VisualElement _attack;
+		private Label _attackNormalName;
+		private Label _attackNormalForm;
+		private Label _attackNormalRange;
+		private VisualElement _attackSkill;
+		private VisualElement _attackSkillIcon;
+		private Label _attackSkillName;
+		private Label _attackSkillCooldown;
+		private Label _attackSkillForm;
+		private Label _attackSkillRange;
+		private Label _attackSkillDesc;
 		private VisualElement _basicBox;
 		private VisualElement _gradeBox;
 		private VisualElement _buttons;
@@ -80,6 +91,17 @@ namespace ProjectOne.UI
 			_level = root.Q<Label>("level");
 			_quality = root.Q<Label>("quality");
 			_desc = root.Q<Label>("desc");
+			_attack = root.Q("attack");
+			_attackNormalName = root.Q<Label>("attack-normal-name");
+			_attackNormalForm = root.Q<Label>("attack-normal-form");
+			_attackNormalRange = root.Q<Label>("attack-normal-range");
+			_attackSkill = root.Q("attack-skill");
+			_attackSkillIcon = root.Q("attack-skill-icon");
+			_attackSkillName = root.Q<Label>("attack-skill-name");
+			_attackSkillCooldown = root.Q<Label>("attack-skill-cooldown");
+			_attackSkillForm = root.Q<Label>("attack-skill-form");
+			_attackSkillRange = root.Q<Label>("attack-skill-range");
+			_attackSkillDesc = root.Q<Label>("attack-skill-desc");
 			_basicBox = root.Q("basic-options");
 			_gradeBox = root.Q("grade-options");
 			_buttons = root.Q("buttons");
@@ -163,6 +185,39 @@ namespace ProjectOne.UI
 
 			// 다른 장비를 열면 정보 덩어리를 맨 위부터 보인다
 			_scroll.scrollOffset = Vector2.zero;
+		}
+
+		// 공격 칸 — 무기가 아니면 통째로, 장비 스킬이 없으면 장비 스킬 줄만 감춘다 (스킬성장 설계 10.5).
+		public void RenderAttack(AttackViewData data)
+		{
+			setShown(_attack, data.isWeapon);
+			if (data.isWeapon == false)
+			{
+				return;
+			}
+
+			_attackNormalName.text = data.normalName;
+			setTag(_attackNormalForm, data.normalForm);
+			setTag(_attackNormalRange, data.normalRange);
+
+			setShown(_attackSkill, data.hasSkill);
+			if (data.hasSkill == false)
+			{
+				return;
+			}
+
+			_attackSkillName.text = data.skillName;
+			_attackSkillCooldown.text = data.cooldownText;
+			setTag(_attackSkillForm, data.skillForm);
+			setTag(_attackSkillRange, data.skillRange);
+			_attackSkillDesc.text = data.skillDesc;
+			_icons.SetAsync(_attackSkillIcon, data.skillIcon, GetDestroyToken()).Forget();
+		}
+
+		private static void setTag(Label tag, string text)
+		{
+			tag.text = text;
+			setShown(tag, string.IsNullOrEmpty(text) == false);
 		}
 
 		public void RenderBasicOptions(IReadOnlyList<OptionLine> lines)

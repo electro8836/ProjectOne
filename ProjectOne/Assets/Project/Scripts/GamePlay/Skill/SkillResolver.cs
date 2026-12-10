@@ -31,6 +31,14 @@ namespace ProjectOne.Skill
 
 		private bool _collectedDirty = true;
 
+		// 공용 스킬 모듈 합 — 형태(AttackForm)별, 평타 / 장비 스킬 경로별 (스킬성장 설계 12장).
+		// 무기 교체·슬롯 변경·장착 모듈 성장 때 Invalidate 로 다시 모은다.
+		private const int FORM_COUNT = (int)AttackForm.Summon + 1;
+		private readonly AttackModule[] _normalModules = new AttackModule[FORM_COUNT];
+		private readonly AttackModule[] _weaponModules = new AttackModule[FORM_COUNT];
+		private EDT.Skill _normalSkill;
+		private EDT.Skill _weaponSkill;
+
 		// 캐시 무효화 — 무기 교체 · 장비 착탈 · 노드 투자 · 트리 초기화 · 구조 변경 버프.
 		public void Invalidate()
 		{
@@ -73,8 +81,11 @@ namespace ProjectOne.Skill
 				return null;
 			}
 
-			// 건드릴 모디파이어가 하나도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
-			if (hasAnyModifier(finalId, source) == false)
+			// 이 공격에 붙는 공용 스킬 모듈 — 요청한 ID 가 장착 무기의 평타·장비 스킬일 때만 있다.
+			AttackModule module = findModule(requestedId, source.Form);
+
+			// 건드릴 모디파이어도 모듈도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
+			if (hasAnyModifier(finalId, source) == false && module.IsEmpty == true)
 			{
 				ResolvedSkill passthrough = ResolvedSkill.CreatePassthrough(finalId);
 				return passthrough;
@@ -96,7 +107,54 @@ namespace ProjectOne.Skill
 			applyOperator(resolved, ModifierOperator.Set);
 			applyAccumulated(resolved);
 
+			// [7] 공용 스킬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
+			applyModule(resolved, module);
+
 			return resolved;
+		}
+
+		// 평타면 평타 경로, 장비 스킬이면 무기스킬 경로의 그 형태 합. 그 외 스킬은 빈 값.
+		private AttackModule findModule(EDT.Skill requestedId, AttackForm form)
+		{
+			if (form == AttackForm.None)
+			{
+				return default(AttackModule);
+			}
+
+			if (requestedId == _normalSkill)
+			{
+				return _normalModules[(int)form];
+			}
+
+			if (requestedId == _weaponSkill)
+			{
+				return _weaponModules[(int)form];
+			}
+
+			return default(AttackModule);
+		}
+
+		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기·사거리 (설계 12.4).
+		// 투사체 크기·개수·관통·튕김과 광선 갈래·꺾임, 잔상 타격은 발사·실행 시점에 Module 값을 읽는다.
+		private static void applyModule(ResolvedSkill resolved, AttackModule module)
+		{
+			resolved.Module = module;
+			if (module.IsEmpty == true)
+			{
+				return;
+			}
+
+			switch (resolved.Row.Form)
+			{
+				case AttackForm.Strike:
+					resolved.Row.ScanRange *= module.SizeScale;
+					break;
+
+				case AttackForm.Beam:
+					resolved.Row.ScanParam *= module.SizeScale;
+					resolved.Row.ScanRange *= 1f + module.rangeRate;
+					break;
+			}
 		}
 
 		// [1] Scope=Skill + Operator=Replace 를 순회해 스킬 ID 자체를 교체한다.
@@ -439,7 +497,74 @@ namespace ProjectOne.Skill
 			_collected.Clear();
 			collectFromEquipment();
 			collectFromCommonSkills();
+			collectModules();
 			_collectedDirty = false;
+		}
+
+		// [3] 공용 스킬 모듈 — 슬롯에 낀 모듈의 현재 등급 이하 행을 형태별로 더한다 (설계 12.7).
+		//   값 = Value + PerLevel × (Level - 1)
+		// 같은 효과 종류끼리 더해 두면, 공격에 적용될 때 다른 종류끼리는 자연히 곱해진다 (설계 12.5).
+		private void collectModules()
+		{
+			System.Array.Clear(_normalModules, 0, FORM_COUNT);
+			System.Array.Clear(_weaponModules, 0, FORM_COUNT);
+
+			Table_Equipment.Row weapon = getWeapon();
+			_normalSkill = (weapon != null) ? weapon.NormalAttackSkill : EDT.Skill.None;
+			_weaponSkill = (weapon != null) ? weapon.EquipSkill : EDT.Skill.None;
+			if (weapon == null)
+			{
+				return;		// 붙을 공격이 없다 (설계 3.3)
+			}
+
+			SkillBook book = Account.Instance.Skills;
+			for (int slot = 0; slot < SkillRules.SlotCount; slot++)
+			{
+				OwnedSkillDto owned = book.Find(book.GetSlot(slot));
+				if (owned == null)
+				{
+					continue;
+				}
+
+				Table_CommonSkill.Row row = CommonSkillCatalog.Get(owned.skillId);
+				if (row == null)
+				{
+					continue;
+				}
+
+				IReadOnlyList<Table_CommonSkillModule.Row> modules = CommonSkillCatalog.GetModuleRows(owned.skillId);
+				for (int i = 0; i < modules.Count; i++)
+				{
+					Table_CommonSkillModule.Row module = modules[i];
+					if ((int)module.Grade > owned.grade)
+					{
+						break;
+					}
+
+					float value = module.Value + module.PerLevel * (owned.level - 1);
+					int form = (int)module.Form;
+					if (row.Path != ModulePath.Weapon)
+					{
+						_normalModules[form].Add(module.EffectType, value);
+					}
+
+					if (row.Path != ModulePath.Normal)
+					{
+						_weaponModules[form].Add(module.EffectType, value);
+					}
+				}
+			}
+		}
+
+		private static Table_Equipment.Row getWeapon()
+		{
+			EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
+			if (weapon == null || weapon.Equipment == null || weapon.Equipment.WeaponType == WeaponType.None)
+			{
+				return null;
+			}
+
+			return weapon.Equipment;
 		}
 
 		// [3] 공용 스킬 — 슬롯에 낀 스킬의 레벨·승급 모디파이어 (스킬성장 설계 8.2~8.4).

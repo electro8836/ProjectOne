@@ -5479,6 +5479,54 @@
     "Bounty.Weight": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "CommonSkill.Category": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkill.Path": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.CommonSkillID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.Form": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.EffectType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.Value": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.PerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CommonSkillModule.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Skill.Form": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Skill.Range": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "MercenaryRank.SkillSlot": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

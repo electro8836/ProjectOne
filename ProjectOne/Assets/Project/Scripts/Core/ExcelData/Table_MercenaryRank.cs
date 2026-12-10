@@ -16,6 +16,7 @@ namespace EDT {
             public float Opt2_Val { get; set; } = 0f;
             public int ContractSlot { get; set; } = 0;
             public int AcceptLimit { get; set; } = 0;
+            public int SkillSlot { get; set; } = 0;
         }
 
         public const string Filename = "edt_mercenaryrank.bytes";
@@ -47,6 +48,7 @@ namespace EDT {
                 row.Opt2_Val = reader.ReadSingle();
                 row.ContractSlot = reader.ReadInt32();
                 row.AcceptLimit = reader.ReadInt32();
+                row.SkillSlot = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

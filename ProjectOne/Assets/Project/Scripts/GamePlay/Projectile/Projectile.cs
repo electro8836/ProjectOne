@@ -22,6 +22,9 @@ namespace ProjectOne.Projectile
 		// 튕김(유도 전용) — 적중 지점에서 다음 대상을 찾는 반경. 횟수는 테이블(Bounce), 거리는 발사체 종류마다 고정.
 		[SerializeField] private float _bounceRange = 1f;
 
+		// 직선 발사체의 튕김(공용 스킬 도탄) 탐색 반경 — 유도 발사체보다 멀리 날아가므로 넓게 본다.
+		private const float DIRECT_BOUNCE_RANGE = 3f;
+
 		private PoolBase<Projectile> _ownerPool;
 		private ProjectileData _data;
 		private Coroutine _lifeCoroutine;
@@ -42,6 +45,10 @@ namespace ProjectOne.Projectile
 		// 적중 효과 적용용 재사용 버퍼 (할당 방지)
 		private readonly List<UnitBase> _hitBuffer = new List<UnitBase>(1);
 
+		// 프리팹 원래 크기 — 거대화 배율의 기준. 발사 속도는 튕김 재발사에 다시 쓴다.
+		private Vector3 _baseScale;
+		private float _launchSpeed;
+
 		private void Awake()
 		{
 			_trajectory = GetComponent<ITrajectory>();
@@ -54,6 +61,7 @@ namespace ProjectOne.Projectile
 
 			_homing = _trajectory as Trajectory_Homing;
 			_parabolic = _trajectory as Trajectory_Parabolic;
+			_baseScale = transform.localScale;
 		}
 
 		private void Update()
@@ -148,6 +156,12 @@ namespace ProjectOne.Projectile
 					return;
 				}
 
+				// 직선 발사체가 튕겨 나온 대상은 다시 맞히지 않는다
+				if (_homing == null && _bouncedUnits.Contains(unit) == true)
+				{
+					return;
+				}
+
 				// 이미 한 번 튕긴 뒤의 적중은 후속 적중이다.
 				applyHit(unit, _bouncedUnits.Count > 0);
 
@@ -155,6 +169,12 @@ namespace ProjectOne.Projectile
 				if (_homing != null)
 				{
 					bounceOrRelease(unit);
+					return;
+				}
+
+				// 직선 튕김 — 남았으면 가까운 다음 적 쪽으로 방향을 꺾는다. 관통 수는 쓰지 않는다.
+				if (_bounceLeft > 0 && redirectToNext(unit) == true)
+				{
 					return;
 				}
 
@@ -231,6 +251,27 @@ namespace ProjectOne.Projectile
 			}
 		}
 
+		// 직선 발사체 튕김 — 맞힌 대상 기준 가장 가까운 다른 적 쪽으로 그 자리에서 다시 쏜다.
+		private bool redirectToNext(UnitBase hitUnit)
+		{
+			_bouncedUnits.Add(hitUnit);
+			UnitBase next = TargetResolver.FindNearestEnemy(_data.caster, hitUnit.HitCenter, DIRECT_BOUNCE_RANGE, _bouncedUnits);
+			if (next == null)
+			{
+				return false;
+			}
+
+			_bounceLeft--;
+			Vector2 pos = transform.position;
+			Vector2 dir = next.HitCenter - pos;
+			ProjectileData relaunch = _data;
+			relaunch.direction = new Vector3(dir.x, dir.y, 0f);
+			relaunch.startPos = transform.position;
+			_trajectory.OnLaunch(relaunch, _launchSpeed, _maxDistance, _lifeTime);
+			_traveledDistance = 0f;
+			return true;
+		}
+
 		// PoolBase 의 Spawn()이 GetFromPool() → Initialize() → OnActivate() 순서로 호출
 		public void Initialize(ProjectileData data, PoolBase<Projectile> pool)
 		{
@@ -242,12 +283,14 @@ namespace ProjectOne.Projectile
 			_bounceLeft = data.bounce;
 			_bouncedUnits.Clear();
 			transform.position = data.startPos;
+			transform.localScale = (data.sizeScale > 0f) ? _baseScale * data.sizeScale : _baseScale;
 
 			// 이동 방식 초기화 — 회전은 Update 에서 궤적이 제공하는 facing 으로 매 프레임 갱신
 			if (_trajectory != null)
 			{
 				// SkillEffect 의 SpeedRate 로 프리팹 속도를 배율 조정한다 (설계 5.5).
 				float speed = (data.speedRate > 0f) ? _speed * data.speedRate : _speed;
+				_launchSpeed = speed;
 				_trajectory.OnLaunch(data, speed, _maxDistance, _lifeTime);
 			}
 		}

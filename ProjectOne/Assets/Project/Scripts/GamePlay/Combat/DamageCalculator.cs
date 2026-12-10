@@ -24,7 +24,10 @@ namespace ProjectOne.Combat
 
 		// scaleStat: 비례 기준 스탯 (Damage 효과의 ScaleStat). 기준 주체는 항상 시전자다.
 		// isNormalAttack: 평타 피해인가 — 평타 피해량/스킬 피해량 중 어느 쪽을 더할지 정한다.
-		public static Result Calculate(UnitBase attacker, UnitBase target, Stat scaleStat, float ratio, float flatValue, bool triggersOnHit, bool isNormalAttack)
+		// attackRange: 공격의 사거리 태그 — 근접/원거리 피해 보너스 판정. None 이면 장착 무기 기준으로 판정한다.
+		// extraBonus: 피해 보너스 레이어에 더할 값 (집속 등 공격 상황에 따른 보너스).
+		public static Result Calculate(UnitBase attacker, UnitBase target, Stat scaleStat, float ratio, float flatValue, bool triggersOnHit, bool isNormalAttack,
+			AttackRange attackRange, float extraBonus)
 		{
 			Result r = default(Result);
 			if (attacker == null || target == null || attacker.Stats == null || target.Stats == null)
@@ -75,18 +78,19 @@ namespace ProjectOne.Combat
 
 			// [4] 피해 보너스 — 합연산 레이어.
 			//
-			// 근접/원거리는 장착 무기 행의 Equipment.RangeType 이 결정하며 스킬별 구분은 없다 (설계 10.4).
-			// 원거리 무기로 근접 모션 스킬을 써도 원거리 보너스를 받는다.
-			// 몬스터는 두 스탯을 쓰지 않으므로 RangeType 이 None 이고 이 항이 0이다.
-			float bonus = a.GetStat(Stat.Stat_DamageBonus);
-			switch (attacker.RangeType)
+			// 근접/원거리는 공격의 사거리 태그가 결정한다 (설계 10.4, 스킬성장 설계 12.2).
+			// 태그가 없는 공격은 장착 무기 행의 Equipment.RangeType 을 따른다.
+			// 몬스터는 두 스탯을 쓰지 않으므로 이 항이 0이다.
+			float bonus = a.GetStat(Stat.Stat_DamageBonus) + extraBonus;
+			bool melee = (attackRange == AttackRange.Melee) || (attackRange == AttackRange.None && attacker.RangeType == WeaponRangeType.Melee);
+			bool ranged = (attackRange == AttackRange.Ranged) || (attackRange == AttackRange.None && attacker.RangeType == WeaponRangeType.Ranged);
+			if (melee == true)
 			{
-				case WeaponRangeType.Melee:
-					bonus += a.GetStat(Stat.Stat_MeleeDamageBonus);
-					break;
-				case WeaponRangeType.Ranged:
-					bonus += a.GetStat(Stat.Stat_RangeDamageBonus);
-					break;
+				bonus += a.GetStat(Stat.Stat_MeleeDamageBonus);
+			}
+			else if (ranged == true)
+			{
+				bonus += a.GetStat(Stat.Stat_RangeDamageBonus);
 			}
 
 			// 평타/스킬 보너스 — 평타는 평타 스킬과 그 평타를 다시 치는 효과, 그 외는 전부 스킬 피해다.

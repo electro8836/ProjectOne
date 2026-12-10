@@ -12,7 +12,7 @@ namespace ProjectOne.SkillBooks
 	// 공용 스킬 보유·슬롯 도메인 (스킬성장 설계 4~7장).
 	//
 	// 보유 항목은 저장 DTO(OwnedSkillDto) 그대로 들고 있다 — 판정·변경 규칙을 서버와 같은 SkillRules 로 돌리기 위해서다.
-	// 슬롯 4칸은 무기와 무관하게 계정에 하나다.
+	// 슬롯(최대 6칸, 용병 계급이 5·6번째를 연다)은 무기와 무관하게 계정에 하나다.
 	public sealed class SkillBook
 	{
 		private readonly SkillDto _data = new SkillDto();
@@ -108,12 +108,23 @@ namespace ProjectOne.SkillBooks
 			}
 		}
 
+		// 지금 계급이 연 칸 수 (설계 7.4)
+		public static int UnlockedSlotCount
+		{
+			get { return SkillRules.GetUnlockedSlotCount(ProjectOne.UserData.Account.Instance.Mercenary.Rank); }
+		}
+
 		// 슬롯 조작이 막힌 이유 — 판정의 유일한 출처다. TrySetSlot 과 UI 가 모두 이 함수만 본다.
 		public SkillSlotBlock GetSlotBlock(int index, int id)
 		{
 			if (index < 0 || index >= _slots.Length)
 			{
 				return SkillSlotBlock.InvalidSlot;
+			}
+
+			if (index >= UnlockedSlotCount)
+			{
+				return SkillSlotBlock.NotUnlocked;
 			}
 
 			if (IsSlotLocked == true)
@@ -157,7 +168,8 @@ namespace ProjectOne.SkillBooks
 				return IndexOfSlot(id);
 			}
 
-			for (int i = 0; i < _slots.Length; i++)
+			int unlocked = UnlockedSlotCount;
+			for (int i = 0; i < unlocked; i++)
 			{
 				if (_slots[i] == 0)
 				{
@@ -303,7 +315,8 @@ namespace ProjectOne.SkillBooks
 
 		private bool hasEmptySlot()
 		{
-			for (int i = 0; i < _slots.Length; i++)
+			int unlocked = UnlockedSlotCount;
+			for (int i = 0; i < unlocked; i++)
 			{
 				if (_slots[i] == 0)
 				{

@@ -7,7 +7,6 @@ using UnityEngine;
 using ProjectOne.Event;
 using ProjectOne.Network;
 using ProjectOne.Shared;
-using ProjectOne.Skill;
 using ProjectOne.SkillBooks;
 using ProjectOne.UserData;
 
@@ -270,6 +269,7 @@ namespace ProjectOne.UI
 		private void render()
 		{
 			SkillBook book = Account.Instance.Skills;
+			int unlocked = SkillBook.UnlockedSlotCount;
 
 			_slotData.Clear();
 			for (int i = 0; i < SkillRules.SlotCount; i++)
@@ -284,6 +284,12 @@ namespace ProjectOne.UI
 				data.isEmpty = id == 0;
 				data.isSelected = id != 0 && id == _selectedId;
 				data.isTarget = isTargetSlot(i);
+				data.isSealed = i >= unlocked;
+				if (data.isSealed == true)
+				{
+					data.label = getUnlockRankName(i) + " 계급";
+				}
+
 				_slotData.Add(data);
 			}
 
@@ -316,11 +322,11 @@ namespace ProjectOne.UI
 			data.iconAddress = skillRow != null ? skillRow.Icon : string.Empty;
 			data.grade = grade;
 			data.name = skillRow != null ? skillRow.Name : row.SkillID.ToString();
-			data.categoryLabel = getCategoryLabel(skillRow);
-			data.isPassive = isPassive(skillRow);
+			data.categoryLabel = getCategoryLabel(row.Category);
 			data.isOwned = owned != null;
 			data.isEquipped = owned != null && book.IndexOfSlot(row.ID) >= 0;
 			data.isSelected = row.ID == _selectedId;
+			data.isInapplicable = data.isEquipped == true && appliesToWeapon(row) == false;
 
 			if (owned == null)
 			{
@@ -330,10 +336,24 @@ namespace ProjectOne.UI
 			else
 			{
 				data.infoText = gradeText(grade) + " · Lv." + owned.level.ToString() + " · 보유 " + owned.count.ToString();
-				data.stateText = data.isEquipped ? "장착 중" : string.Empty;
+				data.stateText = data.isInapplicable ? "적용 대상 없음" : (data.isEquipped ? "장착 중" : string.Empty);
 			}
 
 			return data;
+		}
+
+		// 이 칸을 여는 가장 낮은 용병 계급 이름 (설계 7.4).
+		private static string getUnlockRankName(int slotIndex)
+		{
+			for (int rank = MercenaryRules.FirstRank; Table_MercenaryRank.Get(rank) != null; rank++)
+			{
+				if (SkillRules.GetUnlockedSlotCount(rank) > slotIndex)
+				{
+					return Table_MercenaryRank.Get(rank).Name;
+				}
+			}
+
+			return string.Empty;
 		}
 
 		// 칸 고르는 중이고, 고른 스킬을 그 칸에 넣을 수 있고, 이미 그 칸에 있지 않다.
@@ -367,10 +387,9 @@ namespace ProjectOne.UI
 			data.iconAddress = skillRow != null ? skillRow.Icon : string.Empty;
 			data.grade = grade;
 			data.name = skillRow != null ? skillRow.Name : row.SkillID.ToString();
-			data.categoryLabel = getCategoryLabel(skillRow);
-			data.isPassive = isPassive(skillRow);
+			data.categoryLabel = getCategoryLabel(row.Category) + " · " + getPathLabel(row.Path);
 			data.gradeText = gradeText(grade);
-			data.description = SkillDescriptionBuilder.Build(row.SkillID);
+			data.description = (skillRow != null) ? skillRow.Desc : string.Empty;		// 모듈은 효과 행이 없다 — 설명문 + 아래 모듈 수치 줄
 			data.isOwned = owned != null;
 			data.isEquipped = slotIndex >= 0;
 			data.canEquip = locked == false;
@@ -389,47 +408,96 @@ namespace ProjectOne.UI
 			data.stateText = (slotIndex >= 0 ? "장착 중 · " + (slotIndex + 1).ToString() + "번 칸 · " : string.Empty) + "보유 " + owned.count.ToString();
 			data.growthText = buildGrowthText(row, owned, maxLevel);
 			data.hint = locked == true ? "던전·보스전 안에서는 스킬을 바꿀 수 없습니다" : string.Empty;
+			if (locked == false && appliesToWeapon(row) == false)
+			{
+				data.hint = "지금 무기의 평타·장비 스킬에는 적용 대상이 없습니다";
+			}
+
 			data.levelUp = buildLevelUpCost(book, owned);
 			data.promote = buildPromoteCost(book, row, owned);
 			return data;
 		}
 
-		// 다음 레벨 수치 변화 + 다음 등급에서 붙는 능력 (설계 10.4).
+		// 형태별 모듈 값 — 현재 등급까지 붙은 행의 합(현재 레벨 → 다음 레벨) + 다음 등급에서 붙는 행 (설계 10.4·12.7).
 		private string buildGrowthText(Table_CommonSkill.Row row, OwnedSkillDto owned, int maxLevel)
 		{
 			_builder.Length = 0;
 
-			IReadOnlyList<Table_CommonSkillLevel.Row> levels = CommonSkillCatalog.GetLevelRows(row.ID);
-			for (int i = 0; i < levels.Count; i++)
+			IReadOnlyList<Table_CommonSkillModule.Row> modules = CommonSkillCatalog.GetModuleRows(row.ID);
+			for (int i = 0; i < modules.Count; i++)
 			{
-				Table_SkillModifier.Row mod = Table_SkillModifier.Get(levels[i].ModifierID);
-				if (mod == null)
+				Table_CommonSkillModule.Row module = modules[i];
+				if ((int)module.Grade > owned.grade || isFirstOfKind(modules, i, owned.grade) == false)
 				{
 					continue;
 				}
 
-				float current = levels[i].PerLevel * (owned.level - 1);
-				appendLine(getParamLabel(mod.ParamKey) + " " + formatBonus(mod, current));
-				if (owned.level < maxLevel)
+				float value = 0f;
+				float perLevel = 0f;
+				for (int j = i; j < modules.Count; j++)
 				{
-					_builder.Append("  →  ").Append(formatBonus(mod, current + levels[i].PerLevel));
+					if ((int)modules[j].Grade <= owned.grade && modules[j].Form == module.Form && modules[j].EffectType == module.EffectType)
+					{
+						value += modules[j].Value + modules[j].PerLevel * (owned.level - 1);
+						perLevel += modules[j].PerLevel;
+					}
+				}
+
+				appendLine(getModuleLabel(module.Form, module.EffectType) + " " + formatModule(module.EffectType, value));
+				if (perLevel > 0f && owned.level < maxLevel)
+				{
+					_builder.Append("  →  ").Append(formatModule(module.EffectType, value + perLevel));
 				}
 			}
 
 			ItemGradeType next = SkillRules.NextGrade((ItemGradeType)owned.grade);
 			if (next != ItemGradeType.None && next <= row.MaxGrade)
 			{
-				IReadOnlyList<Table_CommonSkillGradeBonus.Row> grades = CommonSkillCatalog.GetGradeRows(row.ID);
-				for (int i = 0; i < grades.Count; i++)
+				for (int i = 0; i < modules.Count; i++)
 				{
-					if (grades[i].Grade == next && string.IsNullOrEmpty(grades[i].Desc) == false)
+					if (modules[i].Grade == next)
 					{
-						appendLine(ItemGradeNames.Get(next) + " 승급 시: " + grades[i].Desc);
+						appendLine(ItemGradeNames.Get(next) + " 승급 시: " + getModuleLabel(modules[i].Form, modules[i].EffectType) + " "
+							+ formatModule(modules[i].EffectType, modules[i].Value));
 					}
 				}
 			}
 
 			return _builder.ToString();
+		}
+
+		// 같은 형태·효과의 행 중 지금 등급에서 붙는 첫 행인가 — 여러 등급 행을 한 줄로 합쳐 보이기 위해.
+		private static bool isFirstOfKind(IReadOnlyList<Table_CommonSkillModule.Row> modules, int index, int ownedGrade)
+		{
+			Table_CommonSkillModule.Row module = modules[index];
+			for (int i = 0; i < index; i++)
+			{
+				if ((int)modules[i].Grade <= ownedGrade && modules[i].Form == module.Form && modules[i].EffectType == module.EffectType)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// 장착 무기의 평타·장비 스킬 중 하나라도 이 모듈이 붙는가 (설계 12.4).
+		private static bool appliesToWeapon(Table_CommonSkill.Row row)
+		{
+			ProjectOne.Items.EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
+			if (weapon == null || weapon.Equipment == null)
+			{
+				return false;
+			}
+
+			Table_Skill.Row normal = Table_Skill.Get(weapon.Equipment.NormalAttackSkill);
+			Table_Skill.Row equip = Table_Skill.Get(weapon.Equipment.EquipSkill);
+			if (normal != null && CommonSkillCatalog.AppliesTo(row, false, normal.Form) == true)
+			{
+				return true;
+			}
+
+			return equip != null && CommonSkillCatalog.AppliesTo(row, true, equip.Form) == true;
 		}
 
 		private void appendLine(string text)
@@ -572,14 +640,29 @@ namespace ProjectOne.UI
 
 		// ── 표기 ──────────────────────────────────────────────────────────
 
-		private static bool isPassive(Table_Skill.Row skillRow)
+		private static string getCategoryLabel(ModuleCategory category)
 		{
-			return skillRow != null && skillRow.SkillCategory == SkillCategoryTypes.Passive;
+			switch (category)
+			{
+				case ModuleCategory.Size:		return "크기";
+				case ModuleCategory.Count:		return "개수";
+				case ModuleCategory.Chain:		return "연쇄";
+				case ModuleCategory.Transform:	return "변형";
+			}
+
+			return string.Empty;
 		}
 
-		private static string getCategoryLabel(Table_Skill.Row skillRow)
+		private static string getPathLabel(ModulePath path)
 		{
-			return isPassive(skillRow) ? "패시브" : "액티브";
+			switch (path)
+			{
+				case ModulePath.Normal:	return "평타";
+				case ModulePath.Weapon:	return "무기스킬";
+				case ModulePath.Both:	return "평타·무기스킬";
+			}
+
+			return string.Empty;
 		}
 
 		// 등급색이 입혀진 등급명.
@@ -594,38 +677,41 @@ namespace ProjectOne.UI
 			return $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{ItemGradeNames.Get(grade)}</color>";
 		}
 
-		// 레벨 모디파이어가 바꾸는 항목의 표시명.
-		private static string getParamLabel(string paramKey)
+		// 모듈 효과의 표시명 — 같은 효과라도 형태마다 해석이 다르다 (설계 12.4).
+		private static string getModuleLabel(AttackForm form, ModuleEffectType type)
 		{
-			switch (paramKey)
+			switch (type)
 			{
-				case "Ratio":		return "피해 계수";
-				case "Value":		return "효과";
-				case "Cooldown":	return "재사용 대기시간";
-				case "HitCount":	return "타격 횟수";
-				case "Count":		return "개수";
-				case "ScanRange":	return "범위";
-				case "Duration":	return "지속시간";
-				case "Chance":		return "확률";
+				case ModuleEffectType.SizeRate:
+					return form == AttackForm.Beam ? "광선 굵기" : (form == AttackForm.Strike ? "휘두르는 범위" : "탄 크기");
+				case ModuleEffectType.Count:
+					return form == AttackForm.Beam ? "광선 갈래" : (form == AttackForm.Strike ? "잔상 타격" : "탄 수");
+				case ModuleEffectType.Pierce:
+					return "관통";
+				case ModuleEffectType.Bounce:
+					return form == AttackForm.Beam ? "꺾임" : "튕김";
+				case ModuleEffectType.RangeRate:
+					return form == AttackForm.Beam ? "광선 사거리" : "사거리";
+				case ModuleEffectType.DamageRate:
+					return form == AttackForm.Beam ? "광선 피해" : (form == AttackForm.Strike ? "타격 피해" : "탄 피해");
+				case ModuleEffectType.SpeedRate:
+					return "탄속";
 			}
 
-			return paramKey;
+			return type.ToString();
 		}
 
-		// 증가분 표기 — 비율 연산·비율 항목은 %, 횟수는 정수, 나머지는 소수 둘째 자리.
-		private static string formatBonus(Table_SkillModifier.Row mod, float value)
+		// 배율 효과는 %, 개수 효과는 정수.
+		private static string formatModule(ModuleEffectType type, float value)
 		{
-			if (mod.Operator == ModifierOperator.Ratio || mod.ParamKey == "Ratio" || mod.ParamKey == "Value" || mod.ParamKey == "Chance")
+			string sign = (value < 0f) ? "-" : "+";
+			float abs = Mathf.Abs(value);
+			if (type == ModuleEffectType.SizeRate || type == ModuleEffectType.RangeRate || type == ModuleEffectType.DamageRate || type == ModuleEffectType.SpeedRate)
 			{
-				return "+" + (value * 100f).ToString("0.#") + "%";
+				return sign + (abs * 100f).ToString("0.#") + "%";
 			}
 
-			if (mod.ParamKey == "HitCount" || mod.ParamKey == "Count")
-			{
-				return "+" + Mathf.RoundToInt(value).ToString();
-			}
-
-			return "+" + value.ToString("0.##");
+			return sign + Mathf.RoundToInt(abs).ToString();
 		}
 
 		private static string getCurrencyIcon(EDT.Currency currency)

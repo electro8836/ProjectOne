@@ -44,7 +44,14 @@ namespace BackendFunction
 					return FuncResult.Error(skillErr);
 				}
 
-				string invalid = SkillRules.ValidateSlots(skill, req.slots);
+				// 5·6번째 칸은 용병 계급이 연다 (스킬성장 설계 7.4)
+				if (MercenaryOps.Load(out MercenaryDto mercenary, out string mercenaryErr) == false)
+				{
+					return FuncResult.Error(mercenaryErr);
+				}
+
+				int unlocked = SkillRules.GetUnlockedSlotCount(MercenaryRules.GetRank(mercenary));
+				string invalid = SkillRules.ValidateSlots(skill, req.slots, unlocked);
 				if (invalid != null)
 				{
 					return FuncResult.Error("invalid slots: " + invalid);

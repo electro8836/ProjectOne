@@ -161,6 +161,16 @@ namespace ProjectOne.Skill
 
 			Table_Skill.Row row = resolved.Row;
 
+			SkillRuntime rt = caster.SkillContainer.GetRuntime(resolved.Id);
+			float actionTime = (rt != null) ? rt.GetActionTime(useSpeed) : 0f;
+
+			// 광선 — 시전자에서 조준한 적 쪽으로 즉시 직선을 긋는다. 갈래·꺾임이 있어 탐색을 직접 한다 (스킬성장 설계 3.4·12.4).
+			if (row.Form == AttackForm.Beam && row.ScanType == SkillScanTypes.Line)
+			{
+				fireBeams(resolved, caster, extraDelay, actionTime);
+				return;
+			}
+
 			// scanned 는 TargetResolver 내부 버퍼(또는 호출자 버퍼) 직참조 — ScheduleEffect 가 즉시 복사해 스냅샷을 만든다.
 			// 탐색 없이 적을 대상으로 하는 스킬은 유발한 타격에 맞은 적을 그대로 쓴다.
 			List<UnitBase> scanned;
@@ -172,9 +182,6 @@ namespace ProjectOne.Skill
 			{
 				scanned = TargetResolver.ScanByType(row.ScanType, row.ApplyTarget, row.ScanRange, row.ScanParam, caster);
 			}
-
-			SkillRuntime rt = caster.SkillContainer.GetRuntime(resolved.Id);
-			float actionTime = (rt != null) ? rt.GetActionTime(useSpeed) : 0f;
 
 			// 좌표 고정형(Location) 효과는 시전 시점의 대상 위치에 못 박는다.
 			//
@@ -207,6 +214,15 @@ namespace ProjectOne.Skill
 
 				float delay = extraDelay + actionTime * effect.EffectTime;
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, scanned);
+
+				// 공용 스킬 다중 발사 — 타격은 같은 대상에게 잔상 타격이 뒤따른다 (스킬성장 설계 12.4).
+				if (row.Form == AttackForm.Strike)
+				{
+					for (int k = 1; k <= resolved.Module.count; k++)
+					{
+						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.AFTERIMAGE_INTERVAL, resolved.Id, effect.ID, scanned);
+					}
+				}
 			}
 
 			// 재탐색 예약 — 좌표 고정 효과는 자기 경로가 따로 있으므로 제외한다.
@@ -244,6 +260,150 @@ namespace ProjectOne.Skill
 				caster.SkillContainer.SetCastCenter(center);
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, null, center);
 			}
+		}
+
+		// ── 광선 ──────────────────────────────────────────────────────
+
+		// 광선 한 줄의 대상 — TargetResolver 버퍼는 다음 탐색에 덮어써지므로 줄마다 옮겨 담는다.
+		static readonly List<UnitBase> _beamHits = new List<UnitBase>(16);
+
+		// 꺾임이 다시 맞히지 않을 대상 — 이 광선 다발이 이미 맞힌 적.
+		static readonly List<UnitBase> _beamHitAll = new List<UnitBase>(16);
+
+		// 조준 → 본 줄 + 다중 발사 갈래 → 줄마다 도탄 꺾임. 모든 줄은 직선 위 적 전부를 1회씩 때린다.
+		static void fireBeams(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
+		{
+			Table_Skill.Row row = resolved.Row;
+			AttackModule module = resolved.Module;
+			Vector2 origin = caster.ScanOrigin;
+
+			// 사거리 안 가장 가까운 적을 조준한다. 없으면 바라보는 방향으로 쏜다.
+			List<UnitBase> nearest = TargetResolver.ScanByType(SkillScanTypes.Target, row.ApplyTarget, row.ScanRange, 1f, caster);
+			UnitBase aim = (nearest.Count > 0) ? nearest[0] : null;
+			Vector2 dir = (aim != null) ? aim.HitCenter - origin : getFacing(caster);
+			dir = (dir.sqrMagnitude > 1e-6f) ? dir.normalized : Vector2.right;
+
+			if (row.SkillCategory == SkillCategoryTypes.Normal)
+			{
+				BeamFocus.OnNormalBeamFired(caster, aim);
+			}
+
+			// 시전자에게 거는 효과(집속 버프 등)는 갈래·꺾임마다 반복하지 않는다 — 한 번만.
+			_beamHits.Clear();
+			for (int i = 0; i < resolved.Effects.Count; i++)
+			{
+				Table_SkillEffect.Row effect = resolved.Effects[i];
+				if (isSelfEffect(effect) == true)
+				{
+					caster.SkillContainer.ScheduleEffect(extraDelay + actionTime * effect.EffectTime, resolved.Id, effect.ID, _beamHits);
+				}
+			}
+
+			_beamHitAll.Clear();
+			int lines = 1 + module.count;
+			float half = (lines - 1) * 0.5f;
+			for (int i = 0; i < lines; i++)
+			{
+				float angle = (i - half) * SkillConstants.MODULE_SPREAD_ANGLE;
+				Vector2 lineDir = (angle != 0f) ? (Vector2)(Quaternion.Euler(0f, 0f, angle) * dir) : dir;
+				fireLine(resolved, caster, origin, lineDir, row.ScanRange, extraDelay, actionTime, module.bounce);
+			}
+		}
+
+		// 한 줄 — 맞힌 적에게 효과를 예약하고, 꺾임이 남았으면 마지막에 맞은 적에서 가장 가까운 다른 적으로 한 줄 더 긋는다.
+		static void fireLine(ResolvedSkill resolved, UnitBase caster, Vector2 start, Vector2 dir, float length, float extraDelay, float actionTime, int bounce)
+		{
+			Table_Skill.Row row = resolved.Row;
+			float z = caster.transform.position.z;
+
+			for (int b = 0; b <= bounce; b++)
+			{
+				List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Line, row.ApplyTarget, length, row.ScanParam, caster,
+					useOverride: true, centerOverride: start, facingOverride: dir);
+
+				_beamHits.Clear();
+				for (int i = 0; i < scanned.Count; i++)
+				{
+					if (_beamHitAll.Contains(scanned[i]) == false)
+					{
+						_beamHits.Add(scanned[i]);
+					}
+				}
+
+				BeamVfx.Instance.Play(start, start + dir * length, row.ScanParam, z);
+				scheduleBeamEffects(resolved, caster, extraDelay, actionTime);
+
+				// 꺾임 출발점 = 이 줄에서 가장 멀리 맞은 적
+				UnitBase from = farthestAlong(_beamHits, start, dir);
+				for (int i = 0; i < _beamHits.Count; i++)
+				{
+					_beamHitAll.Add(_beamHits[i]);
+				}
+
+				if (b == bounce || from == null)
+				{
+					return;
+				}
+
+				UnitBase next = TargetResolver.FindNearestEnemy(caster, from.HitCenter, length, _beamHitAll);
+				if (next == null)
+				{
+					return;
+				}
+
+				start = from.HitCenter;
+				Vector2 toNext = next.HitCenter - start;
+				length = toNext.magnitude + next.Radius;
+				dir = (toNext.sqrMagnitude > 1e-6f) ? toNext.normalized : dir;
+			}
+		}
+
+		static void scheduleBeamEffects(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
+		{
+			for (int i = 0; i < resolved.Effects.Count; i++)
+			{
+				Table_SkillEffect.Row effect = resolved.Effects[i];
+				float delay = extraDelay + actionTime * effect.EffectTime;
+
+				if (isSelfEffect(effect) == true || _beamHits.Count == 0)
+				{
+					continue;
+				}
+
+				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, _beamHits);
+			}
+		}
+
+		static bool isSelfEffect(Table_SkillEffect.Row effect)
+		{
+			return effect.EffectOrigin == SkillEffectOrigin.Caster || effect.EffectOrigin == SkillEffectOrigin.Owner;
+		}
+
+		static UnitBase farthestAlong(List<UnitBase> units, Vector2 start, Vector2 dir)
+		{
+			UnitBase best = null;
+			float bestDot = float.MinValue;
+			for (int i = 0; i < units.Count; i++)
+			{
+				float d = Vector2.Dot(units[i].HitCenter - start, dir);
+				if (d > bestDot)
+				{
+					bestDot = d;
+					best = units[i];
+				}
+			}
+
+			return best;
+		}
+
+		static Vector2 getFacing(UnitBase caster)
+		{
+			if (caster.Mover != null && caster.Mover.Facing.sqrMagnitude > 1e-6f)
+			{
+				return caster.Mover.Facing;
+			}
+
+			return Vector2.right;
 		}
 
 		// 장착한 평타의 휘두르기 모션만 낸다 — 평타 재타격을 쓰는 코드 스킬(돌진)이 공격 모양을 보이게 한다.

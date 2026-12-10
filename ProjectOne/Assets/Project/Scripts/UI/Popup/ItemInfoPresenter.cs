@@ -27,6 +27,22 @@ namespace ProjectOne.UI
 		public bool hasRange;
 	}
 
+	// 공격 칸 — 무기의 평타 · 장비 스킬 (스킬성장 설계 10.5).
+	public struct AttackViewData
+	{
+		public bool isWeapon;
+		public string normalName;
+		public string normalForm;		// 태그 칩 — 빈 문자열이면 칩을 감춘다
+		public string normalRange;
+		public bool hasSkill;
+		public string skillIcon;
+		public string skillName;
+		public string cooldownText;
+		public string skillForm;
+		public string skillRange;
+		public string skillDesc;
+	}
+
 	// 아이템 정보 팝업 Presenter — 표시 데이터 계산과 장착/해제 결정(Loadout 조작)을 담당한다.
 	// 대상은 아이템 ID 가 아니라 **장비 인스턴스 UID** 다. 같은 아이템이라도 등급·강화·순도·품질이 다르다.
 	// 장착 변경은 Loadout 이 dirty 로 누적하고, 실제 서버 저장은 장비 화면 닫힘 시 1회 flush 된다.
@@ -121,6 +137,8 @@ namespace ProjectOne.UI
 				view.SetLocked(instance.locked);
 				view.SetDecompositionVisible(EquipmentDecompose.CanDecompose(instance));
 			}
+
+			view.RenderAttack(buildAttack(equip));
 
 			buildBasicOptions(instance, equip);
 			view.RenderBasicOptions(_basicLines);
@@ -317,6 +335,61 @@ namespace ProjectOne.UI
 		// 현재 등급 행의 Opt1~4 를 칸 순서 그대로 만든다.
 		// EquipmentOptionCalculator.Collect 를 쓰지 않는 이유 — 그쪽은 해금 옵션까지 한 배열에 섞어 주므로
 		// "칸 번호 = Opt 번호" 대응이 깨진다.
+		private static AttackViewData buildAttack(Table_Equipment.Row equip)
+		{
+			AttackViewData data = default(AttackViewData);
+			data.isWeapon = equip != null && equip.WeaponType != WeaponType.None;
+			if (data.isWeapon == false)
+			{
+				return data;
+			}
+
+			Table_Skill.Row normal = Table_Skill.Get(equip.NormalAttackSkill);
+			data.normalName = (normal != null) ? normal.Name : string.Empty;
+			data.normalForm = (normal != null) ? getFormLabel(normal.Form) : string.Empty;
+			data.normalRange = (normal != null) ? getRangeLabel(normal.Range) : string.Empty;
+
+			Table_Skill.Row skill = Table_Skill.Get(equip.EquipSkill);
+			data.hasSkill = skill != null;
+			if (skill == null)
+			{
+				return data;
+			}
+
+			data.skillIcon = skill.Icon;
+			data.skillName = skill.Name;
+			data.cooldownText = (skill.Cooldown > 0f) ? "쿨타임 " + skill.Cooldown.ToString("0.#") + "초" : string.Empty;
+			data.skillForm = getFormLabel(skill.Form);
+			data.skillRange = getRangeLabel(skill.Range);
+			data.skillDesc = ProjectOne.Skill.SkillDescriptionBuilder.Build(skill.ID);
+			return data;
+		}
+
+		private static string getFormLabel(AttackForm form)
+		{
+			switch (form)
+			{
+				case AttackForm.Strike:		return "타격";
+				case AttackForm.Projectile:	return "투사체";
+				case AttackForm.Beam:		return "광선";
+				case AttackForm.Area:		return "범위";
+				case AttackForm.Summon:		return "소환";
+			}
+
+			return string.Empty;
+		}
+
+		private static string getRangeLabel(AttackRange range)
+		{
+			switch (range)
+			{
+				case AttackRange.Melee:		return "근접";
+				case AttackRange.Ranged:	return "원거리";
+			}
+
+			return string.Empty;
+		}
+
 		private void buildBasicOptions(EquipmentInstance instance, Table_Equipment.Row equip)
 		{
 			_basicLines.Clear();

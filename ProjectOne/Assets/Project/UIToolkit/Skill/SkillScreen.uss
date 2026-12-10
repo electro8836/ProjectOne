@@ -98,7 +98,7 @@
 	color: #FFFFFF;
 }
 
-/* ── 장착 스킬 4칸 ── */
+/* ── 장착 스킬 6칸 (5·6번째는 용병 계급이 연다) ── */
 
 .s-slots {
 	flex-direction: row;
@@ -108,15 +108,15 @@
 }
 
 .slot {
-	width: 200px;
+	width: 160px;
 	align-items: center;
 }
 
 .slot__frame {
-	width: 172px;
-	height: 172px;
-	padding: 8px;
-	border-width: 6px;
+	width: 144px;
+	height: 144px;
+	padding: 6px;
+	border-width: 5px;
 	border-color: #3D4566;
 	border-radius: 20px;
 	background-color: #121422;
@@ -133,7 +133,7 @@
 	bottom: 0;
 	margin: 0;
 	padding: 0;
-	font-size: 26px;
+	font-size: 22px;
 	color: #6E7496;
 	-unity-text-align: middle-center;
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
@@ -145,13 +145,43 @@
 
 .slot__label {
 	margin-top: 10px;
-	font-size: 30px;
+	font-size: 26px;
 	color: #FFFFFF;
 	-unity-text-align: middle-center;
 }
 
 .slot:active .slot__frame {
 	translate: 0 4px;
+}
+
+/* 계급이 아직 열지 않은 칸 — 자물쇠 + 여는 계급 */
+.slot__lock {
+	display: none;
+	position: absolute;
+	left: 36px;
+	top: 36px;
+	width: 62px;
+	height: 62px;
+	background-image: url("../Violet/icon_lock.png");
+	-unity-background-scale-mode: scale-to-fit;
+	-unity-background-image-tint-color: #8C90AA;
+}
+
+.slot--sealed .slot__lock {
+	display: flex;
+}
+
+.slot--sealed .slot__frame {
+	background-color: #0C0D18;
+	border-color: #2A2E44;
+}
+
+.slot--sealed .slot__empty {
+	display: none;
+}
+
+.slot--sealed .slot__label {
+	color: #8C90AA;
 }
 
 /* 선택한 스킬이 들어 있는 칸 */
@@ -178,7 +208,7 @@
 	min-height: 200px;
 }
 
-/* 종류 꼬리표 — 액티브 파랑 · 패시브 초록 */
+/* 분류 꼬리표 — 크기 / 개수 / 연쇄 / 변형 */
 .s-chip {
 	align-self: flex-start;
 	padding: 2px 14px 4px 14px;
@@ -189,10 +219,6 @@
 	font-size: 22px;
 	color: #FFFFFF;
 	text-shadow: 0 3px 0 #0A0814;
-}
-
-.s-chip--passive {
-	background-color: #5CC85A;
 }
 
 /* 스킬 행 */
@@ -308,6 +334,30 @@
 	display: flex;
 	background-color: #141624;
 	color: #8C90AA;
+}
+
+/* 장착했지만 지금 무기에 적용 대상이 없는 모듈 — 회색 카드 + 상태 글자 */
+.skill-row--inapplicable {
+	background-color: #2A2C38;
+	border-color: #50546C;
+}
+
+.skill-row--inapplicable .icon {
+	-unity-background-image-tint-color: #7A7A84;
+}
+
+.skill-row--inapplicable .s-chip {
+	background-color: #50546C;
+}
+
+.skill-row--inapplicable .skill-row__bar {
+	background-color: #50546C;
+}
+
+.skill-row--inapplicable .skill-row__state {
+	background-color: #141624;
+	color: #8C90AA;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
 .skill-row--selected {

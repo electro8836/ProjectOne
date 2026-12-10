@@ -378,6 +378,47 @@ namespace EDT {
         Pull,
     }
 
+    public enum AttackForm {
+        None,
+        Strike,
+        Projectile,
+        Beam,
+        Area,
+        Summon,
+    }
+
+    public enum AttackRange {
+        None,
+        Melee,
+        Ranged,
+    }
+
+    public enum ModuleCategory {
+        None,
+        Size,
+        Count,
+        Chain,
+        Transform,
+    }
+
+    public enum ModulePath {
+        None,
+        Normal,
+        Weapon,
+        Both,
+    }
+
+    public enum ModuleEffectType {
+        None,
+        SizeRate,
+        Count,
+        Pierce,
+        Bounce,
+        RangeRate,
+        DamageRate,
+        SpeedRate,
+    }
+
     public enum StatCategory {
         None,
         Offensive,
@@ -423,6 +464,7 @@ namespace EDT {
         BUFF_Rifle_Deadeye,
         BUFF_Bleed,
         BUFF_Dagger_ShadowBlade,
+        BUFF_Rifle_Focus,
     }
 
     public enum ItemEnhanceTier {
@@ -617,6 +659,12 @@ namespace EDT {
         Skill_Dagger_ShadowBlade_Proc,
         Skill_Common_Bash,
         Skill_Common_Charge,
+        Skill_Rifle_Laser,
+        Skill_Rifle_Overcharge,
+        Skill_Module_Giant,
+        Skill_Module_Multishot,
+        Skill_Module_Pierce,
+        Skill_Module_Ricochet,
     }
 
     public enum SkillEffect {
@@ -741,6 +789,9 @@ namespace EDT {
         SE_Common_Bash_Stun,
         SE_Common_Bash_Knockback,
         SE_Common_Charge_NormalAttack,
+        SE_Rifle_Laser_Damage,
+        SE_Rifle_Overcharge_Damage,
+        SE_Rifle_Overcharge_Focus,
     }
 
     public enum SkillModifier {
@@ -748,19 +799,6 @@ namespace EDT {
         SKM_GreatSword_Active_01_Ratio,
         SKM_GreatSword_Active_01_AppendAtkSpeedBuff,
         SKM_GreatSword_AtkSpeedBuff_Ratio,
-        SKM_Common_Smash_Level,
-        SKM_Common_Whirlwind_Level,
-        SKM_Common_Bombardment_Level,
-        SKM_Common_PierceShot_Level,
-        SKM_Common_Brawn_Level,
-        SKM_Common_QuickHands_Level,
-        SKM_Common_SteadyAim_Level,
-        SKM_Common_Executioner_Level,
-        SKM_Common_Smash_Cooldown,
-        SKM_Common_Bombardment_HitCount,
-        SKM_Common_PierceShot_Ratio,
-        SKM_Common_Bash_Level,
-        SKM_Common_Charge_Level,
     }
 
     public enum Stat {
@@ -921,6 +959,7 @@ namespace EDT {
         TableCommonSkillLevel,
         TableCommonSkillGradeBonus,
         TableCommonSkillSummon,
+        TableCommonSkillModule,
         TableConsumable,
         TableCostume,
         TableItemEnhance,

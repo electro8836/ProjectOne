@@ -29,6 +29,8 @@ namespace EDT {
             public string SkillSFX { get; set; } = string.Empty;
             public float BreakDamage { get; set; } = 0f;
             public int ComboSteps { get; set; } = 0;
+            public AttackForm Form { get; set; } = AttackForm.None;
+            public AttackRange Range { get; set; } = AttackRange.None;
         }
 
         public const string Filename = "edt_skill.bytes";
@@ -73,6 +75,8 @@ namespace EDT {
                 row.SkillSFX = reader.ReadString();
                 row.BreakDamage = reader.ReadSingle();
                 row.ComboSteps = reader.ReadInt32();
+                row.Form = (AttackForm)reader.ReadInt32();
+                row.Range = (AttackRange)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

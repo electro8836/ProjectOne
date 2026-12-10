@@ -11,6 +11,8 @@ namespace EDT {
             public Skill SkillID { get; set; } = Skill.None;
             public ItemGradeType Grade { get; set; } = ItemGradeType.None;
             public ItemGradeType MaxGrade { get; set; } = ItemGradeType.None;
+            public ModuleCategory Category { get; set; } = ModuleCategory.None;
+            public ModulePath Path { get; set; } = ModulePath.None;
         }
 
         public const string Filename = "edt_commonskill.bytes";
@@ -37,6 +39,8 @@ namespace EDT {
                 row.SkillID = (Skill)reader.ReadInt32();
                 row.Grade = (ItemGradeType)reader.ReadInt32();
                 row.MaxGrade = (ItemGradeType)reader.ReadInt32();
+                row.Category = (ModuleCategory)reader.ReadInt32();
+                row.Path = (ModulePath)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

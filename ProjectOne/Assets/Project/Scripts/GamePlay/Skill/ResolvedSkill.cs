@@ -27,6 +27,9 @@ namespace ProjectOne.Skill
 		// 사본을 만들지 않고 원본을 그대로 물고 있는가 — 쓰기 전에 반드시 확인해야 한다.
 		public bool IsPassthrough;
 
+		// 이 공격에 붙은 공용 스킬 모듈 값 (스킬성장 설계 12장). 히어로의 평타·장비 스킬만 채워진다.
+		public AttackModule Module;
+
 		public bool IsValid
 		{
 			get { return Row != null; }
@@ -79,6 +82,10 @@ namespace ProjectOne.Skill
 			dst.SkillSFX = src.SkillSFX;
 			dst.SkillVFXFacing = src.SkillVFXFacing;
 			dst.SkillVFXOffset = src.SkillVFXOffset;
+			dst.BreakDamage = src.BreakDamage;
+			dst.ComboSteps = src.ComboSteps;
+			dst.Form = src.Form;
+			dst.Range = src.Range;
 			return dst;
 		}
 

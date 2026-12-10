@@ -10,6 +10,7 @@ namespace ProjectOne.SkillBooks
 	//   전체 목록            ID 오름차순 — 스킬 화면의 "테이블 순" 기준
 	//   스킬 → 레벨 증가 행    CommonSkillLevel
 	//   스킬 → 승급 능력 행    CommonSkillGradeBonus
+	//   스킬 → 모듈 행         CommonSkillModule (설계 12.7)
 	//
 	// SkillModifierCatalog 이후에 Build() 되어야 한다 — 레벨·승급 모디파이어의 대상을 검증한다.
 	public static class CommonSkillCatalog
@@ -21,15 +22,20 @@ namespace ProjectOne.SkillBooks
 		private static readonly List<Table_CommonSkillLevel.Row> _emptyLevel = new List<Table_CommonSkillLevel.Row>();
 		private static readonly List<Table_CommonSkillGradeBonus.Row> _emptyGrade = new List<Table_CommonSkillGradeBonus.Row>();
 
+		private static readonly Dictionary<int, List<Table_CommonSkillModule.Row>> _moduleRows = new Dictionary<int, List<Table_CommonSkillModule.Row>>();
+		private static readonly List<Table_CommonSkillModule.Row> _emptyModule = new List<Table_CommonSkillModule.Row>();
+
 		public static void Build()
 		{
 			_all.Clear();
 			_levelRows.Clear();
 			_gradeRows.Clear();
+			_moduleRows.Clear();
 
 			buildSkills();
 			buildLevelRows();
 			buildGradeRows();
+			buildModuleRows();
 			checkGrades();
 
 			Debug.Log($"[CommonSkillCatalog] 구축 완료 — 공용 스킬:{_all.Count}");
@@ -67,6 +73,48 @@ namespace ProjectOne.SkillBooks
 			return _gradeRows.TryGetValue(id, out list) == true ? list : _emptyGrade;
 		}
 
+		// 모듈 행 — 등급 오름차순. 현재 등급 이하 행이 전부 붙는다 (설계 12.7).
+		public static IReadOnlyList<Table_CommonSkillModule.Row> GetModuleRows(int id)
+		{
+			List<Table_CommonSkillModule.Row> list;
+			return _moduleRows.TryGetValue(id, out list) == true ? list : _emptyModule;
+		}
+
+		// 공용 스킬이 이 경로(평타 / 무기스킬)의 이 형태 공격에 붙는가 — 해석 행이 하나라도 있으면 붙는다 (설계 12.3·12.4).
+		public static bool AppliesTo(Table_CommonSkill.Row row, bool isWeaponSkill, AttackForm form)
+		{
+			if (row == null || form == AttackForm.None)
+			{
+				return false;
+			}
+
+			if (isWeaponSkill == true && row.Path == ModulePath.Normal)
+			{
+				return false;
+			}
+
+			if (isWeaponSkill == false && row.Path == ModulePath.Weapon)
+			{
+				return false;
+			}
+
+			List<Table_CommonSkillModule.Row> list;
+			if (_moduleRows.TryGetValue(row.ID, out list) == false)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < list.Count; i++)
+			{
+				if (list[i].Form == form)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
 		// ── 내부 ──────────────────────────────────────────────────────
 
 		// 검증 3~6번 (설계 11장).
@@ -91,9 +139,15 @@ namespace ProjectOne.SkillBooks
 					continue;
 				}
 
-				if (skill.SkillCategory != SkillCategoryTypes.Active && skill.SkillCategory != SkillCategoryTypes.Passive)
+				if (skill.SkillCategory == SkillCategoryTypes.Normal || skill.SkillCategory == SkillCategoryTypes.Ultimate)
 				{
-					Debug.LogError($"[CommonSkillCatalog] 공용 스킬은 Active·Passive 만 가능합니다: {row.ID} {row.SkillID} ({skill.SkillCategory})");
+					Debug.LogError($"[CommonSkillCatalog] 평타·장비 스킬은 공용 스킬이 될 수 없습니다: {row.ID} {row.SkillID} ({skill.SkillCategory})");
+					continue;
+				}
+
+				if (row.Category == ModuleCategory.None || row.Path == ModulePath.None)
+				{
+					Debug.LogError($"[CommonSkillCatalog] 공용 스킬 {row.ID} 의 분류·대상 경로가 비어 있습니다: {row.Category} / {row.Path}");
 					continue;
 				}
 
@@ -185,6 +239,43 @@ namespace ProjectOne.SkillBooks
 				}
 
 				addGrade(row);
+			}
+		}
+
+		// 모듈 행 — 공용 스킬·형태·효과 종류가 채워져 있어야 한다.
+		private static void buildModuleRows()
+		{
+			Dictionary<int, Table_CommonSkillModule.Row>.Enumerator e = Table_CommonSkillModule.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_CommonSkillModule.Row row = e.Current.Value;
+				Table_CommonSkill.Row owner = Get(row.CommonSkillID);
+				if (owner == null)
+				{
+					Debug.LogError($"[CommonSkillCatalog] CommonSkillModule {row.ID} 의 공용 스킬이 없습니다: {row.CommonSkillID}");
+					continue;
+				}
+
+				if (row.Form == AttackForm.None || row.EffectType == ModuleEffectType.None || row.Grade == ItemGradeType.None)
+				{
+					Debug.LogError($"[CommonSkillCatalog] CommonSkillModule {row.ID} 의 형태·효과·등급이 비어 있습니다.");
+					continue;
+				}
+
+				if (row.Grade > owner.MaxGrade)
+				{
+					Debug.LogWarning($"[CommonSkillCatalog] CommonSkillModule {row.ID} 의 등급 {row.Grade} 이 최대 등급 {owner.MaxGrade} 보다 높습니다 — 영영 붙지 않습니다.");
+				}
+
+				List<Table_CommonSkillModule.Row> list;
+				if (_moduleRows.TryGetValue(row.CommonSkillID, out list) == false)
+				{
+					list = new List<Table_CommonSkillModule.Row>();
+					_moduleRows.Add(row.CommonSkillID, list);
+				}
+
+				list.Add(row);
+				list.Sort(compareModuleGrade);
 			}
 		}
 
@@ -288,6 +379,16 @@ namespace ProjectOne.SkillBooks
 
 		private static int compareId(Table_CommonSkill.Row a, Table_CommonSkill.Row b)
 		{
+			return a.ID.CompareTo(b.ID);
+		}
+
+		private static int compareModuleGrade(Table_CommonSkillModule.Row a, Table_CommonSkillModule.Row b)
+		{
+			if (a.Grade != b.Grade)
+			{
+				return a.Grade.CompareTo(b.Grade);
+			}
+
 			return a.ID.CompareTo(b.ID);
 		}
 

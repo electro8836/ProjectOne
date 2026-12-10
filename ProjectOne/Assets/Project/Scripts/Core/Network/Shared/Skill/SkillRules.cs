@@ -9,8 +9,9 @@ namespace ProjectOne.Shared
 	// 재화 보유량은 호출자가 넘긴다 — 클라는 로컬 지갑, 서버는 저장값.
 	public static class SkillRules
 	{
-		// 공용 스킬 슬롯 4칸 (설계 7.1)
-		public const int SlotCount = 4;
+		// 공용 스킬 슬롯 — 최대 6칸, 처음엔 4칸. 5·6번째 칸은 용병 계급이 연다 (설계 7.1·7.4)
+		public const int SlotCount = 6;
+		public const int BaseSlotCount = 4;
 
 		public const EDT.Currency LevelUpCurrency = EDT.Currency.SkillScroll;
 		public const EDT.Currency PromoteCurrency = EDT.Currency.SpiritStone;
@@ -238,8 +239,22 @@ namespace ProjectOne.Shared
 			return null;
 		}
 
+		// 계급이 연 칸 수 — MercenaryRank.SkillSlot (설계 7.4). 행이 없으면 기본 칸 수.
+		public static int GetUnlockedSlotCount(int mercenaryRank)
+		{
+			Table_MercenaryRank.Row row = Table_MercenaryRank.Get(mercenaryRank);
+			int count = (row != null) ? row.SkillSlot : BaseSlotCount;
+			if (count < BaseSlotCount)
+			{
+				return BaseSlotCount;
+			}
+
+			return (count > SlotCount) ? SlotCount : count;
+		}
+
 		// 슬롯 최종 상태 검증 (설계 7.3). 유효하면 null, 아니면 사유. 빈 칸(0)은 허용한다.
-		public static string ValidateSlots(SkillDto dto, IReadOnlyList<int> slots)
+		// unlockedCount 를 넘는 칸에는 스킬이 있으면 안 된다 (설계 7.4).
+		public static string ValidateSlots(SkillDto dto, IReadOnlyList<int> slots, int unlockedCount)
 		{
 			if (slots == null)
 			{
@@ -249,6 +264,14 @@ namespace ProjectOne.Shared
 			if (slots.Count > SlotCount)
 			{
 				return "too many slots " + slots.Count;
+			}
+
+			for (int i = unlockedCount; i < slots.Count; i++)
+			{
+				if (slots[i] != 0)
+				{
+					return "slot " + i + " not unlocked";
+				}
 			}
 
 			HashSet<int> seen = new HashSet<int>();

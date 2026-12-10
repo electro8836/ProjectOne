@@ -18,6 +18,7 @@ namespace ProjectOne.UI
 		public bool isEmpty;
 		public bool isSelected;		// 선택한 스킬이 이 칸에 들어 있다
 		public bool isTarget;		// 선택한 스킬을 이 칸에 넣을 수 있다
+		public bool isSealed;		// 용병 계급이 아직 열지 않은 칸 — label 에 여는 계급
 	}
 
 	// 스킬 목록 1행 렌더 데이터.
@@ -26,13 +27,13 @@ namespace ProjectOne.UI
 		public string iconAddress;
 		public ItemGradeType grade;
 		public string name;
-		public string categoryLabel;
-		public bool isPassive;
+		public string categoryLabel;	// 모듈 분류 — 크기 / 개수 / 연쇄 / 변형
 		public string infoText;		// "희귀 · Lv.12 · 보유 3" — 등급색 리치텍스트
 		public string stateText;	// "장착 중" / "미보유"
 		public bool isOwned;
 		public bool isEquipped;
 		public bool isSelected;
+		public bool isInapplicable;	// 장착했지만 지금 무기의 평타·장비 스킬에 붙지 않는다 — 회색
 	}
 
 	// 레벨업·승급 버튼 한쪽의 비용 표시.
@@ -53,8 +54,7 @@ namespace ProjectOne.UI
 		public string iconAddress;
 		public ItemGradeType grade;
 		public string name;
-		public string categoryLabel;
-		public bool isPassive;
+		public string categoryLabel;	// 분류 · 대상 경로
 		public string gradeText;	// 등급색 리치텍스트
 		public string levelText;	// "Lv.12 / 30"
 		public string stateText;	// "장착 중 · 2번 칸 · 보유 3" 등
@@ -119,7 +119,7 @@ namespace ProjectOne.UI
 			public Label amount;
 		}
 
-		private readonly SlotRefs[] _slots = new SlotRefs[4];
+		private readonly SlotRefs[] _slots = new SlotRefs[ProjectOne.Shared.SkillRules.SlotCount];
 
 		private Button _sortButton;
 		private ScrollView _skillList;
@@ -265,6 +265,7 @@ namespace ProjectOne.UI
 				slot.root.EnableInClassList("slot--empty", data.isEmpty);
 				slot.root.EnableInClassList("slot--selected", data.isSelected);
 				slot.root.EnableInClassList("slot--target", data.isTarget);
+				slot.root.EnableInClassList("slot--sealed", data.isSealed);
 				slot.label.text = data.label;
 				setGradeBorder(slot.frame, data.isEmpty ? ItemGradeType.None : data.grade);
 				_iconTasks.Add(_icons.SetAsync(slot.icon, data.iconAddress, ct));
@@ -278,12 +279,12 @@ namespace ProjectOne.UI
 				row.root.style.display = DisplayStyle.Flex;
 				row.name.text = data.name;
 				row.category.text = data.categoryLabel;
-				row.category.EnableInClassList("s-chip--passive", data.isPassive);
 				row.info.text = data.infoText;
 				row.state.text = data.stateText;
 
 				row.root.EnableInClassList("skill-row--locked", data.isOwned == false);
 				row.root.EnableInClassList("skill-row--equipped", data.isEquipped);
+				row.root.EnableInClassList("skill-row--inapplicable", data.isInapplicable);
 				row.root.EnableInClassList("skill-row--selected", data.isSelected);
 				setGradeBorder(row.frame, data.isOwned ? data.grade : ItemGradeType.None);
 
@@ -317,7 +318,6 @@ namespace ProjectOne.UI
 
 			_popupName.text = data.name;
 			_popupCategory.text = data.categoryLabel;
-			_popupCategory.EnableInClassList("s-chip--passive", data.isPassive);
 			_popupGrade.text = data.gradeText;
 			_popupLevel.text = data.levelText;
 			_popupState.text = data.stateText;
