@@ -92,7 +92,13 @@ namespace ProjectOne.Unit
 			FieldBossFieldId = 0;
 			FieldBossSpawnId = 0;
 			BossArea = null;
-			IsBounty = false;
+
+			// 풀 재사용 — 같은 레벨로 다시 꺼내면 스탯 컨테이너를 새로 만들지 않으므로 이전 생의 수배 특성 스탯을 직접 걷는다.
+			if (IsBounty == true)
+			{
+				_stats.RemoveAllFromSource(BountySource);
+				IsBounty = false;
+			}
 
 			if (_mutated == true)
 			{
