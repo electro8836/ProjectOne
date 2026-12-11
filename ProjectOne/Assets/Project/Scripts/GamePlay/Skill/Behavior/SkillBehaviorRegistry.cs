@@ -16,6 +16,16 @@ namespace ProjectOne.Skill
 		{
 			{ EDT.Skill.Skill_SummonSpark_Attack, () => new Skill_SummonSpark_Attack() },
 			{ EDT.Skill.Skill_Common_Charge, () => new SkillDash() },
+
+			// 타락한 왕 (월드진행 설계 6.5) — 페이즈별 행은 예고 시간만 다르다
+			{ EDT.Skill.Skill_Monster_FallenKing_Dash_P1, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_FallenKing_Dash_P2, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_FallenKing_CurseRain_P1, () => new BossCurseRain() },
+			{ EDT.Skill.Skill_Monster_FallenKing_CurseRain_P2, () => new BossCurseRain() },
+			{ EDT.Skill.Skill_Monster_FallenKing_Judgment_P1, () => new BossHalfJudgment() },
+			{ EDT.Skill.Skill_Monster_FallenKing_Judgment_P2, () => new BossHalfJudgment() },
+			{ EDT.Skill.Skill_Monster_FallenKing_ThroneSlam, () => new BossThroneSlam() },
+			{ EDT.Skill.Skill_Monster_FallenKing_ChaseBrand, () => new BossChaseBrand() },
 		};
 
 		// 접근 스킬 — 적에게 다가가 치는 스킬. 히어로 자동전투가 평타 사거리 밖에서도 자기 사거리 기준으로 시전한다.

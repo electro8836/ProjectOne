@@ -97,6 +97,9 @@ namespace ProjectOne.Dungeon
 		// 남은 제한시간(초). 무제한 단계면 0 이다.
 		public float RemainTime => _remainTime;
 
+		// 제한시간이 지났다 — 월드보스는 이 뒤로 광폭화 상태로 계속 싸운다.
+		public bool IsTimedOut => _timedOut;
+
 		// 진행 중인 던전 종류. 아직 Begin 전이면 None 이다.
 		public EDT.Dungeon DungeonType => (_ctx != null) ? _ctx.DungeonType : EDT.Dungeon.None;
 
@@ -277,19 +280,24 @@ namespace ProjectOne.Dungeon
 			while (true)
 			{
 				DungeonResult result = _currentMode != null ? _currentMode.CheckResult() : DungeonResult.InProgress;
+
+				// 제한시간이 지난 뒤의 처치는 실패다 — 서버도 제한 시간(+여유) 뒤의 처치를 인정하지 않는다(WorldBossRules.IsSuccess).
 				if (result == DungeonResult.Cleared)
 				{
-					return true;
+					return _timedOut == false;
 				}
 
-				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마을로 보낸다. 월드보스는 결과창이 알린다.
-				if (_timedOut == true)
+				// 월드보스는 판을 끝내지 않고 보스를 광폭화시킨다(설계 6.5) — 결과창은 처치든 패배든 시간 초과로 알린다.
+				WorldBossMode worldBossMode = _currentMode as WorldBossMode;
+				if (_timedOut == true && worldBossMode != null)
 				{
-					if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
-					{
-						await showContinueAsync(ContinuePopupData.ForTimeout(), ct);
-					}
+					worldBossMode.StartBerserk();
+				}
 
+				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마을로 보낸다.
+				if (_timedOut == true && worldBossMode == null)
+				{
+					await showContinueAsync(ContinuePopupData.ForTimeout(), ct);
 					return false;
 				}
 

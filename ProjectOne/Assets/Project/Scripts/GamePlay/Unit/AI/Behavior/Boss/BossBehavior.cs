@@ -35,9 +35,9 @@ namespace ProjectOne.Unit.AI
 				return;
 			}
 
-			// 스킬/평타 모션이 도는 동안은 그 자리에서 마친다 — 이동도 판단도 하지 않는다
+			// 스킬/평타 모션 · 패턴(코드 스킬)이 도는 동안은 그 자리에서 마친다 — 이동도 판단도 하지 않는다
 			SkillContainer sc = self.SkillContainer;
-			if (sc != null && sc.IsInAction == true)
+			if (sc != null && (sc.IsInAction == true || sc.IsRunningBehavior == true))
 			{
 				self.Mover.Stop();
 				return;
@@ -91,9 +91,10 @@ namespace ProjectOne.Unit.AI
 			SkillSelector.Select(self, false);
 		}
 
-		// 스폰 리셋 — 풀에서 다시 꺼내 쓸 때 페이즈를 1부터 되돌린다.
+		// 스폰 리셋 — 풀에서 다시 꺼내 쓸 때 페이즈를 1부터 되돌리고, 이전 판에 깔아 둔 예고 장판을 걷는다.
 		public void OnSpawnReset(UnitBase self)
 		{
+			BossTelegraphField.CancelAll(self);
 			_runner.ResetForSpawn(self);
 		}
 

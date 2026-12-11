@@ -25,6 +25,18 @@ namespace ProjectOne.Dungeon
 		private Table_WorldBossMultiplier.Row _multiplier;
 		private bool _subscribed;
 
+		// 보스 전용 기믹 — 지금은 타락한 왕만 있다. 없으면 null.
+		private FallenKingGimmick _gimmick;
+
+		// 광폭화 버프 지속시간 — 판이 끝날 때까지 간다(재소환하면 풀 재사용 시 버프가 비워진다).
+		private const float BerserkDuration = 9999f;
+
+		private Monster _bossUnit;
+
+		// 제한시간이 지나 광폭화해야 한다 / 실제로 걸었다
+		private bool _berserk;
+		private bool _berserkApplied;
+
 		protected override async UniTask RunAsync(DungeonContext ctx, CancellationToken ct)
 		{
 			Table_WorldBoss.Row boss = Table_WorldBoss.Get(ctx.Stage);
@@ -40,16 +52,62 @@ namespace ProjectOne.Dungeon
 
 			await UniTask.Delay(TimeSpan.FromSeconds(BossSpawnDelay), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
 
-			SpawnGroupRunner.SpawnMonster(boss.MonsterID, boss.MonsterLevel);
+			_bossUnit = await SpawnGroupRunner.SpawnMonsterAsync(boss.MonsterID, boss.MonsterLevel);
+			if (_bossUnit != null && boss.MonsterID == FallenKingGimmick.MonsterId)
+			{
+				_gimmick = new FallenKingGimmick(_bossUnit, boss.MonsterLevel);
+			}
 
-			// ActiveCount 는 스폰 요청 즉시 오르므로 소환 직후 조기 참이 되지 않는다.
-			await UniTask.WaitUntil(AreMonstersCleared, PlayerLoopTiming.Update, ct);
+			// 기믹이 부른 병사·수정도 몬스터라 보스가 쓰러지면 기믹이 먼저 걷어야 판이 끝난다.
+			while (AreMonstersCleared() == false)
+			{
+				if (_gimmick != null)
+				{
+					_gimmick.Tick(Time.deltaTime);
+				}
+
+				if (_berserk == true && _berserkApplied == false)
+				{
+					tryApplyBerserk();
+				}
+
+				await UniTask.Yield(PlayerLoopTiming.Update, ct);
+			}
 
 			_result = DungeonResult.Cleared;
 		}
 
+		// 제한시간이 지났다 — DungeonDirector 가 매 프레임 부른다. 버프는 진행 루프가 건다.
+		public void StartBerserk()
+		{
+			_berserk = true;
+		}
+
+		// 무적(페이즈 전환) 중에는 효과가 걸리지 않아 스탯이 빠진 채 남으므로 무적이 풀린 뒤에 건다.
+		private void tryApplyBerserk()
+		{
+			if (_bossUnit == null || _bossUnit.IsDead == true || _bossUnit.BuffContainer == null)
+			{
+				return;
+			}
+
+			if (_bossUnit.BuffContainer.Has(EDT.Buff.BUFF_Invincible) == true)
+			{
+				return;
+			}
+
+			_bossUnit.BuffContainer.Apply(EDT.Buff.BUFF_WorldBoss_Berserk, BerserkDuration, 1, _bossUnit, EDT.Skill.None);
+			_berserkApplied = true;
+		}
+
 		protected override void OnFinished()
 		{
+			if (_gimmick != null)
+			{
+				_gimmick.Stop();
+				_gimmick = null;
+			}
+
 			if (_subscribed == true)
 			{
 				EventManager.Instance.Unsubscribe<UnitSpawnedEvent>(onUnitSpawned);

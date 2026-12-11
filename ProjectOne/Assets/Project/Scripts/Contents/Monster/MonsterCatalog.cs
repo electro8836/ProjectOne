@@ -524,7 +524,8 @@ namespace ProjectOne.Monsters
 						issues++;
 					}
 
-					if (phase.GimmickCount <= 0)
+					// 자기 대상 관문은 전환 연출(무적 시전)일 뿐이라 파훼 수단이 필요 없다.
+					if (phase.GimmickCount <= 0 && isPhaseShowOnly(phase.PhaseSkillID) == false)
 					{
 						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 에 전멸기가 있는데 GimmickCount 가 0입니다 — 파훼할 수단이 없습니다.");
 						issues++;
@@ -551,6 +552,13 @@ namespace ProjectOne.Monsters
 			}
 
 			return false;
+		}
+
+		// 자기 자신만 대상으로 하는 관문 스킬 — 히어로를 치지 않고 무적 시전만 하는 전환 연출이다.
+		private static bool isPhaseShowOnly(EDT.Skill id)
+		{
+			Table_Skill.Row skill = Table_Skill.Get(id);
+			return skill != null && skill.ApplyTarget == SkillApplyTarget.Self;
 		}
 
 		private static int validateSpawns()

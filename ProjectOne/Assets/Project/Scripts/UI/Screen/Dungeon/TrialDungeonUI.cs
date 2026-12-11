@@ -20,6 +20,9 @@ namespace ProjectOne.UI
 		// 마지막으로 그린 남은 초 — 바뀐 프레임에만 문자열을 만든다.
 		private int _lastRemainSecond = -1;
 
+		// 광폭화 문구를 그렸다는 표시 — 남은 초로는 나올 수 없는 값.
+		private const int BerserkMarker = -2;
+
 		protected override void OnBind(VisualElement root)
 		{
 			_stageText = root.Q<Label>("stage");
@@ -78,6 +81,18 @@ namespace ProjectOne.UI
 		{
 			if (_timeText == null || DungeonDirector.HasInstance == false)
 			{
+				return;
+			}
+
+			// 월드보스는 시간이 다 되면 판을 끝내지 않고 광폭화한다 — 시계 자리에 그 사실을 적는다.
+			if (DungeonDirector.Instance.IsTimedOut == true && DungeonDirector.Instance.DungeonType == EDT.Dungeon.WorldBoss)
+			{
+				if (_lastRemainSecond != BerserkMarker)
+				{
+					_lastRemainSecond = BerserkMarker;
+					_timeText.text = "광폭화";
+				}
+
 				return;
 			}
 

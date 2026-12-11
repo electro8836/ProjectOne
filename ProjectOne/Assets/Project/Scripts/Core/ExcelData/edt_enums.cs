@@ -477,6 +477,8 @@ namespace EDT {
         BUFF_Dagger_ShadowBlade,
         BUFF_Rifle_Focus,
         BUFF_Module_Chill,
+        BUFF_FallenKing_Shield,
+        BUFF_WorldBoss_Berserk,
     }
 
     public enum ItemEnhanceTier {
@@ -701,6 +703,17 @@ namespace EDT {
         Skill_Module_Bleed,
         Skill_Module_EvadeStrike,
         Skill_Module_BlockBurst,
+        Skill_Monster_FallenKing_Cleave_P1,
+        Skill_Monster_FallenKing_Cleave_P2,
+        Skill_Monster_FallenKing_Dash_P1,
+        Skill_Monster_FallenKing_Dash_P2,
+        Skill_Monster_FallenKing_CurseRain_P1,
+        Skill_Monster_FallenKing_CurseRain_P2,
+        Skill_Monster_FallenKing_Judgment_P1,
+        Skill_Monster_FallenKing_Judgment_P2,
+        Skill_Monster_FallenKing_ThroneSlam,
+        Skill_Monster_FallenKing_ChaseBrand,
+        Skill_Monster_FallenKing_PhaseShift,
     }
 
     public enum SkillEffect {
@@ -842,6 +855,20 @@ namespace EDT {
         SE_Module_Chill_AtkSpeed,
         SE_Module_SwordWave_Projectile,
         SE_Module_SwordWave_Damage,
+        SE_FallenKing_Cleave_Damage,
+        SE_FallenKing_Cleave_Knockback,
+        SE_FallenKing_Dash_Damage,
+        SE_FallenKing_CurseRain_Damage,
+        SE_FallenKing_Judgment_Damage,
+        SE_FallenKing_ThroneSlam_Damage,
+        SE_FallenKing_ThroneSlam_Core_Damage,
+        SE_FallenKing_ChaseBrand_Damage,
+        SE_FallenKing_PhaseShift_Invincible,
+        SE_FallenKing_SoldierBlast_Damage,
+        SE_FallenKing_Shield_DamageTakenDown,
+        SE_FallenKing_ShieldBreak_Stun,
+        SE_WorldBoss_Berserk_Atk,
+        SE_WorldBoss_Berserk_AtkSpeed,
     }
 
     public enum SkillModifier {
