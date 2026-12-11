@@ -350,13 +350,14 @@ def picto(name):
 	return Image.open(os.path.join(PICTO, 'btn_icon_' + name + '.png')).convert('RGBA')
 
 
-# 장비 화면 능력치·재화 뱃지 아이콘 + 메뉴 코스튬·펫 아이콘 — Fantasy Picto Pack 흰 실루엣, 같은 크기로 맞춘다
+# 장비 화면 능력치·재화 뱃지 아이콘 + 메뉴 코스튬·펫·도감 아이콘 — Fantasy Picto Pack 흰 실루엣, 같은 크기로 맞춘다
 def extra_icons():
 	icons = {
 		'extraicon_stat': picto('strength'),
 		'extraicon_currency': picto('money'),
 		'menuicon_costume': picto('hat'),
 		'menuicon_pet': picto('paw'),
+		'menuicon_codex': picto('book_open'),
 	}
 	for key in icons:
 		save(fit_icon(icons[key]), key)

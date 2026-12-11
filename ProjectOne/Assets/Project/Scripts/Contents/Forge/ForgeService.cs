@@ -325,6 +325,7 @@ namespace ProjectOne.Forge
 		private static void applyEquipment(EquipmentInstance instance, EquipmentInstanceDto dto)
 		{
 			instance.itemId = dto.itemId;
+			Account.Instance.Inventory.RegisterCodexEquipment(dto.itemId);
 			instance.grade = (ItemGradeType)dto.grade;
 			instance.level = dto.level;
 			instance.quality = dto.quality;

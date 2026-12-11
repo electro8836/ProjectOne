@@ -596,6 +596,14 @@ namespace ProjectOne.Dungeon
 
 			RewardGranter.FromServer(resp.rewards, resp.equipments, _granted);
 			RewardGranter.ApplyAll(_granted, true);
+
+			// 도감 처치 수(표시용) — 서버도 이 정산에서 센다.
+			Table_WorldBoss.Row codexBoss = Table_WorldBoss.Get(_ctx.Stage);
+			if (codexBoss != null)
+			{
+				Account.Instance.Codex.CountKill(codexBoss.MonsterID);
+			}
+
 			EventManager.Instance.Publish(new WorldBossKilledEvent(_ctx.Stage));
 			return WorldBossResultData.ForVictory(_granted, resp.firstKill);
 		}

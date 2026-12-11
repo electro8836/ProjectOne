@@ -5627,6 +5627,66 @@
     "RoomMutationCount.Weight": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "CodexCategory.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCategory.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCategory.RegisterRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexKillMilestone.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexKillMilestone.MonsterType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexKillMilestone.Step": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexKillMilestone.KillCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexKillMilestone.RewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.Category": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.GroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.Opt1_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.Opt1_Val": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.Opt2_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "CodexCompletion.Opt2_Val": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

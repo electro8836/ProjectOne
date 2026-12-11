@@ -284,6 +284,11 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, mercenaryErr);
 			}
 
+			if (CodexOps.Load(out CodexDto codex, out string codexErr) == false)
+			{
+				return new SettleResult(SettleStatus.Error, codexErr);
+			}
+
 			int levelKeyBefore = RankOps.LevelKey(character);
 
 			// 4. 처치별 검증 → 재현 → 주운 것만 지급
@@ -368,14 +373,21 @@ namespace BackendFunction
 				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType));
 			}
 
-			// 히어로패스 활동·의뢰 진행 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
+			// 히어로패스 활동·의뢰 진행·도감 처치 수 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
+			// 월드보스는 판 정산(WorldBossSettle)이 처치를 인정할 때 센다 — 여기서 세면 두 번 쌓인다.
 			bool contractChanged = false;
+			bool codexChanged = false;
 			for (int i = 0; i < kills.Count; i++)
 			{
 				HeroPassOps.CountKill(heroPass, kills[i].monsterId);
 				if (ContractRules.CountKill(mercenary, kills[i].roomId, kills[i].monsterId) == true)
 				{
 					contractChanged = true;
+				}
+
+				if (CodexRules.IsWorldBoss(kills[i].monsterId) == false && CodexRules.AddKill(codex, kills[i].monsterId, 1) == true)
+				{
+					codexChanged = true;
 				}
 			}
 
@@ -391,6 +403,11 @@ namespace BackendFunction
 			if (contractChanged == true)
 			{
 				result.dataTx.Add(MercenaryOps.ToUpdate(mercenary));
+			}
+
+			if (codexChanged == true)
+			{
+				result.dataTx.Add(CodexOps.ToUpdate(codex));
 			}
 
 			return result;

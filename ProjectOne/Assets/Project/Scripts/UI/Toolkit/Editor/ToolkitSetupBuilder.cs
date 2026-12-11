@@ -156,6 +156,7 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_AccountPopup.prefab", typeof(UI.AccountPopup), PopupsDir + "Account/AccountPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_NicknamePopup.prefab", typeof(UI.NicknamePopup), PopupsDir + "Account/NicknamePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_RankingPopup.prefab", typeof(UI.RankingPopup), PopupsDir + "Ranking/RankingPopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_CodexPopup.prefab", typeof(UI.CodexPopup), PopupsDir + "Codex/CodexPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_PlayerInfoPopup.prefab", typeof(UI.PlayerInfoPopup), PopupsDir + "Ranking/PlayerInfoPopup.uxml", true, true);
 			buildView(PopupDir + "UIPrefab_QuestListPopup.prefab", typeof(UI.QuestListPopup), PopupsDir + "Quest/QuestListPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_DailyBonusPopup.prefab", typeof(UI.DailyBonusPopup), PopupsDir + "DailyBonus/DailyBonusPopup.uxml", false, false);

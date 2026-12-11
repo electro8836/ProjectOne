@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using ProjectOne.Event;
 using ProjectOne.Mail;
+using ProjectOne.UserData;
 
 namespace ProjectOne.UI
 {
@@ -10,10 +11,13 @@ namespace ProjectOne.UI
 	// 체력·버프 등 자기 이벤트를 받는 위젯은 MainHud 의 Hud* 클래스가 따로 그린다.
 	public sealed class MainHudPresenter : Presenter<MainHud>
 	{
+		private bool _hasUnreadMail;
+
 		protected override void OnInitialize()
 		{
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Subscribe<MailChangedEvent>(onMailChanged);
+			EventManager.Instance.Subscribe<CodexChangedEvent>(onCodexChanged);
 
 			view.OnMenuRequested += onMenuRequested;
 
@@ -27,6 +31,7 @@ namespace ProjectOne.UI
 		{
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Unsubscribe<MailChangedEvent>(onMailChanged);
+			EventManager.Instance.Unsubscribe<CodexChangedEvent>(onCodexChanged);
 
 			if (view != null)
 			{
@@ -42,13 +47,24 @@ namespace ProjectOne.UI
 			view.ApplyContext(HudContexts.FromState(e.StateType));
 		}
 
-		// 메뉴 배지는 지금은 미확인 메일 여부와 같다. 다른 알림이 생기면 여기서 OR 로 합친다.
+		// 메뉴 배지 = 미확인 메일 또는 도감에 받을 것.
 		private void onMailChanged(MailChangedEvent e)
 		{
-			view.SetMenuBadge(e.HasUnread);
+			_hasUnreadMail = e.HasUnread;
+			refreshMenuBadge();
 		}
 
-		// HUD 가 처음 설 때 한 번 — 그 뒤로는 메일함이 내는 MailChangedEvent 로 갱신된다.
+		private void onCodexChanged(CodexChangedEvent e)
+		{
+			refreshMenuBadge();
+		}
+
+		private void refreshMenuBadge()
+		{
+			view.SetMenuBadge(_hasUnreadMail || Account.Instance.Codex.HasClaimable);
+		}
+
+		// HUD 가 처음 설 때 한 번 — 그 뒤로는 MailChangedEvent · CodexChangedEvent 로 갱신된다.
 		private async UniTaskVoid refreshMenuBadgeAsync()
 		{
 			bool hasUnread = await MailSystem.HasUnreadAsync(view.GetCancellationTokenOnDestroy());
@@ -57,7 +73,8 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			view.SetMenuBadge(hasUnread);
+			_hasUnreadMail = hasUnread;
+			refreshMenuBadge();
 		}
 
 		// ── 메뉴 팝업 ─────────────────────────────────────────────────
@@ -112,6 +129,10 @@ namespace ProjectOne.UI
 			else if (result == MenuPopupResult.Pet)
 			{
 				await UIManager.Instance.OpenPetScreenAsync(ct);
+			}
+			else if (result == MenuPopupResult.Codex)
+			{
+				await UIManager.Instance.ShowCodexPopupAsync(ct);
 			}
 		}
 

@@ -816,6 +816,21 @@ namespace ProjectOne.Network
 			_caller.Invoke<WorldBossSettleRequest, WorldBossSettleResponse>(FunctionName.WorldBossSettle, request, callback, false);
 		}
 
+		// ── 도감 ──────────────────────────────────────────────────────────
+
+		// [모두 받기] — 받을 수 있는 등록 · 처치 단계 보상과 완성 보너스를 서버가 한 번에 준다.
+		// 아직 보내지 않은 처치부터 올려 서버 처치 수를 최대한 맞춘다.
+		public void RequestCodexClaim(ResponseCallback<CodexClaimResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+			_caller.Invoke<CodexClaimRequest, CodexClaimResponse>(FunctionName.CodexClaim, new CodexClaimRequest(), callback);
+		}
+
 		// ── 랭킹 ──────────────────────────────────────────────────────────
 
 		// 랭킹 목록 — offset 부터 50명. 첫 페이지(offset 0)에는 내 순위가 함께 온다.

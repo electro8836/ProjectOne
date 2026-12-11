@@ -37,7 +37,7 @@ namespace BackendFunction
 		// 이미 읽은 DTO 는 넘기고 없는 것은 null 로 준다 — 없는 것만 서버에서 읽는다.
 		// 본래 행동은 이미 저장된 뒤라, 실패해도 호출한 펑션은 성공이다. 원인만 돌려준다(성공이면 null).
 		// 어긋난 값은 다음 갱신 때 다시 맞춰진다.
-		public static string Refresh(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, CostumeDto costume, MercenaryDto mercenary = null)
+		public static string Refresh(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, CostumeDto costume, MercenaryDto mercenary = null, CodexDto codex = null)
 		{
 			try
 			{
@@ -82,7 +82,12 @@ namespace BackendFunction
 					return "rank: " + err;
 				}
 
-				int power = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet, mercenary);
+				if (codex == null && CodexOps.Load(out codex, out err) == false)
+				{
+					return "rank: " + err;
+				}
+
+				int power = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet, mercenary, codex);
 
 				// 점수가 먼저다 — 최고 전투력이 프로필에도 실린다. 점수 저장이 실패해도 프로필은 쓴다.
 				int best;
@@ -163,12 +168,13 @@ namespace BackendFunction
 				|| MyData.Load("USER_CHARACTER", out CharacterDto character, out err) == false
 				|| MyData.Load("USER_SKILL", out SkillDto skill, out err) == false
 				|| MyData.Load("USER_PET", out PetDto pet, out err) == false
-				|| MyData.Load("USER_MERCENARY", out MercenaryDto mercenary, out err) == false)
+				|| MyData.Load("USER_MERCENARY", out MercenaryDto mercenary, out err) == false
+				|| CodexOps.Load(out CodexDto codex, out err) == false)
 			{
 				return false;
 			}
 
-			best = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet, mercenary);
+			best = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet, mercenary, codex);
 
 			var getResult = Backend.GameData.GetMyData(RankTable, new Where());
 			if (!getResult.IsSuccess())

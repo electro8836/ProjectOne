@@ -116,6 +116,9 @@ namespace ProjectOne.Upgrade
 				return false;
 			}
 
+			// 인벤토리를 거치지 않아도 얻은 것이다 — 서버(RewardApplier)도 등록한다.
+			Account.Instance.Inventory.RegisterCodexEquipment(instance.itemId);
+
 			// 무엇이 분해됐는지 먼저 알린다 — 로그에서 환급 재화 줄보다 위에 찍힌다.
 			EventManager.Instance.Publish(new EquipmentAutoDecomposedEvent(instance.itemId, instance.grade, instance.quality));
 

@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Codex.uss" />
+
+	<!-- 도감 — 분류 탭(몬스터 · 장비)이 창 위에 붙고, 창 안은 묶음(월드 · 티어)별 칸 격자 + 고른 칸 상세 + [모두 받기]. -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="codex-window">
+			<ui:VisualElement class="tabs codex-tabs">
+				<ui:Button name="tab-0" text="몬스터" class="tab" />
+				<ui:Button name="tab-1" text="장비" class="tab" />
+			</ui:VisualElement>
+			<ui:VisualElement class="px-paper popup__window codex-frame">
+				<ui:VisualElement class="px-wood popup__head item-head">
+					<ui:Label text="도감" class="popup__name item-head__name" />
+					<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+				</ui:VisualElement>
+				<!-- 묶음 · 칸은 코드가 스크롤 내용 안에 만든다 -->
+				<ui:VisualElement class="codex-list-box popup__body">
+					<ui:ScrollView name="list" class="codex-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+				</ui:VisualElement>
+				<ui:VisualElement name="detail" class="codex-detail popup__body">
+					<ui:Label name="detail-name" text="" class="codex-detail__name" />
+					<ui:Label name="detail-sub" text="" class="codex-detail__sub" />
+					<ui:Label name="detail-body" text="" class="codex-detail__body" />
+				</ui:VisualElement>
+				<ui:VisualElement class="popup__buttons">
+					<ui:Button name="claim" text="모두 받기" class="btn btn--green popup__button" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

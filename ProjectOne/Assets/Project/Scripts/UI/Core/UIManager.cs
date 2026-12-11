@@ -93,6 +93,7 @@ namespace ProjectOne.UI
 		// 랭킹 팝업은 슬롯을 누르면 플레이어 정보 팝업이, 정보 팝업은 장비 칸을 누르면 장비 팝업이 위에 뜬다.
 		// 위에 뜨는 팝업이 아래 팝업의 CTS 를 취소하면 안 되므로 둘 다 전용 CTS 를 쓴다.
 		private CancellationTokenSource _rankingCts;
+		private CancellationTokenSource _codexCts;
 		private CancellationTokenSource _playerInfoCts;
 
 		// 공용 보상 팝업은 다른 팝업(메일 등) 위에 뜬다 — 아래 팝업의 CTS 를 취소하면 안 되므로 전용이다.
@@ -562,6 +563,7 @@ namespace ProjectOne.UI
 			cancelPopup(ref _dailyBonusCts);
 			cancelPopup(ref _heroPassCts);
 			cancelPopup(ref _rankingCts);
+			cancelPopup(ref _codexCts);
 			cancelPopup(ref _playerInfoCts);
 			cancelPopup(ref _rewardPopupCts);
 			cancelPopup(ref _worldBossChallengeCts);
@@ -1291,6 +1293,7 @@ namespace ProjectOne.UI
 		private bool _menuScreenOpening;
 		private const string HERO_PASS_POPUP_ADDRESS = "UIPrefab_PassPopup";
 		private const string RANKING_POPUP_ADDRESS = "UIPrefab_RankingPopup";
+		private const string CODEX_POPUP_ADDRESS = "UIPrefab_CodexPopup";
 		private const string PLAYER_INFO_POPUP_ADDRESS = "UIPrefab_PlayerInfoPopup";
 		private const string MAIL_BOX_POPUP_ADDRESS = "UIPrefab_MailBoxPopup";
 		private const string MAIL_SLOT_POPUP_ADDRESS = "UIPrefab_MailSlotPopup";
@@ -1963,6 +1966,38 @@ namespace ProjectOne.UI
 			if (ResourceManager.HasInstance)
 			{
 				ResourceManager.Instance.Release(RANKING_POPUP_ADDRESS);
+			}
+		}
+
+		// 도감 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
+		public async UniTask ShowCodexPopupAsync(CancellationToken ct)
+		{
+			_codexCts?.Cancel();
+			_codexCts?.Dispose();
+			_codexCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(CODEX_POPUP_ADDRESS, _codexCts.Token);
+			if (prefab == null)
+			{
+				return;
+			}
+
+			GameObject go = spawnPopup(prefab);
+			CodexPopup popup = go.GetComponent<CodexPopup>();
+			if (popup == null)
+			{
+				Debug.LogError("[UIManager] UIPrefab_CodexPopup 루트에 CodexPopup 이 붙어 있지 않다.");
+				Destroy(go);
+				ResourceManager.Instance.Release(CODEX_POPUP_ADDRESS);
+				return;
+			}
+
+			await popup.ShowAsync(_codexCts.Token);
+			Destroy(go);
+
+			if (ResourceManager.HasInstance)
+			{
+				ResourceManager.Instance.Release(CODEX_POPUP_ADDRESS);
 			}
 		}
 

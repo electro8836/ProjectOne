@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Mail;
+using ProjectOne.UserData;
 
 namespace ProjectOne.UI
 {
@@ -19,7 +20,8 @@ namespace ProjectOne.UI
 		Quest,
 		Map,
 		Costume,
-		Pet
+		Pet,
+		Codex
 	}
 
 	// 메인 메뉴 팝업(UIPrefab_MenuPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Menu/MenuPopup.uxml.
@@ -29,11 +31,13 @@ namespace ProjectOne.UI
 		private UniTaskCompletionSource _tcs;
 		private MenuPopupResult _result;
 		private VisualElement _mailBadge;
+		private VisualElement _codexBadge;
 
 		protected override void OnBind(VisualElement root)
 		{
 			_mailBadge = root.Q("mail-badge");
 			_mailBadge.style.display = DisplayStyle.None;
+			_codexBadge = root.Q("codex-badge");
 
 			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
 			root.Q<Button>("close").clicked += onCloseClicked;
@@ -49,6 +53,7 @@ namespace ProjectOne.UI
 			root.Q<Button>("map").clicked += onMapClicked;
 			root.Q<Button>("costume").clicked += onCostumeClicked;
 			root.Q<Button>("pet").clicked += onPetClicked;
+			root.Q<Button>("codex").clicked += onCodexClicked;
 		}
 
 		public async UniTask<MenuPopupResult> ShowAsync(CancellationToken ct)
@@ -56,6 +61,7 @@ namespace ProjectOne.UI
 			_result = MenuPopupResult.None;
 			_tcs = new UniTaskCompletionSource();
 			PlayPopupOpen();
+			_codexBadge.style.display = Account.Instance.Codex.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 
 			bool hasUnread = await MailSystem.HasUnreadAsync(ct);
 			_mailBadge.style.display = hasUnread ? DisplayStyle.Flex : DisplayStyle.None;
@@ -97,6 +103,12 @@ namespace ProjectOne.UI
 		private void onPetClicked()
 		{
 			_result = MenuPopupResult.Pet;
+			Close();
+		}
+
+		private void onCodexClicked()
+		{
+			_result = MenuPopupResult.Codex;
 			Close();
 		}
 

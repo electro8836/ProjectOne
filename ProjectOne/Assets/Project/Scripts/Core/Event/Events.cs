@@ -281,6 +281,11 @@ namespace ProjectOne.Event
 		{
 		}
 
+		// 도감 변경 알림 — 처치 · 장비 등록 · 수령. 도감 화면과 메뉴 알림 점이 구독한다.
+		public readonly struct CodexChangedEvent
+		{
+		}
+
 		// 공용 스킬 변경 알림 (지급·슬롯·레벨업·승급). Id 는 바뀐 공용 스킬(CommonSkill.ID), 슬롯 비우기면 0.
 		public readonly struct SkillBookChangeEvent
 		{

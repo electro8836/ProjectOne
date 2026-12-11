@@ -488,6 +488,12 @@ namespace EDT {
         BUFF_WorldBoss_Berserk,
     }
 
+    public enum CodexCategory {
+        None,
+        Monster,
+        Equipment,
+    }
+
     public enum ItemEnhanceTier {
         None,
         Tier_1,
@@ -1047,6 +1053,9 @@ namespace EDT {
         TableBuff,
         TableCharacterStat,
         TableCharacterLevelExp,
+        TableCodexCategory,
+        TableCodexKillMilestone,
+        TableCodexCompletion,
         TableCommonSkill,
         TableCommonSkillGrade,
         TableCommonSkillLevel,

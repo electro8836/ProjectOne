@@ -86,6 +86,12 @@ namespace ProjectOne.Monsters
 
 				// 의뢰 진행(표시용) — 서버도 이 배치를 정산할 때 같은 처치를 센다.
 				Account.Instance.Mercenary.CountKill(dto.roomId, e.MonsterID);
+
+				// 도감 처치 수(표시용) — 월드보스는 판 정산이 처치를 인정할 때 센다(DungeonDirector).
+				if (CodexRules.IsWorldBoss(e.MonsterID) == false)
+				{
+					Account.Instance.Codex.CountKill(e.MonsterID);
+				}
 			}
 
 			spawnDrops(e, killIndex);

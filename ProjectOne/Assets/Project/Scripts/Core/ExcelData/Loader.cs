@@ -117,6 +117,39 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - CodexCategory
+            {
+                CurrentFile = Table_CodexCategory.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CodexCategory._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - CodexKillMilestone
+            {
+                CurrentFile = Table_CodexKillMilestone.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CodexKillMilestone._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - CodexCompletion
+            {
+                CurrentFile = Table_CodexCompletion.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_CodexCompletion._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - CommonSkill
             {
                 CurrentFile = Table_CommonSkill.Filename;

@@ -185,7 +185,15 @@ namespace BackendFunction
 				List<RolledReward> rolled = new List<RolledReward>();
 				WorldBossRules.RollRewards(boss, multiplier.ID, firstKill, new DeterministicRandom((ulong)run.seed), rolled);
 
-				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, field, null, out string grantErr);
+				// 도감 처치 수 — 처치가 인정된 판만 센다.
+				if (CodexOps.Load(out CodexDto codex, out string codexErr) == false)
+				{
+					return FuncResult.Error(codexErr);
+				}
+
+				TransactionValue codexTx = (CodexRules.AddKill(codex, boss.MonsterID, 1) == true) ? CodexOps.ToUpdate(codex) : null;
+
+				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, field, codexTx, out string grantErr);
 				if (granted == null)
 				{
 					return FuncResult.Error(grantErr);

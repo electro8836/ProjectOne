@@ -285,6 +285,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb75ffb307cd7cc4190b26c20fa072a2
+    m_Address: UIPrefab_CodexPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cf292581dcd50a6458765e4747c8ce6d
     m_Address: UIPrefab_FieldMapScreen
     m_ReadOnly: 0

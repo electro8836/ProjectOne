@@ -63,6 +63,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1eda5271ade24b34ba4ba6bc22ab441c
+    m_Address: edt_codexcategory.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 201cfad64982fdd40b9c1f5d817a8a8a
     m_Address: edt_skill.bytes
     m_ReadOnly: 0
@@ -77,6 +83,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2371d1e5918bcfa46a92cad4fb3a6083
     m_Address: edt_monster.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 29b318fbc02f5934b932b21480c3cf75
+    m_Address: edt_codexkillmilestone.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -287,6 +299,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a53af98f5bbaaaf448bd402d9117696e
     m_Address: edt_field.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ad3ba712ac9cf7649828c61154c7d874
+    m_Address: edt_codexcompletion.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

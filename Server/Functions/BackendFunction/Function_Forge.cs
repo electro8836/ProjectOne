@@ -111,6 +111,7 @@ namespace BackendFunction
 							int quality;
 							EquipmentRoll.TryRollQuality(rng, target.quality, false, out quality);
 							target.itemId = recipe.ResultItemID;
+							CodexRules.RegisterEquipment(inventory.codexEquipments, target.itemId);
 							target.quality = quality;
 							target.forgeFails = 0;
 							target.locked = true;
@@ -251,6 +252,7 @@ namespace BackendFunction
 
 			inventory.nextEquipmentUid++;
 			inventory.equipments.Add(instance);
+			CodexRules.RegisterEquipment(inventory.codexEquipments, instance.itemId);
 			return instance;
 		}
 

@@ -53,5 +53,9 @@ namespace ProjectOne.Shared
 
 		// 분해 조건. 서버가 지급할 때 자동 분해 판정에 쓴다.
 		public DecomposeSettingDto decomposeSetting = new DecomposeSettingDto();
+
+		// 도감에 등록된 장비 행(Equipment.ID) — 처음 얻을 때 등록하고 지우지 않는다(분해해도 남는다).
+		// 장비가 들어오는 모든 경로가 이 DTO 를 저장하므로 여기에 둔다(도감 설계 4장).
+		public List<int> codexEquipments = new List<int>();
 	}
 }

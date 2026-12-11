@@ -35,6 +35,9 @@ namespace ProjectOne.UserData
 		// 일괄·자동 분해 조건. 서버에도 같은 값이 저장돼 있다(SaveDecomposeSetting).
 		private DecomposeSettingDto _decomposeSetting = new DecomposeSettingDto();
 
+		// 도감에 등록된 장비 행(Equipment.ID) — 서버 InventoryDto.codexEquipments 와 같은 규칙으로 표시용으로 먼저 쌓는다.
+		private readonly List<int> _codexEquipments = new List<int>();
+
 		public Inventory(InventoryDto dto)
 		{
 			buildFromDto(dto);
@@ -145,8 +148,31 @@ namespace ProjectOne.UserData
 
 			_equipments.Add(instance);
 			_equipIndex.Add(instance.uid, instance);
+			RegisterCodexEquipment(instance.itemId);
 			EventManager.Instance.Publish(new EquipmentChangeEvent(instance.uid));
 			return instance;
+		}
+
+		// ── 도감 등록 ─────────────────────────────────────────────────
+
+		// 수령 판정(CodexRules)이 받는 목록 — 바꾸지 말 것.
+		public List<int> CodexEquipments
+		{
+			get { return _codexEquipments; }
+		}
+
+		public bool IsCodexEquipment(int itemId)
+		{
+			return _codexEquipments.Contains(itemId);
+		}
+
+		// 처음 얻은 장비를 도감에 등록한다 — 인벤토리를 거치지 않는 자동 분해 · 제작 티어 상승도 부른다.
+		public void RegisterCodexEquipment(int itemId)
+		{
+			if (CodexRules.RegisterEquipment(_codexEquipments, itemId) == true)
+			{
+				EventManager.Instance.Publish(new CodexChangedEvent());
+			}
 		}
 
 		// 장비 소멸 — 착용 중이면 거부한다. 해제는 호출자(Loadout)가 먼저 해야 한다.
@@ -369,6 +395,7 @@ namespace ProjectOne.UserData
 			dto.inventoryCapacityBonus = _inventoryCapacityBonus;
 			dto.stashCapacityBonus = _stashCapacityBonus;
 			dto.decomposeSetting = _decomposeSetting;
+			dto.codexEquipments = new List<int>(_codexEquipments);
 
 			for (int i = 0; i < _items.Count; i++)
 			{
@@ -412,6 +439,7 @@ namespace ProjectOne.UserData
 			_stashDirty = false;
 			_lockDirty = false;
 			_decomposeSetting = new DecomposeSettingDto();
+			_codexEquipments.Clear();
 
 			if (dto == null)
 			{
@@ -429,6 +457,11 @@ namespace ProjectOne.UserData
 			if (dto.nextEquipmentUid > 0)
 			{
 				_nextUid = dto.nextEquipmentUid;
+			}
+
+			if (dto.codexEquipments != null)
+			{
+				_codexEquipments.AddRange(dto.codexEquipments);
 			}
 
 			if (dto.items != null)

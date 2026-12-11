@@ -181,6 +181,8 @@ namespace BackendFunction
 					return new WorldBossFunctions().WorldBossStart();
 				case FunctionName.WorldBossSettle:
 					return new WorldBossFunctions().WorldBossSettle();
+				case FunctionName.CodexClaim:
+					return new CodexFunctions().CodexClaim();
 				default:
 					return FuncResult.Error("unknown action: " + action);
 			}

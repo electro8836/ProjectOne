@@ -44,6 +44,7 @@ namespace BackendFunction
 				case FunctionName.FieldAltarSettle:
 				case FunctionName.WorldBossStart:
 				case FunctionName.WorldBossSettle:
+				case FunctionName.CodexClaim:
 					return true;
 			}
 

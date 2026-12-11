@@ -93,6 +93,9 @@ namespace BackendFunction
 			// 장비는 인스턴스 단위다 — UID 는 지정값(필드 드랍)이 없으면 서버가 nextEquipmentUid 로 채번한다.
 			if (rolled.isEquipment == true)
 			{
+				// 도감 등록 — 자동 분해로 인벤토리를 거치지 않아도 얻은 것이다(도감 설계 4장).
+				CodexRules.RegisterEquipment(_inventory.codexEquipments, rolled.itemId);
+
 				// 전부 분해 — 인벤토리를 거치지 않는다. 환급은 재화 지급으로 내려가 클라가 그대로 반영한다.
 				if (DecomposeAllEquipment == true)
 				{

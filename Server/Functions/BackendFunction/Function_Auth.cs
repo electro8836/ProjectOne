@@ -122,6 +122,23 @@ namespace BackendFunction
 
 				response.mercenary = JsonConvert.DeserializeObject<MercenaryDto>(mercenaryJson);
 
+				if (ensureDomainRow(CodexOps.Table, JsonConvert.SerializeObject(new CodexDto()), out string codexJson, out string codexErr) == false)
+				{
+					return FuncResult.Error(codexErr);
+				}
+
+				response.codex = JsonConvert.DeserializeObject<CodexDto>(codexJson);
+
+				// 도감 장비 등록 — 도감 이전에 얻어 지금 가진 장비를 채운다(신규 계정은 최초 지급이 RewardApplier 로 등록한다).
+				if (isNewAccount == false && CodexRules.RegisterOwned(response.inventory) == true)
+				{
+					var codexInvResult = Backend.GameData.Update("USER_INVENTORY", new Where(), MyData.ToParam(response.inventory));
+					if (!codexInvResult.IsSuccess())
+					{
+						return FuncResult.Error("USER_INVENTORY update failed: " + codexInvResult.GetErrorCode());
+					}
+				}
+
 				// 히어로패스 — 시즌 기준일은 행이 처음 생기는 날(= 계정 생성일)이다.
 				HeroPassDto heroPassDefault = new HeroPassDto();
 				heroPassDefault.startResetDay = HeroPassOps.Today();
