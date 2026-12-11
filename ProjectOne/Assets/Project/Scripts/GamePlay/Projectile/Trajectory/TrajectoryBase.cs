@@ -30,5 +30,17 @@ namespace ProjectOne.Projectile
 		}
 
 		public abstract float Tick(float deltaTime, ref Vector3 position, out Vector2 facing);
+
+		// 공용 스킬 유도 — 진행 방향을 대상 쪽으로 최대 maxRadians 만큼 꺾는다.
+		public void SteerTowards(Vector2 toTarget, float maxRadians)
+		{
+			if (toTarget.sqrMagnitude < 1E-06f)
+			{
+				return;
+			}
+
+			Vector3 turned = Vector3.RotateTowards(_direction, toTarget.normalized, maxRadians, 0f);
+			_direction = new Vector2(turned.x, turned.y).normalized;
+		}
 	}
 }

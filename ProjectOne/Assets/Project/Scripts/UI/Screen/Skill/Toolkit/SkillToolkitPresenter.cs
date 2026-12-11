@@ -422,6 +422,11 @@ namespace ProjectOne.UI
 		private string buildGrowthText(Table_CommonSkill.Row row, OwnedSkillDto owned, int maxLevel)
 		{
 			_builder.Length = 0;
+			if (row.Category == ModuleCategory.Chain)
+			{
+				buildChainGrowth(row, owned, maxLevel);
+				return _builder.ToString();
+			}
 
 			IReadOnlyList<Table_CommonSkillModule.Row> modules = CommonSkillCatalog.GetModuleRows(row.ID);
 			for (int i = 0; i < modules.Count; i++)
@@ -466,6 +471,60 @@ namespace ProjectOne.UI
 			return _builder.ToString();
 		}
 
+		// 연쇄 모듈 — 스스로 만드는 공격의 성장. 레벨 행(CommonSkillLevel)과 다음 등급 승급 행(CommonSkillGradeBonus) (설계 12.7).
+		private void buildChainGrowth(Table_CommonSkill.Row row, OwnedSkillDto owned, int maxLevel)
+		{
+			IReadOnlyList<Table_CommonSkillLevel.Row> levels = CommonSkillCatalog.GetLevelRows(row.ID);
+			for (int i = 0; i < levels.Count; i++)
+			{
+				float value = levels[i].PerLevel * (owned.level - 1);
+				string label = getModifierLabel(levels[i].ModifierID);
+				appendLine(label + " " + formatPoint(value));
+				if (owned.level < maxLevel)
+				{
+					_builder.Append("  →  ").Append(formatPoint(value + levels[i].PerLevel));
+				}
+			}
+
+			ItemGradeType next = SkillRules.NextGrade((ItemGradeType)owned.grade);
+			if (next == ItemGradeType.None || next > row.MaxGrade)
+			{
+				return;
+			}
+
+			IReadOnlyList<Table_CommonSkillGradeBonus.Row> grades = CommonSkillCatalog.GetGradeRows(row.ID);
+			for (int i = 0; i < grades.Count; i++)
+			{
+				if (grades[i].Grade == next)
+				{
+					appendLine(ItemGradeNames.Get(next) + " 승급 시: " + grades[i].Desc);
+				}
+			}
+		}
+
+		private static string getModifierLabel(SkillModifier id)
+		{
+			Table_SkillModifier.Row modifier = Table_SkillModifier.Get(id);
+			if (modifier == null)
+			{
+				return string.Empty;
+			}
+
+			switch (modifier.ParamKey)
+			{
+				case "Ratio":			return "피해 계수";
+				case "TriggerChance":	return "발동 확률";
+			}
+
+			return modifier.ParamKey;
+		}
+
+		// 계수·확률 증가분 — %p
+		private static string formatPoint(float value)
+		{
+			return "+" + (value * 100f).ToString("0.#") + "%p";
+		}
+
 		// 같은 형태·효과의 행 중 지금 등급에서 붙는 첫 행인가 — 여러 등급 행을 한 줄로 합쳐 보이기 위해.
 		private static bool isFirstOfKind(IReadOnlyList<Table_CommonSkillModule.Row> modules, int index, int ownedGrade)
 		{
@@ -492,12 +551,53 @@ namespace ProjectOne.UI
 
 			Table_Skill.Row normal = Table_Skill.Get(weapon.Equipment.NormalAttackSkill);
 			Table_Skill.Row equip = Table_Skill.Get(weapon.Equipment.EquipSkill);
-			if (normal != null && CommonSkillCatalog.AppliesTo(row, false, normal.Form) == true)
+			if (normal != null && appliesToAttack(row, false, normal.Form) == true)
 			{
 				return true;
 			}
 
-			return equip != null && CommonSkillCatalog.AppliesTo(row, true, equip.Form) == true;
+			return equip != null && appliesToAttack(row, true, equip.Form) == true;
+		}
+
+		// 검기를 낀 타격은 투사체로도 나간다 — 그 경로에서는 투사체 해석 행도 붙는다 (설계 12.3 태그 변경).
+		private static bool appliesToAttack(Table_CommonSkill.Row row, bool isWeaponSkill, AttackForm form)
+		{
+			if (CommonSkillCatalog.AppliesTo(row, isWeaponSkill, form) == true)
+			{
+				return true;
+			}
+
+			return form == AttackForm.Strike && hasEquippedWave(isWeaponSkill) == true
+				&& CommonSkillCatalog.AppliesTo(row, isWeaponSkill, AttackForm.Projectile) == true;
+		}
+
+		private static bool hasEquippedWave(bool isWeaponSkill)
+		{
+			SkillBook book = Account.Instance.Skills;
+			for (int slot = 0; slot < SkillRules.SlotCount; slot++)
+			{
+				Table_CommonSkill.Row equipped = CommonSkillCatalog.Get(book.GetSlot(slot));
+				if (equipped == null)
+				{
+					continue;
+				}
+
+				if ((isWeaponSkill == true && equipped.Path == ModulePath.Normal) || (isWeaponSkill == false && equipped.Path == ModulePath.Weapon))
+				{
+					continue;
+				}
+
+				IReadOnlyList<Table_CommonSkillModule.Row> modules = CommonSkillCatalog.GetModuleRows(equipped.ID);
+				for (int i = 0; i < modules.Count; i++)
+				{
+					if (modules[i].Form == AttackForm.Strike && modules[i].EffectType == ModuleEffectType.Wave)
+					{
+						return true;
+					}
+				}
+			}
+
+			return false;
 		}
 
 		private void appendLine(string text)
@@ -696,6 +796,28 @@ namespace ProjectOne.UI
 					return form == AttackForm.Beam ? "광선 피해" : (form == AttackForm.Strike ? "타격 피해" : "탄 피해");
 				case ModuleEffectType.SpeedRate:
 					return "탄속";
+				case ModuleEffectType.SplashRadius:
+					return "충격 반경";
+				case ModuleEffectType.Repeat:
+					return form == AttackForm.Beam ? "광선 연사" : "연사";
+				case ModuleEffectType.Echo:
+					return "메아리";
+				case ModuleEffectType.ExtraHit:
+					return "추가 타격";
+				case ModuleEffectType.BackShot:
+					return "추가 방향";
+				case ModuleEffectType.Split:
+					return form == AttackForm.Beam ? "광선 분기" : "분열 탄";
+				case ModuleEffectType.Homing:
+					return "유도 선회(°/초)";
+				case ModuleEffectType.Return:
+					return "돌아오기";
+				case ModuleEffectType.Pull:
+					return "끌어당김";
+				case ModuleEffectType.Chill:
+					return "냉각 확률";
+				case ModuleEffectType.Wave:
+					return "검기 피해(공격력)";
 			}
 
 			return type.ToString();
@@ -706,9 +828,15 @@ namespace ProjectOne.UI
 		{
 			string sign = (value < 0f) ? "-" : "+";
 			float abs = Mathf.Abs(value);
-			if (type == ModuleEffectType.SizeRate || type == ModuleEffectType.RangeRate || type == ModuleEffectType.DamageRate || type == ModuleEffectType.SpeedRate)
+			if (type == ModuleEffectType.SizeRate || type == ModuleEffectType.RangeRate || type == ModuleEffectType.DamageRate || type == ModuleEffectType.SpeedRate
+				|| type == ModuleEffectType.Chill || type == ModuleEffectType.Wave)
 			{
 				return sign + (abs * 100f).ToString("0.#") + "%";
+			}
+
+			if (type == ModuleEffectType.SplashRadius || type == ModuleEffectType.Pull)
+			{
+				return sign + abs.ToString("0.0#");
 			}
 
 			return sign + Mathf.RoundToInt(abs).ToString();

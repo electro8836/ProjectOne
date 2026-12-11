@@ -52,6 +52,10 @@ namespace ProjectOne.Skill
 
 			// 발동 시점에 시전자 기준으로 범위를 다시 탐색한다 (캐스팅형)
 			public bool rescan;
+
+			// 공용 스킬 메아리 · 분열의 피해 배율, 사방 발사 방향(도) — 0 이하 배율은 1로 본다
+			public float damageScale;
+			public float angle;
 		}
 
 		// 캐스팅 중 이동/스킬 차단에 쓰는 차단 키
@@ -679,24 +683,31 @@ namespace ProjectOne.Skill
 		// targets 는 호출자의 버퍼일 수 있으므로 내부에서 복사해 스냅샷으로 보관한다.
 		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets)
 		{
-			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false);
+			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false, 1f);
+		}
+
+		// 피해 배율을 실어 보내는 예약 — 공용 스킬 메아리 · 분열 갈래처럼 같은 효과를 약하게 다시 낼 때.
+		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale)
+		{
+			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false, damageScale);
 		}
 
 		// 재탐색 예약 — 대상 스냅샷을 싣지 않는다. 발동 시점에 시전자 기준으로 다시 탐색하므로
 		// 캐스팅 도중 범위를 벗어난 적은 맞지 않고, 뒤늦게 들어온 적은 맞는다 (캐스팅형 전용).
 		public void ScheduleRescanEffect(float delay, EDT.Skill skillId, SkillEffect effectId)
 		{
-			scheduleEffectInternal(delay, skillId, effectId, null, false, Vector2.zero, true);
+			scheduleEffectInternal(delay, skillId, effectId, null, false, Vector2.zero, true, 1f);
 		}
 
 		// 좌표 고정 예약 — 대상 스냅샷 대신 좌표를 싣는다. 발동 시점에 그 좌표로 다시 탐색하므로
 		// 시전 후 범위를 벗어난 적은 맞지 않고, 뒤늦게 들어온 적은 맞는다 (EffectOrigin=Location).
 		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, Vector2 center)
 		{
-			scheduleEffectInternal(delay, skillId, effectId, targets, true, center, false);
+			scheduleEffectInternal(delay, skillId, effectId, targets, true, center, false, 1f);
 		}
 
-		void scheduleEffectInternal(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, bool hasCenter, Vector2 center, bool rescan)
+		void scheduleEffectInternal(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, bool hasCenter, Vector2 center, bool rescan,
+			float damageScale)
 		{
 			PendingEffect p = default(PendingEffect);
 			p.kind = PendingKind.Effect;
@@ -708,6 +719,7 @@ namespace ProjectOne.Skill
 			p.center = center;
 			p.hasCenter = hasCenter;
 			p.rescan = rescan;
+			p.damageScale = damageScale;
 
 			if (delay <= 0f)
 			{
@@ -721,7 +733,7 @@ namespace ProjectOne.Skill
 		// 반복 예약 — count 회를 interval 간격으로. 첫 발동은 delay 뒤다.
 		// 다단히트 2타 이후 / 지속 회복 2틱 이후 / 연속 발사 2발 이후가 이 경로를 쓴다.
 		public void ScheduleRepeat(PendingKind kind, float delay, float interval, int count, int startIndex,
-			EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets)
+			EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale = 1f, float angle = 0f)
 		{
 			if (count <= 0)
 			{
@@ -737,6 +749,8 @@ namespace ProjectOne.Skill
 			p.skillId = skillId;
 			p.effectId = effectId;
 			p.targets = rentTargetList(targets);
+			p.damageScale = damageScale;
+			p.angle = angle;
 
 			_pending.Add(p);
 		}
@@ -807,7 +821,7 @@ namespace ProjectOne.Skill
 					}
 					else
 					{
-						SkillExecutor.RunEffect(p.skillId, p.effectId, _owner, p.targets);
+						SkillExecutor.RunEffect(p.skillId, p.effectId, _owner, p.targets, p.damageScale);
 					}
 
 					break;
@@ -821,7 +835,7 @@ namespace ProjectOne.Skill
 					break;
 
 				case PendingKind.ProjectileShot:
-					SkillEffectApplier.RunProjectileShot(p.effectId, _owner, p.skillId, p.targets, p.index);
+					SkillEffectApplier.RunProjectileShot(p.effectId, _owner, p.skillId, p.targets, p.index, p.angle, (p.damageScale > 0f) ? p.damageScale : 1f);
 					break;
 
 				case PendingKind.RemoveModifier:

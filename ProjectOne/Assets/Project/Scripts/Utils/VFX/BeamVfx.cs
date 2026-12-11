@@ -33,6 +33,12 @@ namespace ProjectOne.Utils
 
 		public void Play(Vector2 start, Vector2 end, float width, float z)
 		{
+			Play(start, end, width, z, 0f);
+		}
+
+		// delay 초 뒤에 그린다 — 공용 스킬 연사·메아리가 같은 줄을 늦게 다시 긋는다.
+		public void Play(Vector2 start, Vector2 end, float width, float z, float delay)
+		{
 			Vector2 delta = end - start;
 			float length = delta.magnitude;
 			if (length < 1e-4f)
@@ -42,12 +48,12 @@ namespace ProjectOne.Utils
 
 			Line line = rent();
 			line.width = width;
-			line.time = 0f;
+			line.time = (delay > 0f) ? -delay : 0f;
 			line.root.position = new Vector3(start.x, start.y, z);
 			line.root.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
 			line.root.localScale = new Vector3(length, 1f, 1f);
 			apply(line, 0f);
-			line.root.gameObject.SetActive(true);
+			line.root.gameObject.SetActive(line.time >= 0f);
 			_active.Add(line);
 		}
 
@@ -58,6 +64,16 @@ namespace ProjectOne.Utils
 			{
 				Line line = _active[i];
 				line.time += dt;
+				if (line.time < 0f)
+				{
+					continue;
+				}
+
+				if (line.root.gameObject.activeSelf == false)
+				{
+					line.root.gameObject.SetActive(true);
+				}
+
 				if (line.time >= LIFE)
 				{
 					line.root.gameObject.SetActive(false);

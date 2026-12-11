@@ -98,6 +98,12 @@ namespace ProjectOne.SkillBooks
 				return false;
 			}
 
+			// 연쇄 모듈은 형태와 무관하게 그 경로의 공격에서 발동한다 — 해석 행이 없다.
+			if (row.Category == ModuleCategory.Chain)
+			{
+				return true;
+			}
+
 			List<Table_CommonSkillModule.Row> list;
 			if (_moduleRows.TryGetValue(row.ID, out list) == false)
 			{

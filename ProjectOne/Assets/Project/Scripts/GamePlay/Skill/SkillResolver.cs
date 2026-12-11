@@ -110,6 +110,12 @@ namespace ProjectOne.Skill
 			// [7] 공용 스킬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
 			applyModule(resolved, module);
 
+			// 검기는 타격을 투사체로도 내보낸다 — 그 투사체에는 같은 경로의 투사체 형태 모듈이 붙는다 (설계 12.3).
+			if (module.wave > 0f)
+			{
+				resolved.WaveModule = findModule(requestedId, AttackForm.Projectile);
+			}
+
 			return resolved;
 		}
 

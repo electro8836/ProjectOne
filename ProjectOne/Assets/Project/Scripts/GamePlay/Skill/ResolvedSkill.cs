@@ -30,6 +30,9 @@ namespace ProjectOne.Skill
 		// 이 공격에 붙은 공용 스킬 모듈 값 (스킬성장 설계 12장). 히어로의 평타·장비 스킬만 채워진다.
 		public AttackModule Module;
 
+		// 검기 — 타격이 함께 내는 검기 투사체에 붙는 모듈 값. 같은 경로의 투사체 형태 합이다 (설계 12.3 태그 변경).
+		public AttackModule WaveModule;
+
 		public bool IsValid
 		{
 			get { return Row != null; }

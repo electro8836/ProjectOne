@@ -417,6 +417,17 @@ namespace EDT {
         RangeRate,
         DamageRate,
         SpeedRate,
+        SplashRadius,
+        Repeat,
+        Echo,
+        ExtraHit,
+        BackShot,
+        Split,
+        Homing,
+        Return,
+        Pull,
+        Chill,
+        Wave,
     }
 
     public enum StatCategory {
@@ -465,6 +476,7 @@ namespace EDT {
         BUFF_Bleed,
         BUFF_Dagger_ShadowBlade,
         BUFF_Rifle_Focus,
+        BUFF_Module_Chill,
     }
 
     public enum ItemEnhanceTier {
@@ -561,6 +573,7 @@ namespace EDT {
         PJT_Rifle_Grenade,
         PJT_Rifle_Mortar,
         PJT_Rifle_DroneBullet,
+        PJT_Module_SwordWave,
     }
 
     public enum ShopCategory {
@@ -665,6 +678,28 @@ namespace EDT {
         Skill_Module_Multishot,
         Skill_Module_Pierce,
         Skill_Module_Ricochet,
+        Skill_Module_Condense,
+        Skill_Module_LongRange,
+        Skill_Module_Shockwave,
+        Skill_Module_Burst,
+        Skill_Module_Echo,
+        Skill_Module_DoubleTap,
+        Skill_Module_Backfire,
+        Skill_Module_Split,
+        Skill_Module_Homing,
+        Skill_Module_Boomerang,
+        Skill_Module_Pull,
+        Skill_Module_Chill,
+        Skill_Module_SwordWave,
+        Skill_Module_Thunder,
+        Skill_Module_Explosion,
+        Skill_Module_CorpseBlast,
+        Skill_Module_Quake,
+        Skill_Module_Cyclone,
+        Skill_Module_Retaliate,
+        Skill_Module_Bleed,
+        Skill_Module_EvadeStrike,
+        Skill_Module_BlockBurst,
     }
 
     public enum SkillEffect {
@@ -792,6 +827,20 @@ namespace EDT {
         SE_Rifle_Laser_Damage,
         SE_Rifle_Overcharge_Damage,
         SE_Rifle_Overcharge_Focus,
+        SE_Module_Thunder_Damage,
+        SE_Module_Explosion_Damage,
+        SE_Module_CorpseBlast_Damage,
+        SE_Module_Quake_Damage,
+        SE_Module_Cyclone_Damage,
+        SE_Module_Retaliate_Damage,
+        SE_Module_Bleed_Buff,
+        SE_Module_EvadeStrike_Damage,
+        SE_Module_BlockBurst_Damage,
+        SE_Module_Chill_Buff,
+        SE_Module_Chill_MoveSpeed,
+        SE_Module_Chill_AtkSpeed,
+        SE_Module_SwordWave_Projectile,
+        SE_Module_SwordWave_Damage,
     }
 
     public enum SkillModifier {
@@ -799,6 +848,15 @@ namespace EDT {
         SKM_GreatSword_Active_01_Ratio,
         SKM_GreatSword_Active_01_AppendAtkSpeedBuff,
         SKM_GreatSword_AtkSpeedBuff_Ratio,
+        SKM_Module_Thunder_Ratio,
+        SKM_Module_Explosion_Ratio,
+        SKM_Module_CorpseBlast_Ratio,
+        SKM_Module_Quake_Ratio,
+        SKM_Module_Cyclone_Ratio,
+        SKM_Module_Retaliate_Ratio,
+        SKM_Module_Bleed_Chance,
+        SKM_Module_EvadeStrike_Ratio,
+        SKM_Module_BlockBurst_Ratio,
     }
 
     public enum Stat {

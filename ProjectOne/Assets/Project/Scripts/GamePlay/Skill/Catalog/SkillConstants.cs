@@ -30,5 +30,24 @@ namespace ProjectOne.Skill
 		public const EDT.Buff FOCUS_BUFF = EDT.Buff.BUFF_Rifle_Focus;
 		public const float FOCUS_BONUS_PER_STACK = 0.1f;
 		public const int FOCUS_MAX_STACK = 5;
+
+		// 공용 스킬 모듈 고정값 (스킬성장 설계 12.4, 가안)
+		public const float SPLASH_DAMAGE_RATE = 0.5f;		// 충격파 — 주변에 퍼지는 피해 비율
+		public const float REPEAT_INTERVAL = 0.12f;			// 연사 — 반복 간격(초)
+		public const float ECHO_DELAY = 0.5f;				// 메아리 — 반복 간격(초)
+		public const float ECHO_DAMAGE_RATE = 0.5f;			// 메아리 — 반복 피해 비율
+		public const float BACKSHOT_SIDE_ANGLE = 90f;		// 사방 발사 — 양옆 방향(도)
+		public const float SPLIT_ANGLE = 40f;				// 분열 — 갈래가 벌어지는 각(도)
+		public const float SPLIT_DAMAGE_RATE = 0.5f;		// 분열 — 갈래 피해 비율
+		public const float SPLIT_SIZE_SCALE = 0.7f;			// 분열 — 갈래 탄 크기 배율
+		public const float SPLIT_BEAM_LENGTH_RATE = 0.5f;	// 분열 — 광선 갈래 길이 비율
+		public const float HOMING_RANGE = 5f;				// 유도 — 따라갈 적을 찾는 반경
+		public const float HOMING_RESCAN_INTERVAL = 0.15f;	// 유도 — 대상 재탐색 간격(초)
+		public const float PULL_DURATION = 0.15f;			// 흡인 — 끌려오는 시간(초)
+		public const EDT.SkillEffect CHILL_EFFECT = EDT.SkillEffect.SE_Module_Chill_Buff;
+		public const EDT.SkillEffect WAVE_EFFECT = EDT.SkillEffect.SE_Module_SwordWave_Projectile;
+		public const EDT.Projectile WAVE_PROJECTILE = EDT.Projectile.PJT_Module_SwordWave;
+		public const float WAVE_RANGE_SCALE = 0.25f;		// 검기 — 투사체 프리팹 사거리 대비 비율
+		public const string SPLASH_VFX = "PixelFx_crit-hit";
 	}
 }

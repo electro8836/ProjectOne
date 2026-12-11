@@ -156,7 +156,7 @@ namespace ProjectOne.Skill
 
 		// 지정한 위치를 중심으로 반경 안의 대상을 새로 탐색해 효과를 적용한다.
 		// 투사체 착탄 폭발(Projectile.ExplodeRadius)이 쓰는 경로다 — 스킬의 탐색 결과와 무관하다.
-		public static void ApplyAtPosition(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, Vector3 center, float radius)
+		public static void ApplyAtPosition(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, Vector3 center, float radius, float damageScale = 1f)
 		{
 			if (effectId == SkillEffect.None || caster == null)
 			{
@@ -167,7 +167,7 @@ namespace ProjectOne.Skill
 			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius, 0f, caster,
 				useOverride: true, centerOverride: new Vector2(center.x, center.y), facingOverride: Vector2.right);
 
-			Apply(effectId, caster, skillId, scanned, 0);
+			Apply(effectId, caster, skillId, scanned, 0, damageScale: damageScale);
 		}
 
 		// 리졸브 사본에서 먼저 찾는다 — 모디파이어가 반영된 값을 써야 한다 (설계 11.1).
@@ -281,7 +281,9 @@ namespace ProjectOne.Skill
 		}
 
 		// 연속 발사의 2발 이후. shotIndex 는 부채꼴 각도를 유지하기 위한 회차다.
-		public static void RunProjectileShot(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int shotIndex)
+		// angleOffset · damageScale 은 사방 발사 방향과 메아리 배율이다 — 첫 발과 같은 값을 예약에 실어 보낸다.
+		public static void RunProjectileShot(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int shotIndex,
+			float angleOffset, float damageScale)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -307,8 +309,8 @@ namespace ProjectOne.Skill
 			}
 
 			// 첫 발과 같은 부채꼴을 유지해야 한다 — 발 수·각도를 첫 발과 똑같이 맞춘다.
-			addModuleShots(caster, skillId, ref p);
-			launchShot(caster, targets, skillId, projectile, p, shotIndex);
+			addModuleShots(getProjectileModule(caster, skillId, p.RefID), ref p);
+			launchShot(caster, targets, skillId, projectile, p, shotIndex, angleOffset, damageScale);
 		}
 
 		// ── EffectOrigin 해석 (설계 2.6) ──────────────────────────────
@@ -410,6 +412,25 @@ namespace ProjectOne.Skill
 			if (swingHit == true)
 			{
 				hitSwings++;
+			}
+
+			// 공용 스킬 연타 — 맞은 대상을 그 자리에서 한 번 더 때린다. 추가 타격은 온히트·콤보를 일으키지 않는다 (설계 12.4).
+			AttackModule module = getModule(caster, skillId);
+			if (module.extraHit > 0 && victims.Count > 0)
+			{
+				_followUpHitDepth++;
+				for (int extra = 0; extra < module.extraHit; extra++)
+				{
+					for (int i = 0; i < victims.Count; i++)
+					{
+						if (victims[i] != null && victims[i].IsDead == false)
+						{
+							dealDamage(caster, victims[i], skillId, row, p);
+						}
+					}
+				}
+
+				_followUpHitDepth--;
 			}
 
 			// 다단히트는 ①②의 예외 — 의도된 반복이다 (설계 5.8).
@@ -595,10 +616,28 @@ namespace ProjectOne.Skill
 				damageable.TakeDamage(info);
 			}
 
+			// 피격 시 발동 — 맞은 쪽의 OnDamaged 스킬. 지속 피해 틱은 피격으로 보지 않는다.
+			if (target.IsDead == false && target.SkillContainer != null && _periodicTickDepth == 0)
+			{
+				target.SkillContainer.TriggerOnDamaged(caster.HitCenter);
+			}
+
+			// 처치 시 발동 — 이 피해가 막타였을 때 한 번. 수단(평타·스킬·지속 피해·연쇄)과 무관하다.
+			if (target.IsDead == true && caster.SkillContainer != null && caster.IsDead == false)
+			{
+				caster.SkillContainer.TriggerOnKill(target.HitCenter);
+			}
+
 			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [9])
 			if (result.LifeOnHit > 0f && caster.Vitals != null)
 			{
 				caster.Vitals.ModifyHp(result.LifeOnHit);
+			}
+
+			// 공용 스킬 — 냉각 · 흡인 · 충격파 (설계 12.4)
+			if (resolved != null && resolved.IsValid == true && resolved.Module.IsEmpty == false)
+			{
+				applyHitModules(caster, target, skillId, row, p, resolved.Module);
 			}
 
 			// 온히트 계열 발동 — 다단히트에는 TRUE 를 넣지 않는 것이 데이터 규약이다 (설계 5.7)
@@ -616,14 +655,85 @@ namespace ProjectOne.Skill
 			return true;
 		}
 
+		// 충격파 중첩 깊이 — 퍼진 피해가 다시 퍼지지 않게 한다.
+		static int _splashDepth;
+		static readonly List<UnitBase> _splashTargets = new List<UnitBase>(8);
+		static readonly List<UnitBase> _singleTarget = new List<UnitBase>(1);
+
+		// 적중한 대상에게 붙는 공용 스킬 효과. 퍼진 피해는 후속 적중이라 온히트·콤보를 일으키지 않는다.
+		static void applyHitModules(UnitBase caster, UnitBase target, EDT.Skill skillId, Table_SkillEffect.Row row, in DamageParams p, in AttackModule module)
+		{
+			if (module.chill > 0f && target.IsDead == false && Random.value < module.chill)
+			{
+				_singleTarget.Clear();
+				_singleTarget.Add(target);
+				Apply(SkillConstants.CHILL_EFFECT, caster, skillId, _singleTarget, 0);
+				_singleTarget.Clear();
+			}
+
+			// 흡인 — 피격 넉백 대신 시전자 쪽으로 끌려온다. 시전자를 지나치지 않게 앞에서 멈춘다.
+			if (module.pull > 0f && target.IsDead == false && target.Mover != null && target.IsCrowdControlImmune == false)
+			{
+				Vector2 toCaster = caster.HitCenter - target.HitCenter;
+				float gap = toCaster.magnitude - target.Radius - caster.Radius;
+				float distance = Mathf.Min(module.pull, Mathf.Max(0f, gap));
+				if (distance > 0.01f)
+				{
+					target.Mover.Knockback(toCaster.normalized, distance, SkillConstants.PULL_DURATION);
+				}
+			}
+
+			if (module.splashRadius <= 0f || _splashDepth > 0)
+			{
+				return;
+			}
+
+			Vector2 center = target.HitCenter;
+			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, module.splashRadius, 0f, caster,
+				useOverride: true, centerOverride: center, facingOverride: Vector2.right);
+
+			_splashTargets.Clear();
+			for (int i = 0; i < scanned.Count; i++)
+			{
+				if (scanned[i] != target)
+				{
+					_splashTargets.Add(scanned[i]);
+				}
+			}
+
+			VFXManager.Instance.PlayOneShot(SkillConstants.SPLASH_VFX, new Vector3(center.x, center.y, target.transform.position.z));
+			if (_splashTargets.Count == 0)
+			{
+				return;
+			}
+
+			DamageParams splash = p;
+			splash.Ratio *= SkillConstants.SPLASH_DAMAGE_RATE;
+			splash.FlatValue *= SkillConstants.SPLASH_DAMAGE_RATE;
+
+			_splashDepth++;
+			_followUpHitDepth++;
+			for (int i = 0; i < _splashTargets.Count; i++)
+			{
+				UnitBase other = _splashTargets[i];
+				if (other != null && other.IsDead == false)
+				{
+					dealDamage(caster, other, skillId, row, splash);
+				}
+			}
+
+			_followUpHitDepth--;
+			_splashDepth--;
+			_splashTargets.Clear();
+		}
+
 		// 평타 피해인가 — 평타 스킬(SkillCategory=Normal)이 낸 피해만 평타다.
 		// 평타를 다시 치는 효과(NormalAttack)는 평타 스킬 ID 로 피해를 내므로 여기서 함께 평타로 잡힌다.
 		// 소환물의 평타는 주인의 스킬이 만든 피해라 스킬 피해로 본다.
 		// 공용 스킬 다중 발사 — 추가 갈래는 원래 발과 함께 부채꼴로 나간다 (스킬성장 설계 12.4).
 		// 원래 부채꼴이 없는 공격(Angle 0)은 기본 간격으로 벌린다.
-		static void addModuleShots(UnitBase caster, EDT.Skill skillId, ref ProjectileParams p)
+		static void addModuleShots(in AttackModule module, ref ProjectileParams p)
 		{
-			AttackModule module = getModule(caster, skillId);
 			if (module.count <= 0)
 			{
 				return;
@@ -642,6 +752,19 @@ namespace ProjectOne.Skill
 			ResolvedSkill resolved = caster.Resolve(skillId);
 			return (resolved != null) ? resolved.Module : default(AttackModule);
 		}
+
+		// 투사체에 붙는 모듈 — 검기 투사체는 타격이 아니라 같은 경로의 투사체 형태 모듈을 쓴다 (설계 12.3 태그 변경).
+		static AttackModule getProjectileModule(UnitBase caster, EDT.Skill skillId, EDT.Projectile refId)
+		{
+			ResolvedSkill resolved = caster.Resolve(skillId);
+			if (resolved == null)
+			{
+				return default(AttackModule);
+			}
+
+			return (refId == SkillConstants.WAVE_PROJECTILE) ? resolved.WaveModule : resolved.Module;
+		}
+
 
 		static bool isNormalAttackDamage(UnitBase caster, EDT.Skill skillId)
 		{
@@ -870,35 +993,81 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
-			addModuleShots(caster, skillId, ref p);
+			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
+			addModuleShots(module, ref p);
 
-			// Interval 이 0이면 Count 개를 같은 프레임에 부채꼴로 뿌린다.
-			if (p.Interval <= 0f)
+			// 공용 스킬 — 사방 발사는 방향마다, 연사·메아리는 그 묶음을 늦게 한 번 더 쏜다 (설계 12.4).
+			int directions = module.DirectionCount;
+			for (int d = 0; d < directions; d++)
 			{
-				for (int i = 0; i < p.Count; i++)
+				float angle = AttackModule.BackShotAngle(d);
+				fireVolley(row, caster, skillId, targets, projectile, p, angle, 0f, 1f);
+
+				for (int k = 1; k <= module.repeat; k++)
 				{
-					launchShot(caster, targets, skillId, projectile, p, i);
+					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.REPEAT_INTERVAL, 1f);
 				}
 
-				return true;
-			}
-
-			// Interval 이 있으면 한 발씩 순차 발사한다. 2발 이후는 예약 큐가 맡는다.
-			launchShot(caster, targets, skillId, projectile, p, 0);
-
-			if (p.Count > 1 && caster.SkillContainer != null)
-			{
-				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-					p.Interval, p.Interval, p.Count - 1, 1, skillId, row.ID, targets);
+				for (int k = 1; k <= module.echo; k++)
+				{
+					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.ECHO_DELAY, SkillConstants.ECHO_DAMAGE_RATE);
+				}
 			}
 
 			return true;
 		}
 
+		// 한 묶음 — Interval 이 0이면 Count 개를 같은 순간에 부채꼴로, 있으면 한 발씩 순차로. delay 가 있으면 묶음째 예약한다.
+		static void fireVolley(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets,
+			Table_Projectile.Row projectile, in ProjectileParams p, float angleOffset, float delay, float damageScale)
+		{
+			if (delay > 0f)
+			{
+				if (caster.SkillContainer == null)
+				{
+					return;
+				}
+
+				if (p.Interval <= 0f)
+				{
+					for (int i = 0; i < p.Count; i++)
+					{
+						caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
+							delay, 0f, 1, i, skillId, row.ID, targets, damageScale, angleOffset);
+					}
+
+					return;
+				}
+
+				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
+					delay, p.Interval, p.Count, 0, skillId, row.ID, targets, damageScale, angleOffset);
+				return;
+			}
+
+			if (p.Interval <= 0f)
+			{
+				for (int i = 0; i < p.Count; i++)
+				{
+					launchShot(caster, targets, skillId, projectile, p, i, angleOffset, damageScale);
+				}
+
+				return;
+			}
+
+			// Interval 이 있으면 한 발씩 순차 발사한다. 2발 이후는 예약 큐가 맡는다.
+			launchShot(caster, targets, skillId, projectile, p, 0, angleOffset, damageScale);
+
+			if (p.Count > 1 && caster.SkillContainer != null)
+			{
+				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
+					p.Interval, p.Interval, p.Count - 1, 1, skillId, row.ID, targets, damageScale, angleOffset);
+			}
+		}
+
 		// shotIndex 로 부채꼴 각도를 계산한다 — 순차 발사에서도 각도가 유지되어야 한다.
 		// 부채꼴의 기준 방향은 첫 대상이고, 유도 대상은 탐색된 적에게 발사 회차 순으로 나눠 준다.
 		static void launchShot(UnitBase caster, List<UnitBase> targets, EDT.Skill skillId,
-			Table_Projectile.Row projectile, in ProjectileParams p, int shotIndex)
+			Table_Projectile.Row projectile, in ProjectileParams p, int shotIndex, float angleOffset, float damageScale)
 		{
 			UnitBase aim = pickAliveTarget(targets);
 			UnitBase target = pickAliveTargetAt(targets, shotIndex);
@@ -907,7 +1076,7 @@ namespace ProjectOne.Skill
 			Vector2 baseDir = resolveFacing(caster, aim, origin);
 
 			float half = (p.Count - 1) * 0.5f;
-			float angle = (p.Angle != 0f) ? (shotIndex - half) * p.Angle : 0f;
+			float angle = ((p.Angle != 0f) ? (shotIndex - half) * p.Angle : 0f) + angleOffset;
 			Vector2 dir = (angle != 0f) ? (Vector2)(Quaternion.Euler(0f, 0f, angle) * baseDir) : baseDir;
 
 			ProjectileData data = default(ProjectileData);
@@ -922,12 +1091,27 @@ namespace ProjectOne.Skill
 			data.pierce = projectile.Pierce;
 			data.bounce = projectile.Bounce;
 
-			// 공용 스킬 모듈 — 거대화·관통·도탄 (스킬성장 설계 12.4)
-			AttackModule module = getModule(caster, skillId);
+			data.prefabPath = projectile.PrefabPath;
+			data.damageScale = damageScale;
+
+			// 공용 스킬 모듈 — 거대화·장거리·관통·도탄·유도·분열·부메랑 (스킬성장 설계 12.4)
+			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
 			data.sizeScale = module.SizeScale;
 			data.speedRate *= module.SpeedScale;
+			data.rangeScale = module.RangeScale;
 			data.pierce += module.pierce;
 			data.bounce += module.bounce;
+			data.homing = module.homing;
+			data.split = module.split;
+			data.returnCount = module.returnCount;
+
+			// 검기 — 타격이 함께 내는 투사체. 피해는 공격력 × 검기 배율이고 후속 적중이라 온히트·콤보를 일으키지 않는다.
+			if (p.RefID == SkillConstants.WAVE_PROJECTILE)
+			{
+				data.rangeScale *= SkillConstants.WAVE_RANGE_SCALE;
+				data.damageScale *= getModule(caster, skillId).wave;
+				data.followUp = true;
+			}
 
 			// 평타 투사체 튕김 증가 (수리검 연환) — 평타 피해를 내는 투사체에만 붙는다.
 			if (caster.Stats != null && isNormalAttackDamage(caster, skillId) == true)
