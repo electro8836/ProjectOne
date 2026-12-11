@@ -22,6 +22,12 @@ namespace ProjectOne.Shared
 		// currencyBonusPermille — 재화 수량 보너스(퍼밀). 골드 보너스처럼 맥락에 따라 갈리는 값을 호출자가 정한다.
 		public static void Roll(int groupId, int currencyBonusPermille, IRandomSource rng, List<RolledReward> buffer, RewardRollLog log)
 		{
+			Roll(groupId, currencyBonusPermille, RoomMutationRules.NoMultiplier, rng, buffer, log);
+		}
+
+		// countPermille — 행마다 굴린 수량에 거는 배율(퍼밀). 방 변이의 바인딩 보상 배율이 쓴다(월드진행 설계 4.7).
+		public static void Roll(int groupId, int currencyBonusPermille, int countPermille, IRandomSource rng, List<RolledReward> buffer, RewardRollLog log)
+		{
 			if (groupId <= 0 || buffer == null)
 			{
 				return;
@@ -30,13 +36,13 @@ namespace ProjectOne.Shared
 			IReadOnlyList<RewardTable.RewardEntry> entries = RewardTable.GetGroup(groupId);
 			for (int i = 0; i < entries.Count; i++)
 			{
-				rollOne(entries[i], currencyBonusPermille, rng, buffer, log);
+				rollOne(entries[i], currencyBonusPermille, countPermille, rng, buffer, log);
 			}
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
-		private static void rollOne(RewardTable.RewardEntry entry, int currencyBonusPermille, IRandomSource rng, List<RolledReward> buffer, RewardRollLog log)
+		private static void rollOne(RewardTable.RewardEntry entry, int currencyBonusPermille, int countPermille, IRandomSource rng, List<RolledReward> buffer, RewardRollLog log)
 		{
 			if (entry.isValid == false)
 			{
@@ -58,7 +64,7 @@ namespace ProjectOne.Shared
 			}
 
 			// [2] 수량. MaxCount 가 0 이면 MinCount 고정.
-			int count = rollCount(row, rng);
+			int count = RoomMutationRules.ScaleCount(rollCount(row, rng), countPermille, rng);
 			if (count <= 0)
 			{
 				return;

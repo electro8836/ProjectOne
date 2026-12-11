@@ -57,6 +57,18 @@ namespace ProjectOne.Field
 			return field != null && FieldRoomRules.IsFloorOpen(getState(), field.ID);
 		}
 
+		// 오늘 그 방의 변이 (클리어 여부와 무관 — 표시용). 변이 방이 아니면 null.
+		public static RoomMutation GetMutation(Table_FieldRoom.Row room)
+		{
+			return RoomMutationRules.Get(ProjectOne.Utils.DailyReset.GetResetDay(), room);
+		}
+
+		// 오늘 그 방에 실제로 걸리는 변이 — 클리어한 변이 방일 때만. 아니면 null.
+		public static RoomMutation GetActiveMutation(Table_FieldRoom.Row room)
+		{
+			return RoomMutationRules.GetActive(getState(), ProjectOne.Utils.DailyReset.GetResetDay(), room);
+		}
+
 		public static FieldRoomState GetState(int roomId)
 		{
 			return FieldRoomRules.GetState(getState(), roomId);

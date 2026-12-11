@@ -84,13 +84,19 @@ namespace ProjectOne.Reward
 		// buffer 에 추가되는 순서가 곧 추첨 결과 순서(서버 재현 기준 인덱스)다.
 		public static void RollWith(int groupId, int currencyBonusPermille, IRandomSource rng, List<GrantedReward> buffer)
 		{
+			RollWith(groupId, currencyBonusPermille, RoomMutationRules.NoMultiplier, rng, buffer);
+		}
+
+		// countPermille — 수량 배율(퍼밀). 방 변이의 바인딩 보상 배율이 쓴다.
+		public static void RollWith(int groupId, int currencyBonusPermille, int countPermille, IRandomSource rng, List<GrantedReward> buffer)
+		{
 			if (groupId <= 0 || buffer == null)
 			{
 				return;
 			}
 
 			_rolled.Clear();
-			RewardRoller.Roll(groupId, currencyBonusPermille, rng, _rolled, logRoll);
+			RewardRoller.Roll(groupId, currencyBonusPermille, countPermille, rng, _rolled, logRoll);
 
 			for (int i = 0; i < _rolled.Count; i++)
 			{

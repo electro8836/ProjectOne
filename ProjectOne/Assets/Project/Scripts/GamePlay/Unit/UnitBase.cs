@@ -211,6 +211,13 @@ namespace ProjectOne.Unit
 			get { return MonsterType == EDT.MonsterType.Elite || MonsterType == EDT.MonsterType.Boss; }
 		}
 
+		// 상태이상 면역만 — 행동을 막는 버프와 둔화에 걸리지 않지만 넉백은 받는다 (방 변이 "상태이상 면역", 월드진행 설계 4.7).
+		// 판정은 BuffContainer 가 한다. 넉백 · 흡인은 IsCrowdControlImmune 만 본다.
+		public virtual bool IsStatusImmune
+		{
+			get { return false; }
+		}
+
 		// 이동 차단체 — 히어로의 이동을 몸으로 막는 유닛.
 		//
 		// 일반 몬스터와 소환물은 통과시킨다. 엘리트·보스끼리도 서로 통과하며, 몬스터 밀집 정렬은

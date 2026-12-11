@@ -34,6 +34,25 @@ namespace ProjectOne.Buff
 		// 만료 · Remove · TryConsume 세 경로가 전부 removeAt 을 지나므로 새는 곳이 없다.
 		public event System.Action<BuffRuntime> BuffRemoved;
 
+		// 면역에 막히는 버프인가 (IgnoreImmune 은 호출자가 먼저 거른다).
+		//   엘리트 · 보스(IsCrowdControlImmune) : 행동을 막는 버프(BlockFlags 보유)
+		//   상태이상 면역(IsStatusImmune)       : 행동을 막는 버프 + 둔화(냉각). 표식 · 취약 · 출혈 같은 빌드 디버프는 통한다
+		private bool isBlockedByImmunity(Table_Buff.Row row)
+		{
+			bool blocksAction = row.BlockFlags != null && row.BlockFlags.Length > 0;
+			if (blocksAction == true && _owner.IsCrowdControlImmune == true)
+			{
+				return true;
+			}
+
+			if (_owner.IsStatusImmune == false)
+			{
+				return false;
+			}
+
+			return blocksAction == true || row.ID == EDT.Buff.BUFF_Module_Chill;
+		}
+
 		// duration / stackMax 는 부여하는 SkillEffect 가 정한다 (설계 8.3).
 		// valueScale 은 버프가 거는 StatChange 의 Value 에 곱해지는 배율이다 — 같은 버프를 세기만 달리 걸 때 쓴다.
 		public void Apply(EDT.Buff id, float duration, int stackMax, UnitBase source, EDT.Skill sourceSkill, float valueScale = 1f)
@@ -53,8 +72,7 @@ namespace ProjectOne.Buff
 			// 상태이상 면역 — 엘리트/보스는 행동을 막는 버프(BlockFlags 보유)에 걸리지 않는다.
 			// 받는 피해 증가처럼 스탯만 건드리는 디버프는 그대로 걸린다 — 디버프 빌드가 통해야 한다.
 			// 반드시 걸려야 하는 것만 Buff.IgnoreImmune 로 예외 처리한다 (브레이크 강제 기절).
-			if (row.IgnoreImmune == false && row.BlockFlags != null && row.BlockFlags.Length > 0
-				&& _owner != null && _owner.IsCrowdControlImmune == true)
+			if (row.IgnoreImmune == false && _owner != null && isBlockedByImmunity(row) == true)
 			{
 				return;
 			}

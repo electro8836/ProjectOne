@@ -143,6 +143,13 @@ namespace EDT {
         Destroy,
     }
 
+    public enum RoomMutationEffect {
+        None,
+        MonsterStat,
+        StatusImmune,
+        EliteRate,
+    }
+
     public enum ContractTargetType {
         None,
         MonsterKill,
@@ -1071,6 +1078,9 @@ namespace EDT {
         TableFieldAltarStage,
         TableWorldBoss,
         TableWorldBossMultiplier,
+        TableRoomMutation,
+        TableRoomMutationRisk,
+        TableRoomMutationCount,
         TableMercenaryRank,
         TableMercenaryTrial,
         TableContract,

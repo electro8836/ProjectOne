@@ -75,6 +75,9 @@ namespace ProjectOne.Field
 
 		private float _nextSpawnAt;
 
+		// 지금 꺼내는 방 사냥 몬스터에 걸 방 변이 — updateSpawn 안에서만 값이 있다(조우 · 제단 스폰에는 걸지 않는다).
+		private RoomMutation _spawnMutation;
+
 		// 일반 스폰 후보 (몬스터 ID, 레벨 무관) — 방이 바뀔 때 다시 모은다
 		private readonly List<Table_MonsterSpawn.Row> _normalRows = new List<Table_MonsterSpawn.Row>(8);
 		private int _normalWeight;
@@ -663,9 +666,20 @@ namespace ProjectOne.Field
 			_nextSpawnAt = Time.time + Mathf.Max(data.RefillSeconds, 0.1f);
 			Vector2 point = pickSpawnPoint(heroPos, -1);
 
-			if (data.EliteSpawnGroupIDs.Length > 0 && UnityEngine.Random.Range(0, 100) < data.EliteChance)
+			// 방 변이 — 클리어한 변이 방에서만 건다. 날짜가 바뀌거나 방을 클리어하면 다음 스폰부터 반영된다(설계 4.7).
+			_spawnMutation = FieldProgress.GetActiveMutation(data);
+			int[] eliteGroups = data.EliteSpawnGroupIDs;
+			int eliteChance = data.EliteChance;
+			Table_RoomMutation.Row eliteEffect = RoomMutationRules.FindEffect(_spawnMutation, RoomMutationEffect.EliteRate);
+			if (eliteEffect != null)
 			{
-				spawnGroup(data.EliteSpawnGroupIDs[UnityEngine.Random.Range(0, data.EliteSpawnGroupIDs.Length)], point);
+				RoomMutationRules.TryGetEliteSpawn(data, eliteEffect, out eliteGroups, out eliteChance);
+			}
+
+			if (eliteGroups != null && eliteGroups.Length > 0 && UnityEngine.Random.Range(0, 100) < eliteChance)
+			{
+				spawnGroup(eliteGroups[UnityEngine.Random.Range(0, eliteGroups.Length)], point);
+				_spawnMutation = null;
 				return;
 			}
 
@@ -674,6 +688,8 @@ namespace ProjectOne.Field
 			{
 				spawnOne(row, point);
 			}
+
+			_spawnMutation = null;
 		}
 
 		private Table_MonsterSpawn.Row pickNormalRow()
@@ -747,7 +763,7 @@ namespace ProjectOne.Field
 			Vector2 scattered = clampInsideRoom(center + offset, SpawnUnitRadius);
 			Vector3 desired = new Vector3(scattered.x, scattered.y, 0f);
 			Vector3 spawnPos = MapManager.Instance.ResolveSpawnPosition(desired, SpawnUnitRadius);
-			spawnChaserAsync(row.MonsterID, spawnLevel(), spawnPos, row.RewardGroupID).Forget();
+			spawnChaserAsync(row.MonsterID, spawnLevel(), spawnPos, row.RewardGroupID, _spawnMutation).Forget();
 		}
 
 		// 흩뿌린 지점을 테두리 벽 한 칸 안쪽으로 자른다 — 방 밖 좌표는 어느 격자에도 속하지 않아 벽 보정을 받지 못한다
@@ -765,9 +781,14 @@ namespace ProjectOne.Field
 		}
 
 		// 방 몬스터는 스폰 위치·감지 거리와 무관하게 히어로를 찾아온다 — 넓은 방에서 멀리 나온 몬스터가 서 있지 않게
-		private async UniTaskVoid spawnChaserAsync(int monsterId, int level, Vector3 pos, int rewardGroupId)
+		private async UniTaskVoid spawnChaserAsync(int monsterId, int level, Vector3 pos, int rewardGroupId, RoomMutation mutation)
 		{
 			Monster monster = await MonsterSpawnManager.Instance.SpawnOneShotAsync(monsterId, level, pos, rewardGroupId);
+			if (monster != null && mutation != null)
+			{
+				monster.SetMutation(mutation);
+			}
+
 			if (monster != null && monster.Brain != null)
 			{
 				monster.Brain.Blackboard.ChaseAnywhere = true;
@@ -847,7 +868,9 @@ namespace ProjectOne.Field
 				}
 
 				_granted.Clear();
-				RewardGranter.Grant(room.BoundRewardGroupID, RewardContext.DungeonClear, _granted);
+				int permille = RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room));
+				RewardGranter.RollWith(room.BoundRewardGroupID, 0, permille, ProjectOne.Utils.UnityRandomSource.Instance, _granted);
+				RewardGranter.ApplyAll(_granted, true);
 				return;
 			}
 

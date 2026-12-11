@@ -21,6 +21,7 @@ namespace ProjectOne.UI
 	//   발견한 방 : 방문한 방과 문으로 이어진 방 — "?" + 잠김 표시
 	//   그 외     : 빈 칸 (최종 방도 발견 전에는 보이지 않는다)
 	// 열린 층의 시작 방은 가 보지 않았어도 방문한 방처럼 보인다 — 그 층의 입구다.
+	// 오늘의 변이 방은 "변이" + 위험도 점(클리어 전이면 흐리게).
 	// 정예 방은 "정예" 표시, 받은 의뢰가 걸린 방은 등급 색 의뢰 표시(종류 첫 글자)를 그린다(계급 설계 5장).
 	// 들어갈 수 있는 칸(IsEnterable)을 누르면 OnRoomClicked(방 ID) — 소유 화면이 방 정보 시트를 띄운다.
 	public sealed class FieldMapPanel
@@ -229,6 +230,16 @@ namespace ProjectOne.UI
 			if (ContractRules.IsEliteRoom(room) == true)
 			{
 				addLabel(root, "field-map-cell__elite", "정예");
+			}
+
+			// 오늘의 변이 + 위험도 점. 클리어 전 방은 흐리게(클리어 후 적용, 설계 4.7)
+			RoomMutation mutation = FieldProgress.GetMutation(room);
+			if (mutation != null)
+			{
+				VisualElement badge = addElement(root, "field-map-cell__mutation");
+				badge.EnableInClassList("field-map-cell__mutation--pending", FieldProgress.GetState(room.ID) != FieldRoomState.Cleared);
+				addLabel(badge, "field-map-cell__mutation-text", "변이");
+				RoomMutationView.BuildPips(addElement(badge, "field-map-cell__mutation-pips"), mutation.risk);
 			}
 
 			int slot = Account.Instance.Mercenary.FindAcceptedSlot(room.ID);

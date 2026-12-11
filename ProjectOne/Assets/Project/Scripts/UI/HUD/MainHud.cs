@@ -131,7 +131,7 @@ namespace ProjectOne.UI
 			_bossBanner = new HudBossBanner(root);
 			_ultimateButton = new HudUltimateButton(root, _icons, ct);
 			_minimap = new HudMinimap(root, _icons, ct);
-			_fieldInfo = new HudFieldInfo(root, _gradeColors);
+			_fieldInfo = new HudFieldInfo(root, _gradeColors, _icons, ct);
 			_doorMarkers = new HudDoorMarkers(root);
 			_fieldMinimap = new HudFieldMinimap(root);
 			_fieldMove = new HudFieldMove(root);

@@ -297,6 +297,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aedfd61f0d2cefd4aad92c17a4217071
+    m_Address: edt_roommutation.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: afb2601d638ccf24f9309f3ac3b1dadc
     m_Address: edt_characterlevelexp.bytes
     m_ReadOnly: 0
@@ -353,6 +359,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c8425f7ede9283d439a6cd3273f18a94
     m_Address: edt_commonskilllevel.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb5b5a6905a64f54bbe80a4b27659eb2
+    m_Address: edt_roommutationrisk.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -443,6 +455,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f7bc812a77d92a84fbfc66a1e992f650
     m_Address: edt_pet.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f869f3f99af76dc47b5ff38acd3f0419
+    m_Address: edt_roommutationcount.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

@@ -18,14 +18,16 @@ namespace ProjectOne.UI
 	//
 	//   제목   : 방 이름
 	//   머리   : 종류 · 정예 방 칩 + Lv · 권장 전투력 · 클리어 여부와 게이지
-	//   보상   : 바인딩 보상(제단 방이면 제단 이름 · 열린 단계 · 인장 보유)
+	//   보상   : 바인딩 보상(제단 방이면 제단 이름 · 열린 단계 · 인장 보유). 변이 방이면 배율을 붙인다
+	//   변이   : 오늘의 위험도 · 효과 목록(설계 4.7). 클리어 전 방이면 "클리어 후 적용". 변이 방이 아니면 숨긴다
 	//   의뢰   : 이 방에 걸린 받은 의뢰의 등급 · 종류 · 목표 · 진행도 · 보상 (없으면 숨긴다)
 	//   [이동] : 오른쪽 아래 고정. 갈 수 없으면 꺼 두고 이유를 쓴다
-	// 떠 있는 동안 진행 · 의뢰가 바뀌면 다시 그린다. 방 변이는 아직 없어 줄을 두지 않는다.
+	// 떠 있는 동안 진행 · 의뢰가 바뀌면 다시 그린다.
 	public class RoomInfoPopup : UIPopup<int, int>
 	{
 		private const int MaxRewards = 3;
 		private const int MaxContractRewards = 2;
+		private const int MaxMutationEffects = 3;
 
 		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO — 의뢰 등급 색
 
@@ -37,6 +39,10 @@ namespace ProjectOne.UI
 		private readonly VisualElement[] _contractChips = new VisualElement[MaxContractRewards];
 		private readonly VisualElement[] _contractIcons = new VisualElement[MaxContractRewards];
 		private readonly Label[] _contractCounts = new Label[MaxContractRewards];
+		private readonly VisualElement[] _effectRows = new VisualElement[MaxMutationEffects];
+		private readonly VisualElement[] _effectIcons = new VisualElement[MaxMutationEffects];
+		private readonly Label[] _effectNames = new Label[MaxMutationEffects];
+		private readonly Label[] _effectDescs = new Label[MaxMutationEffects];
 
 		private CancellationToken _ct;
 		private Label _name;
@@ -45,6 +51,10 @@ namespace ProjectOne.UI
 		private Label _info;
 		private Label _rewardCaption;
 		private Label _altarText;
+		private Label _rewardMult;
+		private VisualElement _mutation;
+		private VisualElement _mutationPips;
+		private Label _mutationNote;
 		private VisualElement _contract;
 		private Label _contractGrade;
 		private Label _contractGoal;
@@ -64,6 +74,10 @@ namespace ProjectOne.UI
 			_info = root.Q<Label>("info");
 			_rewardCaption = root.Q<Label>("reward-caption");
 			_altarText = root.Q<Label>("altar");
+			_rewardMult = root.Q<Label>("reward-mult");
+			_mutation = root.Q("mutation");
+			_mutationPips = root.Q("mutation-pips");
+			_mutationNote = root.Q<Label>("mutation-note");
 			_contract = root.Q("contract");
 			_contractGrade = root.Q<Label>("contract-grade");
 			_contractGoal = root.Q<Label>("contract-goal");
@@ -77,6 +91,14 @@ namespace ProjectOne.UI
 				_rewardChips[i] = root.Q("reward-" + i);
 				_rewardIcons[i] = _rewardChips[i].Q(className: "room-info__reward-icon");
 				_rewardCounts[i] = _rewardChips[i].Q<Label>(className: "room-info__reward-count");
+			}
+
+			for (int i = 0; i < MaxMutationEffects; i++)
+			{
+				_effectRows[i] = root.Q("mutation-effect-" + i);
+				_effectIcons[i] = _effectRows[i].Q(className: "room-info__effect-icon");
+				_effectNames[i] = _effectRows[i].Q<Label>(className: "room-info__effect-name");
+				_effectDescs[i] = _effectRows[i].Q<Label>(className: "room-info__effect-desc");
 			}
 
 			for (int i = 0; i < MaxContractRewards; i++)
@@ -162,6 +184,7 @@ namespace ProjectOne.UI
 			bool isAltar = room.RoomType == FieldRoomType.Altar;
 			bindHead(room, isAltar);
 			bindReward(room, isAltar);
+			bindMutation(room);
 			bindContract(room);
 			bindMove(room);
 		}
@@ -195,6 +218,7 @@ namespace ProjectOne.UI
 			{
 				_rewardCaption.text = "제단";
 				hideRewards(0);
+				setDisplay(_rewardMult, false);
 				Table_FieldAltar.Row altar = FieldAltarRules.FindByRoom(room.ID);
 				setDisplay(_altarText, altar != null);
 				if (altar != null)
@@ -208,6 +232,16 @@ namespace ProjectOne.UI
 
 			setDisplay(_altarText, false);
 			_rewardCaption.text = "바인딩 보상";
+
+			// 변이 방이면 배율 — 클리어 전이면 흐리게(클리어 후 적용)
+			RoomMutation mutation = FieldProgress.GetMutation(room);
+			setDisplay(_rewardMult, mutation != null);
+			if (mutation != null)
+			{
+				_rewardMult.text = RoomMutationView.FormatMultiplier(RoomMutationRules.GetRewardPermille(mutation));
+				_rewardMult.EnableInClassList("room-info__pending", FieldProgress.GetState(room.ID) != FieldRoomState.Cleared);
+			}
+
 			_preview.Clear();
 			RewardPreview.Build(room.BoundRewardGroupID, _preview);
 
@@ -231,6 +265,35 @@ namespace ProjectOne.UI
 			}
 
 			hideRewards(_preview.Count);
+		}
+
+		// 변이 — 위험도 점 · 효과(아이콘 · 이름 · 설명). 클리어 전 방은 "클리어 후 적용" 을 붙이고 흐리게.
+		private void bindMutation(Table_FieldRoom.Row room)
+		{
+			RoomMutation mutation = FieldProgress.GetMutation(room);
+			setDisplay(_mutation, mutation != null);
+			if (mutation == null)
+			{
+				return;
+			}
+
+			bool pending = FieldProgress.GetState(room.ID) != FieldRoomState.Cleared;
+			setDisplay(_mutationNote, pending);
+			RoomMutationView.BuildPips(_mutationPips, mutation.risk);
+			for (int i = 0; i < MaxMutationEffects; i++)
+			{
+				Table_RoomMutation.Row row = (i < mutation.effects.Count) ? Table_RoomMutation.Get(mutation.effects[i]) : null;
+				setDisplay(_effectRows[i], row != null);
+				if (row == null)
+				{
+					continue;
+				}
+
+				_effectRows[i].EnableInClassList("room-info__pending", pending);
+				_effectNames[i].text = row.Name;
+				_effectDescs[i].text = row.Desc;
+				_icons.SetAsync(_effectIcons[i], row.Icon, _ct).Forget();
+			}
 		}
 
 		private void hideRewards(int from)

@@ -1,3 +1,5 @@
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
@@ -13,10 +15,15 @@ namespace ProjectOne.UI
 	// 방 이동 페이드도 맡는다 — 둘 다 필드에만 있고 같은 이벤트 흐름(FieldDirector)을 받는다.
 	// 제단 방(설계 10.6)에서는 게이지 자리에 열린 단계를, 판 중에는 단계 · 남은 초 · 목표 진행을 보인다.
 	// 받은 의뢰가 걸린 방이면 게이지 아래에 의뢰 진행 줄을 보인다(계급 설계 4.7).
+	// 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다(월드진행 설계 4.7). 클리어 전 방이면 흐리게 + "클리어 후 적용".
 	// 필드에 있는 동안 HUD 루트에 hud--field 를 붙인다 — 미니맵을 숨기고 퀘스트를 판 아래로 내린다(USS).
 	public sealed class HudFieldInfo
 	{
 		private readonly ItemGradeColorTable _gradeColors;
+		private readonly ToolkitIconLoader _icons;
+		private readonly CancellationToken _ct;
+		private readonly VisualElement _mutation;
+		private readonly VisualElement _mutationIcons;
 		private readonly VisualElement _hud;
 		private readonly VisualElement _panel;
 		private readonly VisualElement _mapInfo;
@@ -39,12 +46,20 @@ namespace ProjectOne.UI
 		private int _shownMax = -1;
 		private FieldRoomState _shownState = FieldRoomState.Locked;
 
+		// 마지막으로 그린 변이 — 같은 변이 · 같은 클리어 상태면 다시 그리지 않는다.
+		private RoomMutation _shownMutation;
+		private bool _shownMutationPending;
+
 		// 제단 판 진행 — Running 이 false 면 판이 없다.
 		private FieldAltarRunEvent _altarRun;
 
-		public HudFieldInfo(VisualElement root, ItemGradeColorTable gradeColors)
+		public HudFieldInfo(VisualElement root, ItemGradeColorTable gradeColors, ToolkitIconLoader icons, CancellationToken ct)
 		{
 			_gradeColors = gradeColors;
+			_icons = icons;
+			_ct = ct;
+			_mutation = root.Q("field-mutation");
+			_mutationIcons = root.Q("field-mutation-icons");
 			_hud = root.Q("hud");
 			_panel = root.Q("field-info");
 			_mapInfo = root.Q("map-info");
@@ -179,12 +194,14 @@ namespace ProjectOne.UI
 			refreshContract();
 			if (director.CurrentAltarId > 0)
 			{
+				refreshMutation(null, false);
 				refreshAltar(director.CurrentAltarId);
 				return;
 			}
 
 			Table_FieldRoom.Row data = room.Data;
 			FieldRoomState state = FieldProgress.GetState(data.ID);
+			refreshMutation(FieldProgress.GetMutation(data), state != FieldRoomState.Cleared);
 			bool roomChanged = data.ID != _shownRoom || state != _shownState;
 			if (roomChanged == true)
 			{
@@ -274,6 +291,40 @@ namespace ProjectOne.UI
 			int newline = goal.IndexOf('\n');
 			_contractGoal.text = (newline >= 0) ? goal.Substring(0, newline) : goal;
 			_contractProgress.text = ContractRowView.FormatProgress(slot);
+		}
+
+		// 효과 아이콘 줄 — 변이가 없으면 숨긴다.
+		private void refreshMutation(RoomMutation mutation, bool pending)
+		{
+			if (mutation == _shownMutation && pending == _shownMutationPending)
+			{
+				return;
+			}
+
+			_shownMutation = mutation;
+			_shownMutationPending = pending;
+			_mutation.EnableInClassList("field-mutation--shown", mutation != null);
+			_mutation.EnableInClassList("field-mutation--pending", pending);
+			_mutationIcons.Clear();
+			if (mutation == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < mutation.effects.Count; i++)
+			{
+				Table_RoomMutation.Row row = Table_RoomMutation.Get(mutation.effects[i]);
+				if (row == null)
+				{
+					continue;
+				}
+
+				VisualElement icon = new VisualElement();
+				icon.AddToClassList("field-mutation__icon");
+				icon.pickingMode = PickingMode.Ignore;
+				_mutationIcons.Add(icon);
+				_icons.SetAsync(icon, row.Icon, _ct).Forget();
+			}
 		}
 
 		private void setGauge(float ratio, string text)

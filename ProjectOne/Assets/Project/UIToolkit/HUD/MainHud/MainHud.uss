@@ -1521,3 +1521,50 @@
 .door-marker__arrow-outline {
 	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Outline.png");
 }
+
+/* 오늘의 변이 — 필드 정보 판(과 수호자 도전 탭) 아래에 효과 아이콘을 나열한다(월드진행 설계 4.7). 클리어 전 방은 흐리게 + "클리어 후 적용" */
+.field-mutation {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 8px;
+	display: none;
+}
+
+.field-mutation--shown {
+	display: flex;
+}
+
+.field-mutation__icons {
+	flex-direction: row;
+	align-items: center;
+}
+
+.field-mutation__icon {
+	width: 52px;
+	height: 52px;
+	margin: 0 4px;
+	border-width: 3px;
+	border-radius: 12px;
+	border-color: #B4462A;
+	background-color: #16141F;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.field-mutation--pending .field-mutation__icons {
+	opacity: 0.5;
+}
+
+.field-mutation__note {
+	margin: 0 0 0 8px;
+	padding: 0;
+	font-size: 22px;
+	color: #E68282;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+	display: none;
+}
+
+.field-mutation--pending .field-mutation__note {
+	display: flex;
+}

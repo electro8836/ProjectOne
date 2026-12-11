@@ -458,6 +458,39 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - RoomMutation
+            {
+                CurrentFile = Table_RoomMutation.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RoomMutation._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RoomMutationRisk
+            {
+                CurrentFile = Table_RoomMutationRisk.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RoomMutationRisk._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RoomMutationCount
+            {
+                CurrentFile = Table_RoomMutationCount.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RoomMutationCount._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - MercenaryRank
             {
                 CurrentFile = Table_MercenaryRank.Filename;

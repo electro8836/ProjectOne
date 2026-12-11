@@ -195,3 +195,111 @@
 	margin: 0;
 	background-image: url("../../Violet/btn_equip.png");
 }
+
+/* 변이 방의 바인딩 보상 배율 — 보상 칸 오른쪽. 클리어 전이면 흐리게 */
+.room-info__reward-mult {
+	margin: 0 0 0 8px;
+	padding: 0;
+	font-size: 36px;
+	color: #FFD447;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.room-info__pending {
+	opacity: 0.55;
+}
+
+/* 변이 — 머리 줄(변이 · 위험도 점 · 클리어 후 적용) + 효과 줄(아이콘 · 이름 · 설명) */
+.room-info__mutation {
+	flex-direction: column;
+	align-items: stretch;
+	border-width: 4px;
+	border-color: #B4462A;
+}
+
+.room-info__mutation-head {
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 6px;
+}
+
+.room-info__mutation-caption {
+	width: auto;
+	margin-right: 20px;
+}
+
+.room-info__mutation-risk {
+	margin: 0 8px 0 0;
+	padding: 0;
+	font-size: 26px;
+	color: #B4AAC8;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.room-info__mutation-pips {
+	flex-direction: row;
+	align-items: center;
+}
+
+.room-info__mutation .mutation-pip {
+	width: 18px;
+	height: 18px;
+	margin-right: 6px;
+	border-radius: 9px;
+	background-color: #3A3446;
+}
+
+.room-info__mutation .mutation-pip--on {
+	background-color: #E6643C;
+}
+
+.room-info__mutation-note {
+	flex-grow: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #E68282;
+	-unity-text-align: middle-right;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.room-info__effect {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 10px;
+}
+
+.room-info__effect-icon {
+	flex-shrink: 0;
+	width: 56px;
+	height: 56px;
+	margin-right: 14px;
+	border-radius: 12px;
+	background-color: #16141F;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.room-info__effect-name {
+	flex-shrink: 0;
+	width: 180px;
+	margin: 0;
+	padding: 0;
+	font-size: 28px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.room-info__effect-desc {
+	flex-shrink: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #B4AAC8;
+	white-space: normal;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-text-outline-width: 0;
+}

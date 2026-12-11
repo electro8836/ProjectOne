@@ -12,6 +12,11 @@ namespace ProjectOne.Unit
 	public class Monster : UnitBase, IDamageable, IPoolable
 	{
 		private const string BountySource = "Bounty";
+		private const string MutationSource = "Mutation";
+
+		// 방 변이가 걸린 개체인가 / 상태이상 면역 효과가 붙었는가 (월드진행 설계 4.7). 스폰마다 지운다.
+		private bool _mutated;
+		private bool _mutationStatusImmune;
 
 		// 스폰 원점 — 리쉬(복귀) 판정과 필드 개체 리젠의 기준이다 (몬스터 설계 5장 · 8장).
 		// 풀에서 재사용되므로 스폰마다 다시 찍힌다.
@@ -88,6 +93,54 @@ namespace ProjectOne.Unit
 			FieldBossSpawnId = 0;
 			BossArea = null;
 			IsBounty = false;
+
+			if (_mutated == true)
+			{
+				_stats.RemoveAllFromSource(MutationSource);
+				_mutated = false;
+				_mutationStatusImmune = false;
+			}
+		}
+
+		public override bool IsStatusImmune
+		{
+			get { return _mutationStatusImmune; }
+		}
+
+		// 방 변이 효과를 건다 — 스탯 효과는 모디파이어로, 상태이상 면역은 표시로. 최대 체력이 바뀌므로 체력을 가득 채운다.
+		// 정예 출몰은 스폰 쪽(FieldDirector)이 처리한다.
+		public void SetMutation(ProjectOne.Shared.RoomMutation mutation)
+		{
+			if (mutation == null)
+			{
+				return;
+			}
+
+			_mutated = true;
+			for (int i = 0; i < mutation.effects.Count; i++)
+			{
+				Table_RoomMutation.Row row = Table_RoomMutation.Get(mutation.effects[i]);
+				if (row == null)
+				{
+					continue;
+				}
+
+				if (row.EffectType == RoomMutationEffect.MonsterStat)
+				{
+					_stats.AddModifier(row.StatDetailID, row.Value, MutationSource);
+				}
+				else if (row.EffectType == RoomMutationEffect.StatusImmune)
+				{
+					_mutationStatusImmune = true;
+				}
+			}
+
+			// 공격속도 · 이동속도가 바뀌었으면 애니 재생 배속도 맞춘다.
+			RefreshAnimationStats();
+			if (_vitals != null)
+			{
+				_vitals.FullHeal();
+			}
 		}
 
 		// 수배 몬스터로 표시하고 특성 스탯을 건다. 최대 체력이 바뀌므로 체력을 가득 채운다.

@@ -96,7 +96,11 @@ namespace BackendFunction
 					return FuncResult.Error("gauge not full: room " + req.roomId + " points " + FieldRoomRules.GetGauge(field, req.roomId));
 				}
 
-				FieldRewardResult granted = FieldRewardGrant.Grant(room.BoundRewardGroupID, field, out string grantErr);
+				// 방 변이 — 정산 시점의 날짜로 계산하고, 클리어한 변이 방이면 수량에 배율을 건다(월드진행 설계 4.7).
+				RoomMutation mutation = RoomMutationRules.GetActive(field, ResetDay.FromUtc(DateTime.UtcNow), room);
+				List<RolledReward> rolled = new List<RolledReward>();
+				RewardRoller.Roll(room.BoundRewardGroupID, 0, RoomMutationRules.GetRewardPermille(mutation), new ServerRandomSource(), rolled, null);
+				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, field, null, out string grantErr);
 				if (granted == null)
 				{
 					return FuncResult.Error(grantErr);

@@ -111,7 +111,7 @@
 		</ui:VisualElement>
 
 		<!-- 필드 정보 — 위쪽 가운데, 보스 배너와 같은 폭. 층 이름(+ 방향 표시 토글) / 방 이름 / 방 게이지 / 받은 의뢰 진행(걸린 방에서만).
-		     클리어 전 + 게이지 100% 면 판 아래에 [수호자 도전] 탭이 매달린다 -->
+		     클리어 전 + 게이지 100% 면 판 아래에 [수호자 도전] 탭이 매달린다. 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다 -->
 		<ui:VisualElement name="field-info" class="field-info" picking-mode="Ignore">
 			<ui:VisualElement class="field-info__panel" picking-mode="Ignore">
 				<ui:Label name="field-name" class="field-info__floor" picking-mode="Ignore" />
@@ -137,6 +137,10 @@
 			<ui:Button name="field-gate" class="field-gate">
 				<ui:Label text="수호자 도전" class="field-gate__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
+			<ui:VisualElement name="field-mutation" class="field-mutation" picking-mode="Ignore">
+				<ui:VisualElement name="field-mutation-icons" class="field-mutation__icons" picking-mode="Ignore" />
+				<ui:Label name="field-mutation-note" text="클리어 후 적용" class="field-mutation__note" picking-mode="Ignore" />
+			</ui:VisualElement>
 		</ui:VisualElement>
 
 		<!-- 방 이동 버튼 — 문 구역에 서면 조이스틱 위에 뜬다. 잠긴 문이면 회색 비활성 -->

@@ -5575,6 +5575,58 @@
     "WorldBossMultiplier.TimeLimit": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "RoomMutation.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutation.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutation.Desc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutation.Icon": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutation.EffectType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutation.StatDetailID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutation.Value": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutationRisk.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutationRisk.Weight": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutationRisk.EffectCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutationRisk.RewardPermille": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutationCount.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RoomMutationCount.Weight": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }
