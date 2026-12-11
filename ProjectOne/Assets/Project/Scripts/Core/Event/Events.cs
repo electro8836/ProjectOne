@@ -368,6 +368,17 @@ namespace ProjectOne.Event
 				}
 		}
 
+		// 월드보스 처치 — 정산 응답에서 서버가 처치로 인정했을 때 1회. 배수와 무관하다(퀘스트 WorldBossKill 카운터).
+		public readonly struct WorldBossKilledEvent
+		{
+				public readonly int BossId;
+
+				public WorldBossKilledEvent(int bossId)
+				{
+						this.BossId = bossId;
+				}
+		}
+
 		// 코스튬 착용 변경 알림 (무기/바디 코스튬 착용·해제).
 		// 무엇이 바뀌었는지 구분할 소비자가 없어 값을 싣지 않는다 — 받는 쪽은 외형을 다시 그리기만 한다.
 		public readonly struct CostumeChangeEvent

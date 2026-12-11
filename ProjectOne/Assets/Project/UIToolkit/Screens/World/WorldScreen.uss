@@ -652,6 +652,14 @@
 	-unity-text-align: middle-center;
 }
 
+/* 구성품 — "이름 ×수량" 줄 */
+.boss-reward__items {
+	padding: 0 8px;
+	font-size: 22px;
+	color: #ECE8FA;
+	white-space: normal;
+}
+
 /* ── 소환석 보유 ── */
 .boss-stone {
 	flex-direction: row;
@@ -692,6 +700,10 @@
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
 }
 
+.boss-stone__sub--free {
+	color: #5AE87A;
+}
+
 .boss-stone__count {
 	margin: 0;
 	padding: 0;
@@ -704,7 +716,7 @@
 	color: #FF8C8C;
 }
 
-/* ── 소탕 · 도전 ── */
+/* ── 도전 ── */
 .boss-actions {
 	flex-direction: row;
 }
@@ -720,12 +732,7 @@
 	-unity-font-style: bold;
 }
 
-.world .boss-action--sweep {
-	background-image: url("../../Violet/btn_blue_large.png");
-}
-
 .world .boss-action--challenge {
-	margin-left: 16px;
 	background-image: url("../../Violet/btn_active_large.png");
 }
 

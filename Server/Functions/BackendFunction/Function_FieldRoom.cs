@@ -303,6 +303,14 @@ namespace BackendFunction
 		// extraTx — 보상과 함께 저장할 행(제단 완료 의뢰 진행 등). 없으면 null.
 		public static FieldRewardResult Grant(int rewardGroupId, int currencyBonusPermille, FieldSessionDto field, TransactionValue extraTx, out string error)
 		{
+			List<RolledReward> rolled = new List<RolledReward>();
+			RewardRoller.Roll(rewardGroupId, currencyBonusPermille, new ServerRandomSource(), rolled, null);
+			return GrantRolled(rolled, field, extraTx, out error);
+		}
+
+		// 이미 굴린 보상을 지급한다 — 여러 그룹을 배수만큼 굴리는 월드보스 정산이 쓴다.
+		public static FieldRewardResult GrantRolled(List<RolledReward> rolled, FieldSessionDto field, TransactionValue extraTx, out string error)
+		{
 			error = null;
 
 			if (MyData.Load("USER_LOADOUT", out LoadoutDto loadout, out string loadoutErr) == false)
@@ -346,9 +354,6 @@ namespace BackendFunction
 				error = costumeErr;
 				return null;
 			}
-
-			List<RolledReward> rolled = new List<RolledReward>();
-			RewardRoller.Roll(rewardGroupId, currencyBonusPermille, new ServerRandomSource(), rolled, null);
 
 			RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 			applier.AutoDecompose = true;

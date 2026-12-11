@@ -34,6 +34,30 @@ namespace ProjectOne.Shared
 		// 제단 판 — 활성화마다 새로 발급하고 정산하면 settled. 정산 전 판은 다음 활성화가 덮는다(쓴 인장은 유실).
 		public int altarRunCounter;
 		public FieldAltarRunDto altarRun;
+
+		// 월드보스 (설계 6장) — 보스별 무료 입장 · 첫 처치 기록과 진행 중인 판. 판은 입장 · 재소환마다 새로 발급한다.
+		public List<WorldBossDto> worldBosses = new List<WorldBossDto>();
+		public int worldBossRunCounter;
+		public WorldBossRunDto worldBossRun;
+	}
+
+	[System.Serializable]
+	public class WorldBossDto
+	{
+		public int bossId;				// Table_WorldBoss ID
+		public int freeDay;				// 무료 입장을 쓴 갱신일(ResetDay). 오늘과 다르면 무료가 남아 있다
+		public bool firstKilled;		// 첫 처치 보상을 받았다
+	}
+
+	[System.Serializable]
+	public class WorldBossRunDto
+	{
+		public int runId;				// = 발급 당시 worldBossRunCounter
+		public int bossId;
+		public int multiplier;			// Table_WorldBossMultiplier ID (1 · 3 · 5)
+		public long seed;				// 보상 굴림 시드
+		public long startUnixMs;
+		public bool settled;
 	}
 
 	[System.Serializable]

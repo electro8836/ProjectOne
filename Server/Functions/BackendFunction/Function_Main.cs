@@ -177,6 +177,10 @@ namespace BackendFunction
 					return new MercenaryFunctions().MercenaryTrialStart();
 				case FunctionName.MercenaryTrialSettle:
 					return new MercenaryFunctions().MercenaryTrialSettle();
+				case FunctionName.WorldBossStart:
+					return new WorldBossFunctions().WorldBossStart();
+				case FunctionName.WorldBossSettle:
+					return new WorldBossFunctions().WorldBossSettle();
 				default:
 					return FuncResult.Error("unknown action: " + action);
 			}

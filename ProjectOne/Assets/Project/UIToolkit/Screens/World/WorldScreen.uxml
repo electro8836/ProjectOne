@@ -112,38 +112,37 @@
 				<ui:Label name="boss-pattern" class="boss-text boss-text--sub" picking-mode="Ignore" />
 				<ui:Label name="boss-tip" class="boss-text boss-text--tip" picking-mode="Ignore" />
 
-				<!-- 보상 — 일반(소탕·도전) · 고유(도전만) · 첫 처치 -->
+				<!-- 보상 — 일반(확정, 배수만큼) · 고유(낮은 확률, 배수만큼 굴림) · 첫 처치(1회). 구성품은 WorldScreen 이 적는다 -->
 				<ui:VisualElement class="boss-rewards" picking-mode="Ignore">
 					<ui:VisualElement class="boss-reward" picking-mode="Ignore">
 						<ui:Label text="일반 보상" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="소탕 · 도전" class="boss-reward__sub" picking-mode="Ignore" />
-						<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
+						<ui:Label text="배수만큼" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label name="boss-reward-normal" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="boss-reward boss-reward--unique" picking-mode="Ignore">
 						<ui:Label text="고유 보상" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="도전만 · 낮은 확률" class="boss-reward__sub" picking-mode="Ignore" />
-						<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
+						<ui:Label text="낮은 확률 · 배수만큼 굴림" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label name="boss-reward-unique" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="boss-reward boss-reward--first" picking-mode="Ignore">
 						<ui:Label text="첫 처치" class="boss-reward__title" picking-mode="Ignore" />
 						<ui:Label text="1회" class="boss-reward__sub" picking-mode="Ignore" />
-						<ui:Label text="준비 중" class="boss-reward__empty" picking-mode="Ignore" />
+						<ui:Label name="boss-reward-first" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 				</ui:VisualElement>
 
-				<!-- 소환석 보유 — 도전 · 소탕 모두 1개씩 쓴다. 충전은 상점에서만 -->
+				<!-- 소환석 보유 — 배수만큼 쓴다(하루 1회 무료 입장은 1개 몫). 충전은 상점에서만 -->
 				<ui:VisualElement class="boss-stone" picking-mode="Ignore">
 					<ui:VisualElement name="boss-stone-icon" class="boss-stone__icon" picking-mode="Ignore" />
 					<ui:VisualElement class="boss-stone__text" picking-mode="Ignore">
 						<ui:Label name="boss-stone-name" class="boss-stone__name" picking-mode="Ignore" />
-						<ui:Label text="도전 · 소탕에 1개씩 사용" class="boss-stone__sub" picking-mode="Ignore" />
+						<ui:Label name="boss-free" class="boss-stone__sub" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:Label name="boss-stone-count" class="boss-stone__count" picking-mode="Ignore" />
 				</ui:VisualElement>
 
-				<!-- 소탕 · 도전 — 전투가 붙기 전까지 누르면 "준비 중" -->
+				<!-- 도전 — 배수 선택 창을 연다 -->
 				<ui:VisualElement class="boss-actions">
-					<ui:Button name="boss-sweep" text="소탕" class="btn boss-action boss-action--sweep" />
 					<ui:Button name="boss-challenge" text="도전" class="btn boss-action boss-action--challenge" />
 				</ui:VisualElement>
 			</ui:VisualElement>

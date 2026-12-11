@@ -84,6 +84,17 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
+		// 스폰 그룹 없이 몬스터 1마리를 첫 슬롯에 소환한다 — 월드보스처럼 테이블 행이 몬스터를 직접 가리키는 모드용.
+		public static void SpawnMonster(int monsterId, int level)
+		{
+			if (monsterId <= 0)
+			{
+				return;
+			}
+
+			MonsterSpawnManager.Instance.SpawnOneShot(monsterId, (level > 0) ? level : 1, resolvePosition(getSlots(), 0), 0);
+		}
+
 		// 그룹을 Count 만큼 펼친 가상 배열을 커서가 순환하며 1마리를 소환하고 생성된 개체를 돌려준다.
 		// 균열 던전처럼 스폰 직후 개체에 손을 대야 하는 모드용 — 실패하면 null.
 		public static async UniTask<Monster> SpawnOneFromGroupAsync(int groupId, int levelOverride)

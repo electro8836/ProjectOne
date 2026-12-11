@@ -6,10 +6,10 @@ using ProjectOne.Event;
 
 namespace ProjectOne.UI
 {
-	// 승급 시험의 진행 표시(UI Toolkit, UIToolkit/HUD/Dungeon/TrialDungeonHud.uxml). 시험 입장 시 UIManager.EnsureDungeonHudAsync 가 만들고 종료 시 파괴한다.
+	// 승급 시험 · 월드보스의 진행 표시(UI Toolkit, UIToolkit/HUD/Dungeon/TrialDungeonHud.uxml). 입장 시 UIManager.EnsureDungeonHudAsync 가 만들고 종료 시 파괴한다.
 	//
 	// 구성 (입장 안내는 DungeonMessage 가 띄운다)
-	//  - Stage / Time : 올라갈 계급("E 계급"), 남은 시간
+	//  - Stage / Time : 올라갈 계급("E 계급") 또는 월드보스 배수("3배"), 남은 시간
 	public class TrialDungeonUI : ToolkitScreen
 	{
 		private Label _stageText;
@@ -51,7 +51,7 @@ namespace ProjectOne.UI
 			// 단계 대신 올라갈 계급을 적는다(상태줄 폭 185px).
 			if (_stageText != null)
 			{
-				_stageText.text = trialTitle(evt.Stage);
+				_stageText.text = (evt.DungeonType == EDT.Dungeon.WorldBoss) ? worldBossTitle() : trialTitle(evt.Stage);
 			}
 
 			_lastRemainSecond = -1;
@@ -62,6 +62,13 @@ namespace ProjectOne.UI
 		{
 			EDT.Table_MercenaryRank.Row next = EDT.Table_MercenaryRank.Get(rank + 1);
 			return (next != null) ? next.Name + " 계급" : string.Empty;
+		}
+
+		// 월드보스 — 이번 판의 배수. 재소환하면 새 판의 시작 이벤트로 다시 쓴다.
+		private static string worldBossTitle()
+		{
+			int multiplier = DungeonDirector.HasInstance ? DungeonDirector.Instance.WorldBossMultiplier : 0;
+			return (multiplier > 0) ? multiplier.ToString() + "배" : string.Empty;
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────

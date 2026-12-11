@@ -51,6 +51,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 29a9e23e297e9f04f9e9f6d2c8f16003
+    m_Address: UIPrefab_WorldBossChallengePopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 30a616b1fd6023a4a8968334c8eadf2b
     m_Address: Prefab_EnermyNormal
     m_ReadOnly: 0
@@ -107,6 +113,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4cb2082d992fefc46a903899e8c7939d
     m_Address: UIPrefab_BossGimmickGage
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4d30d3a2c0e330440894723b6e334b0f
+    m_Address: UIPrefab_WorldBossResultPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

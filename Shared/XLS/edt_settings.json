@@ -5527,6 +5527,54 @@
     "MercenaryRank.SkillSlot": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "WorldBoss.MapID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.MonsterLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.FixedRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.BulkRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.ProductRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.FirstKillRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBossMultiplier.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBossMultiplier.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBossMultiplier.StoneCost": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBossMultiplier.HpRate": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBossMultiplier.AtkRate": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBossMultiplier.TimeLimit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

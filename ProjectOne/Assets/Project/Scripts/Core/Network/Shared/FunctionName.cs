@@ -56,5 +56,7 @@ namespace ProjectOne.Shared
 		public const string ContractBountySettle = "ContractBountySettle";
 		public const string MercenaryTrialStart = "MercenaryTrialStart";
 		public const string MercenaryTrialSettle = "MercenaryTrialSettle";
+		public const string WorldBossStart = "WorldBossStart";
+		public const string WorldBossSettle = "WorldBossSettle";
 	}
 }

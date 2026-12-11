@@ -7,7 +7,7 @@ namespace ProjectOne.Quests
 {
 	// 퀘스트 진행 추적 — 게임 이벤트를 QuestBook 의 진행도 갱신으로 옮긴다 (설계 6.2).
 	//
-	// 카운터형(제작)만 여기서 값을 쌓고, 나머지 목표는 판정 때마다 현재 상태를 재평가하므로
+	// 카운터형(제작·월드보스 처치)만 여기서 값을 쌓고, 나머지 목표는 판정 때마다 현재 상태를 재평가하므로
 	// 계기 이벤트가 오면 QuestChangeEvent 만 다시 알린다 — HUD 와 목록 팝업은 그 이벤트로만 갱신한다.
 	// 마을·필드·던전을 가로질러 살아 있어야 해서 **영속** MonoSingleton 이다.
 	public sealed class QuestTracker : MonoSingleton<QuestTracker>
@@ -32,6 +32,7 @@ namespace ProjectOne.Quests
 			EventManager.Instance.Subscribe<PresetChangeEvent>(onPresetChanged);
 			EventManager.Instance.Subscribe<EquipmentCraftedEvent>(onEquipmentCrafted);
 			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
+			EventManager.Instance.Subscribe<WorldBossKilledEvent>(onWorldBossKilled);
 		}
 
 		protected override void OnDestroy()
@@ -44,6 +45,7 @@ namespace ProjectOne.Quests
 			EventManager.Instance.Unsubscribe<PresetChangeEvent>(onPresetChanged);
 			EventManager.Instance.Unsubscribe<EquipmentCraftedEvent>(onEquipmentCrafted);
 			EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
+			EventManager.Instance.Unsubscribe<WorldBossKilledEvent>(onWorldBossKilled);
 
 			base.OnDestroy();
 		}
@@ -135,6 +137,12 @@ namespace ProjectOne.Quests
 		private void onEquipmentCrafted(EquipmentCraftedEvent e)
 		{
 			Account.Instance.Quests.AddCraft();
+			reevaluate();
+		}
+
+		private void onWorldBossKilled(WorldBossKilledEvent e)
+		{
+			Account.Instance.Quests.AddWorldBossKill(e.BossId);
 			reevaluate();
 		}
 

@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using EDT;
 using ProjectOne.Event;
+using ProjectOne.Field;
 using ProjectOne.Flow;
 using ProjectOne.Map;
 using ProjectOne.UI;
@@ -15,12 +16,14 @@ using ProjectOne.UserData;
 using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.Summons;
+using ProjectOne.Reward;
 
 namespace ProjectOne.Dungeon
 {
-	// 던전 한 판의 오케스트레이터(씬 배치). 지금 던전은 승급 시험 하나다.
+	// 던전 한 판의 오케스트레이터(씬 배치). 던전은 승급 시험과 월드보스다.
 	//
-	// 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 승급 판정 → 마을. 부활·결과창은 없다.
+	// 승급 시험: 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 승급 판정 → 마을. 부활·결과창은 없다.
+	// 월드보스 : 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 정산 → 결과창 → [재소환] 이면 로딩 없이 아레나 안에서 다시, [나가기] 면 마을.
 	public sealed class DungeonDirector : MonoBehaviour
 	{
 		// 히어로 배치 기준 위치
@@ -35,11 +38,26 @@ namespace ProjectOne.Dungeon
 
 		private DungeonContext _ctx;
 
-		// 이번 판의 맵(MercenaryTrial.MapID).
+		// 이번 판의 맵(MercenaryTrial.MapID · WorldBoss.MapID).
 		private int _mapId;
 
 		// 전투 수명 토큰 — 종료(클리어/패배/강제퇴장) 시 취소해 진행 루프를 결정적으로 중단한다.
 		private CancellationTokenSource _cts;
+
+		// 판(모드) 하나의 수명 토큰 — 월드보스 재소환 때 이전 판의 모드를 끊는다. _cts 에 묶여 있다.
+		private CancellationTokenSource _stageCts;
+
+		// 월드보스 정산 응답 — 통신 실패면 null 로 끝난다.
+		private UniTaskCompletionSource<WorldBossSettleResponse> _worldBossTcs;
+
+		// 이번 월드보스 판의 정산을 보냈는가 — 안 보낸 채 나가면 실패로 닫는다.
+		private bool _worldBossSettled;
+
+		// 월드보스 결과창 동안 게임을 멈췄는가 — 멈춘 채 씬이 바뀌면 되돌린다.
+		private bool _resultPaused;
+
+		// 월드보스 정산으로 받은 보상 — 결과창이 읽는다.
+		private readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
 
 		private IStageMode _currentMode;
 		private bool _ending;
@@ -85,6 +103,9 @@ namespace ProjectOne.Dungeon
 		// 진행 중인 단계. 아직 Begin 전이면 0 이다.
 		public int Stage => (_ctx != null) ? _ctx.Stage : 0;
 
+		// 진행 중인 월드보스 판의 배수. 월드보스가 아니면 0 이다.
+		public int WorldBossMultiplier => (_ctx != null && _ctx.DungeonType == EDT.Dungeon.WorldBoss) ? _ctx.WorldBossMultiplier : 0;
+
 		// 진행 중인 모드. 모드별 HUD 가 진행 상태를 읽는다. 없으면 null.
 		public IStageMode CurrentMode => _currentMode;
 
@@ -113,14 +134,12 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
-			Table_MercenaryTrial.Row trial = Table_MercenaryTrial.Get(ctx.Stage);
-			if (trial == null || trial.MapID <= 0)
+			if (resolveStage(ctx, out int mapId, out int timeLimit) == false)
 			{
-				Debug.LogError($"[DungeonDirector] 승급 시험 행 없음 — 계급 {ctx.Stage}");
 				return;
 			}
 
-			_mapId = trial.MapID;
+			_mapId = mapId;
 			_ctx = ctx;
 			_cts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
 
@@ -147,7 +166,7 @@ namespace ProjectOne.Dungeon
 			// 던전 입장은 항상 완전한 상태에서 시작한다 (기반테이블 5.3)
 			healAllHeroes();
 
-			startStage(trial.TimeLimit);
+			startStage(timeLimit);
 
 			// 진행 감시는 백그라운드로 — 여기서 await 를 끝내야 로딩 화면이 걷힌다.
 			runGuardedAsync(_cts.Token).Forget();
@@ -199,6 +218,19 @@ namespace ProjectOne.Dungeon
 				_cts = null;
 			}
 
+			if (_stageCts != null)
+			{
+				_stageCts.Dispose();
+				_stageCts = null;
+			}
+
+			// 결과창을 띄운 채 씬이 바뀌는 경로(타이틀 복귀 등) — 멈춘 시간을 되돌린다.
+			if (_resultPaused == true)
+			{
+				Time.timeScale = 1f;
+				_resultPaused = false;
+			}
+
 			// 정상 종료(cleanupAll)를 거치지 않고 씬이 바뀌는 경로(전투 중 마을 이동 등)에서도 던전 HUD 를 걷는다.
 			// UIManager 가 영속이라 여기서 놓치면 마을까지 따라간다. 이미 걷혔으면 아무것도 하지 않는다.
 			if (UIManager.HasInstance == true)
@@ -209,15 +241,35 @@ namespace ProjectOne.Dungeon
 
 		// ── 진행 ──────────────────────────────────────────────────────
 
+		// 월드보스는 [재소환] 할 때마다 같은 루프로 다음 판을 감시한다.
 		private async UniTaskVoid runGuardedAsync(CancellationToken ct)
 		{
-			(bool cancelled, bool victory) = await runStageAsync(ct).SuppressCancellationThrow();
-			if (cancelled == true)
+			while (true)
 			{
-				return;
-			}
+				(bool cancelled, bool victory) = await runStageAsync(ct).SuppressCancellationThrow();
+				if (cancelled == true)
+				{
+					return;
+				}
 
-			endDungeonAsync(victory).Forget();
+				if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
+				{
+					endDungeonAsync(victory).Forget();
+					return;
+				}
+
+				(bool resultCancelled, bool resummoned) = await finishWorldBossAsync(victory, ct).SuppressCancellationThrow();
+				if (resultCancelled == true)
+				{
+					return;
+				}
+
+				if (resummoned == false)
+				{
+					endDungeonAsync(false).Forget();
+					return;
+				}
+			}
 		}
 
 		private async UniTask<bool> runStageAsync(CancellationToken ct)
@@ -230,19 +282,27 @@ namespace ProjectOne.Dungeon
 					return true;
 				}
 
-				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마을로 보낸다.
+				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마을로 보낸다. 월드보스는 결과창이 알린다.
 				if (_timedOut == true)
 				{
-					await showContinueAsync(ContinuePopupData.ForTimeout(), ct);
+					if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
+					{
+						await showContinueAsync(ContinuePopupData.ForTimeout(), ct);
+					}
+
 					return false;
 				}
 
-				// 승급 시험은 부활이 없다 — 패배를 알리고 마을로 보낸다(잃는 것은 없다).
+				// 부활이 없다 — 패배를 알리고 마을로 보낸다. 승급 시험은 잃는 것이 없고, 월드보스는 결과창이 알린다.
 				if (result == DungeonResult.Defeat)
 				{
 					_timerPaused = true;
 					await DeathSequence.PlayAsync(ct);
-					await showContinueAsync(ContinuePopupData.ForTrialDefeat(), ct);
+					if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
+					{
+						await showContinueAsync(ContinuePopupData.ForTrialDefeat(), ct);
+					}
+
 					return false;
 				}
 
@@ -265,7 +325,48 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
-			_currentMode.SetupAsync(_ctx, _cts.Token).Forget();
+			// 판마다 토큰을 새로 묶는다 — 재소환하면 이전 판의 모드가 남아 돌지 않게 끊는다.
+			if (_stageCts != null)
+			{
+				_stageCts.Cancel();
+				_stageCts.Dispose();
+			}
+
+			_stageCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+			_currentMode.SetupAsync(_ctx, _stageCts.Token).Forget();
+		}
+
+		// 단계 행에서 맵과 제한 시간을 찾는다 — 승급 시험은 MercenaryTrial, 월드보스는 WorldBoss · 배수 표.
+		private static bool resolveStage(DungeonContext ctx, out int mapId, out int timeLimit)
+		{
+			mapId = 0;
+			timeLimit = 0;
+
+			if (ctx.DungeonType == EDT.Dungeon.WorldBoss)
+			{
+				Table_WorldBoss.Row boss = Table_WorldBoss.Get(ctx.Stage);
+				Table_WorldBossMultiplier.Row multiplier = Table_WorldBossMultiplier.Get(ctx.WorldBossMultiplier);
+				if (boss == null || multiplier == null || boss.MapID <= 0)
+				{
+					Debug.LogError($"[DungeonDirector] 월드보스 행 없음 — 보스 {ctx.Stage} 배수 {ctx.WorldBossMultiplier}");
+					return false;
+				}
+
+				mapId = boss.MapID;
+				timeLimit = multiplier.TimeLimit;
+				return true;
+			}
+
+			Table_MercenaryTrial.Row trial = Table_MercenaryTrial.Get(ctx.Stage);
+			if (trial == null || trial.MapID <= 0)
+			{
+				Debug.LogError($"[DungeonDirector] 승급 시험 행 없음 — 계급 {ctx.Stage}");
+				return false;
+			}
+
+			mapId = trial.MapID;
+			timeLimit = trial.TimeLimit;
+			return true;
 		}
 
 		private async UniTask loadMapAsync(CancellationToken ct)
@@ -317,7 +418,7 @@ namespace ProjectOne.Dungeon
 
 		// ── 종료 ──────────────────────────────────────────────────────
 
-		// 서버 승급 판정만 받고 마을로 간다.
+		// 승급 시험은 서버 승급 판정을 받고, 월드보스는 정산하지 않은 판을 실패로 닫고 마을로 간다.
 		private async UniTaskVoid endDungeonAsync(bool victory)
 		{
 			if (_ending == true)
@@ -328,7 +429,15 @@ namespace ProjectOne.Dungeon
 			_ending = true;
 			Debug.Log($"[DungeonDirector] 던전 종료 victory={victory} — {_ctx.DungeonType} Stage {_ctx.Stage}");
 
-			await endTrialAsync(victory);
+			if (_ctx.DungeonType == EDT.Dungeon.WorldBoss)
+			{
+				abandonWorldBossRun();
+			}
+			else
+			{
+				await endTrialAsync(victory);
+			}
+
 			cleanupAll();
 			await GameFlow.Instance.ChangeStateAsync(new TownState());
 		}
@@ -398,6 +507,142 @@ namespace ProjectOne.Dungeon
 			}
 
 			_trialTcs.TrySetResult(data);
+		}
+
+		// ── 월드보스 ──────────────────────────────────────────────────
+
+		// 판 끝 — 정산을 받고 결과창을 띄운다. [재소환] 으로 새 판을 받았으면 아레나 안에서 다시 시작하고 true.
+		// 배수 선택 창을 닫았거나 서버가 거절하면 결과창으로 돌아간다.
+		private async UniTask<bool> finishWorldBossAsync(bool victory, CancellationToken ct)
+		{
+			_timerPaused = true;
+			WorldBossResultData data = await settleWorldBossAsync(victory, ct);
+
+			Time.timeScale = 0f;
+			_resultPaused = true;
+
+			while (true)
+			{
+				bool resummon = await UIManager.Instance.ShowWorldBossResultPopupAsync(data, ct);
+				if (resummon == false)
+				{
+					break;
+				}
+
+				WorldBossRunDto run = await WorldBossEntry.ChooseAndStartAsync(_ctx.Stage, ct);
+				if (run != null)
+				{
+					Time.timeScale = 1f;
+					_resultPaused = false;
+					restartWorldBoss(run);
+					return true;
+				}
+			}
+
+			Time.timeScale = 1f;
+			_resultPaused = false;
+			return false;
+		}
+
+		// 처치면 서버 정산을 기다려 보상을 반영한다. 패배 · 시간 초과는 실패로 보내고 응답은 기다리지 않는다.
+		private async UniTask<WorldBossResultData> settleWorldBossAsync(bool victory, CancellationToken ct)
+		{
+			_granted.Clear();
+
+			// 로컬 판(로그인 전) — 정산도 보상도 없다.
+			if (_ctx.WorldBossRunId <= 0)
+			{
+				_worldBossSettled = true;
+				return (victory == true) ? WorldBossResultData.ForVictory(_granted, false) : failResult();
+			}
+
+			if (victory == false)
+			{
+				sendWorldBossSettle(false, null);
+				return failResult();
+			}
+
+			_worldBossTcs = new UniTaskCompletionSource<WorldBossSettleResponse>();
+			sendWorldBossSettle(true, onWorldBossSettled);
+			WorldBossSettleResponse resp = await _worldBossTcs.Task.AttachExternalCancellation(ct);
+			_worldBossTcs = null;
+
+			if (resp == null || resp.cleared == false)
+			{
+				if (resp != null)
+				{
+					Debug.LogWarning($"[DungeonDirector] 월드보스 처치가 인정되지 않았습니다: {resp.error}");
+				}
+
+				return WorldBossResultData.ForRejected();
+			}
+
+			FieldProgress.SetWorldBoss(resp.boss);
+			if (resp.rooms != null)
+			{
+				for (int i = 0; i < resp.rooms.Length; i++)
+				{
+					FieldProgress.SetRoom(resp.rooms[i]);
+				}
+			}
+
+			RewardGranter.FromServer(resp.rewards, resp.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, true);
+			EventManager.Instance.Publish(new WorldBossKilledEvent(_ctx.Stage));
+			return WorldBossResultData.ForVictory(_granted, resp.firstKill);
+		}
+
+		private WorldBossResultData failResult()
+		{
+			return (_timedOut == true) ? WorldBossResultData.ForTimeout() : WorldBossResultData.ForDefeat();
+		}
+
+		private void sendWorldBossSettle(bool victory, ResponseCallback<WorldBossSettleResponse> callback)
+		{
+			_worldBossSettled = true;
+			NetworkManager.Instance.RequestWorldBossSettle(_ctx.WorldBossRunId, victory, callback);
+		}
+
+		// 정산하지 않고 나가는 판(HUD 나가기 등)은 실패로 닫는다 — 응답은 기다리지 않는다.
+		private void abandonWorldBossRun()
+		{
+			if (_ctx.WorldBossRunId > 0 && _worldBossSettled == false)
+			{
+				sendWorldBossSettle(false, null);
+			}
+		}
+
+		private void onWorldBossSettled(bool success, WorldBossSettleResponse data, string error)
+		{
+			if (success == false || data == null)
+			{
+				Debug.LogError($"[DungeonDirector] 월드보스 정산 실패: {error}");
+				data = null;
+			}
+
+			if (_worldBossTcs != null)
+			{
+				_worldBossTcs.TrySetResult(data);
+			}
+		}
+
+		// 재소환 — 로딩 없이 아레나를 정리하고 새 판을 시작한다 (설계 6.3).
+		private void restartWorldBoss(WorldBossRunDto run)
+		{
+			_ctx.WorldBossMultiplier = run.multiplier;
+			_ctx.WorldBossRunId = run.runId;
+			_worldBossSettled = false;
+
+			if (MonsterSpawnManager.HasInstance == true)
+			{
+				MonsterSpawnManager.Instance.ClearAlive();
+			}
+
+			ProjectileManager.Instance.Clear();
+			healAllHeroes();
+
+			Table_WorldBossMultiplier.Row multiplier = Table_WorldBossMultiplier.Get(run.multiplier);
+			startStage((multiplier != null) ? multiplier.TimeLimit : 0);
 		}
 
 		// ── 정리 ──────────────────────────────────────────────────────

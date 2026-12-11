@@ -17,6 +17,12 @@ namespace EDT {
             public string Tip { get; set; } = string.Empty;
             public string Portrait { get; set; } = string.Empty;
             public int RecommendedPower { get; set; } = 0;
+            public int MapID { get; set; } = 0;
+            public int MonsterLevel { get; set; } = 0;
+            public int FixedRewardGroupID { get; set; } = 0;
+            public int BulkRewardGroupID { get; set; } = 0;
+            public int ProductRewardGroupID { get; set; } = 0;
+            public int FirstKillRewardGroupID { get; set; } = 0;
         }
 
         public const string Filename = "edt_worldboss.bytes";
@@ -49,6 +55,12 @@ namespace EDT {
                 row.Tip = reader.ReadString();
                 row.Portrait = reader.ReadString();
                 row.RecommendedPower = reader.ReadInt32();
+                row.MapID = reader.ReadInt32();
+                row.MonsterLevel = reader.ReadInt32();
+                row.FixedRewardGroupID = reader.ReadInt32();
+                row.BulkRewardGroupID = reader.ReadInt32();
+                row.ProductRewardGroupID = reader.ReadInt32();
+                row.FirstKillRewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

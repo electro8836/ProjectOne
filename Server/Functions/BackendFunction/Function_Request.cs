@@ -42,6 +42,8 @@ namespace BackendFunction
 				case FunctionName.ForgeReforge:
 				case FunctionName.FieldAltarStart:
 				case FunctionName.FieldAltarSettle:
+				case FunctionName.WorldBossStart:
+				case FunctionName.WorldBossSettle:
 					return true;
 			}
 

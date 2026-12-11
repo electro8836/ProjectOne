@@ -1,0 +1,133 @@
+/* 월드보스 배수 선택 창 · 결과창. 틀은 Theme.uss · Violet.uss, 현황 줄(.dungeon-row)은 Dungeon.uss, 결과 격자는 RewardPopup.uss 를 따른다. */
+
+/* ── 배수 선택 ── */
+.wb-challenge .popup__window {
+	width: 980px;
+}
+
+.wb-challenge__status {
+	margin-bottom: 20px;
+	padding: 16px 28px;
+}
+
+.wb-challenge__free {
+	color: #5AE87A;
+}
+
+.wb-challenge__free--used {
+	color: #A8A2CC;
+}
+
+.wb-challenge__guide {
+	margin-bottom: 20px;
+	font-size: 28px;
+	color: #B4AAC8;
+	white-space: normal;
+	-unity-text-align: middle-center;
+}
+
+.wb-challenge__levels {
+	flex-direction: row;
+	margin-bottom: 16px;
+}
+
+/* 칸 — 난이도 · 배수(크게) · 드는 소환석 · 강화 정도. 난이도마다 테두리 색만 다르다 */
+.unity-button.wb-level {
+	flex-grow: 1;
+	flex-basis: 0;
+	height: 360px;
+	margin: 0 8px;
+	padding: 20px 8px;
+	justify-content: space-between;
+	align-items: center;
+	background-image: none;
+	background-color: #26272C;
+	border-width: 5px;
+	border-radius: 20px;
+	border-color: #6E5CAA;
+}
+
+.unity-button.wb-level:hover:enabled,
+.unity-button.wb-level:active:enabled {
+	background-color: #34363D;
+}
+
+.unity-button.wb-level--normal {
+	border-color: #C8964A;
+}
+
+.unity-button.wb-level--hard {
+	border-color: #D85A5A;
+}
+
+.wb-level--locked {
+	opacity: 0.45;
+}
+
+.wb-level__name {
+	margin: 0;
+	padding: 0;
+	font-size: 36px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.wb-level__multiplier {
+	margin: 0;
+	padding: 0;
+	font-size: 72px;
+	color: #FFE4A4;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 5px 0 #0A0814;
+}
+
+.wb-level__cost {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.wb-level--locked .wb-level__cost {
+	color: #FF8C8C;
+}
+
+.wb-level__rate {
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #B4AAC8;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+/* ── 결과 ── */
+.wb-result__body {
+	bottom: 460px;
+}
+
+.wb-result__desc {
+	margin: 0 60px 24px 60px;
+	padding: 0;
+	font-size: 36px;
+	color: #ECE8FA;
+	white-space: normal;
+	-unity-text-align: middle-center;
+}
+
+.wb-result__buttons {
+	position: absolute;
+	left: 90px;
+	right: 90px;
+	bottom: 300px;
+	flex-direction: row;
+	opacity: 0;
+	transition-property: opacity;
+	transition-duration: 0.18s;
+}
+
+.popup--open .wb-result__buttons {
+	opacity: 1;
+}

@@ -387,6 +387,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e714cd113fe6f2542b8b69a4410275fc
+    m_Address: edt_worldbossmultiplier.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ea9558ebc0f48574db2c4c7a71b2b2d5
     m_Address: edt_contract.bytes
     m_ReadOnly: 0

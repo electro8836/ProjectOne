@@ -786,6 +786,36 @@ namespace ProjectOne.Network
 			_caller.Invoke<MercenaryTrialSettleRequest, MercenaryTrialSettleResponse>(FunctionName.MercenaryTrialSettle, request, callback, false);
 		}
 
+		// ── 월드보스 ──────────────────────────────────────────────────────
+
+		// 월드보스 입장 · 재소환 — 무료 입장 또는 배수만큼 소환석을 쓰고 판을 받는다.
+		public void RequestWorldBossStart(int bossId, int multiplier, ResponseCallback<WorldBossStartResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			WorldBossStartRequest request = new WorldBossStartRequest();
+			request.bossId = bossId;
+			request.multiplier = multiplier;
+			_caller.Invoke<WorldBossStartRequest, WorldBossStartResponse>(FunctionName.WorldBossStart, request, callback);
+		}
+
+		// 월드보스 판 종료 — 처치면 서버가 배수 보상을 굴려 지급한다. 결과 연출 중이라 딤은 띄우지 않는다.
+		public void RequestWorldBossSettle(int runId, bool victory, ResponseCallback<WorldBossSettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			WorldBossSettleRequest request = new WorldBossSettleRequest();
+			request.runId = runId;
+			request.victory = victory;
+			_caller.Invoke<WorldBossSettleRequest, WorldBossSettleResponse>(FunctionName.WorldBossSettle, request, callback, false);
+		}
+
 		// ── 랭킹 ──────────────────────────────────────────────────────────
 
 		// 랭킹 목록 — offset 부터 50명. 첫 페이지(offset 0)에는 내 순위가 함께 온다.

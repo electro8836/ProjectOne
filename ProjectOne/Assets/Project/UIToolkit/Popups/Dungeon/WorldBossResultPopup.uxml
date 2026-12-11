@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Reward/RewardPopup.uss" />
+	<Style src="WorldBoss.uss" />
+
+	<!-- 월드보스 결과 — 획득 보상 팝업과 같은 어두운 덮개 · 제목 · 금선 · 칸 격자, 아래에 [나가기] · [재소환](처치했을 때만) -->
+	<ui:VisualElement name="popup" class="popup theme-violet reward wb-result">
+		<ui:VisualElement class="popup__dim" />
+		<ui:VisualElement class="reward__body wb-result__body" picking-mode="Ignore">
+			<ui:Label name="title" text="" class="reward__title" picking-mode="Ignore" />
+			<ui:VisualElement class="reward__line" picking-mode="Ignore" />
+			<ui:Label name="desc" text="" class="wb-result__desc" picking-mode="Ignore" />
+			<ui:ScrollView name="grid" class="reward__grid" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+		</ui:VisualElement>
+		<ui:VisualElement class="wb-result__buttons">
+			<ui:Button name="exit" text="나가기" class="btn popup__button" />
+			<ui:Button name="resummon" text="재소환" class="btn btn--green popup__button" />
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

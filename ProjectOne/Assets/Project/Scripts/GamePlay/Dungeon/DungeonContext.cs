@@ -11,6 +11,7 @@
 	// 던전 진입 파라미터. DungeonState → DungeonDirector 로 전달된다.
 	//
 	// 승급 시험: Stage 는 시험을 보는 계급(MercenaryTrial.ID)이다.
+	// 월드보스: Stage 는 보스(WorldBoss.ID)다. 재소환하면 배수 · 판 번호가 바뀐다.
 	public sealed class DungeonContext
 	{
 		public EDT.Dungeon DungeonType;
@@ -18,6 +19,10 @@
 
 		// 승급 시험 런 번호(MercenaryTrialStart 발급). 0 이면 로컬 런이라 정산 요청을 보내지 않는다.
 		public int TrialRunId;
+
+		// 월드보스 배수(WorldBossMultiplier.ID)와 판 번호(WorldBossStart 발급). 판 번호 0 은 로컬 판이라 정산하지 않는다.
+		public int WorldBossMultiplier = 1;
+		public int WorldBossRunId;
 
 		public DungeonContext(EDT.Dungeon dungeonType, int stage)
 		{

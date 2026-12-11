@@ -515,6 +515,7 @@ namespace EDT {
     public enum Dungeon {
         None,
         Trial,
+        WorldBoss,
     }
 
     public enum Option {
@@ -1042,6 +1043,7 @@ namespace EDT {
         TableFieldAltar,
         TableFieldAltarStage,
         TableWorldBoss,
+        TableWorldBossMultiplier,
         TableMercenaryRank,
         TableMercenaryTrial,
         TableContract,

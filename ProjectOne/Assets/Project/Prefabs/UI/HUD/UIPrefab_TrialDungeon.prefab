@@ -43,5 +43,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 380c9253bd302b944aa0b89077162205, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.RuinsDungeonUI
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.TrialDungeonUI
   _layout: {fileID: 9197481963319205126, guid: fa61023628fa3e84f84698e37bc726c8, type: 3}

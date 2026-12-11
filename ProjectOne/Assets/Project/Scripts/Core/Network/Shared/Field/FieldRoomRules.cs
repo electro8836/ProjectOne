@@ -141,6 +141,43 @@ namespace ProjectOne.Shared
 			return null;
 		}
 
+		// 월드의 첫 층(Order 가 가장 작은 층) 또는 마지막 층(가장 큰 층). 층이 없는 월드면 null.
+		public static Table_Field.Row FindEdgeField(int worldId, bool last)
+		{
+			Table_Field.Row found = null;
+			Dictionary<int, Table_Field.Row>.Enumerator e = Table_Field.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_Field.Row row = e.Current.Value;
+				if (row.WorldID != worldId)
+				{
+					continue;
+				}
+
+				if (found == null || (last == true && row.Order > found.Order) || (last == false && row.Order < found.Order))
+				{
+					found = row;
+				}
+			}
+
+			return found;
+		}
+
+		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(월드진행 설계 6장).
+		public static bool IsWorldCleared(FieldSessionDto dto, int worldId)
+		{
+			Table_Field.Row lastField = FindEdgeField(worldId, true);
+			Table_FieldRoom.Row final = (lastField != null) ? FindFinalRoom(lastField.ID) : null;
+			return final != null && GetState(dto, final.ID) == FieldRoomState.Cleared;
+		}
+
+		// 월드를 연다 — 첫 층 시작 방을 연다. 새로 열었으면 그 방, 이미 열렸거나 층이 없으면 null.
+		public static FieldRoomDto OpenWorld(FieldSessionDto dto, int worldId)
+		{
+			Table_Field.Row first = FindEdgeField(worldId, false);
+			return (first != null) ? openRoom(dto, FindStartRoom(first.ID)) : null;
+		}
+
 		// ── 진행 상태 ─────────────────────────────────────────────────
 
 		// 월드 1의 첫 층은 처음부터 시작 방이 열려 있다.

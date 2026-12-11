@@ -23,7 +23,7 @@ namespace ProjectOne.UI
 	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다.
 	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel) · 제단 도크(모든 월드 공통).
 	//           들어갈 수 있는 방이나 발견한 제단을 누르면 그 방으로 간다.
-	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · [소탕][도전].
+	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · 소환석 · [도전].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
 	//   용병  : 월드에 묶이지 않아 월드 판을 숨기고 제목을 "용병단"으로 바꾼다. 계급 판 · 다음 승급 시험 · 의뢰(계급 설계 5장).
 	//           의뢰 칸은 받지 않음 [수락][교체] · 받음 [이동][포기] · 완료 [보고]. [이동]은 필드 토글로 바꿔 걸린 방의 방 정보 시트를 연다.
@@ -41,6 +41,7 @@ namespace ProjectOne.UI
 		private const string ReportPending = "아직 집계 중인 처치가 있습니다. 잠시 후 다시 보고하세요";
 		private const string NotEnoughDia = "다이아가 부족합니다";
 		private const string TrialUnavailable = "지금은 시험에 들어갈 수 없습니다";
+		private const string BossUnavailable = "지금은 월드보스에 도전할 수 없습니다";
 		private const string AcceptFull = "동시에 받을 수 있는 의뢰를 모두 받았습니다";
 
 		private const int ModeField = 0;
@@ -115,6 +116,7 @@ namespace ProjectOne.UI
 		private bool _contractPending;
 		private int _pendingSlot = -1;		// 보고·교체 요청 중인 칸 — 응답의 새 의뢰가 이 칸에 걸린다
 		private bool _trialPending;
+		private bool _bossPending;
 		private VisualElement _bossLock;
 		private VisualElement _mercLock;
 		private VisualElement _fieldView;
@@ -134,6 +136,13 @@ namespace ProjectOne.UI
 		private Label _bossTip;
 		private Label _stoneCount;
 		private int _stoneShown = -1;
+		private Label _bossFree;
+		private Label _rewardNormal;
+		private Label _rewardUnique;
+		private Label _rewardFirst;
+		private Button _bossChallenge;
+		private readonly List<RewardPreviewItem> _rewardBuffer = new List<RewardPreviewItem>(4);
+		private readonly System.Text.StringBuilder _rewardText = new System.Text.StringBuilder(64);
 
 		private int _worldId;
 		private int _fieldId;
@@ -203,8 +212,12 @@ namespace ProjectOne.UI
 			Table_Currency.Row stone = Table_Currency.Get(EDT.Currency.WorldBossStone);
 			root.Q<Label>("boss-stone-name").text = (stone != null) ? stone.Name : string.Empty;
 			_icons.SetAsync(root.Q("boss-stone-icon"), (stone != null) ? stone.Icon : string.Empty, _ct).Forget();
-			root.Q<Button>("boss-sweep").RegisterCallback<ClickEvent>(onComingSoonClicked);
-			root.Q<Button>("boss-challenge").RegisterCallback<ClickEvent>(onComingSoonClicked);
+			_bossFree = root.Q<Label>("boss-free");
+			_rewardNormal = root.Q<Label>("boss-reward-normal");
+			_rewardUnique = root.Q<Label>("boss-reward-unique");
+			_rewardFirst = root.Q<Label>("boss-reward-first");
+			_bossChallenge = root.Q<Button>("boss-challenge");
+			_bossChallenge.clicked += onBossChallengeClicked;
 
 			_panel = new FieldMapPanel(root);
 			_panel.GradeColors = _gradeColors;
@@ -234,6 +247,7 @@ namespace ProjectOne.UI
 				_modeField.clicked -= onModeFieldClicked;
 				_modeMercenary.clicked -= onModeMercenaryClicked;
 				_mercTrialButton.clicked -= onTrialClicked;
+				_bossChallenge.clicked -= onBossChallengeClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
 				_currencyBar.Dispose();
@@ -982,6 +996,53 @@ namespace ProjectOne.UI
 			_bossPattern.text = boss.Pattern;
 			_bossTip.text = boss.Tip;
 			_icons.SetAsync(_bossPortrait, boss.Portrait, _ct).Forget();
+
+			// 일반 = 확정 보상, 고유 = 대량 · 완제품 확률 보상, 첫 처치 = 1회 보상 (설계 6.4)
+			_rewardNormal.text = buildRewardText(boss.FixedRewardGroupID, 0);
+			_rewardUnique.text = buildRewardText(boss.BulkRewardGroupID, boss.ProductRewardGroupID);
+			_rewardFirst.text = (FieldProgress.IsWorldBossFirstKilled(bossId) == true) ? "받음" : buildRewardText(boss.FirstKillRewardGroupID, 0);
+			refreshBossFree();
+		}
+
+		// 보상 칸 글 — 그룹의 구성품을 "이름 ×수량" 줄로 늘어놓는다. 비었으면 "없음".
+		private string buildRewardText(int groupId, int extraGroupId)
+		{
+			_rewardBuffer.Clear();
+			RewardPreview.Build(groupId, _rewardBuffer);
+			RewardPreview.Build(extraGroupId, _rewardBuffer);
+
+			_rewardText.Clear();
+			for (int i = 0; i < _rewardBuffer.Count; i++)
+			{
+				if (_rewardText.Length > 0)
+				{
+					_rewardText.Append('\n');
+				}
+
+				_rewardText.Append(getRewardName(_rewardBuffer[i])).Append(" ×").Append(_rewardBuffer[i].count);
+			}
+
+			return (_rewardText.Length > 0) ? _rewardText.ToString() : "없음";
+		}
+
+		private static string getRewardName(RewardPreviewItem item)
+		{
+			if (item.type == RewardType.Currency)
+			{
+				Table_Currency.Row currency = Table_Currency.Get(item.currency);
+				return (currency != null) ? currency.Name : string.Empty;
+			}
+
+			Table_Item.Row row = Table_Item.Get(item.itemId);
+			return (row != null) ? row.Name : string.Empty;
+		}
+
+		// 오늘 무료 입장 — 하루 1회, 소환석 1개 몫 (설계 6.1).
+		private void refreshBossFree()
+		{
+			bool free = _bossId > 0 && FieldProgress.IsWorldBossFree(_bossId) == true;
+			_bossFree.text = (free == true) ? "오늘 무료 입장 1회 남음" : "오늘 무료 입장 사용함";
+			_bossFree.EnableInClassList("boss-stone__sub--free", free);
 		}
 
 		// 소환석 보유 수 — 바뀔 때만 쓴다. 0 이면 붉게.
@@ -1015,9 +1076,40 @@ namespace ProjectOne.UI
 			selectBoss(card.boss.ID);
 		}
 
-		private void onComingSoonClicked(ClickEvent e)
+		// [도전] — 배수를 고르고 판을 받은 뒤 아레나로 간다. 조우 · 제단 판 중이면 들어가지 않는다.
+		private void onBossChallengeClicked()
 		{
-			UIManager.Instance.ShowTooltipAsync(ComingSoon, string.Empty, (VisualElement)e.currentTarget, _ct).Forget();
+			if (_bossPending == true || _bossId <= 0)
+			{
+				return;
+			}
+
+			if (FieldDirector.HasInstance == true && FieldDirector.Instance.CanLeave == false)
+			{
+				UIManager.Instance.ShowTooltipAsync(BossUnavailable, string.Empty, _bossChallenge, _ct).Forget();
+				return;
+			}
+
+			challengeBossAsync(_bossId).Forget();
+		}
+
+		private async UniTaskVoid challengeBossAsync(int bossId)
+		{
+			_bossPending = true;
+			WorldBossRunDto run = await WorldBossEntry.ChooseAndStartAsync(bossId, _ct);
+			_bossPending = false;
+			if (run == null || _ct.IsCancellationRequested == true)
+			{
+				if (this != null && _bossId == bossId)
+				{
+					refreshBossFree();
+				}
+
+				return;
+			}
+
+			MapNavigator.StartWorldBoss(bossId, run.multiplier, run.runId);
+			UIManager.Instance.CloseWindowAsync().Forget();
 		}
 
 		// ── 이동 ──────────────────────────────────────────────────────

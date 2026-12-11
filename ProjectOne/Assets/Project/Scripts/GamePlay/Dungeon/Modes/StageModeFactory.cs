@@ -15,6 +15,8 @@ namespace ProjectOne.Dungeon
 			{
 				case EDT.Dungeon.Trial:
 					return new TrialDungeonMode();
+				case EDT.Dungeon.WorldBoss:
+					return new WorldBossMode();
 				default:
 					Debug.LogError($"[StageModeFactory] 대응하는 모드가 없는 던전 종류: {dungeonType}");
 					return null;

@@ -98,6 +98,10 @@ namespace ProjectOne.UI
 		// 공용 보상 팝업은 다른 팝업(메일 등) 위에 뜬다 — 아래 팝업의 CTS 를 취소하면 안 되므로 전용이다.
 		private CancellationTokenSource _rewardPopupCts;
 
+		// 월드보스 결과창 위에 배수 선택 창이 뜬다(재소환) — 서로의 CTS 를 취소하면 안 되므로 둘 다 전용이다.
+		private CancellationTokenSource _worldBossChallengeCts;
+		private CancellationTokenSource _worldBossResultCts;
+
 		// 메일함 팝업은 슬롯을 누르면 메일 팝업이, 메일 팝업은 수령하면 보상 팝업이 위에 뜬다.
 		// 위에 뜨는 팝업이 아래 팝업의 CTS 를 취소하면 안 되므로 둘 다 전용 CTS 를 쓴다.
 		private CancellationTokenSource _mailBoxCts;
@@ -560,6 +564,8 @@ namespace ProjectOne.UI
 			cancelPopup(ref _rankingCts);
 			cancelPopup(ref _playerInfoCts);
 			cancelPopup(ref _rewardPopupCts);
+			cancelPopup(ref _worldBossChallengeCts);
+			cancelPopup(ref _worldBossResultCts);
 			cancelPopup(ref _mailBoxCts);
 			cancelPopup(ref _mailSlotCts);
 			cancelPopup(ref _accountPopupCts);
@@ -698,6 +704,7 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case EDT.Dungeon.Trial:
+				case EDT.Dungeon.WorldBoss:
 					return "UIPrefab_TrialDungeon";
 			}
 
@@ -1720,6 +1727,69 @@ namespace ProjectOne.UI
 			{
 				ResourceManager.Instance.Release(REWARD_POPUP_ADDRESS);
 			}
+		}
+
+		private const string WORLD_BOSS_CHALLENGE_POPUP_ADDRESS = "UIPrefab_WorldBossChallengePopup";
+		private const string WORLD_BOSS_RESULT_POPUP_ADDRESS = "UIPrefab_WorldBossResultPopup";
+
+		// 월드보스 배수 선택 창 — 고른 배수(WorldBossMultiplier.ID)를 돌려준다. 닫거나 취소되면 0.
+		public async UniTask<int> ShowWorldBossChallengePopupAsync(int bossId, CancellationToken ct)
+		{
+			_worldBossChallengeCts?.Cancel();
+			_worldBossChallengeCts?.Dispose();
+			_worldBossChallengeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(WORLD_BOSS_CHALLENGE_POPUP_ADDRESS, _worldBossChallengeCts.Token);
+			if (prefab == null)
+			{
+				return 0;
+			}
+
+			GameObject go = spawnPopup(prefab);
+			WorldBossChallengePopup popup = go.GetComponent<WorldBossChallengePopup>();
+			int multiplier = 0;
+			if (popup != null)
+			{
+				multiplier = await popup.ShowAsync(bossId, _worldBossChallengeCts.Token);
+			}
+
+			Destroy(go);
+			if (ResourceManager.HasInstance)
+			{
+				ResourceManager.Instance.Release(WORLD_BOSS_CHALLENGE_POPUP_ADDRESS);
+			}
+
+			return multiplier;
+		}
+
+		// 월드보스 결과창 — [재소환] 을 고르면 true. 닫히거나 취소되면 false.
+		public async UniTask<bool> ShowWorldBossResultPopupAsync(WorldBossResultData data, CancellationToken ct)
+		{
+			_worldBossResultCts?.Cancel();
+			_worldBossResultCts?.Dispose();
+			_worldBossResultCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(WORLD_BOSS_RESULT_POPUP_ADDRESS, _worldBossResultCts.Token);
+			if (prefab == null)
+			{
+				return false;
+			}
+
+			GameObject go = spawnPopup(prefab);
+			WorldBossResultPopup popup = go.GetComponent<WorldBossResultPopup>();
+			bool resummon = false;
+			if (popup != null)
+			{
+				resummon = await popup.ShowAsync(data, _worldBossResultCts.Token);
+			}
+
+			Destroy(go);
+			if (ResourceManager.HasInstance)
+			{
+				ResourceManager.Instance.Release(WORLD_BOSS_RESULT_POPUP_ADDRESS);
+			}
+
+			return resummon;
 		}
 
 		// 퀘스트 목록 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.

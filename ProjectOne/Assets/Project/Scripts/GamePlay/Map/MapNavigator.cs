@@ -3,7 +3,7 @@ using ProjectOne.Flow;
 
 namespace ProjectOne.Map
 {
-	// 씬 이동의 단일 진입점 — 마을 귀환 / 필드 입장(Table_Field.ID) / 승급 시험 입장.
+	// 씬 이동의 단일 진입점 — 마을 귀환 / 필드 입장(Table_Field.ID) / 승급 시험 · 월드보스 입장.
 	//
 	// 네임스페이스를 정규화하는 이유 — using ProjectOne.Dungeon 을 넣으면 EDT.Dungeon enum 과
 	// 충돌해 이 파일의 다른 Dungeon 참조가 깨진다.
@@ -27,6 +27,15 @@ namespace ProjectOne.Map
 		{
 			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.Trial, rank);
 			ctx.TrialRunId = runId;
+			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
+		}
+
+		// 월드보스 진입 — bossId 는 WorldBoss.ID, runId 는 서버가 발급한 판(0 이면 로컬 판).
+		public static void StartWorldBoss(int bossId, int multiplier, int runId)
+		{
+			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.WorldBoss, bossId);
+			ctx.WorldBossMultiplier = multiplier;
+			ctx.WorldBossRunId = runId;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
 

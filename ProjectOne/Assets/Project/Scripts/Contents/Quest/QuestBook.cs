@@ -201,6 +201,25 @@ namespace ProjectOne.Quests
 			return true;
 		}
 
+		// 월드보스 처치 1회 — WorldBossKill 카운터. 목표 보스가 0 이면 아무 보스. 진행도가 바뀌었으면 true.
+		public bool AddWorldBossKill(int bossId)
+		{
+			QuestCatalog.BakedQuest baked = GetCurrentBaked();
+			if (baked == null || baked.target.type != QuestTargetType.WorldBossKill || _current.counter >= baked.target.count)
+			{
+				return false;
+			}
+
+			if (baked.target.worldBossId != 0 && baked.target.worldBossId != bossId)
+			{
+				return false;
+			}
+
+			_current.counter++;
+			_counterDirty = true;
+			return true;
+		}
+
 		// ── 완료 ──────────────────────────────────────────────────────
 
 		// 완료는 서버 권위다 — 목표를 달성했으면 요청만 보내고, 보상 지급·체인 전진은 응답에서 한다.

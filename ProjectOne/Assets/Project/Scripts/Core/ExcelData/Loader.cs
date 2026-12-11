@@ -447,6 +447,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - WorldBossMultiplier
+            {
+                CurrentFile = Table_WorldBossMultiplier.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_WorldBossMultiplier._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - MercenaryRank
             {
                 CurrentFile = Table_MercenaryRank.Filename;

@@ -40,6 +40,11 @@ namespace ProjectOne.Field
 				{
 					state.altars.AddRange(server.altars);
 				}
+
+				if (server.worldBosses != null)
+				{
+					state.worldBosses.AddRange(server.worldBosses);
+				}
 			}
 
 			FieldRoomRules.EnsureDefaults(state);
@@ -287,25 +292,34 @@ namespace ProjectOne.Field
 		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(설계 6장).
 		public static bool IsWorldCleared(int worldId)
 		{
-			List<Table_Field.Row> fields = new List<Table_Field.Row>();
-			CollectFields(worldId, fields);
-			if (fields.Count == 0)
+			return FieldRoomRules.IsWorldCleared(getState(), worldId);
+		}
+
+		// ── 월드보스 ──────────────────────────────────────────────────
+
+		// 오늘 그 보스의 무료 입장이 남았는가. 기록이 없으면 남아 있다.
+		public static bool IsWorldBossFree(int bossId)
+		{
+			return WorldBossRules.IsFreeAvailable(getState(), bossId, ResetDay.FromUtc(System.DateTime.UtcNow));
+		}
+
+		public static bool IsWorldBossFirstKilled(int bossId)
+		{
+			WorldBossDto boss = WorldBossRules.GetBoss(getState(), bossId, false);
+			return boss != null && boss.firstKilled == true;
+		}
+
+		// 서버가 돌려준 월드보스 기록으로 맞춘다.
+		public static void SetWorldBoss(WorldBossDto boss)
+		{
+			if (boss == null)
 			{
-				return false;
+				return;
 			}
 
-			int lastFieldId = fields[fields.Count - 1].ID;
-			Dictionary<int, Table_FieldRoom.Row>.Enumerator e = Table_FieldRoom.All().GetEnumerator();
-			while (e.MoveNext() == true)
-			{
-				Table_FieldRoom.Row room = e.Current.Value;
-				if (room.FieldID == lastFieldId && room.RoomType == FieldRoomType.Final)
-				{
-					return GetState(room.ID) == FieldRoomState.Cleared;
-				}
-			}
-
-			return false;
+			WorldBossDto local = WorldBossRules.GetBoss(getState(), boss.bossId, true);
+			local.freeDay = boss.freeDay;
+			local.firstKilled = boss.firstKilled;
 		}
 
 		// 월드 진행도 — 월드 모든 층의 클리어한 방 / 전체 방.
