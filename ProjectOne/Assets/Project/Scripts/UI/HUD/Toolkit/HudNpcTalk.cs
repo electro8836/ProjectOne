@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using EDT;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Event;
 using ProjectOne.Npcs;
 using ProjectOne.Quests;
 using ProjectOne.Town;
@@ -13,9 +15,9 @@ namespace ProjectOne.UI
 {
 	// 마을 NPC 대화 (퀘스트 설계 7.5).
 	//
-	// 히어로가 NPC 반경 안에 들어오면 그 NPC 머리 위에 "대화" 칩이 뜨고, 누르면 양피지 말풍선이 열린다.
-	// 말풍선을 누르면 다음 장, 마지막 장에서 누르면 닫힌다. 마지막 장에는 NPC 기능 버튼(상점·제작·보관함)이 붙는다.
-	// 말풍선 밖을 누르거나 NPC 에서 멀어지면 닫힌다.
+	// 히어로가 NPC 반경 안에 들어오면 그 NPC 머리 위에 양피지 말풍선이 저절로 열리고, 멀어지면 닫힌다.
+	// 대사는 한 말풍선에 전부 담는다 — 높이는 1~3줄에 맞추고, 4줄 이상이면 연 뒤 잠깐 기다렸다가 위로 천천히 흘려 끝에서 멈춘다.
+	// NPC 기능 버튼(상점·제작·보관함)은 말풍선이 열릴 때부터 붙어 있다.
 	//
 	// 월드 UI(UGUI)가 아니라 HUD 에 두는 이유 — HUD 빈 곳의 터치는 아래 조이스틱이 받으므로, 월드 캔버스 버튼은 눌리지 않는다.
 	// 위치는 카메라가 이번 프레임 위치로 옮겨진 뒤(CinemachineCore.CameraUpdatedEvent) 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다.
@@ -24,31 +26,38 @@ namespace ProjectOne.UI
 		// 이 거리 안의 가장 가까운 NPC 가 대화 대상이 된다 (히어로 발밑 ↔ NPC 발밑, 월드 유닛)
 		private const float EnterRadius = 1.6f;
 
-		// 대상에서 이만큼 멀어져야 놓는다 — 경계에서 칩이 깜빡이지 않게 들어올 때보다 넉넉하다.
+		// 대상에서 이만큼 멀어져야 놓는다 — 경계에서 말풍선이 깜빡이지 않게 들어올 때보다 넉넉하다.
 		private const float LeaveRadius = 2.0f;
 
-		// 말풍선 폭(USS .npc-bubble 과 같다)과 화면 가장자리 여백 — 말풍선이 화면 밖으로 나가지 않게 좌우를 당긴다.
-		private const float BubbleWidth = 640f;
+		// 화면 가장자리 여백 — 말풍선이 화면 밖으로 나가지 않게 좌우를 당긴다.
 		private const float EdgeMargin = 16f;
+
+		// 말풍선에 보이는 최대 줄 수. 넘으면 자동 스크롤한다.
+		private const int MaxVisibleLines = 3;
+
+		// 자동 스크롤 — 열고 나서 이만큼 기다렸다가, 이 속도(px/초)로 흘린다.
+		private const float ScrollDelay = 0.5f;
+		private const float ScrollSpeed = 28f;
 
 		private readonly VisualElement _layer;
 		private readonly VisualElement _anchor;
-		private readonly VisualElement _chipGroup;
-		private readonly Button _chip;
 		private readonly VisualElement _bubbleGroup;
 		private readonly VisualElement _bubble;
 		private readonly Label _name;
+		private readonly VisualElement _viewport;
 		private readonly Label _text;
-		private readonly VisualElement _next;
 		private readonly Button _action;
 		private readonly CancellationToken _ct;
 
 		private NpcUnit _target;
-		private string[] _pages;
-		private int _page;
 		private bool _talking;
 
-		private VisualElement _pointerRoot;
+		// 말풍선을 연 프레임 — 글자 배치는 레이아웃 갱신 뒤에 정해지므로 두 프레임 뒤에 줄 수를 잰다.
+		// (여는 시점이 패널 갱신 앞뒤 어느 쪽이든 그 사이에 레이아웃이 한 번은 돈다)
+		private int _openFrame;
+		private bool _measurePending;
+		private float _lineHeight;
+
 		private Vector2 _lastPos = new Vector2(float.MinValue, float.MinValue);
 		private float _lastBubbleLeft = float.MinValue;
 
@@ -57,48 +66,38 @@ namespace ProjectOne.UI
 			_ct = ct;
 			_layer = root.Q("npc-talk");
 			_anchor = root.Q("npc-anchor");
-			_chipGroup = root.Q("npc-chip-group");
-			_chip = root.Q<Button>("npc-chip");
 			_bubbleGroup = root.Q("npc-bubble-group");
 			_bubble = root.Q("npc-bubble");
 			_name = root.Q<Label>("npc-name");
+			_viewport = root.Q("npc-viewport");
 			_text = root.Q<Label>("npc-text");
-			_next = root.Q("npc-next");
 			_action = root.Q<Button>("npc-action");
 
-			_chip.clicked += onChipClicked;
 			_action.clicked += onActionClicked;
-			_bubble.RegisterCallback<ClickEvent>(onBubbleClicked);
-			_layer.RegisterCallback<AttachToPanelEvent>(onAttachToPanel);
-			_layer.RegisterCallback<DetachFromPanelEvent>(onDetachFromPanel);
 			CinemachineCore.CameraUpdatedEvent.AddListener(onCameraUpdated);
+			EventManager.Instance.Subscribe<QuestChangeEvent>(onQuestChanged);
 
-			if (_layer.panel != null)
-			{
-				hookPointer(_layer.panel.visualTree);
-			}
-
-			_anchor.style.display = DisplayStyle.None;
-			_chipGroup.style.display = DisplayStyle.None;
 			_bubbleGroup.style.display = DisplayStyle.None;
 		}
 
 		public void Dispose()
 		{
-			_chip.clicked -= onChipClicked;
 			_action.clicked -= onActionClicked;
-			_bubble.UnregisterCallback<ClickEvent>(onBubbleClicked);
-			_layer.UnregisterCallback<AttachToPanelEvent>(onAttachToPanel);
-			_layer.UnregisterCallback<DetachFromPanelEvent>(onDetachFromPanel);
 			CinemachineCore.CameraUpdatedEvent.RemoveListener(onCameraUpdated);
-			hookPointer(null);
+			EventManager.Instance.Unsubscribe<QuestChangeEvent>(onQuestChanged);
 		}
 
 		// 대상 고르기 — NPC 는 마을에 몇 명뿐이라 매 프레임 거리만 비교한다. 표시는 대상이 바뀔 때만 다시 쓴다.
 		public void Tick()
 		{
+			if (_measurePending == true && Time.frameCount >= _openFrame + 2)
+			{
+				fitText();
+			}
+
+			// 참조로 비교한다 — 대화 중이던 NPC 가 소멸하면 Unity 비교로는 null 과 같아져 말풍선이 남는다.
 			NpcUnit next = pickTarget();
-			if (next == _target)
+			if (ReferenceEquals(next, _target) == true)
 			{
 				return;
 			}
@@ -106,8 +105,10 @@ namespace ProjectOne.UI
 			closeBubble();
 			_target = next;
 			_lastPos = new Vector2(float.MinValue, float.MinValue);
-			_anchor.style.display = _target != null ? DisplayStyle.Flex : DisplayStyle.None;
-			_chipGroup.style.display = _target != null ? DisplayStyle.Flex : DisplayStyle.None;
+			if (_target != null)
+			{
+				openBubble(QuestCatalog.ResolveDialog(_target.NpcId, Account.Instance.Quests));
+			}
 		}
 
 		private NpcUnit pickTarget()
@@ -130,6 +131,11 @@ namespace ProjectOne.UI
 			for (int i = 0; i < NpcUnit.Active.Count; i++)
 			{
 				NpcUnit npc = NpcUnit.Active[i];
+				if (npc.Row == null)
+				{
+					continue;
+				}
+
 				float sqr = ((Vector2)npc.transform.position - heroPos).sqrMagnitude;
 				if (sqr <= bestSqr)
 				{
@@ -143,71 +149,93 @@ namespace ProjectOne.UI
 
 		// ── 대화 ──────────────────────────────────────────────────────
 
-		private void onChipClicked()
+		// 대사가 없는 NPC 는 말풍선을 열지 않는다.
+		private void openBubble(string text)
 		{
-			if (_target == null || _target.Row == null)
+			if (string.IsNullOrEmpty(text) == true)
 			{
 				return;
 			}
 
-			string[] pages = QuestCatalog.ResolveDialog(_target.NpcId, Account.Instance.Quests);
-
-			// 대사가 없는 NPC 는 말풍선 없이 바로 기능 화면으로 간다.
-			if (pages == null || pages.Length == 0)
-			{
-				openFunction(_target.Row.NpcType);
-				return;
-			}
-
-			_pages = pages;
-			_page = 0;
 			_talking = true;
 			_name.text = string.IsNullOrEmpty(_target.Row.Title) == true ? _target.Row.Name : _target.Row.Title + " " + _target.Row.Name;
+			_text.text = text;
+			bool hasAction = UIScreenCatalog.FromNpcType(_target.Row.NpcType) != UIScreenId.None;
 			_action.text = getActionLabel(_target.Row.NpcType);
+			_action.style.display = hasAction == true ? DisplayStyle.Flex : DisplayStyle.None;
+			_bubble.EnableInClassList("npc-bubble--action", hasAction);
+
+			// 줄 수를 재기 전까지는 감춰 둔다 — 첫 프레임에 4줄 이상이 통째로 비치지 않게.
+			resetScroll();
+			_viewport.style.height = StyleKeyword.Auto;
+			_text.style.height = StyleKeyword.Auto;
+			_bubbleGroup.style.visibility = Visibility.Hidden;
+			_openFrame = Time.frameCount;
+			_measurePending = true;
+
 			_target.SetNameVisible(false);
-			_chipGroup.style.display = DisplayStyle.None;
 			_bubbleGroup.style.display = DisplayStyle.Flex;
 			_lastBubbleLeft = float.MinValue;
-			showPage();
 		}
 
-		private void showPage()
+		// 글 높이로 줄 수를 세어 보이는 높이를 1~3줄로 맞추고, 넘치면 넘친 만큼 자동 스크롤을 건다.
+		// 스크롤은 USS 전환(translate)이 맡는다 — 매 프레임 코드로 옮기지 않는다.
+		private void fitText()
 		{
-			bool last = _page >= _pages.Length - 1;
-			_text.text = _pages[_page];
-			_next.style.display = last == false ? DisplayStyle.Flex : DisplayStyle.None;
-			bool hasAction = last == true && UIScreenCatalog.FromNpcType(_target.Row.NpcType) != UIScreenId.None;
-			_action.style.display = hasAction == true ? DisplayStyle.Flex : DisplayStyle.None;
-		}
+			_measurePending = false;
+			if (_lineHeight <= 0f)
+			{
+				_lineHeight = _text.MeasureTextSize("가", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+			}
 
-		// 기능 버튼 클릭도 말풍선까지 올라오므로 걸러 낸다.
-		private void onBubbleClicked(ClickEvent evt)
-		{
-			if (_talking == false || isWithin(evt.target as VisualElement, _action) == true)
+			float height = _text.layout.height;
+			int lines = Mathf.Max(1, Mathf.RoundToInt(height / _lineHeight));
+			float visible = Mathf.Min(lines, MaxVisibleLines) * _lineHeight;
+			_viewport.style.height = Mathf.Ceil(visible);
+			_bubbleGroup.style.visibility = Visibility.Visible;
+
+			if (lines <= MaxVisibleLines)
 			{
 				return;
 			}
 
-			if (_page >= _pages.Length - 1)
-			{
-				closeBubble();
-				return;
-			}
+			// 보이는 칸을 줄이면 글도 칸 높이로 눌리므로 잰 높이로 묶어 둔다.
+			_text.style.height = height;
+			float overflow = height - visible;
+			_text.style.transitionDelay = new List<TimeValue> { new TimeValue(ScrollDelay, TimeUnit.Second) };
+			_text.style.transitionDuration = new List<TimeValue> { new TimeValue(overflow / ScrollSpeed, TimeUnit.Second) };
+			_text.style.translate = new Translate(0f, -Mathf.Ceil(overflow));
+		}
 
-			_page++;
-			showPage();
+		// 전환 없이 맨 위로 되돌린다.
+		private void resetScroll()
+		{
+			_text.style.transitionDuration = new List<TimeValue> { new TimeValue(0f, TimeUnit.Second) };
+			_text.style.transitionDelay = new List<TimeValue> { new TimeValue(0f, TimeUnit.Second) };
+			_text.style.translate = new Translate(0f, 0f);
 		}
 
 		private void onActionClicked()
 		{
-			if (_target == null || _target.Row == null)
+			if (_target != null)
+			{
+				openFunction(_target.Row.NpcType);
+			}
+		}
+
+		// NPC 곁에 선 채로 퀘스트가 진행·완료되면 대사를 바꿔 연다.
+		private void onQuestChanged(QuestChangeEvent e)
+		{
+			if (_talking == false || _target == null)
 			{
 				return;
 			}
 
-			NpcType type = _target.Row.NpcType;
-			closeBubble();
-			openFunction(type);
+			string text = QuestCatalog.ResolveDialog(_target.NpcId, Account.Instance.Quests);
+			if (text != _text.text)
+			{
+				openBubble(text);
+			}
 		}
 
 		private void closeBubble()
@@ -218,21 +246,12 @@ namespace ProjectOne.UI
 			}
 
 			_talking = false;
-			_pages = null;
+			_measurePending = false;
+			resetScroll();
 			_bubbleGroup.style.display = DisplayStyle.None;
 			if (_target != null)
 			{
 				_target.SetNameVisible(true);
-				_chipGroup.style.display = DisplayStyle.Flex;
-			}
-		}
-
-		// 말풍선 밖을 누르면 닫는다 — 조이스틱이 받는 빈 곳 터치도 같은 패널이라 여기로 먼저 내려온다.
-		private void onPointerDown(PointerDownEvent evt)
-		{
-			if (_talking == true && isWithin(evt.target as VisualElement, _bubble) == false)
-			{
-				closeBubble();
 			}
 		}
 
@@ -280,52 +299,6 @@ namespace ProjectOne.UI
 			return string.Empty;
 		}
 
-		private static bool isWithin(VisualElement element, VisualElement root)
-		{
-			while (element != null)
-			{
-				if (element == root)
-				{
-					return true;
-				}
-
-				element = element.hierarchy.parent;
-			}
-
-			return false;
-		}
-
-		// ── 패널 입력 연결 ─────────────────────────────────────────────
-
-		private void onAttachToPanel(AttachToPanelEvent evt)
-		{
-			hookPointer(_layer.panel.visualTree);
-		}
-
-		private void onDetachFromPanel(DetachFromPanelEvent evt)
-		{
-			hookPointer(null);
-		}
-
-		private void hookPointer(VisualElement root)
-		{
-			if (_pointerRoot == root)
-			{
-				return;
-			}
-
-			if (_pointerRoot != null)
-			{
-				_pointerRoot.UnregisterCallback<PointerDownEvent>(onPointerDown, TrickleDown.TrickleDown);
-			}
-
-			_pointerRoot = root;
-			if (_pointerRoot != null)
-			{
-				_pointerRoot.RegisterCallback<PointerDownEvent>(onPointerDown, TrickleDown.TrickleDown);
-			}
-		}
-
 		// ── 위치 ───────────────────────────────────────────────────
 
 		private void onCameraUpdated(CinemachineBrain brain)
@@ -357,13 +330,20 @@ namespace ProjectOne.UI
 		}
 
 		// 말풍선은 NPC 위 가운데가 기본이고, 화면 가장자리에 닿으면 안쪽으로 당긴다. 꼬리는 NPC 자리에 그대로 남는다.
+		// 폭은 글 길이에 따라 바뀌므로 레이아웃에서 읽는다.
 		private void placeBubble(float anchorX)
 		{
 			float width = _layer.layout.width;
-			float left = anchorX - BubbleWidth * 0.5f;
-			if (float.IsNaN(width) == false && width > BubbleWidth + EdgeMargin * 2f)
+			float bubbleWidth = _bubble.layout.width;
+			if (float.IsNaN(bubbleWidth) == true || bubbleWidth <= 0f)
 			{
-				left = Mathf.Clamp(left, EdgeMargin, width - EdgeMargin - BubbleWidth);
+				return;
+			}
+
+			float left = anchorX - bubbleWidth * 0.5f;
+			if (float.IsNaN(width) == false && width > bubbleWidth + EdgeMargin * 2f)
+			{
+				left = Mathf.Clamp(left, EdgeMargin, width - EdgeMargin - bubbleWidth);
 			}
 
 			float offset = Mathf.Round(left - anchorX);

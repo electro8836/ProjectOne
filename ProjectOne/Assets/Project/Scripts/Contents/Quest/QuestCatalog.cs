@@ -33,10 +33,10 @@ namespace ProjectOne.Quests
 
 		private static readonly List<Table_NpcSpawn.Row> _emptySpawns = new List<Table_NpcSpawn.Row>();
 
-		// NPC 대사 — (NpcID, QuestID, TriggerType) → 페이지 목록. Text 를 '|' 로 나눈 것이 페이지다.
-		private static readonly Dictionary<long, string[]> _dialogs = new Dictionary<long, string[]>();
+		// NPC 대사 — (NpcID, QuestID, TriggerType) → 말풍선에 보일 글. Text 의 '|' 는 줄바꿈이다.
+		private static readonly Dictionary<long, string> _dialogs = new Dictionary<long, string>();
 
-		private static readonly char[] _pageSeparator = { '|' };
+		private static readonly char[] _lineSeparator = { '|' };
 
 		private static bool _built;
 
@@ -130,21 +130,21 @@ namespace ProjectOne.Quests
 		//
 		// 진행 중 퀘스트에 이 NPC 의 대사 행이 있으면 목표 미달은 QuestProgress, 달성(수령 대기)은 QuestComplete.
 		// 그런 행이 없으면 퀘스트 무관 Default. 그것도 없으면 null.
-		public static string[] ResolveDialog(int npcId, QuestBook book)
+		public static string ResolveDialog(int npcId, QuestBook book)
 		{
-			string[] pages;
+			string text;
 			QuestProgress current = book.Current;
 			if (current.IsActive == true)
 			{
 				DialogTriggerType trigger = book.IsObjectiveMet(current.questId) == true ? DialogTriggerType.QuestComplete : DialogTriggerType.QuestProgress;
-				if (_dialogs.TryGetValue(dialogKey(npcId, current.questId, trigger), out pages) == true)
+				if (_dialogs.TryGetValue(dialogKey(npcId, current.questId, trigger), out text) == true)
 				{
-					return pages;
+					return text;
 				}
 			}
 
-			_dialogs.TryGetValue(dialogKey(npcId, 0, DialogTriggerType.Default), out pages);
-			return pages;
+			_dialogs.TryGetValue(dialogKey(npcId, 0, DialogTriggerType.Default), out text);
+			return text;
 		}
 
 		private static long dialogKey(int npcId, int questId, DialogTriggerType trigger)
@@ -229,24 +229,25 @@ namespace ProjectOne.Quests
 					continue;
 				}
 
-				_dialogs[key] = splitPages(row.Text);
+				_dialogs[key] = toLines(row.Text);
 			}
 		}
 
-		private static string[] splitPages(string text)
+		// '|' 로 나눈 조각을 줄바꿈으로 잇는다. 빈 조각은 버린다.
+		private static string toLines(string text)
 		{
-			string[] parts = string.IsNullOrEmpty(text) == true ? new string[0] : text.Split(_pageSeparator);
-			List<string> pages = new List<string>(parts.Length);
+			string[] parts = string.IsNullOrEmpty(text) == true ? new string[0] : text.Split(_lineSeparator);
+			List<string> lines = new List<string>(parts.Length);
 			for (int i = 0; i < parts.Length; i++)
 			{
-				string page = parts[i].Trim();
-				if (page.Length > 0)
+				string line = parts[i].Trim();
+				if (line.Length > 0)
 				{
-					pages.Add(page);
+					lines.Add(line);
 				}
 			}
 
-			return pages.ToArray();
+			return string.Join("\n", lines);
 		}
 
 		// ── 검증 ──────────────────────────────────────────────────────

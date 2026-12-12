@@ -29,7 +29,7 @@ namespace ProjectOne.Npcs
 		[Tooltip("머리 위 이름표 (직함 + 이름)")]
 		[SerializeField] private TMP_Text _nameText;
 
-		[Tooltip("HUD 의 대화 버튼·말풍선 꼬리가 닿는 자리 — 이름표 바로 위")]
+		[Tooltip("HUD 말풍선 꼬리가 닿는 자리 — 머리 바로 위 (말풍선이 열리면 이름표는 숨는다)")]
 		[SerializeField] private Transform _bubbleAnchor;
 
 		private int _npcId;
