@@ -3496,10 +3496,6 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Npc.Portrait": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
     "NpcSpawn.ID": {
       "IsArray": false,
       "IsAllowEmpty": true

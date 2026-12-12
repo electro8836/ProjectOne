@@ -109,6 +109,7 @@ namespace ProjectOne.UI
 		private HudFieldMinimap _fieldMinimap;
 		private HudFieldMove _fieldMove;
 		private HudAutoBattleButton _autoBattle;
+		private HudNpcTalk _npcTalk;
 
 		// 보스 배너 — 던전 HUD 가 자리를 비켜줄지 판단할 때 UIManager 를 거쳐 읽는다.
 		public HudBossBanner BossBanner
@@ -136,6 +137,7 @@ namespace ProjectOne.UI
 			_fieldMinimap = new HudFieldMinimap(root);
 			_fieldMove = new HudFieldMove(root);
 			_autoBattle = new HudAutoBattleButton(root);
+			_npcTalk = new HudNpcTalk(root, ct);
 
 			_presenter.Initialize(this);
 		}
@@ -158,6 +160,7 @@ namespace ProjectOne.UI
 				_fieldMinimap.Dispose();
 				_fieldMove.Dispose();
 				_autoBattle.Dispose();
+				_npcTalk.Dispose();
 				_icons.ReleaseAll();
 			}
 
@@ -178,6 +181,7 @@ namespace ProjectOne.UI
 			_ultimateButton.Tick(deltaTime);
 			_minimap.Tick(deltaTime);
 			_fieldMinimap.Tick(deltaTime);
+			_npcTalk.Tick();
 		}
 
 		// ── 표시 (Presenter 가 지시) ───────────────────────────────────

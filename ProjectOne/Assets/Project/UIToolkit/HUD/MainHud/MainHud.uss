@@ -1568,3 +1568,181 @@
 .field-mutation--pending .field-mutation__note {
 	display: flex;
 }
+
+/* ── 마을 NPC 대화 — 히어로가 다가가면 NPC 머리 위 "대화" 칩, 누르면 양피지 말풍선. 화면 전체 레이어 위 크기 0 점(npc-anchor)을
+   코드가 NPC 이름표 바로 위로 옮기고, 칩·말풍선 꼬리 끝이 그 점에 닿는다. 말풍선 좌우 위치(left)는 화면 가장자리에서 코드가 당긴다 ── */
+.npc-talk {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+}
+
+.npc-anchor {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.npc-anchor__group {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+/* 대화 칩 — 양피지 둥근 칩 + 아래 꼬리 */
+.npc-chip {
+	position: absolute;
+	left: -70px;
+	bottom: 16px;
+	width: 140px;
+	height: 66px;
+	margin: 0;
+	padding: 0;
+	align-items: center;
+	justify-content: center;
+	border-width: 4px;
+	border-radius: 30px;
+	border-color: var(--ink);
+	background-color: #FAF1DA;
+	background-image: none;
+}
+
+.npc-chip__text {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: var(--ink);
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* 꼬리 — 오른쪽·아래 테두리만 있는 정사각형을 45도 돌려 아래로 뾰족하게. 위쪽 반은 칩 테두리를 덮어 이음새를 지운다 */
+.npc-chip__tail {
+	position: absolute;
+	left: -10px;
+	top: -24px;
+	width: 20px;
+	height: 20px;
+	border-right-width: 4px;
+	border-bottom-width: 4px;
+	border-color: var(--ink);
+	background-color: #FAF1DA;
+	rotate: 45deg;
+}
+
+/* 말풍선 — 폭 640(코드 HudNpcTalk.BubbleWidth 와 같다), 꼬리 높이 36 만큼 점 위에 뜬다 */
+.npc-bubble {
+	position: absolute;
+	left: -320px;
+	bottom: 36px;
+	width: 640px;
+}
+
+.npc-bubble__shadow {
+	position: absolute;
+	left: 4px;
+	right: -4px;
+	top: 8px;
+	bottom: -8px;
+	border-radius: 30px;
+	background-color: rgba(10, 8, 20, 0.47);
+}
+
+.npc-bubble__body {
+	min-height: 200px;
+	padding: 48px 34px 40px 34px;
+	border-width: 5px;
+	border-radius: 30px;
+	border-color: var(--ink);
+	background-color: #FAF1DA;
+}
+
+.npc-bubble__text {
+	margin: 0;
+	padding: 0;
+	font-size: 34px;
+	color: var(--ink);
+	white-space: normal;
+	-unity-text-outline-width: 0;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* 이름 칩 — 말풍선 왼쪽 위 모서리에 걸친 보라 칩(직함 + 이름) */
+.npc-bubble__name {
+	position: absolute;
+	left: 24px;
+	top: -30px;
+	height: 56px;
+	padding: 0 24px;
+	justify-content: center;
+	border-width: 3px;
+	border-radius: 14px;
+	border-color: #0A0814;
+	background-color: #322958;
+}
+
+.npc-bubble__name-text {
+	margin: 0;
+	padding: 0;
+	font-size: 28px;
+	color: var(--white);
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+	-unity-text-outline-color: #0A0814;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* 다음 장 표시 — 오른쪽 아래 금빛 삼각형 */
+.npc-bubble__next {
+	position: absolute;
+	right: 26px;
+	bottom: 16px;
+	width: 26px;
+	height: 26px;
+	background-image: url("../../Violet/icon_tri.png");
+	-unity-background-scale-mode: scale-to-fit;
+	-unity-background-image-tint-color: #C9A24A;
+	rotate: 90deg;
+}
+
+/* 기능 버튼 — 마지막 장에만, 말풍선 오른쪽 아래 바깥에 붙는다 */
+.npc-bubble__action {
+	position: absolute;
+	right: 20px;
+	bottom: -106px;
+	width: 230px;
+	height: 96px;
+	margin: 0;
+	padding: 0 0 6px 0;
+	border-width: 0;
+	border-radius: 0;
+	background-color: rgba(0, 0, 0, 0);
+	background-image: url("../../Violet/btn_gold_large.png");
+	-unity-slice-left: 30;
+	-unity-slice-right: 30;
+	-unity-slice-scale: 1px;
+	font-size: 36px;
+	color: var(--white);
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+	-unity-text-outline-color: #0A0814;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.npc-bubble__tail {
+	position: absolute;
+	left: -17px;
+	top: -41px;
+	width: 34px;
+	height: 34px;
+	border-right-width: 5px;
+	border-bottom-width: 5px;
+	border-color: var(--ink);
+	background-color: #FAF1DA;
+	rotate: 45deg;
+}

@@ -13,7 +13,6 @@ namespace EDT {
             public NpcType NpcType { get; set; } = NpcType.None;
             public int FunctionID { get; set; } = 0;
             public string PrefabName { get; set; } = string.Empty;
-            public string Portrait { get; set; } = string.Empty;
         }
 
         public const string Filename = "edt_npc.bytes";
@@ -42,7 +41,6 @@ namespace EDT {
                 row.NpcType = (NpcType)reader.ReadInt32();
                 row.FunctionID = reader.ReadInt32();
                 row.PrefabName = reader.ReadString();
-                row.Portrait = reader.ReadString();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

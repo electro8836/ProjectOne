@@ -116,6 +116,12 @@ namespace ProjectOne.UI
 			return _presenter.OnCloseAsync();
 		}
 
+		// 보관함을 펼친 채로 시작한다 (창고지기 NPC). OnOpenAsync 뒤에 호출해야 한다 — 열기는 보관함을 닫은 채로 초기화한다.
+		public void OpenStash()
+		{
+			_presenter.OpenStash();
+		}
+
 		// ── 요소 연결 ──────────────────────────────────────────────────────
 
 		private void bindElements(VisualElement root)

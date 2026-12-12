@@ -33,6 +33,11 @@ namespace ProjectOne.Quests
 
 		private static readonly List<Table_NpcSpawn.Row> _emptySpawns = new List<Table_NpcSpawn.Row>();
 
+		// NPC 대사 — (NpcID, QuestID, TriggerType) → 페이지 목록. Text 를 '|' 로 나눈 것이 페이지다.
+		private static readonly Dictionary<long, string[]> _dialogs = new Dictionary<long, string[]>();
+
+		private static readonly char[] _pageSeparator = { '|' };
+
 		private static bool _built;
 
 		public static bool IsBuilt
@@ -45,9 +50,11 @@ namespace ProjectOne.Quests
 			_byId.Clear();
 			_chain.Clear();
 			_spawnsByMap.Clear();
+			_dialogs.Clear();
 
 			buildQuests();
 			buildSpawns();
+			buildDialogs();
 
 			_built = true;
 			Debug.Log($"[QuestCatalog] 구축 완료 — 퀘스트:{_byId.Count} NPC:{Table_Npc.All().Count} 배치:{Table_NpcSpawn.All().Count}");
@@ -119,6 +126,32 @@ namespace ProjectOne.Quests
 			return true;
 		}
 
+		// NPC 에게 말을 걸었을 때 보일 대사 (설계 7.5).
+		//
+		// 진행 중 퀘스트에 이 NPC 의 대사 행이 있으면 목표 미달은 QuestProgress, 달성(수령 대기)은 QuestComplete.
+		// 그런 행이 없으면 퀘스트 무관 Default. 그것도 없으면 null.
+		public static string[] ResolveDialog(int npcId, QuestBook book)
+		{
+			string[] pages;
+			QuestProgress current = book.Current;
+			if (current.IsActive == true)
+			{
+				DialogTriggerType trigger = book.IsObjectiveMet(current.questId) == true ? DialogTriggerType.QuestComplete : DialogTriggerType.QuestProgress;
+				if (_dialogs.TryGetValue(dialogKey(npcId, current.questId, trigger), out pages) == true)
+				{
+					return pages;
+				}
+			}
+
+			_dialogs.TryGetValue(dialogKey(npcId, 0, DialogTriggerType.Default), out pages);
+			return pages;
+		}
+
+		private static long dialogKey(int npcId, int questId, DialogTriggerType trigger)
+		{
+			return ((long)npcId << 40) | ((long)questId << 8) | (long)trigger;
+		}
+
 		// ── 구축 ──────────────────────────────────────────────────────
 
 		private static void buildQuests()
@@ -182,6 +215,40 @@ namespace ProjectOne.Quests
 			}
 		}
 
+		// 행 오류(키 중복·잘못된 조합)는 검증 단계에서 따로 경고한다 — 여기서는 먼저 온 행을 쓴다.
+		private static void buildDialogs()
+		{
+			Dictionary<int, Table_NpcDialog.Row> all = Table_NpcDialog.All();
+			Dictionary<int, Table_NpcDialog.Row>.Enumerator e = all.GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_NpcDialog.Row row = e.Current.Value;
+				long key = dialogKey(row.NpcID, row.QuestID, row.TriggerType);
+				if (row.NpcID <= 0 || _dialogs.ContainsKey(key) == true)
+				{
+					continue;
+				}
+
+				_dialogs[key] = splitPages(row.Text);
+			}
+		}
+
+		private static string[] splitPages(string text)
+		{
+			string[] parts = string.IsNullOrEmpty(text) == true ? new string[0] : text.Split(_pageSeparator);
+			List<string> pages = new List<string>(parts.Length);
+			for (int i = 0; i < parts.Length; i++)
+			{
+				string page = parts[i].Trim();
+				if (page.Length > 0)
+				{
+					pages.Add(page);
+				}
+			}
+
+			return pages.ToArray();
+		}
+
 		// ── 검증 ──────────────────────────────────────────────────────
 		//
 		// 경고 목록이 곧 채워야 할 엑셀 작업 지시서다.
@@ -191,6 +258,7 @@ namespace ProjectOne.Quests
 			int issues = 0;
 			issues += validateQuests();
 			issues += validateNpcs();
+			issues += validateDialogs();
 
 			if (issues > 0)
 			{
@@ -321,6 +389,56 @@ namespace ProjectOne.Quests
 				else if (row.UseSpawnEnd == false && row.SpawnEndQuestID > 0)
 				{
 					Debug.LogWarning($"[QuestCatalog] NpcSpawn {row.ID} 의 SpawnEndQuestID 가 채워졌지만 UseSpawnEnd 가 FALSE 라 무시됩니다.");
+					issues++;
+				}
+			}
+
+			return issues;
+		}
+
+		private static int validateDialogs()
+		{
+			int issues = 0;
+			HashSet<long> keys = new HashSet<long>();
+
+			Dictionary<int, Table_NpcDialog.Row> all = Table_NpcDialog.All();
+			Dictionary<int, Table_NpcDialog.Row>.Enumerator e = all.GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_NpcDialog.Row row = e.Current.Value;
+
+				if (Table_Npc.Get(row.NpcID) == null)
+				{
+					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 의 NpcID {row.NpcID} 가 Npc 테이블에 없습니다.");
+					issues++;
+				}
+
+				bool isDefault = row.TriggerType == DialogTriggerType.Default;
+				if (row.TriggerType == DialogTriggerType.None)
+				{
+					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 의 TriggerType 이 비었습니다 — 어떤 경우에도 보이지 않습니다.");
+					issues++;
+				}
+				else if (isDefault == true && row.QuestID > 0)
+				{
+					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 는 Default 인데 QuestID {row.QuestID} 가 있습니다 — Default 는 QuestID 를 비워야 보입니다.");
+					issues++;
+				}
+				else if (isDefault == false && Get(row.QuestID) == null)
+				{
+					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 의 QuestID {row.QuestID} 가 Quest 테이블에 없습니다.");
+					issues++;
+				}
+
+				if (string.IsNullOrEmpty(row.Text) == true)
+				{
+					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 의 Text 가 비었습니다.");
+					issues++;
+				}
+
+				if (keys.Add(dialogKey(row.NpcID, row.QuestID, row.TriggerType)) == false)
+				{
+					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 가 같은 (NpcID {row.NpcID}, QuestID {row.QuestID}, {row.TriggerType}) 행과 겹칩니다 — 먼저 온 행만 쓰입니다.");
 					issues++;
 				}
 			}

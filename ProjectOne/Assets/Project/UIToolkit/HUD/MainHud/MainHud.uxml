@@ -200,5 +200,32 @@
 				<ui:Label text="자동" class="auto-battle__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
 		</ui:VisualElement>
+
+		<!-- 마을 NPC 대화 — HUD 맨 앞(퀘스트 카드·상단 바 위)에 그린다. 히어로가 다가가면 NPC 머리 위에 "대화" 칩, 누르면 양피지 말풍선(마지막 장에 기능 버튼).
+		     npc-anchor 는 크기 0 점으로, 코드가 NPC 이름표 바로 위 자리로 옮긴다. 칩·말풍선의 꼬리 끝이 이 점에 닿는다 -->
+		<ui:VisualElement name="npc-talk" class="npc-talk" picking-mode="Ignore">
+			<ui:VisualElement name="npc-anchor" class="npc-anchor" picking-mode="Ignore">
+				<ui:VisualElement name="npc-chip-group" class="npc-anchor__group" picking-mode="Ignore">
+					<ui:Button name="npc-chip" class="npc-chip">
+						<ui:Label text="대화" class="npc-chip__text" picking-mode="Ignore" />
+					</ui:Button>
+					<ui:VisualElement class="npc-chip__tail" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:VisualElement name="npc-bubble-group" class="npc-anchor__group" picking-mode="Ignore">
+					<ui:VisualElement name="npc-bubble" class="npc-bubble">
+						<ui:VisualElement class="npc-bubble__shadow" picking-mode="Ignore" />
+						<ui:VisualElement class="npc-bubble__body" picking-mode="Ignore">
+							<ui:Label name="npc-text" class="npc-bubble__text" picking-mode="Ignore" />
+						</ui:VisualElement>
+						<ui:VisualElement class="npc-bubble__name" picking-mode="Ignore">
+							<ui:Label name="npc-name" class="npc-bubble__name-text" picking-mode="Ignore" />
+						</ui:VisualElement>
+						<ui:VisualElement name="npc-next" class="npc-bubble__next" picking-mode="Ignore" />
+						<ui:Button name="npc-action" class="npc-bubble__action" />
+					</ui:VisualElement>
+					<ui:VisualElement class="npc-bubble__tail" picking-mode="Ignore" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

@@ -18,8 +18,7 @@ namespace ProjectOne.UI
 		Skill,
 		Quest,
 		Settings,
-		Craft,
-		Dialog
+		Craft
 	}
 
 	// UIScreenId → Addressable 주소.
@@ -36,8 +35,7 @@ namespace ProjectOne.UI
 			{ UIScreenId.Skill,			"UIPrefab_SkillToolkit" },
 			{ UIScreenId.Quest,			"UIPrefab_Quest" },
 			{ UIScreenId.Craft,			"UIPrefab_CraftInfo" },
-			{ UIScreenId.Settings,		"UIPrefab_Settings" },
-			{ UIScreenId.Dialog,		"UIPrefab_Dialog" }
+			{ UIScreenId.Settings,		"UIPrefab_Settings" }
 		};
 
 		// 주소를 못 찾으면 빈 문자열. 호출자(UIManager)가 경고를 낸다.
@@ -52,7 +50,7 @@ namespace ProjectOne.UI
 			return string.Empty;
 		}
 
-		// NPC 기능 → 화면. NpcType 은 상호작용 우선순위 4단계의 마지막에서만 쓰인다 (퀘스트 설계 5.5).
+		// NPC 기능 → 화면 (퀘스트 설계 7.5). 창고지기는 장비 화면을 열고 보관함을 펼친다 — 보관함은 장비 화면 안의 패널이다.
 		public static UIScreenId FromNpcType(EDT.NpcType type)
 		{
 			switch (type)
@@ -62,6 +60,9 @@ namespace ProjectOne.UI
 
 				case EDT.NpcType.Blacksmith:
 					return UIScreenId.Craft;
+
+				case EDT.NpcType.Storage:
+					return UIScreenId.Equipment;
 			}
 
 			return UIScreenId.None;

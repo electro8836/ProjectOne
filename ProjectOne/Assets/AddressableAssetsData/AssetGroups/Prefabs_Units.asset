@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11ad9be52dbb4a3469dac82739902172
+    m_Address: Prefab_Npc_Blacksmith
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b75124d142ffe94b9a767fc60099618
     m_Address: Prefab_Pet_04
     m_ReadOnly: 0
@@ -35,6 +41,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 38a44a90941947542970278454773ef4
     m_Address: Prefab_Monster_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 536b5fce77d59a04f8c48f9d93d575bf
+    m_Address: Prefab_Npc_Shop
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -63,8 +75,8 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 94c04ae768ae7ff4faeefdf50307ce52
-    m_Address: NPC_Blacksmith
+  - m_GUID: 90a3d8bf5c7f3ff46825ae8028275752
+    m_Address: Prefab_Npc_Storage
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -89,6 +101,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c9b5dd6d847b84b47a72ff10b102d750
     m_Address: Prefab_Pet_02
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de9c437e805a798418d30f13a725fbb4
+    m_Address: Prefab_Npc_Guide
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units

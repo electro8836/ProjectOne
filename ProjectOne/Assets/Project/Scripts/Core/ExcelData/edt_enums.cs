@@ -196,7 +196,6 @@ namespace EDT {
     public enum DialogTriggerType {
         None,
         Default,
-        QuestAccept,
         QuestProgress,
         QuestComplete,
     }

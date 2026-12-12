@@ -208,6 +208,15 @@ namespace ProjectOne.UI
 			rebuild();
 		}
 
+		// 외부(창고지기 NPC)에서 보관함을 펼친다. 이미 펼쳐져 있으면 그대로 둔다.
+		public void OpenStash()
+		{
+			if (_stashMode == false)
+			{
+				onStashClicked();
+			}
+		}
+
 		// 보관함 버튼 — 토글. 닫혀 있으면 보관함 패널을 열고 보관함 모드로 들어가고, 열려 있으면 닫는다.
 		// 보관함은 장비 전용이라 소모품 탭을 감추고, 소모품 탭을 보던 중이면 전체 탭으로 옮긴다.
 		private void onStashClicked()

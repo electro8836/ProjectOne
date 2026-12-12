@@ -1,8 +1,8 @@
-using Cysharp.Threading.Tasks;
+using System.Collections.Generic;
 using EDT;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
-using ProjectOne.UI;
 
 namespace ProjectOne.Npcs
 {
@@ -12,9 +12,8 @@ namespace ProjectOne.Npcs
 	// UnitManager 의 시뮬레이션 루프(캐시 갱신·공간 해시·분리 계산)에 매 프레임 실려
 	// 아무것도 하지 않는 유닛을 계속 계산하게 된다.
 	//
-	// 클릭하면 NpcType 에 대응하는 기능 화면(상점·대장간)을 연다. 대응 화면이 없으면 아무 일도 없다.
-	//
-	// 클릭을 받으려면 Collider2D 가 필요하다 — 프리팹에 없으면 경고를 남기고 상호작용이 죽는다.
+	// 상호작용은 이 컴포넌트가 하지 않는다 — 히어로가 다가가면 HUD(HudNpcTalk)가 대화 버튼·말풍선을 띄운다.
+	// 여기서는 머리 위 이름표와, HUD 가 말풍선을 붙일 자리만 내놓는다.
 	public class NpcUnit : MonoBehaviour
 	{
 		// 유닛과 같은 레이어여야 Y 정렬이 서로 비교된다 (MapBlocker.SORTING_LAYER 와 같다).
@@ -24,9 +23,23 @@ namespace ProjectOne.Npcs
 		// 반드시 같은 값이어야 한다 — 하나만 바꾸면 그 순간 정렬 축이 갈라진다.
 		private const float SORT_PRECISION = 1000f;
 
+		// 지금 마을에 서 있는 NPC — HUD 가 히어로와 가장 가까운 NPC 를 고를 때 훑는다.
+		private static readonly List<NpcUnit> _active = new List<NpcUnit>(8);
+
+		[Tooltip("머리 위 이름표 (직함 + 이름)")]
+		[SerializeField] private TMP_Text _nameText;
+
+		[Tooltip("HUD 의 대화 버튼·말풍선 꼬리가 닿는 자리 — 이름표 바로 위")]
+		[SerializeField] private Transform _bubbleAnchor;
+
 		private int _npcId;
 
 		private Table_Npc.Row _row;
+
+		public static IReadOnlyList<NpcUnit> Active
+		{
+			get { return _active; }
+		}
 
 		public int NpcId
 		{
@@ -38,6 +51,21 @@ namespace ProjectOne.Npcs
 			get { return _row; }
 		}
 
+		public Vector3 BubblePosition
+		{
+			get { return _bubbleAnchor != null ? _bubbleAnchor.position : this.transform.position; }
+		}
+
+		private void OnEnable()
+		{
+			_active.Add(this);
+		}
+
+		private void OnDisable()
+		{
+			_active.Remove(this);
+		}
+
 		public void Setup(int npcId, Table_Npc.Row row)
 		{
 			_npcId = npcId;
@@ -47,12 +75,20 @@ namespace ProjectOne.Npcs
 			// 지금은 기본 방향 그대로 둔다. 좌우 반전이 필요해지면 여기서 처리한다.
 
 			applySorting();
-			warnIfNotClickable();
+			applyName();
+		}
+
+		// 말풍선이 떠 있는 동안은 말풍선의 이름 칩이 대신하므로 이름표를 숨긴다.
+		public void SetNameVisible(bool visible)
+		{
+			if (_nameText != null && _nameText.enabled != visible)
+			{
+				_nameText.enabled = visible;
+			}
 		}
 
 		// 발밑 Y 로 sortingOrder 를 정해 히어로와 같은 축에서 앞뒤가 결정되게 한다.
-		// 프리팹에는 SortingGroup 이 없으므로 여기서 보장한다 — 그룹을 루트에 얹으면
-		// 자식 렌더러(Model 0 / Shadow -50)의 상대 순서는 그대로 남는다.
+		// 그룹을 루트에 얹으면 자식 렌더러(Model / 이름표)의 상대 순서는 그대로 남는다.
 		// NPC 는 제자리에서 움직이지 않으므로 스폰 시 1회로 끝난다.
 		private void applySorting()
 		{
@@ -67,38 +103,22 @@ namespace ProjectOne.Npcs
 			group.sortingLayerID = SortingLayer.NameToID(SORTING_LAYER);
 		}
 
-		// 클릭 상호작용. 2D 콜라이더가 있으면 유니티가 불러 준다.
-		private void OnMouseUpAsButton()
+		// 직함은 작은 금색 윗줄, 이름은 흰 아랫줄.
+		private void applyName()
 		{
-			if (_row == null)
+			if (_nameText == null)
 			{
+				Debug.LogWarning($"[NpcUnit] Npc {_npcId} 프리팹에 이름표(TMP_Text)가 연결되지 않았습니다.");
 				return;
 			}
 
-			// 화면은 UIManager.OpenAsync(UIScreenId) 하나로만 연다 — HUD 버튼이 여는 상점과
-			// NPC 가 여는 상점이 같은 코드여야 "굳이 찾아가지 않아도 같은 창"이 성립한다.
-			UIScreenId screen = UIScreenCatalog.FromNpcType(_row.NpcType);
-			if (screen == UIScreenId.None)
+			if (string.IsNullOrEmpty(_row.Title) == true)
 			{
+				_nameText.text = _row.Name;
 				return;
 			}
 
-			openAsync(screen).Forget();
-		}
-
-		private async UniTaskVoid openAsync(UIScreenId screen)
-		{
-			await UIManager.Instance.OpenAsync(screen, this.GetCancellationTokenOnDestroy());
-		}
-
-		// 상호작용 대상으로 눌리려면 콜라이더가 있어야 한다.
-		// 없으면 조용히 아무 일도 안 일어나므로 배치 시점에 드러낸다.
-		private void warnIfNotClickable()
-		{
-			if (this.GetComponentInChildren<Collider2D>(true) == null)
-			{
-				Debug.LogWarning($"[NpcUnit] Npc {_npcId} 프리팹에 Collider2D 가 없습니다 — 클릭 상호작용이 동작하지 않습니다.");
-			}
+			_nameText.text = $"<size=70%><color=#FFD447>{_row.Title}</color></size>\n{_row.Name}";
 		}
 	}
 }
