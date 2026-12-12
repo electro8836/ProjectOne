@@ -145,7 +145,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 | `HoldRepeatManipulator` | 누르고 있으면 반복 클릭 | 수량 증감 버튼 |
 | `ScrollDragManipulator` | 드래그 스크롤 + 드래그 뒤 클릭 막기 | 스크롤 목록 |
 | `…Cell` / `…Row` | 화면 전용 목록 칸(상점 상품·코스튬·펫·우편·랭킹·퀘스트·출석·패스) | 각 화면 |
-| `Hud…` | 메인 HUD 위젯(재화·히어로 정보·맵·퀘스트·버프·보스 배너·장비 스킬) | 메인 HUD |
+| `Hud…` | 메인 HUD 위젯(재화·히어로 정보·맵·퀘스트·버프·보스 배너·각인 액티브) | 메인 HUD |
 
 - 아이콘은 `ToolkitIconLoader` 로 Addressable 스프라이트를 개별 로드하고, 화면이 닫힐 때 일괄 Release 한다. 화면 하나가 로더 하나를 갖고 컴포넌트에 넘긴다.
 - 컴포넌트 안에서 매 프레임 갱신하지 않는다. 값이 바뀔 때만 다시 그린다.
@@ -192,7 +192,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 - `Q()` 는 `OnBind` 에서 한 번만 한다.
 - 글자·너비는 값이 바뀔 때만 쓴다. HUD 처럼 자주 갱신되는 값은 이전 값을 들고 비교한다.
 - 매 프레임 스타일을 바꾸지 않는다. 애니메이션(접기·사라짐·팝업 열림)은 USS 전환을 쓰고, 코드는 클래스만 붙이고 뗀다.
-- HUD 의 폴링 위젯(버프·장비 스킬)은 0.1초 간격으로 읽고, 남은 시간 글자는 정수 초가 바뀔 때만 쓴다.
+- HUD 의 폴링 위젯(버프·각인 액티브)은 0.1초 간격으로 읽고, 남은 시간 글자는 정수 초가 바뀔 때만 쓴다.
 - 프로파일러로 HUD 의 UI Toolkit 갱신 비용(Layout·Repaint)을 확인한다.
 
 ---
