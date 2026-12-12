@@ -44,15 +44,15 @@
 			</ui:VisualElement>
 			<!-- 수량 조절 + 사용 (읽기 전용이면 감춘다) -->
 			<ui:VisualElement name="control" class="consumable-bar popup__body">
-				<ui:Button name="minus" text="" class="consumable-step">
-					<ui:VisualElement class="consumable-step__face" picking-mode="Ignore">
-						<ui:VisualElement class="consumable-step__icon consumable-step__icon--minus" picking-mode="Ignore" />
+				<ui:Button name="minus" text="" class="count-step">
+					<ui:VisualElement class="count-step__face" picking-mode="Ignore">
+						<ui:VisualElement class="count-step__icon count-step__icon--minus" picking-mode="Ignore" />
 					</ui:VisualElement>
 				</ui:Button>
 				<ui:Label name="count" text="1" class="consumable-bar__count" />
-				<ui:Button name="plus" text="" class="consumable-step">
-					<ui:VisualElement class="consumable-step__face" picking-mode="Ignore">
-						<ui:VisualElement class="consumable-step__icon consumable-step__icon--plus" picking-mode="Ignore" />
+				<ui:Button name="plus" text="" class="count-step">
+					<ui:VisualElement class="count-step__face" picking-mode="Ignore">
+						<ui:VisualElement class="count-step__icon count-step__icon--plus" picking-mode="Ignore" />
 					</ui:VisualElement>
 				</ui:Button>
 				<ui:Button name="use" text="사용" class="btn btn--green popup__button consumable-bar__use" />

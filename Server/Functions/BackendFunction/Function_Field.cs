@@ -352,6 +352,17 @@ namespace BackendFunction
 						continue;
 					}
 
+					// 공용 스킬은 드물게 나온다 — 주운 배치에서만 USER_SKILL 을 읽는다.
+					if (applier.Skill == null && rolled[r].type == RewardType.Item && CollectionRules.IsSkill(rolled[r].itemId) == true)
+					{
+						if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+						{
+							return new SettleResult(SettleStatus.Error, skillErr);
+						}
+
+						applier.Skill = skill;
+					}
+
 					long uid = rolled[r].isEquipment ? EquipmentUid.ForFieldDrop(field.epoch, kill.killIndex, r) : 0;
 					applier.Apply(rolled[r], uid);
 				}
@@ -400,6 +411,11 @@ namespace BackendFunction
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), toParam(currency)));
 			result.dataTx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), toParam(character)));
 			result.dataTx.Add(HeroPassOps.ToUpdate(heroPass));
+			if (applier.SkillChanged == true)
+			{
+				result.dataTx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), toParam(applier.Skill)));
+			}
+
 			if (contractChanged == true)
 			{
 				result.dataTx.Add(MercenaryOps.ToUpdate(mercenary));

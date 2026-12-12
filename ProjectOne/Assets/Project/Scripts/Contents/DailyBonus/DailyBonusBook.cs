@@ -1,111 +1,66 @@
-using System.Collections.Generic;
 using EDT;
+using ProjectOne.Event;
 using ProjectOne.Shared;
 using ProjectOne.Utils;
 
 namespace ProjectOne.DailyBonuses
 {
-	// 출석 진행도 — 종류(주간/월간)마다 "다음에 받을 일차" 를 하나씩 들고 있다.
+	// 출석 진행도 — 종류(주간/월간/신규)마다 "다음에 받을 일차" 와 "쌓인 일수" 를 들고 있다. 서버(USER_DAILYBONUS)가 권위값을 가진다.
 	//
-	// 하루 경계는 DailyReset.GetResetDay() 하나로 두 종류가 똑같이 넘어간다.
-	// 그래서 수령일(lastClaimedDay)은 종류별로 따로 두되 실제로는 같이 움직이고,
-	// 일차만 주기 길이가 달라 따로 순환한다(주간 7, 월간 30).
-	//
-	// 수령은 서버 권위다(DailyBonusClaim) — 서버가 같은 규칙으로 판정·지급·저장하고, 성공 응답 후 MarkClaimed 로 맞춘다.
-	// TODO: 지금은 "팝업에서 칸을 누른 날" 에만 일차가 오른다. 접속만 하고 안 누르면 오르지 않는다.
-	// "접속만 해도 일차는 오르고, 밀린 보상은 나중에 받는" 형태로 바꾸려면 출석일 누적과 보상 수령을 갈라야 한다.
+	// 하루치는 접속한 날마다 열려 쌓인다 — 서버가 로그인 때 연다. 접속한 채 자정을 넘기면 여기서도 같은 규칙으로 먼저 열어 보여 주고,
+	// 서버는 수령 요청을 받을 때 연다. 수령은 서버 응답으로만 바뀐다(ApplyClaimed).
 	public sealed class DailyBonusBook
 	{
-		// 종류별 진행. dayCount 는 다음에 받을 일차(1부터), lastClaimedDay 는 마지막 수령일.
-		private sealed class Entry
-		{
-			public int dayCount = 1;
-			public int lastClaimedDay;
-		}
-
-		private readonly Dictionary<DailyBonusType, Entry> _entries = new Dictionary<DailyBonusType, Entry>();
+		private readonly DailyBonusDto _dto;
 
 		public DailyBonusBook(DailyBonusDto dto)
 		{
-			LoadFrom(dto);
+			_dto = (dto != null) ? dto : new DailyBonusDto();
+			if (_dto.progress == null)
+			{
+				_dto.progress = new System.Collections.Generic.List<DailyBonusProgressDto>();
+			}
+		}
+
+		// 종류와 상관없이 받을 것이 있는가 — 메뉴 알림 점이 쓴다.
+		public bool HasClaimable
+		{
+			get { return CanClaim(DailyBonusType.Newbie) || CanClaim(DailyBonusType.Week) || CanClaim(DailyBonusType.Month); }
 		}
 
 		// 다음에 받을 일차 (1부터).
 		public int GetDayCount(DailyBonusType type)
 		{
-			return getOrCreate(type).dayCount;
+			return DailyBonusRules.GetOrCreate(_dto, type).dayCount;
 		}
 
-		// 오늘 아직 안 받았는가.
+		// 열렸지만 아직 안 받은 일수.
+		public int GetPendingCount(DailyBonusType type)
+		{
+			DailyBonusRules.OpenToday(_dto, DailyReset.GetResetDay());
+			return DailyBonusRules.GetOrCreate(_dto, type).pendingCount;
+		}
+
 		public bool CanClaim(DailyBonusType type)
 		{
-			return getOrCreate(type).lastClaimedDay != DailyReset.GetResetDay();
+			return GetPendingCount(type) > 0;
 		}
 
-		// 오늘 몫을 받은 것으로 표시한다. 일차는 주기 끝에서 1로 돌아온다.
-		public void MarkClaimed(DailyBonusType type, int cycleLength)
+		// 1회성 종류를 끝까지 받았는가.
+		public bool IsFinished(DailyBonusType type)
 		{
-			Entry entry = getOrCreate(type);
-			entry.lastClaimedDay = DailyReset.GetResetDay();
-
-			if (cycleLength <= 0)
-			{
-				return;
-			}
-
-			entry.dayCount = (entry.dayCount % cycleLength) + 1;
+			return DailyBonusRules.IsFinished(type, DailyBonusRules.GetOrCreate(_dto, type));
 		}
 
-		// ── 직렬화 ────────────────────────────────────────────────────────
-
-		public DailyBonusDto ToDto()
+		// 서버가 수령 뒤 돌려준 진행을 그대로 반영한다.
+		public void ApplyClaimed(DailyBonusProgressDto claimed)
 		{
-			DailyBonusDto dto = new DailyBonusDto();
+			DailyBonusProgressDto progress = DailyBonusRules.GetOrCreate(_dto, (DailyBonusType)claimed.typeId);
+			progress.dayCount = claimed.dayCount;
+			progress.pendingCount = claimed.pendingCount;
+			progress.lastOpenedDay = claimed.lastOpenedDay;
 
-			Dictionary<DailyBonusType, Entry>.Enumerator e = _entries.GetEnumerator();
-			while (e.MoveNext() == true)
-			{
-				DailyBonusProgressDto progress = new DailyBonusProgressDto();
-				progress.typeId = (int)e.Current.Key;
-				progress.dayCount = e.Current.Value.dayCount;
-				progress.lastClaimedDay = e.Current.Value.lastClaimedDay;
-				dto.progress.Add(progress);
-			}
-
-			return dto;
-		}
-
-		public void LoadFrom(DailyBonusDto dto)
-		{
-			_entries.Clear();
-
-			if (dto == null || dto.progress == null)
-			{
-				return;
-			}
-
-			for (int i = 0; i < dto.progress.Count; i++)
-			{
-				DailyBonusProgressDto progress = dto.progress[i];
-
-				Entry entry = getOrCreate((DailyBonusType)progress.typeId);
-				entry.dayCount = (progress.dayCount > 0) ? progress.dayCount : 1;
-				entry.lastClaimedDay = progress.lastClaimedDay;
-			}
-		}
-
-		// ── 내부 ──────────────────────────────────────────────────────────
-
-		private Entry getOrCreate(DailyBonusType type)
-		{
-			Entry entry;
-			if (_entries.TryGetValue(type, out entry) == false)
-			{
-				entry = new Entry();
-				_entries.Add(type, entry);
-			}
-
-			return entry;
+			EventManager.Instance.Publish(new DailyBonusChangedEvent());
 		}
 	}
 }

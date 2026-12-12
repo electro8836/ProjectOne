@@ -8,18 +8,20 @@ using EDT;
 namespace ProjectOne.UI
 {
 	// 출석 팝업(UIPrefab_DailyBonusPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/DailyBonus/DailyBonusPopup.uxml.
-	// 주간(7일)·월간 탭을 오가며 칸을 그린다. 남은 시간 문구는 Presenter 가 매초(OnSecondTick) 갱신한다.
+	// 신규(7일, 1회성)·주간(7일)·월간 탭을 오가며 칸을 그린다. 신규를 끝까지 받은 계정에는 신규 탭이 없다. 남은 시간 문구는 Presenter 가 매초(OnSecondTick) 갱신한다.
 	public class DailyBonusPopup : ToolkitScreen, IView
 	{
-		private const int TAB_WEEK = 0;
-		private const int TAB_MONTH = 1;
 		private const long TickIntervalMs = 1000;
+
+		// 탭 순서 — uxml 의 tab-0 ~ tab-2 와 짝이다.
+		private static readonly DailyBonusType[] _tabTypes = { DailyBonusType.Newbie, DailyBonusType.Week, DailyBonusType.Month };
 
 		private readonly DailyBonusPopupPresenter _presenter = new DailyBonusPopupPresenter();
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private readonly List<DailyBonusCell> _cells = new List<DailyBonusCell>();
 		private readonly List<UniTask> _bindTasks = new List<UniTask>();
-		private readonly Button[] _tabs = new Button[2];
+		private readonly Button[] _tabs = new Button[3];
+		private readonly VisualElement[] _tabBadges = new VisualElement[3];
 
 		private Label _title;
 		private Label _time;
@@ -29,7 +31,7 @@ namespace ProjectOne.UI
 
 		public event Action OnSecondTick;
 		public event Action<DailyBonusType> OnTabSelected;
-		public event Action<int> OnClaimRequested;
+		public event Action OnClaimRequested;
 
 		protected override void OnBind(VisualElement root)
 		{
@@ -43,6 +45,7 @@ namespace ProjectOne.UI
 				tab.userData = i;
 				tab.RegisterCallback<ClickEvent>(onTabClicked);
 				_tabs[i] = tab;
+				_tabBadges[i] = tab.Q("badge");
 			}
 
 			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
@@ -80,7 +83,7 @@ namespace ProjectOne.UI
 		public async UniTask RenderAsync(DailyBonusType type, IReadOnlyList<DailyBonusSlotData> data, CancellationToken ct)
 		{
 			bool isMonth = (type == DailyBonusType.Month);
-			_title.text = isMonth ? "월간 출석" : "주간 출석";
+			_title.text = getTitle(type);
 			_grid.EnableInClassList("daily-grid--month", isMonth);
 
 			_bindTasks.Clear();
@@ -104,10 +107,21 @@ namespace ProjectOne.UI
 			_time.text = text;
 		}
 
-		// 주간 탭만 선택(OnTabSelected 를 발행하지 않음 — 초기 표시용).
-		public void SelectWeekTab()
+		// 탭만 선택(OnTabSelected 를 발행하지 않음 — 초기 표시용).
+		public void SelectTab(DailyBonusType type)
 		{
-			selectTab(TAB_WEEK);
+			selectTab(Array.IndexOf(_tabTypes, type));
+		}
+
+		public void SetTabShown(DailyBonusType type, bool shown)
+		{
+			_tabs[Array.IndexOf(_tabTypes, type)].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+		}
+
+		// 받을 보상이 있는 탭에 알림 점을 켠다.
+		public void SetTabBadge(DailyBonusType type, bool shown)
+		{
+			_tabBadges[Array.IndexOf(_tabTypes, type)].EnableInClassList("daily-tab__badge--on", shown);
 		}
 
 		public void Reveal()
@@ -159,15 +173,29 @@ namespace ProjectOne.UI
 
 			if (OnTabSelected != null)
 			{
-				OnTabSelected.Invoke(index == TAB_MONTH ? DailyBonusType.Month : DailyBonusType.Week);
+				OnTabSelected.Invoke(_tabTypes[index]);
 			}
+		}
+
+		private static string getTitle(DailyBonusType type)
+		{
+			switch (type)
+			{
+				case DailyBonusType.Newbie:
+					return "신규 출석";
+
+				case DailyBonusType.Month:
+					return "월간 출석";
+			}
+
+			return "주간 출석";
 		}
 
 		private void onCellClaimClicked(DailyBonusCell cell)
 		{
 			if (OnClaimRequested != null)
 			{
-				OnClaimRequested.Invoke(cell.DayCount);
+				OnClaimRequested.Invoke();
 			}
 		}
 

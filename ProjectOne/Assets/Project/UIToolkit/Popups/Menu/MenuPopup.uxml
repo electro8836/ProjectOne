@@ -21,7 +21,9 @@
 					<ui:Label text="히어로패스" class="menu-grid__label" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:Button name="daily" class="menu-grid__item">
-					<ui:VisualElement class="menu-grid__icon menu-grid__icon--daily" picking-mode="Ignore" />
+					<ui:VisualElement class="menu-grid__icon menu-grid__icon--daily" picking-mode="Ignore">
+						<ui:VisualElement name="daily-badge" class="menu-grid__badge" picking-mode="Ignore" />
+					</ui:VisualElement>
 					<ui:Label text="출석" class="menu-grid__label" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:VisualElement class="menu-grid__item" picking-mode="Ignore" />

@@ -286,6 +286,11 @@ namespace ProjectOne.Event
 		{
 		}
 
+		// 출석 수령 알림. 메뉴 알림 점이 구독한다.
+		public readonly struct DailyBonusChangedEvent
+		{
+		}
+
 		// 공용 스킬 변경 알림 (지급·슬롯·레벨업·승급). Id 는 바뀐 공용 스킬(CommonSkill.ID), 슬롯 비우기면 0.
 		public readonly struct SkillBookChangeEvent
 		{

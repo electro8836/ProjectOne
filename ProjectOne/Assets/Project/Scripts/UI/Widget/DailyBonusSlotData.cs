@@ -6,7 +6,7 @@
 		public int dayCount;
 		public int rewardGroupId;
 		public bool isClaimed;		// 이미 받았는가 — Check
-		public bool isFocused;		// 오늘의 칸인가 — Focus (받고 나서도 켜진 채로 남는다)
+		public bool isFocused;		// 강조 칸인가 — Focus (지금 받을 수 있는 칸, 없으면 마지막에 받은 칸)
 		public bool isClaimable;	// 지금 누르면 수령되는가 — Focus 와 별개다
 	}
 }

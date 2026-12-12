@@ -53,6 +53,8 @@ namespace ProjectOne.UI
 		public event Action<int> OnRecipeSubSelected;
 		public event Action<int> OnRecipeSelected;
 		public event Action OnForgeActionClicked;
+		public event Action<int> OnForgeCountStepClicked;	// 조합 수량 -1 / +1
+		public event Action OnForgeCountMaxClicked;
 		public event Action OnMaterialListClicked;
 		public event Action<ItemCellView> OnForgeCellClicked;
 		public event Action<int> OnReforgeStoneClicked;	// 재련 칸 양옆 — REFORGE_PROTECT / REFORGE_STONE	// 트리의 칸 — 무엇인지는 칸의 Tag(FORGE_TAG_* · 재료 itemId · 재화)로 가린다
@@ -76,6 +78,11 @@ namespace ProjectOne.UI
 		private Label _resultName;
 		private VisualElement _forgeMats;
 		private VisualElement _forgeBranch;
+		private VisualElement _forgeCount;
+		private Button _forgeCountMinus;
+		private Button _forgeCountPlus;
+		private Button _forgeCountMax;
+		private Label _forgeCountText;
 		private Button _forgeAction;
 		private Label _forgeActionTitle;
 		private Label _forgeActionRate;
@@ -102,6 +109,15 @@ namespace ProjectOne.UI
 			_forgeMats = root.Q("forge-mats");
 			_forgeBranch = root.Q("forge-branch");
 			root.Q<Button>("forge-material-button").clicked += onMaterialListClicked;
+
+			_forgeCount = root.Q("forge-count");
+			_forgeCountText = root.Q<Label>("forge-count-text");
+			_forgeCountMinus = root.Q<Button>("forge-count-minus");
+			_forgeCountMinus.clicked += onForgeCountMinusClicked;
+			_forgeCountPlus = root.Q<Button>("forge-count-plus");
+			_forgeCountPlus.clicked += onForgeCountPlusClicked;
+			_forgeCountMax = root.Q<Button>("forge-count-max");
+			_forgeCountMax.clicked += onForgeCountMaxClicked;
 
 			_forgeAction = root.Q<Button>("forge-action");
 			_forgeAction.clicked += onForgeActionClicked;
@@ -241,6 +257,13 @@ namespace ProjectOne.UI
 
 			hideFrom(_matViews, column);
 			setShown(_forgeBranch, column > 1);
+
+			// 조합 수량
+			setShown(_forgeCount, data.canSelectCount);
+			_forgeCountText.text = data.craftCount.ToString();
+			_forgeCountMinus.SetEnabled(data.craftCount > 1);
+			_forgeCountPlus.SetEnabled(data.craftCount < data.maxCount);
+			_forgeCountMax.SetEnabled(data.craftCount < data.maxCount);
 
 			// 버튼
 			_forgeAction.SetEnabled(data.canCraft);
@@ -605,6 +628,21 @@ namespace ProjectOne.UI
 			{
 				OnReforgeStoneClicked.Invoke((int)sender.Tag);
 			}
+		}
+
+		private void onForgeCountMinusClicked()
+		{
+			if (OnForgeCountStepClicked != null) { OnForgeCountStepClicked.Invoke(-1); }
+		}
+
+		private void onForgeCountPlusClicked()
+		{
+			if (OnForgeCountStepClicked != null) { OnForgeCountStepClicked.Invoke(1); }
+		}
+
+		private void onForgeCountMaxClicked()
+		{
+			if (OnForgeCountMaxClicked != null) { OnForgeCountMaxClicked.Invoke(); }
 		}
 
 		private void onForgeActionClicked()

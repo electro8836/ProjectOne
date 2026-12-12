@@ -50,8 +50,14 @@ namespace BackendFunction
 					return FuncResult.Error(curErr);
 				}
 
+				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				{
+					return FuncResult.Error(skillErr);
+				}
+
 				// 퀘스트 보상은 고정값이다 — 보너스를 곱하지 않는다(0‰).
 				RewardApplier applier = new RewardApplier(inventory, currency);
+				applier.Skill = skill;
 				if (row.RewardGroupID > 0)
 				{
 					List<RolledReward> rolled = new List<RolledReward>();
@@ -69,6 +75,11 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate("USER_QUEST", new Where(), toParam(quest)));
 				tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), toParam(inventory)));
 				tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), toParam(currency)));
+
+				if (applier.SkillChanged == true)
+				{
+					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), toParam(skill)));
+				}
 
 				// 용병단 해금 — 로그인 때 비워 둔 의뢰 게시판을 지금 채운다.
 				MercenaryDto mercenary = null;

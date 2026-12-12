@@ -60,67 +60,6 @@
 	background-color: #26272C;
 }
 
-/* -/+ — 미니맵 확대·축소 버튼과 같은 꾸밈(금 테 · 검은 면 · 연보라 기호), 크기만 키운다 */
-.consumable-step {
-	margin: 0;
-	padding: 6px;
-	width: 96px;
-	height: 96px;
-	flex-shrink: 0;
-	border-width: 5px;
-	border-radius: 48px;
-	border-color: #0A0814;
-	background-image: none;
-	background-color: #B8964A;
-}
-
-.consumable-step:hover:enabled {
-	background-color: #B8964A;
-	border-color: #0A0814;
-}
-
-.consumable-step:active {
-	translate: 0 4px;
-}
-
-/* 기본 버튼의 비활성 반투명(opacity)을 끄고 색으로만 구분한다 */
-.consumable-step:disabled {
-	opacity: 1;
-	background-color: #545868;
-}
-
-.consumable-step__face {
-	flex-grow: 1;
-	border-radius: 37px;
-	background-color: #18171C;
-	align-items: center;
-	justify-content: center;
-}
-
-.consumable-step:disabled .consumable-step__face {
-	background-color: #3A3D4A;
-}
-
-/* Icon_Plus / Icon_Minus(44x47) — 버튼 지름의 60% 높이 */
-.consumable-step__icon {
-	width: 54px;
-	height: 58px;
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.consumable-step__icon--plus {
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Plus.png");
-}
-
-.consumable-step__icon--minus {
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Minus.png");
-}
-
-/* 연보라 채움이 회색이 되도록 어둡게 곱한다 */
-.consumable-step:disabled .consumable-step__icon {
-	-unity-background-image-tint-color: #8A8796;
-}
-
 .consumable-bar__count {
 	width: 120px;
 	margin: 0;
@@ -354,6 +293,10 @@
 
 .material-source__chip--boss {
 	background-color: #D8404A;
+}
+
+.material-source__chip--room {
+	background-color: #C8832E;
 }
 
 .material-source__chip--combine {

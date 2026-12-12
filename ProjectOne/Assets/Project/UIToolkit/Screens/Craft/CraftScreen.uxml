@@ -48,10 +48,23 @@
 				<ui:VisualElement name="forge-mats" class="forge-mats">
 					<ui:VisualElement name="forge-branch" class="forge-branch" picking-mode="Ignore" />
 				</ui:VisualElement>
-				<ui:Button name="forge-action" class="btn forge-action">
-					<ui:Label name="forge-action-title" text="제작하기" class="forge-action__title" picking-mode="Ignore" />
-					<ui:Label name="forge-action-rate" text="" class="forge-action__rate" picking-mode="Ignore" />
-				</ui:Button>
+				<!-- 조작 줄 — 재료 조합이면 왼쪽에 수량(-/+ · 최대)을 함께 보인다 -->
+				<ui:VisualElement class="forge-control">
+					<ui:VisualElement name="forge-count" class="forge-qty">
+						<ui:Button name="forge-count-minus" text="" class="count-step">
+							<ui:VisualElement class="count-step__face" picking-mode="Ignore"><ui:VisualElement class="count-step__icon count-step__icon--minus" picking-mode="Ignore" /></ui:VisualElement>
+						</ui:Button>
+						<ui:Label name="forge-count-text" text="1" class="forge-qty__text" picking-mode="Ignore" />
+						<ui:Button name="forge-count-plus" text="" class="count-step">
+							<ui:VisualElement class="count-step__face" picking-mode="Ignore"><ui:VisualElement class="count-step__icon count-step__icon--plus" picking-mode="Ignore" /></ui:VisualElement>
+						</ui:Button>
+						<ui:Button name="forge-count-max" text="최대" class="btn btn--small btn--gold forge-qty__max" />
+					</ui:VisualElement>
+					<ui:Button name="forge-action" class="btn forge-action">
+						<ui:Label name="forge-action-title" text="제작하기" class="forge-action__title" picking-mode="Ignore" />
+						<ui:Label name="forge-action-rate" text="" class="forge-action__rate" picking-mode="Ignore" />
+					</ui:Button>
+				</ui:VisualElement>
 				<ui:Label name="forge-hint" text="" class="forge-hint" />
 				<ui:Label name="forge-empty" text="아래에서 조합법을 고르세요" class="forge-empty" />
 			</ui:VisualElement>

@@ -8,11 +8,12 @@ namespace ProjectOne.UI
 	public enum MaterialSourceKind
 	{
 		Boss,		// 보스 처치 — 보스의 보상 그룹에 그 재료가 있다
+		Room,		// 방 바인딩 — 클리어한 방의 바인딩 보상 그룹에 그 재료가 있다
 		Combine,	// 조합 — 결과가 그 재료인 제작법이 있다
 		Decompose,	// 분해 환급 — 티어 올리기 비용에 그 재료가 있다
 	}
 
-	// 획득처 한 줄. 처치는 보스마다 한 줄이다(문구 = 보스 이름).
+	// 획득처 한 줄. 처치는 보스마다(문구 = 보스 이름), 방은 층마다 한 줄이다.
 	public struct MaterialSourceData
 	{
 		public MaterialSourceKind kind;
@@ -28,7 +29,7 @@ namespace ProjectOne.UI
 		public int count;	// 제작 1회에 드는 수
 	}
 
-	// 재료 획득처·사용처 — 문구 컬럼 없이 Monster·Reward·ForgeRecipe 테이블에서 찾는다.
+	// 재료 획득처·사용처 — 문구 컬럼 없이 Monster·FieldRoom·Reward·ForgeRecipe 테이블에서 찾는다.
 	// 재료(Material)가 아니면 아무것도 찾지 않는다.
 	// 사용처는 직접 들어가는 제작법만 센다 — 그 결과로 다시 만드는 상위 장비까지 거슬러 올라가지 않는다.
 	public static class MaterialSources
@@ -37,9 +38,10 @@ namespace ProjectOne.UI
 		private static readonly List<ItemCost> _costBuffer = new List<ItemCost>(4);
 		private static readonly List<string> _bossNames = new List<string>();
 		private static readonly HashSet<int> _groups = new HashSet<int>();
+		private static readonly List<int> _fieldIds = new List<int>();
 		private static readonly System.Text.StringBuilder _text = new System.Text.StringBuilder();
 
-		// 획득처를 buffer 에 채운다(먼저 비운다). 순서는 처치 → 조합 → 분해.
+		// 획득처를 buffer 에 채운다(먼저 비운다). 순서는 처치 → 방 → 조합 → 분해.
 		public static void Collect(int itemId, List<MaterialSourceData> buffer)
 		{
 			buffer.Clear();
@@ -51,7 +53,9 @@ namespace ProjectOne.UI
 			}
 
 			loadRecipes();
-			addBossSource(itemId, buffer);
+			loadGroups(itemId);
+			addBossSource(buffer);
+			addRoomSource(buffer);
 			addCombineSource(itemId, buffer);
 			addDecomposeSource(itemId, buffer);
 		}
@@ -123,8 +127,8 @@ namespace ProjectOne.UI
 			return a.ID.CompareTo(b.ID);
 		}
 
-		// 처치 — 보상 그룹에 그 재료가 있는 보스마다 한 줄.
-		private static void addBossSource(int itemId, List<MaterialSourceData> buffer)
+		// 그 재료가 들어 있는 보상 그룹을 모은다.
+		private static void loadGroups(int itemId)
 		{
 			_groups.Clear();
 			string target = itemId.ToString();
@@ -137,7 +141,11 @@ namespace ProjectOne.UI
 					_groups.Add(reward.GroupID);
 				}
 			}
+		}
 
+		// 처치 — 보상 그룹에 그 재료가 있는 보스마다 한 줄.
+		private static void addBossSource(List<MaterialSourceData> buffer)
+		{
 			_bossNames.Clear();
 			Dictionary<int, Table_Monster.Row>.Enumerator monsters = Table_Monster.All().GetEnumerator();
 			while (monsters.MoveNext() == true)
@@ -154,6 +162,31 @@ namespace ProjectOne.UI
 				MaterialSourceData source = new MaterialSourceData();
 				source.kind = MaterialSourceKind.Boss;
 				source.text = _bossNames[i];
+				buffer.Add(source);
+			}
+		}
+
+		// 방 — 바인딩 보상에 그 재료가 있는 방이 하나라도 있는 층마다 한 줄.
+		private static void addRoomSource(List<MaterialSourceData> buffer)
+		{
+			_fieldIds.Clear();
+			Dictionary<int, Table_FieldRoom.Row>.Enumerator rooms = Table_FieldRoom.All().GetEnumerator();
+			while (rooms.MoveNext() == true)
+			{
+				Table_FieldRoom.Row room = rooms.Current.Value;
+				if (_groups.Contains(room.BoundRewardGroupID) == true && _fieldIds.Contains(room.FieldID) == false)
+				{
+					_fieldIds.Add(room.FieldID);
+				}
+			}
+
+			_fieldIds.Sort();
+			for (int i = 0; i < _fieldIds.Count; i++)
+			{
+				Table_Field.Row field = Table_Field.Get(_fieldIds[i]);
+				MaterialSourceData source = new MaterialSourceData();
+				source.kind = MaterialSourceKind.Room;
+				source.text = ((field != null) ? field.Name : _fieldIds[i].ToString()) + " 바인딩 보상";
 				buffer.Add(source);
 			}
 		}

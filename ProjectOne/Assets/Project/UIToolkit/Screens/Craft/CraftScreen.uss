@@ -516,11 +516,40 @@
 	background-color: #5C6496;
 }
 
+/* 조작 줄 — (재료 조합이면 수량) + 제작 버튼 */
+.forge-control {
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	margin-top: 32px;
+}
+
+.forge-qty {
+	flex-direction: row;
+	align-items: center;
+	margin-right: 28px;
+}
+
+.forge-qty__text {
+	width: 104px;
+	margin: 0;
+	padding: 0;
+	font-size: 52px;
+	color: #FFFFFF;
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 0;
+	text-shadow: 0 4px 0 #0A0814;
+}
+
+.craft .forge-qty__max {
+	margin: 0 0 0 20px;
+}
+
 /* 제작하기 — 연두 큰 버튼 안 두 줄(제목 + 성공 확률). 테마의 .theme-violet .btn 보다 늦게 오도록 .craft 를 붙인다 */
 .craft .forge-action {
 	width: 480px;
 	height: 128px;
-	margin-top: 32px;
+	margin: 0;
 	padding: 0;
 	align-items: center;
 	justify-content: center;

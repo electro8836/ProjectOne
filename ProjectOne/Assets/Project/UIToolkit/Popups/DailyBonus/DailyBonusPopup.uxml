@@ -8,8 +8,9 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="daily-window">
 			<ui:VisualElement class="tabs daily-tabs">
-				<ui:Button name="tab-0" text="주간" class="tab" />
-				<ui:Button name="tab-1" text="월간" class="tab" />
+				<ui:Button name="tab-0" text="신규" class="tab"><ui:VisualElement name="badge" class="daily-tab__badge" picking-mode="Ignore" /></ui:Button>
+				<ui:Button name="tab-1" text="주간" class="tab"><ui:VisualElement name="badge" class="daily-tab__badge" picking-mode="Ignore" /></ui:Button>
+				<ui:Button name="tab-2" text="월간" class="tab"><ui:VisualElement name="badge" class="daily-tab__badge" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 			<ui:VisualElement class="px-paper popup__window daily-frame">
 				<ui:VisualElement class="px-wood popup__head item-head">

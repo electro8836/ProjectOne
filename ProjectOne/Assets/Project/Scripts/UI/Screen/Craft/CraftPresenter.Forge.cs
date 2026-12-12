@@ -57,6 +57,11 @@ namespace ProjectOne.UI
 		public readonly List<ForgeItemCost> items = new List<ForgeItemCost>(4);
 		public readonly List<UpgradeCost> currencies = new List<UpgradeCost>(2);
 
+		// 조합 수량 — 재료 조합만 고른다(그 밖에는 1). maxCount 는 지금 보유량으로 만들 수 있는 횟수.
+		public bool canSelectCount;
+		public int craftCount;
+		public int maxCount;
+
 		public bool canCraft;
 		public string rateText;
 		public string hint;
@@ -89,6 +94,9 @@ namespace ProjectOne.UI
 		private int _recipeSub;
 		private int _selectedRecipeId;
 
+		// 재료 조합 수량. 제작법을 바꾸면 1로 돌아가고, 보유량으로 만들 수 있는 횟수를 넘지 않게 buildStage 가 맞춘다.
+		private int _craftCount = 1;
+
 		private readonly List<Table_ForgeRecipe.Row> _recipes = new List<Table_ForgeRecipe.Row>();
 		private readonly List<RecipeRowData> _recipeRows = new List<RecipeRowData>();
 		private readonly ForgeStageData _stage = new ForgeStageData();
@@ -102,6 +110,8 @@ namespace ProjectOne.UI
 			view.OnRecipeSubSelected += onRecipeSubSelected;
 			view.OnRecipeSelected += onRecipeSelected;
 			view.OnForgeActionClicked += onForgeActionClicked;
+			view.OnForgeCountStepClicked += onForgeCountStepClicked;
+			view.OnForgeCountMaxClicked += onForgeCountMaxClicked;
 			view.OnForgeCellClicked += onForgeCellClicked;
 			view.OnMaterialListClicked += onMaterialListClicked;
 		}
@@ -112,6 +122,8 @@ namespace ProjectOne.UI
 			view.OnRecipeSubSelected -= onRecipeSubSelected;
 			view.OnRecipeSelected -= onRecipeSelected;
 			view.OnForgeActionClicked -= onForgeActionClicked;
+			view.OnForgeCountStepClicked -= onForgeCountStepClicked;
+			view.OnForgeCountMaxClicked -= onForgeCountMaxClicked;
 			view.OnForgeCellClicked -= onForgeCellClicked;
 			view.OnMaterialListClicked -= onMaterialListClicked;
 		}
@@ -123,6 +135,7 @@ namespace ProjectOne.UI
 			_recipeTab = index;
 			_recipeSub = getDefaultSub(index);
 			_selectedRecipeId = 0;
+			_craftCount = 1;
 			view.SetRecipeSubs(getSubLabels(_recipeTab), _recipeSub);
 			rebuild();
 		}
@@ -137,6 +150,7 @@ namespace ProjectOne.UI
 		private void onRecipeSelected(int recipeId)
 		{
 			_selectedRecipeId = recipeId;
+			_craftCount = 1;
 			rebuild();
 		}
 
@@ -162,6 +176,7 @@ namespace ProjectOne.UI
 			_recipeTab = getRecipeTab(recipe);
 			_recipeSub = getRecipeSub(recipe, _recipeTab);
 			_selectedRecipeId = recipeId;
+			_craftCount = 1;
 			applyRecipeTabView();
 			rebuild();
 		}
@@ -361,6 +376,18 @@ namespace ProjectOne.UI
 			}
 		}
 
+		private void onForgeCountStepClicked(int step)
+		{
+			_craftCount += step;
+			rebuild();
+		}
+
+		private void onForgeCountMaxClicked()
+		{
+			_craftCount = ForgeRules.MaxMaterialCount;
+			rebuild();
+		}
+
 		private void onForgeActionClicked()
 		{
 			if (_pendingGrowth == true || NetworkManager.Instance.IsLoggedIn == false)
@@ -370,7 +397,8 @@ namespace ProjectOne.UI
 
 			Table_ForgeRecipe.Row recipe = Table_ForgeRecipe.Get(_selectedRecipeId);
 			EquipmentInstance source = pickSource(recipe);
-			if (ForgeService.GetBlock(recipe, source, 1) != ForgeBlock.None)
+			int count = getCraftCount(recipe);
+			if (ForgeService.GetBlock(recipe, source, count) != ForgeBlock.None)
 			{
 				return;
 			}
@@ -378,7 +406,7 @@ namespace ProjectOne.UI
 			ForgeCraftRequest request = new ForgeCraftRequest();
 			request.recipeId = recipe.ID;
 			request.uid = (source != null) ? source.uid : 0;
-			request.count = 1;
+			request.count = count;
 			_pendingGrowth = true;
 			NetworkManager.Instance.RequestForgeCraft(request, onForgeCraftResponse);
 		}
@@ -489,9 +517,14 @@ namespace ProjectOne.UI
 			EquipmentInstance source = pickSource(recipe);
 			Table_Item.Row item = Table_Item.Get(recipe.ResultItemID);
 
+			_craftCount = getCraftCount(recipe);
+			_stage.canSelectCount = kind == ForgeRecipeKind.Material;
+			_stage.craftCount = _craftCount;
+			_stage.maxCount = (_stage.canSelectCount == true) ? ForgeService.GetMaxCraftable(recipe) : 1;
+
 			_stage.resultItemId = recipe.ResultItemID;
 			_stage.resultGrade = getResultGrade(recipe, source, item);
-			_stage.resultCount = (kind == ForgeRecipeKind.Material) ? recipe.ResultCount : 1;
+			_stage.resultCount = (kind == ForgeRecipeKind.Material) ? recipe.ResultCount * _craftCount : 1;
 			_stage.resultName = (item != null) ? item.Name : recipe.ResultItemID.ToString();
 
 			_stage.isUpgrade = kind == ForgeRecipeKind.Upgrade;
@@ -500,10 +533,10 @@ namespace ProjectOne.UI
 			Table_Item.Row sourceItem = Table_Item.Get(recipe.SourceItemID);
 			_stage.sourceName = (sourceItem != null) ? sourceItem.Name : string.Empty;
 
-			ForgeService.GetItemCosts(recipe, 1, _stage.items);
-			ForgeService.GetCurrencyCosts(recipe, 1, _stage.currencies);
+			ForgeService.GetItemCosts(recipe, _craftCount, _stage.items);
+			ForgeService.GetCurrencyCosts(recipe, _craftCount, _stage.currencies);
 
-			ForgeBlock block = ForgeService.GetBlock(recipe, source, 1);
+			ForgeBlock block = ForgeService.GetBlock(recipe, source, _craftCount);
 			_stage.canCraft = block == ForgeBlock.None && _pendingGrowth == false;
 
 			switch (kind)
@@ -526,6 +559,17 @@ namespace ProjectOne.UI
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
+
+		// 실제로 만들 횟수 — 재료 조합은 고른 수량을 1 ~ 만들 수 있는 횟수로 맞춘다(재료가 모자라도 1). 그 밖에는 1.
+		private int getCraftCount(Table_ForgeRecipe.Row recipe)
+		{
+			if (ForgeRules.GetKind(recipe) != ForgeRecipeKind.Material)
+			{
+				return 1;
+			}
+
+			return Mathf.Clamp(_craftCount, 1, Mathf.Max(1, ForgeService.GetMaxCraftable(recipe)));
+		}
 
 		// 행의 재료 그림 — 트리 칸과 같은 순서(이전 장비 · 재료 · 재화)로 _rowCosts 에 붙인다.
 		private void addRowCosts(Table_ForgeRecipe.Row recipe, EquipmentInstance source)

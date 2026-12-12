@@ -24,8 +24,6 @@ namespace ProjectOne.UI
 		private readonly List<RewardPreviewItem> _preview = new List<RewardPreviewItem>(2);
 		private bool _isClaimable;
 
-		public int DayCount { get; private set; }
-
 		public event Action<DailyBonusCell> OnClaimClicked;
 
 		public DailyBonusCell(VisualElement parent, ToolkitIconLoader icons, CancellationToken ownerToken)
@@ -58,7 +56,6 @@ namespace ProjectOne.UI
 
 		public UniTask BindAsync(in DailyBonusSlotData data, CancellationToken ct)
 		{
-			DayCount = data.dayCount;
 			_isClaimable = data.isClaimable;
 
 			_day.text = data.dayCount.ToString() + "일";

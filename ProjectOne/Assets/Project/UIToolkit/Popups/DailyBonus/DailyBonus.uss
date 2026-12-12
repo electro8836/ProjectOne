@@ -29,6 +29,22 @@
 	padding: 0 20px;
 }
 
+/* 받을 보상이 있는 탭의 알림 점 — 탭 오른쪽 위 */
+.daily-tab__badge {
+	position: absolute;
+	right: 14px;
+	top: 10px;
+	width: 26px;
+	height: 26px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Buttons/Alert_Dot_Red.png");
+	-unity-background-scale-mode: scale-to-fit;
+	display: none;
+}
+
+.daily-tab__badge--on {
+	display: flex;
+}
+
 /* 판 — 너비는 칸 수에 맞춘다(주간 4 x (210 + 2) + 안쪽 22, 월간 6 x (138 + 2) + 22) */
 .daily-grid {
 	flex-direction: row;
@@ -45,7 +61,7 @@
 	width: 862px;
 }
 
-/* 칸 — 지난 날(받음)은 어둡게, 오늘은 보라 칸 + 보라 테두리, 오늘 받은 뒤는 초록 테두리 */
+/* 칸 — 받은 날은 어둡게, 받을 수 있는 날은 보라 칸 + 보라 테두리, 다 받은 뒤 마지막 칸은 초록 테두리 */
 .daily-cell {
 	width: 210px;
 	height: 216px;

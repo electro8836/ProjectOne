@@ -5,8 +5,10 @@ namespace ProjectOne.Shared
 {
 	// 출석 규칙 중 테이블만 보고 판단하는 부분. 클라·서버 공용.
 	//
-	// 종류(주간/월간)마다 IsDisabled 를 뺀 행을 DayCount 오름차순으로 세운 것이 한 사이클이다.
-	// 사이클 길이가 순환 기준이다 — 마지막 일차를 받으면 1일차로 돌아간다.
+	// 종류(주간/월간/신규)마다 IsDisabled 를 뺀 행을 DayCount 오름차순으로 세운 것이 한 사이클이다.
+	// 사이클 길이가 순환 기준이다 — 마지막 일차를 받으면 1일차로 돌아간다. 신규(1회성)는 돌아가지 않고 끝난다.
+	//
+	// 접속한 날마다 종류별로 하루치가 열려 쌓이고(OpenToday), 수령은 쌓인 몫을 일차 순서대로 한꺼번에 받는다(Advance).
 	public static class DailyBonusRules
 	{
 		private static readonly List<Table_DailyBonus.Row> _empty = new List<Table_DailyBonus.Row>();
@@ -49,15 +51,81 @@ namespace ProjectOne.Shared
 			return GetDays(type).Count;
 		}
 
-		// 수령 후 다음에 받을 일차 — 주기 끝에서 1로 돌아온다.
-		public static int NextDayCount(int dayCount, int cycleLength)
+		// 순환하지 않고 한 번으로 끝나는 종류인지.
+		public static bool IsOneTime(DailyBonusType type)
 		{
-			if (cycleLength <= 0)
+			return type == DailyBonusType.Newbie;
+		}
+
+		// 1회성 종류를 마지막 일차까지 받았는지. 순환하는 종류는 끝나지 않는다.
+		public static bool IsFinished(DailyBonusType type, DailyBonusProgressDto progress)
+		{
+			return IsOneTime(type) == true && progress.dayCount > GetCycleLength(type);
+		}
+
+		// 종류 하나의 진행. 기록이 없으면 1일차부터 시작하는 기록을 만들어 넣는다.
+		public static DailyBonusProgressDto GetOrCreate(DailyBonusDto dto, DailyBonusType type)
+		{
+			for (int i = 0; i < dto.progress.Count; i++)
 			{
-				return dayCount;
+				DailyBonusProgressDto progress = dto.progress[i];
+				if (progress != null && progress.typeId == (int)type)
+				{
+					if (progress.dayCount <= 0)
+					{
+						progress.dayCount = 1;
+					}
+
+					return progress;
+				}
 			}
 
-			return (dayCount % cycleLength) + 1;
+			DailyBonusProgressDto created = new DailyBonusProgressDto();
+			created.typeId = (int)type;
+			created.dayCount = 1;
+			dto.progress.Add(created);
+			return created;
+		}
+
+		// 오늘 처음이면 모든 종류에 하루치를 연다. today 는 ResetDay 값. 바뀌었으면 true.
+		public static bool OpenToday(DailyBonusDto dto, int today)
+		{
+			ensureBuilt();
+
+			bool changed = false;
+			Dictionary<DailyBonusType, List<Table_DailyBonus.Row>>.Enumerator e = _byType.GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				DailyBonusType type = e.Current.Key;
+				DailyBonusProgressDto progress = GetOrCreate(dto, type);
+				if (progress.lastOpenedDay == today || IsFinished(type, progress) == true)
+				{
+					continue;
+				}
+
+				progress.lastOpenedDay = today;
+				changed = true;
+
+				// 1회성은 남은 일차보다 많이 쌓이지 않는다.
+				if (IsOneTime(type) == false || progress.pendingCount < GetCycleLength(type) - progress.dayCount + 1)
+				{
+					progress.pendingCount++;
+				}
+			}
+
+			return changed;
+		}
+
+		// 쌓인 하루치 하나를 받은 것으로 넘긴다 — 순환하는 종류는 주기 끝에서 1로 돌아온다.
+		public static void Advance(DailyBonusType type, DailyBonusProgressDto progress)
+		{
+			progress.pendingCount--;
+			progress.dayCount++;
+
+			if (IsOneTime(type) == false && progress.dayCount > GetCycleLength(type))
+			{
+				progress.dayCount = 1;
+			}
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────

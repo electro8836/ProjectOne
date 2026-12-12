@@ -287,12 +287,17 @@ namespace ProjectOne.UI
 		private static void applyChip(Label chip, MaterialSourceKind kind)
 		{
 			chip.EnableInClassList(CHIP_PREFIX + "boss", kind == MaterialSourceKind.Boss);
+			chip.EnableInClassList(CHIP_PREFIX + "room", kind == MaterialSourceKind.Room);
 			chip.EnableInClassList(CHIP_PREFIX + "combine", kind == MaterialSourceKind.Combine);
 			chip.EnableInClassList(CHIP_PREFIX + "decompose", kind == MaterialSourceKind.Decompose);
 			switch (kind)
 			{
 				case MaterialSourceKind.Boss:
 					chip.text = "처치";
+					break;
+
+				case MaterialSourceKind.Room:
+					chip.text = "방";
 					break;
 
 				case MaterialSourceKind.Combine:

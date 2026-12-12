@@ -18,6 +18,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Subscribe<MailChangedEvent>(onMailChanged);
 			EventManager.Instance.Subscribe<CodexChangedEvent>(onCodexChanged);
+			EventManager.Instance.Subscribe<DailyBonusChangedEvent>(onDailyBonusChanged);
 
 			view.OnMenuRequested += onMenuRequested;
 
@@ -32,6 +33,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Unsubscribe<MailChangedEvent>(onMailChanged);
 			EventManager.Instance.Unsubscribe<CodexChangedEvent>(onCodexChanged);
+			EventManager.Instance.Unsubscribe<DailyBonusChangedEvent>(onDailyBonusChanged);
 
 			if (view != null)
 			{
@@ -45,9 +47,12 @@ namespace ProjectOne.UI
 		private void onGameStateChanged(GameStateChangedEvent e)
 		{
 			view.ApplyContext(HudContexts.FromState(e.StateType));
+
+			// 접속한 채 자정을 넘기면 출석 몫이 새로 열린다 — 이동할 때 알림 점을 맞춘다.
+			refreshMenuBadge();
 		}
 
-		// 메뉴 배지 = 미확인 메일 또는 도감에 받을 것.
+		// 메뉴 배지 = 미확인 메일 또는 도감·출석에 받을 것.
 		private void onMailChanged(MailChangedEvent e)
 		{
 			_hasUnreadMail = e.HasUnread;
@@ -59,12 +64,17 @@ namespace ProjectOne.UI
 			refreshMenuBadge();
 		}
 
-		private void refreshMenuBadge()
+		private void onDailyBonusChanged(DailyBonusChangedEvent e)
 		{
-			view.SetMenuBadge(_hasUnreadMail || Account.Instance.Codex.HasClaimable);
+			refreshMenuBadge();
 		}
 
-		// HUD 가 처음 설 때 한 번 — 그 뒤로는 MailChangedEvent · CodexChangedEvent 로 갱신된다.
+		private void refreshMenuBadge()
+		{
+			view.SetMenuBadge(_hasUnreadMail || Account.Instance.Codex.HasClaimable || Account.Instance.DailyBonus.HasClaimable);
+		}
+
+		// HUD 가 처음 설 때 한 번 — 그 뒤로는 MailChangedEvent · CodexChangedEvent · DailyBonusChangedEvent 와 상태 전이로 갱신된다.
 		private async UniTaskVoid refreshMenuBadgeAsync()
 		{
 			bool hasUnread = await MailSystem.HasUnreadAsync(view.GetCancellationTokenOnDestroy());

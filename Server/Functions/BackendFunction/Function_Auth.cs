@@ -108,6 +108,16 @@ namespace BackendFunction
 
 				response.dailyBonus = JsonConvert.DeserializeObject<DailyBonusDto>(dailyBonusJson);
 
+				// 출석 — 그날 첫 접속이면 종류마다 하루치를 열어 둔다(수령은 DailyBonusClaim).
+				if (DailyBonusRules.OpenToday(response.dailyBonus, ResetDay.FromUtc(DateTime.UtcNow)) == true)
+				{
+					var dailyResult = Backend.GameData.Update("USER_DAILYBONUS", new Where(), MyData.ToParam(response.dailyBonus));
+					if (!dailyResult.IsSuccess())
+					{
+						return FuncResult.Error("USER_DAILYBONUS update failed: " + dailyResult.GetErrorCode());
+					}
+				}
+
 				if (ensureDomainRow("USER_SHOP", JsonConvert.SerializeObject(new ShopDto()), out string shopJson, out string shopErr) == false)
 				{
 					return FuncResult.Error(shopErr);

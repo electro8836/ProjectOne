@@ -32,12 +32,14 @@ namespace ProjectOne.UI
 		private MenuPopupResult _result;
 		private VisualElement _mailBadge;
 		private VisualElement _codexBadge;
+		private VisualElement _dailyBadge;
 
 		protected override void OnBind(VisualElement root)
 		{
 			_mailBadge = root.Q("mail-badge");
 			_mailBadge.style.display = DisplayStyle.None;
 			_codexBadge = root.Q("codex-badge");
+			_dailyBadge = root.Q("daily-badge");
 
 			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
 			root.Q<Button>("close").clicked += onCloseClicked;
@@ -62,6 +64,7 @@ namespace ProjectOne.UI
 			_tcs = new UniTaskCompletionSource();
 			PlayPopupOpen();
 			_codexBadge.style.display = Account.Instance.Codex.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
+			_dailyBadge.style.display = Account.Instance.DailyBonus.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 
 			bool hasUnread = await MailSystem.HasUnreadAsync(ct);
 			_mailBadge.style.display = hasUnread ? DisplayStyle.Flex : DisplayStyle.None;
