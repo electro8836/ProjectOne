@@ -219,6 +219,13 @@ namespace ProjectOne.Skill
 			}
 		}
 
+		// 해제돼 보관 중인 스킬의 남은 쿨타임. 없으면 0.
+		public float GetRetainedCooldown(EDT.Skill id)
+		{
+			float end;
+			return (_retainedCooldownEnds.TryGetValue(id, out end) == true) ? Mathf.Max(0f, end - _clock) : 0f;
+		}
+
 		// 내보낸 쿨타임을 이어받는다 — elapsed 는 내보낸 뒤 흐른 시간이다.
 		// 등록된 스킬은 바로 적용하고, 아직 없는 스킬은 보관해 두었다가 등록될 때 이어받는다.
 		public void ImportCooldowns(Dictionary<EDT.Skill, float> remaining, float elapsed)
@@ -463,7 +470,8 @@ namespace ProjectOne.Skill
 			for (int i = 0; i < _ordered.Count; i++)
 			{
 				SkillRuntime rt = _ordered[i];
-				if (IsDirectCastable(rt.CastingType) == false || rt.Source == "Special")
+				// 장비 스킬 · 각인 액티브는 조준 거리의 기준이 아니다 — 사거리 긴 평타가 짧은 액티브에 맞춰지지 않게.
+				if (IsDirectCastable(rt.CastingType) == false || rt.Source == "Special" || rt.SkillCategory == SkillCategoryTypes.Ultimate)
 				{
 					continue;
 				}
@@ -579,6 +587,15 @@ namespace ProjectOne.Skill
 				{
 					Debug.LogError($"[SkillContainer] Aura 스킬의 TickInterval(CastingParam)이 0 이하 — EDT.Skill:{id}");
 					_auraTimers[id] = 1f;
+					continue;
+				}
+
+				// 주변에 적이 없으면 허공에 쓰지 않고 잠시 뒤 다시 본다.
+				Table_Skill.Row row = _owner.Resolve(id).Row;
+				if (row.ApplyTarget == SkillApplyTarget.Enemy
+					&& TargetResolver.ScanByType(row.ScanType, row.ApplyTarget, row.ScanRange, row.ScanParam, _owner).Count == 0)
+				{
+					_auraTimers[id] = SkillConstants.AURA_RETRY_INTERVAL;
 					continue;
 				}
 
@@ -1144,6 +1161,12 @@ namespace ProjectOne.Skill
 		public void TriggerOnKill(Vector2 origin)
 		{
 			triggerByChance(SkillCastingTypes.OnKill, origin);
+
+			Hero hero = _owner as Hero;
+			if (hero != null)
+			{
+				hero.Engrave.OnKill();
+			}
 		}
 
 		// 평타가 실제로 적을 때렸을 때 콤보를 센다 — 휘두르기만 해서는 세지 않는다.
@@ -1161,6 +1184,12 @@ namespace ProjectOne.Skill
 
 			// 스윙 단위 확률 발동 — OnHit 과 달리 맞은 대상 수와 무관하게 스윙당 한 번 굴린다.
 			triggerByChance(SkillCastingTypes.OnSwingHit, origin);
+
+			Hero hero = _owner as Hero;
+			if (hero != null)
+			{
+				hero.Engrave.OnNormalHit(origin);
+			}
 		}
 
 		// 평타인가 — 대체 평타(강화 저격탄)는 쏘는 순간 해제돼 목록에 없으므로 테이블 분류로 판정한다.
@@ -1252,8 +1281,22 @@ namespace ProjectOne.Skill
 		}
 
 		// CooldownReduce 효과가 호출 — 대상이 쿨다운 중이 아니면 무시된다.
+		// id 가 None 이면 시전하는 스킬(Instant·Casting) 전부다. 평타와 조건 발동 스킬은 줄지 않는다.
 		public void ReduceCooldown(EDT.Skill id, float ratio, float flatValue)
 		{
+			if (id == EDT.Skill.None)
+			{
+				for (int i = 0; i < _ordered.Count; i++)
+				{
+					if (_ordered[i].IsNormal == false && IsDirectCastable(_ordered[i].CastingType) == true)
+					{
+						_ordered[i].ReduceCooldown(_ordered[i].Cooldown * ratio + flatValue);
+					}
+				}
+
+				return;
+			}
+
 			SkillRuntime rt;
 			if (_byId.TryGetValue(id, out rt) == false)
 			{

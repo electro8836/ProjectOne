@@ -101,6 +101,7 @@ import * as melee_whip_crack from "./melee/whip-crack.js";
 import * as melee_whirl_ring from "./melee/whirl-ring.js";
 import * as impacts_blunt_hit from "./impacts/blunt-hit.js";
 import * as impacts_bullet_impact from "./impacts/bullet-impact.js";
+import * as impacts_burst_ring from "./impacts/burst-ring.js";
 import * as impacts_crit_hit from "./impacts/crit-hit.js";
 import * as impacts_ground_slam from "./impacts/ground-slam.js";
 import * as impacts_heavy_landing from "./impacts/heavy-landing.js";
@@ -358,6 +359,7 @@ export const effects = {
   "melee/whirl-ring": melee_whirl_ring,
   "impacts/blunt-hit": impacts_blunt_hit,
   "impacts/bullet-impact": impacts_bullet_impact,
+  "impacts/burst-ring": impacts_burst_ring,
   "impacts/crit-hit": impacts_crit_hit,
   "impacts/ground-slam": impacts_ground_slam,
   "impacts/heavy-landing": impacts_heavy_landing,

@@ -574,6 +574,18 @@ namespace ProjectOne.Skill
 			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
 			float extraBonus = (isNormal == true) ? BeamFocus.GetBonus(caster, target) : 0f;
 
+			// 재능 기선 제압 · 각인 현자의 스킬 피해 — 히어로와 히어로의 소환물이 주는 피해에 붙는다.
+			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
+			if (hero != null)
+			{
+				extraBonus += hero.Talent.GetTargetBonus(target);
+
+				if (isNormal == false)
+				{
+					extraBonus += hero.Engrave.GetSkillDamageBonus();
+				}
+			}
+
 			// 크기·개수 모듈의 대가 — 피해 배율 (스킬성장 설계 12.5)
 			float moduleScale = (resolved != null) ? resolved.Module.DamageScale : 1f;
 

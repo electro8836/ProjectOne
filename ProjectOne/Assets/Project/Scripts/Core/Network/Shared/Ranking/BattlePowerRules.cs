@@ -6,17 +6,18 @@ namespace ProjectOne.Shared
 {
 	// 전투력 계산 — 저장 데이터(DTO)와 테이블만으로 계산한다. 서버가 랭킹 점수를 매기는 데 쓴다.
 	//
-	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + Σ(장착 공용 스킬 점수)
+	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + Σ(장착 공용 스킬 점수) + Σ(재능 스킬 노드 점수)
 	// 스탯 합성: (Base + ΣAdd) × (1 + ΣRatio) × (1 + ΣAmp) → Table_Stat Min/Max 클램프 1회.
 	// Percent 스탯은 기본값 초과분만 점수화한다.
 	//
 	// 화면에 보이는 전투력(BattlePowerCalculator — 살아 있는 히어로의 StatContainer)과 **같은 값이 나와야 한다.**
-	// 영구 출처는 다섯 갈래다. 새 출처(IHeroAspect)를 추가하면 여기에도 넣는다.
+	// 영구 출처는 여섯 갈래다. 새 출처(IHeroAspect)를 추가하면 여기에도 넣는다.
 	//   1. 기본 스탯   CharacterStat — 캐릭터 레벨 반영          (StatContainerFactory.ForCharacter)
 	//   2. 장비        장착 장비의 기본·해금 옵션                 (EquipmentAspect / EquipmentOptionCalculator)
 	//   3. 펫          보유 펫의 옵션                             (PetAspect)
 	//   4. 용병 계급   현재 계급의 옵션                           (MercenaryAspect)
 	//   5. 도감        받은 완성 보너스의 옵션                    (CodexAspect)
+	//   6. 재능        공용 보드 수치 노드의 옵션
 	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 공용 스킬은 장착한 4칸만 등급·레벨 점수로 센다(SkillRules.GetBattlePower).
 	public static class BattlePowerRules
 	{
@@ -51,7 +52,7 @@ namespace ProjectOne.Shared
 
 		private static bool _built;
 
-		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, MercenaryDto mercenary, CodexDto codex)
+		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, MercenaryDto mercenary, CodexDto codex, TalentDto talent)
 		{
 			ensureBuilt();
 
@@ -65,8 +66,9 @@ namespace ProjectOne.Shared
 			applyPets(buckets, pet);
 			applyMercenaryRank(buckets, mercenary);
 			applyCodex(buckets, codex);
+			applyTalent(buckets, talent);
 
-			float total = sumStats(buckets) + sumOptions(skills) + SumEquippedSkills(skill);
+			float total = sumStats(buckets) + sumOptions(skills) + SumEquippedSkills(skill) + TalentRules.SumBattlePower(talent);
 			if (total < 0f)
 			{
 				total = 0f;
@@ -246,6 +248,20 @@ namespace ProjectOne.Shared
 			{
 				applyStatOnly(buckets, rows[i].Opt1_ID, rows[i].Opt1_Val);
 				applyStatOnly(buckets, rows[i].Opt2_ID, rows[i].Opt2_Val);
+			}
+		}
+
+		// 공용 보드의 수치 노드 — 스킬 노드는 스탯을 올려도 정액 점수로만 센다(재능 설계 9.4).
+		private static void applyTalent(Dictionary<Stat, Bucket> buckets, TalentDto talent)
+		{
+			int count = (talent != null && talent.nodes != null) ? talent.nodes.Count : 0;
+			for (int i = 0; i < count; i++)
+			{
+				Table_TalentNode.Row row = Table_TalentNode.Get(talent.nodes[i]);
+				if (row != null && row.NodeType == TalentNodeType.Stat)
+				{
+					applyStatOnly(buckets, row.Opt_ID, row.Opt_Val);
+				}
 			}
 		}
 

@@ -183,6 +183,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e70308ee9c32d749a682153f0d88ae2
+    m_Address: edt_talentnode.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 505a989178da0924e858086ceeb8fd4c
     m_Address: edt_shopgoods.bytes
     m_ReadOnly: 0
@@ -263,6 +269,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 83aea1c672a42894b9b5136c9ff23def
     m_Address: edt_skillmodifier.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8d2fdea8bc05f4c4fb9c62e80d0ecf88
+    m_Address: edt_talentengravepoint.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

@@ -29,6 +29,7 @@ namespace ProjectOne.UI
 		public event Action<int> OnTabSelected;
 		public event Action<long, int> OnSlotClicked;
 		public event Action OnStatClicked;
+		public event Action OnTalentClicked;
 		public event Action OnCurrencyClicked;
 		public event Action OnSortClicked;
 		public event Action OnStashClicked;
@@ -127,6 +128,7 @@ namespace ProjectOne.UI
 		private void bindElements(VisualElement root)
 		{
 			root.Q<Button>("stat-button").clicked += onStatButtonClicked;
+			root.Q<Button>("talent-button").clicked += onTalentButtonClicked;
 			root.Q<Button>("currency-button").clicked += onCurrencyButtonClicked;
 			_stashButton = root.Q<Button>("stash-button");
 			_stashButton.clicked += onStashButtonClicked;
@@ -315,6 +317,11 @@ namespace ProjectOne.UI
 		private void onStatButtonClicked()
 		{
 			if (OnStatClicked != null) { OnStatClicked.Invoke(); }
+		}
+
+		private void onTalentButtonClicked()
+		{
+			if (OnTalentClicked != null) { OnTalentClicked.Invoke(); }
 		}
 
 		private void onCurrencyButtonClicked()

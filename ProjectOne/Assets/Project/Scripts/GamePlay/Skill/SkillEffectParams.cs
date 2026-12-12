@@ -315,13 +315,8 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
+			// 비어 있으면 시전하는 스킬 전부가 대상이다(평타 제외).
 			p.TargetSkillID = readEnum(row, "TargetSkillID", EDT.Skill.None);
-			if (p.TargetSkillID == EDT.Skill.None)
-			{
-				logMissing(row, "TargetSkillID");
-				return false;
-			}
-
 			p.Ratio = readFloat(row, "Ratio", 0f);
 			p.FlatValue = readFloat(row, "FlatValue", 0f);
 			return true;

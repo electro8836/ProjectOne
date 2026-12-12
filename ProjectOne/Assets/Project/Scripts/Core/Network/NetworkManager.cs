@@ -6,6 +6,7 @@ using EDT;
 using ProjectOne.Field;
 using ProjectOne.Shared;
 using ProjectOne.SkillBooks;
+using ProjectOne.Talents;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
 
@@ -30,6 +31,7 @@ namespace ProjectOne.Network
 
 		// 스킬트리 저장 전송 중인 트리 — 실패하면 다시 dirty 로 되돌린다. null 이면 전송 중이 아니다.
 		private bool _skillSlotsInFlight;
+		private bool _talentInFlight;
 
 		// 현재 로그인 성공 상태 — 실패해도 게임은 로컬 데이터로 진행 가능.
 		public bool IsLoggedIn { get; private set; }
@@ -829,6 +831,44 @@ namespace ProjectOne.Network
 
 			FlushFieldBatch();
 			_caller.Invoke<CodexClaimRequest, CodexClaimResponse>(FunctionName.CodexClaim, new CodexClaimRequest(), callback);
+		}
+
+		// ── 재능 ──────────────────────────────────────────────────────────
+
+		// 바뀐 재능의 최종 상태를 저장한다(재능 화면 닫기·앱 일시정지/종료 트리거).
+		// 수확 노드가 정산 값을 바꾸므로 미정산 처치를 먼저 보내고, 드랍이 남은 처치는 게이지 몫만 함께 싣는다.
+		public void FlushTalentIfDirty()
+		{
+			if (IsLoggedIn == false || _talentInFlight == true)
+			{
+				return;
+			}
+
+			TalentBook book = Account.Instance.Talent;
+			if (book.IsDirty == false)
+			{
+				return;
+			}
+
+			FlushFieldBatch();
+
+			SaveTalentRequest request = new SaveTalentRequest();
+			request.talent = book.TakeDirty();
+			fillUnsettledKills(out request.sessionSeed, out request.kills);
+			_talentInFlight = true;
+			_caller.Invoke<SaveTalentRequest, SaveTalentResponse>(FunctionName.SaveTalent, request, onTalentFlushed, false);
+		}
+
+		// 실패하면 다시 dirty 로 표시해 다음 트리거에 재전송한다 — 필드 배치가 정산되면(서버 레벨이 따라오면) 통과한다.
+		private void onTalentFlushed(bool success, SaveTalentResponse data, string error)
+		{
+			_talentInFlight = false;
+			if (success == false)
+			{
+				Debug.LogWarning($"[NetworkManager] 재능 저장 실패 — 다음에 재전송: {error}");
+			}
+
+			Account.Instance.Talent.OnSaved(success);
 		}
 
 		// ── 랭킹 ──────────────────────────────────────────────────────────

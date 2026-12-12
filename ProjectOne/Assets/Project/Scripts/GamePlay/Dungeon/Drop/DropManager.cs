@@ -61,6 +61,10 @@ namespace ProjectOne.Dungeon
 		// 바닥에 떨군 보상 드랍 — 던전 종료 시 일괄 획득·삭제용. 반환된 것은 순회할 때 걷어낸다.
 		private readonly List<RewardDrop> _rewardDrops = new List<RewardDrop>();
 
+		// 재능 자석 맥동이 끌어오는 중인 드랍과 끌어가는 히어로.
+		private readonly List<RewardDrop> _pulledDrops = new List<RewardDrop>();
+		private UnitBase _pullTarget;
+
 		protected override void Awake()
 		{
 			base.Awake();
@@ -93,6 +97,7 @@ namespace ProjectOne.Dungeon
 		public void Clear()
 		{
 			_rewardDrops.Clear();
+			_pulledDrops.Clear();
 			clearPools();
 
 			// 풀째 파괴된 드랍은 반환 콜백을 거치지 않는다 — 남은 처치 보상을 미획득으로 확정한다.
@@ -169,6 +174,36 @@ namespace ProjectOne.Dungeon
 			}
 
 			_rewardDrops.Clear();
+		}
+
+		// 바닥의 보상 드랍을 모두 히어로에게 끌어온다 — 재능 자석 맥동. 지금 주울 수 없는 것(인벤토리 가득)은 두고 간다.
+		public void PullAllRewardDrops(UnitBase target)
+		{
+			pruneReleasedDrops();
+			_pullTarget = target;
+			_pulledDrops.Clear();
+			for (int i = 0; i < _rewardDrops.Count; i++)
+			{
+				if (_rewardDrops[i].IsPickupBlocked == false && _rewardDrops[i].IsPetOwned == false)
+				{
+					_pulledDrops.Add(_rewardDrops[i]);
+				}
+			}
+		}
+
+		private void FixedUpdate()
+		{
+			for (int i = _pulledDrops.Count - 1; i >= 0; i--)
+			{
+				RewardDrop drop = _pulledDrops[i];
+				if (_pullTarget == null || _pullTarget.IsDead == true || drop == null || drop.IsGone == true || drop.IsPetOwned == true)
+				{
+					_pulledDrops.RemoveAt(i);
+					continue;
+				}
+
+				drop.MagnetTick(_pullTarget.HitCenter);
+			}
 		}
 
 		// 필드에서 방이 지워질 때 — 그 영역에 남은 드랍을 정리한다.

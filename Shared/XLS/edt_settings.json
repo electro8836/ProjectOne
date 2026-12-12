@@ -5683,6 +5683,102 @@
     "CodexCompletion.Opt2_Val": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "TalentNode.PrevNodeIDs": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Desc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Icon": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Board": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Direction": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Line": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.LineTier": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.NodeType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.PosX": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.PosY": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.ExclusiveGroup": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Cost": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Opt_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.Opt_Val": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.SkillID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.RuleType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.RuleVal_1": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.RuleVal_2": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.RuleVal_3": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentNode.BattlePower": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentEngravePoint.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentEngravePoint.QuestID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

@@ -466,6 +466,72 @@ namespace EDT {
         Orbit,
     }
 
+    public enum TalentBoard {
+        None,
+        Common,
+        Engrave,
+    }
+
+    public enum TalentDirection {
+        None,
+        Destruction,
+        Fortitude,
+        Gale,
+        Harvest,
+    }
+
+    public enum EngraveLine {
+        None,
+        Champion,
+        Sage,
+        Shadow,
+        Overlord,
+    }
+
+    public enum TalentNodeType {
+        None,
+        Start,
+        Stat,
+        Skill,
+        Fork,
+        Core,
+        EngraveMain,
+        EngraveStep,
+    }
+
+    public enum TalentRuleType {
+        None,
+        FirstStrike,
+        LowHpGuard,
+        DeathGuard,
+        HighHpDamage,
+        MoveGuard,
+        MagnetPulse,
+        RoomGaugeReward,
+        EliteReward,
+        RoomGaugeSpeed,
+        NormalModuleBoost,
+        WeaponModuleBoost,
+        ChainModuleBoost,
+        SizeModuleBoost,
+        FlurryExtend,
+        FlurryHeavy,
+        FlurryHeal,
+        FlurryFinish,
+        ReleaseFocus,
+        ReleaseFlow,
+        ReleaseField,
+        ReleaseCycle,
+        DashQuick,
+        DashDeep,
+        DashEcho,
+        DashVeil,
+        SmashPull,
+        SmashAftershock,
+        SmashWeaken,
+        SmashUnshaken,
+    }
+
     public enum Buff {
         None,
         BUFF_Stagger,
@@ -485,6 +551,13 @@ namespace EDT {
         BUFF_Module_Chill,
         BUFF_FallenKing_Shield,
         BUFF_WorldBoss_Berserk,
+        BUFF_Talent_WeakPoint,
+        BUFF_Talent_Harden,
+        BUFF_Talent_HuntRush,
+        BUFF_Engrave_Champion,
+        BUFF_Engrave_Sage,
+        BUFF_Engrave_Shadow,
+        BUFF_Engrave_Weaken,
     }
 
     public enum CodexCategory {
@@ -572,6 +645,8 @@ namespace EDT {
         OPT_ATKSPEED_GreatSword_Buff,
         OPT_NORMAL_ATTACK_DAMAGE_BONUS_ADD,
         OPT_SKILL_DAMAGE_BONUS_ADD,
+        OPT_SKILL_COOLDOWN_REDUCTION_ADD,
+        OPT_TRIGGER_CHANCE_BONUS_ADD,
     }
 
     public enum Projectile {
@@ -726,6 +801,21 @@ namespace EDT {
         Skill_Monster_FallenKing_ThroneSlam,
         Skill_Monster_FallenKing_ChaseBrand,
         Skill_Monster_FallenKing_PhaseShift,
+        Skill_Talent_WeakPoint,
+        Skill_Talent_Finish,
+        Skill_Talent_CritFlow,
+        Skill_Talent_DoubleStrike,
+        Skill_Talent_Harden,
+        Skill_Talent_Revive,
+        Skill_Talent_HuntRush,
+        Skill_Talent_Gust,
+        Skill_Talent_ChainHunt,
+        Skill_Talent_LimitBreak,
+        Skill_Talent_Plenty,
+        Skill_Engrave_Champion,
+        Skill_Engrave_Sage,
+        Skill_Engrave_Shadow,
+        Skill_Engrave_Overlord,
     }
 
     public enum SkillEffect {
@@ -881,6 +971,42 @@ namespace EDT {
         SE_FallenKing_ShieldBreak_Stun,
         SE_WorldBoss_Berserk_Atk,
         SE_WorldBoss_Berserk_AtkSpeed,
+        SE_Talent_WeakPoint_Buff,
+        SE_Talent_WeakPoint_Taken,
+        SE_Talent_Finish_LowHp,
+        SE_Talent_CritFlow_Rate,
+        SE_Talent_CritFlow_Overflow,
+        SE_Talent_DoubleStrike_Rate,
+        SE_Talent_Harden_Buff,
+        SE_Talent_Harden_Reduction,
+        SE_Talent_Revive_Heal,
+        SE_Talent_HuntRush_Buff,
+        SE_Talent_HuntRush_AtkSpeed,
+        SE_Talent_HuntRush_MoveSpeed,
+        SE_Talent_Gust_Damage,
+        SE_Talent_Gust_Push,
+        SE_Talent_ChainHunt_Cooldown,
+        SE_Talent_LimitBreak_AtkSpeed,
+        SE_Talent_LimitBreak_Cap,
+        SE_Talent_Plenty_Gold,
+        SE_Talent_Plenty_Exp,
+        SE_Talent_Plenty_Damage,
+        SE_Engrave_Champion_Buff,
+        SE_Engrave_Champion_AtkSpeed,
+        SE_Engrave_Champion_Impact,
+        SE_Engrave_Champion_Finish,
+        SE_Engrave_Sage_Burst,
+        SE_Engrave_Sage_Buff,
+        SE_Engrave_Sage_SkillDamage,
+        SE_Engrave_Sage_Field,
+        SE_Engrave_Shadow_Buff,
+        SE_Engrave_Shadow_Slash,
+        SE_Engrave_Shadow_Echo,
+        SE_Engrave_Overlord_Smash,
+        SE_Engrave_Overlord_Push,
+        SE_Engrave_Overlord_Stun,
+        SE_Engrave_Overlord_Aftershock,
+        SE_Engrave_Overlord_Weaken,
     }
 
     public enum SkillModifier {
@@ -897,6 +1023,9 @@ namespace EDT {
         SKM_Module_Bleed_Chance,
         SKM_Module_EvadeStrike_Ratio,
         SKM_Module_BlockBurst_Ratio,
+        SKM_Engrave_Sage_Ratio,
+        SKM_Engrave_Sage_Duration,
+        SKM_Engrave_Overlord_Cooldown,
     }
 
     public enum Stat {
@@ -1125,6 +1254,8 @@ namespace EDT {
         TableStat,
         TableStatDetail,
         TableSummon,
+        TableTalentNode,
+        TableTalentEngravePoint,
     }
 
 }

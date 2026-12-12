@@ -16,6 +16,7 @@ namespace ProjectOne.Skill
 		{
 			{ EDT.Skill.Skill_SummonSpark_Attack, () => new Skill_SummonSpark_Attack() },
 			{ EDT.Skill.Skill_Common_Charge, () => new SkillDash() },
+			{ EDT.Skill.Skill_Engrave_Overlord, () => new EngraveSmash() },
 
 			// 타락한 왕 (월드진행 설계 6.5) — 페이즈별 행은 예고 시간만 다르다
 			{ EDT.Skill.Skill_Monster_FallenKing_Dash_P1, () => new BossDashSlash() },

@@ -1,0 +1,1130 @@
+fileFormatVersion: 2
+guid: 1bd18e3935cbd494fbcc7b34b87bdb95
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1087695839548444807
+    second: eg-smash_0
+  - first:
+      213: 6366773030324149548
+    second: eg-smash_1
+  - first:
+      213: 4396491907098683482
+    second: eg-smash_2
+  - first:
+      213: 3690078863977337300
+    second: eg-smash_3
+  - first:
+      213: 431315282716667300
+    second: eg-smash_4
+  - first:
+      213: -1602058524304913990
+    second: eg-smash_5
+  - first:
+      213: -3997881706622196009
+    second: eg-smash_6
+  - first:
+      213: -983560128080879474
+    second: eg-smash_7
+  - first:
+      213: 6808638632844353613
+    second: eg-smash_8
+  - first:
+      213: -7204074222490606425
+    second: eg-smash_9
+  - first:
+      213: 8534618476680921960
+    second: eg-smash_10
+  - first:
+      213: -2146937118414474974
+    second: eg-smash_11
+  - first:
+      213: -9158130954278731948
+    second: eg-smash_12
+  - first:
+      213: -3718788171056207438
+    second: eg-smash_13
+  - first:
+      213: 1643507885704929944
+    second: eg-smash_14
+  - first:
+      213: -5437731878512676511
+    second: eg-smash_15
+  - first:
+      213: -1782172603514070063
+    second: eg-smash_16
+  - first:
+      213: -6322354038975091523
+    second: eg-smash_17
+  - first:
+      213: -3847939723995009104
+    second: eg-smash_18
+  - first:
+      213: 8547612361065127005
+    second: eg-smash_19
+  - first:
+      213: -3367349570578986597
+    second: eg-smash_20
+  - first:
+      213: -1402300970030417263
+    second: eg-smash_21
+  - first:
+      213: 5563117152883739568
+    second: eg-smash_22
+  - first:
+      213: -856760259203058320
+    second: eg-smash_23
+  - first:
+      213: 3042828982217998584
+    second: eg-smash_24
+  - first:
+      213: 7990060658270466104
+    second: eg-smash_25
+  - first:
+      213: -8218100714095848904
+    second: eg-smash_26
+  - first:
+      213: -4737755154461086355
+    second: eg-smash_27
+  - first:
+      213: -7318284569785155612
+    second: eg-smash_28
+  - first:
+      213: 5458258586942701945
+    second: eg-smash_29
+  - first:
+      213: 6757340089305604110
+    second: eg-smash_30
+  - first:
+      213: -2087993590170501890
+    second: eg-smash_31
+  - first:
+      213: 1816213649727594684
+    second: eg-smash_32
+  - first:
+      213: -1573462878757033743
+    second: eg-smash_33
+  - first:
+      213: 65583321490793672
+    second: eg-smash_34
+  - first:
+      213: -1445178319562369047
+    second: eg-smash_35
+  - first:
+      213: 2978477539515015009
+    second: eg-smash_36
+  - first:
+      213: -1383432274706449971
+    second: eg-smash_37
+  - first:
+      213: -3965915910092604075
+    second: eg-smash_38
+  - first:
+      213: 6392782707214718134
+    second: eg-smash_39
+  - first:
+      213: 551693370808322459
+    second: eg-smash_40
+  - first:
+      213: -2569579043121783843
+    second: eg-smash_41
+  - first:
+      213: 7974978798199021448
+    second: eg-smash_42
+  - first:
+      213: -5586238175278312172
+    second: eg-smash_43
+  - first:
+      213: 1744415498781044616
+    second: eg-smash_44
+  - first:
+      213: 7490482649535281110
+    second: eg-smash_45
+  - first:
+      213: -6568065680399502943
+    second: eg-smash_46
+  - first:
+      213: 744732182550800022
+    second: eg-smash_47
+  - first:
+      213: -3240996962563213109
+    second: eg-smash_48
+  - first:
+      213: 6756581254639326473
+    second: eg-smash_49
+  - first:
+      213: -5516532026773609162
+    second: eg-smash_50
+  - first:
+      213: -5371889292008235333
+    second: eg-smash_51
+  - first:
+      213: -7211878211485411575
+    second: eg-smash_52
+  - first:
+      213: -8141219509759106006
+    second: eg-smash_53
+  - first:
+      213: -2451972621139581833
+    second: eg-smash_54
+  - first:
+      213: 7299129977198960779
+    second: eg-smash_55
+  - first:
+      213: -808830257667670372
+    second: eg-smash_56
+  - first:
+      213: 6770660209083579543
+    second: eg-smash_57
+  - first:
+      213: -3234938403756018822
+    second: eg-smash_58
+  - first:
+      213: -2612371017731636380
+    second: eg-smash_59
+  - first:
+      213: 7215811564231176861
+    second: eg-smash_60
+  - first:
+      213: 1309564313175460041
+    second: eg-smash_61
+  - first:
+      213: 8115656318684037888
+    second: eg-smash_62
+  - first:
+      213: -4367485547977911435
+    second: eg-smash_63
+  - first:
+      213: 6654053983892141043
+    second: eg-smash_64
+  - first:
+      213: 5321644830855811269
+    second: eg-smash_65
+  - first:
+      213: 3978918350272698243
+    second: eg-smash_66
+  - first:
+      213: -650760238243445839
+    second: eg-smash_67
+  - first:
+      213: 9149852064084860299
+    second: eg-smash_68
+  - first:
+      213: -2077389379090838156
+    second: eg-smash_69
+  - first:
+      213: 185088335553367162
+    second: eg-smash_70
+  - first:
+      213: 5332495355601288681
+    second: eg-smash_71
+  - first:
+      213: -3754736104996501541
+    second: eg-smash_72
+  - first:
+      213: -370043996641907745
+    second: eg-smash_73
+  - first:
+      213: 8704830525662538379
+    second: eg-smash_74
+  - first:
+      213: 7564634010209680766
+    second: eg-smash_75
+  - first:
+      213: -5114966374416049681
+    second: eg-smash_76
+  - first:
+      213: -4679170203632331043
+    second: eg-smash_77
+  - first:
+      213: -7775842718571038205
+    second: eg-smash_78
+  - first:
+      213: -2822304519839906560
+    second: eg-smash_79
+  - first:
+      213: 4401418089061035732
+    second: eg-smash_80
+  - first:
+      213: 8746010595315537367
+    second: eg-smash_81
+  - first:
+      213: 7164967225343275981
+    second: eg-smash_82
+  - first:
+      213: -948500757693012952
+    second: eg-smash_83
+  - first:
+      213: 2827180302315577321
+    second: eg-smash_84
+  - first:
+      213: -6704875027019367191
+    second: eg-smash_85
+  - first:
+      213: -8741718157930581502
+    second: eg-smash_86
+  - first:
+      213: 4953626833055249877
+    second: eg-smash_87
+  - first:
+      213: -972806240610902900
+    second: eg-smash_88
+  - first:
+      213: -950525971340092409
+    second: eg-smash_89
+  - first:
+      213: 5815868839470732952
+    second: eg-smash_90
+  - first:
+      213: -1008485968230537084
+    second: eg-smash_91
+  - first:
+      213: -5768447755070320678
+    second: eg-smash_92
+  - first:
+      213: 7965168375179694246
+    second: eg-smash_93
+  - first:
+      213: -6480680914778211398
+    second: eg-smash_94
+  - first:
+      213: 5245543486832131763
+    second: eg-smash_95
+  - first:
+      213: -1481047768001830114
+    second: eg-smash_96
+  - first:
+      213: 7125295290283320325
+    second: eg-smash_97
+  - first:
+      213: -3086167063480292803
+    second: eg-smash_98
+  - first:
+      213: -1969878667855541707
+    second: eg-smash_99
+  - first:
+      213: -1589384439798182594
+    second: eg-smash_100
+  - first:
+      213: -925144644686565357
+    second: eg-smash_101
+  - first:
+      213: 1853986749155866179
+    second: eg-smash_102
+  - first:
+      213: 6702198189687414626
+    second: eg-smash_103
+  - first:
+      213: 6835036696639319975
+    second: eg-smash_104
+  - first:
+      213: 7389892501389630807
+    second: eg-smash_105
+  - first:
+      213: 7961140788386924634
+    second: eg-smash_106
+  - first:
+      213: 4639128752526970812
+    second: eg-smash_107
+  - first:
+      213: 8106535127423842292
+    second: eg-smash_108
+  - first:
+      213: 7070552128836386650
+    second: eg-smash_109
+  - first:
+      213: -8944562912369729851
+    second: eg-smash_110
+  - first:
+      213: -1397912250501595847
+    second: eg-smash_111
+  - first:
+      213: -3785263234297524961
+    second: eg-smash_112
+  - first:
+      213: -8734312424139121578
+    second: eg-smash_113
+  - first:
+      213: -4177511128697175946
+    second: eg-smash_114
+  - first:
+      213: 2279786561820451168
+    second: eg-smash_115
+  - first:
+      213: -40030991158142752
+    second: eg-smash_116
+  - first:
+      213: 7313772362780365322
+    second: eg-smash_117
+  - first:
+      213: -2561917886158954237
+    second: eg-smash_118
+  - first:
+      213: -7522701849422885794
+    second: eg-smash_119
+  - first:
+      213: 4546788372946227299
+    second: eg-smash_120
+  - first:
+      213: 6790630573823716896
+    second: eg-smash_121
+  - first:
+      213: -5090452360219649905
+    second: eg-smash_122
+  - first:
+      213: 5701202203230022419
+    second: eg-smash_123
+  - first:
+      213: -2523528955379927796
+    second: eg-smash_124
+  - first:
+      213: -1733193740638298258
+    second: eg-smash_125
+  - first:
+      213: -7714716485903790976
+    second: eg-smash_126
+  - first:
+      213: 6261502516519228815
+    second: eg-smash_127
+  - first:
+      213: -5294301002734187134
+    second: eg-smash_128
+  - first:
+      213: -2924200452814474297
+    second: eg-smash_129
+  - first:
+      213: -106327432758686991
+    second: eg-smash_130
+  - first:
+      213: 4446612478372123795
+    second: eg-smash_131
+  - first:
+      213: -5291500911500923465
+    second: eg-smash_132
+  - first:
+      213: 5110473913935422345
+    second: eg-smash_133
+  - first:
+      213: -3359089971851101658
+    second: eg-smash_134
+  - first:
+      213: 7692127168507409994
+    second: eg-smash_135
+  - first:
+      213: -1272077884448176213
+    second: eg-smash_136
+  - first:
+      213: 8802900949173810249
+    second: eg-smash_137
+  - first:
+      213: -4213360761341702398
+    second: eg-smash_138
+  - first:
+      213: -2335286892602684616
+    second: eg-smash_139
+  - first:
+      213: -4175372654652751809
+    second: eg-smash_140
+  - first:
+      213: -1504573561267489713
+    second: eg-smash_141
+  - first:
+      213: 2784690373580655632
+    second: eg-smash_142
+  - first:
+      213: -306911367504684510
+    second: eg-smash_143
+  - first:
+      213: 6160807668689309758
+    second: eg-smash_144
+  - first:
+      213: 5975450893460295819
+    second: eg-smash_145
+  - first:
+      213: 359770845499702985
+    second: eg-smash_146
+  - first:
+      213: 4941099411813367318
+    second: eg-smash_147
+  - first:
+      213: -1172197923318348877
+    second: eg-smash_148
+  - first:
+      213: -15671940406479046
+    second: eg-smash_149
+  - first:
+      213: 2286655874754951721
+    second: eg-smash_150
+  - first:
+      213: 8515663032608116309
+    second: eg-smash_151
+  - first:
+      213: -8443117427048054479
+    second: eg-smash_152
+  - first:
+      213: -54914071093432313
+    second: eg-smash_153
+  - first:
+      213: -8553535621427773207
+    second: eg-smash_154
+  - first:
+      213: 6671500571444671783
+    second: eg-smash_155
+  - first:
+      213: 4661436619558666947
+    second: eg-smash_156
+  - first:
+      213: 938826207166649088
+    second: eg-smash_157
+  - first:
+      213: -6618243920928001926
+    second: eg-smash_158
+  - first:
+      213: -5086809720475821383
+    second: eg-smash_159
+  - first:
+      213: 3787065497862474003
+    second: eg-smash_160
+  - first:
+      213: -3389059509161479803
+    second: eg-smash_161
+  - first:
+      213: 1152559332255963224
+    second: eg-smash_162
+  - first:
+      213: -7602679465304271506
+    second: eg-smash_163
+  - first:
+      213: -873431066497836491
+    second: eg-smash_164
+  - first:
+      213: 5299213080818082813
+    second: eg-smash_165
+  - first:
+      213: 6017879098189587513
+    second: eg-smash_166
+  - first:
+      213: -3841382058668343093
+    second: eg-smash_167
+  - first:
+      213: 1516618420830372648
+    second: eg-smash_168
+  - first:
+      213: -981427896118666322
+    second: eg-smash_169
+  - first:
+      213: -6968615975909626381
+    second: eg-smash_170
+  - first:
+      213: -5925933981869872976
+    second: eg-smash_171
+  - first:
+      213: 3526793770691901586
+    second: eg-smash_172
+  - first:
+      213: 1372236870450414678
+    second: eg-smash_173
+  - first:
+      213: 8495643830239369571
+    second: eg-smash_174
+  - first:
+      213: 2051201096340643008
+    second: eg-smash_175
+  - first:
+      213: 1737475215204164919
+    second: eg-smash_176
+  - first:
+      213: -274287034588209045
+    second: eg-smash_177
+  - first:
+      213: 1355153296560086607
+    second: eg-smash_178
+  - first:
+      213: 6337189608800022020
+    second: eg-smash_179
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: eg-smash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78094fb6a95481f00800000000000000
+      internalID: 1087695839548444807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_1
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2d1206a6525b5850800000000000000
+      internalID: 6366773030324149548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_2
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a582f7c881a730d30800000000000000
+      internalID: 4396491907098683482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_3
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d1db880d2bc53330800000000000000
+      internalID: 3690078863977337300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_4
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ad2684e6f65cf500800000000000000
+      internalID: 431315282716667300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab94b6d924854c9e0800000000000000
+      internalID: -1602058524304913990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_6
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d660cef4cba488c0800000000000000
+      internalID: -3997881706622196009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_7
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e80608e4641b952f0800000000000000
+      internalID: -983560128080879474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_8
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4060ba43c42d7e50800000000000000
+      internalID: 6808638632844353613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_9
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a426e8d9acf50c90800000000000000
+      internalID: -7204074222490606425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8634d04494e017670800000000000000
+      internalID: 8534618476680921960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_11
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 221fdc5d01c8432e0800000000000000
+      internalID: -2146937118414474974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_12
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45ff4bf3b68c7e080800000000000000
+      internalID: -9158130954278731948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_13
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b925458cd5346cc0800000000000000
+      internalID: -3718788171056207438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_14
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 892eef0e6b9eec610800000000000000
+      internalID: 1643507885704929944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1613f65baab4984b0800000000000000
+      internalID: -5437731878512676511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_16
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1db5c1f95737447e0800000000000000
+      internalID: -1782172603514070063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_17
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbc22a2bf7c7248a0800000000000000
+      internalID: -6322354038975091523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_18
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bfa922553f599ac0800000000000000
+      internalID: -3847939723995009104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-smash_19
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5c560bb7283f9670800000000000000
+      internalID: 8547612361065127005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6a08a1f23288251468f3edf8f4fa877b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      eg-smash_0: 1087695839548444807
+      eg-smash_1: 6366773030324149548
+      eg-smash_10: 8534618476680921960
+      eg-smash_11: -2146937118414474974
+      eg-smash_12: -9158130954278731948
+      eg-smash_13: -3718788171056207438
+      eg-smash_14: 1643507885704929944
+      eg-smash_15: -5437731878512676511
+      eg-smash_16: -1782172603514070063
+      eg-smash_17: -6322354038975091523
+      eg-smash_18: -3847939723995009104
+      eg-smash_19: 8547612361065127005
+      eg-smash_2: 4396491907098683482
+      eg-smash_3: 3690078863977337300
+      eg-smash_4: 431315282716667300
+      eg-smash_5: -1602058524304913990
+      eg-smash_6: -3997881706622196009
+      eg-smash_7: -983560128080879474
+      eg-smash_8: 6808638632844353613
+      eg-smash_9: -7204074222490606425
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -289,6 +289,13 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, codexErr);
 			}
 
+			// 수확 노드(재능 설계 10장) — 정예 처치 보상과 방 게이지 증가량을 바꾼다.
+			if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
+			{
+				return new SettleResult(SettleStatus.Error, talentErr);
+			}
+
+			int gaugeBonus = TalentRules.GetGaugeBonusPermille(talent);
 			int levelKeyBefore = RankOps.LevelKey(character);
 
 			// 4. 처치별 검증 → 재현 → 주운 것만 지급
@@ -334,8 +341,9 @@ namespace BackendFunction
 
 				// 클라(MonsterKillReward.rollDrops)와 같은 순서 — 고유 드랍 → 지역 드랍, 같은 rng.
 				Table_Monster.Row monster = Table_Monster.Get(kill.monsterId);
-				RewardRoller.Roll(monster.RewardGroupID, kill.goldBonusPermille, rng, rolled, null);
-				RewardRoller.Roll(kill.spawnRewardGroupId, kill.goldBonusPermille, rng, rolled, null);
+				int goldBonus = TalentRules.ApplyEliteBonus(talent, monster.MonsterType, kill.goldBonusPermille);
+				RewardRoller.Roll(monster.RewardGroupID, goldBonus, rng, rolled, null);
+				RewardRoller.Roll(kill.spawnRewardGroupId, goldBonus, rng, rolled, null);
 
 				// 존재하지 않는 보상 인덱스를 주웠다고 하면 조작이다.
 				int tracked = Math.Min(rolled.Count, 64);
@@ -367,7 +375,7 @@ namespace BackendFunction
 					applier.Apply(rolled[r], uid);
 				}
 
-				int exp = MonsterExp.Calc(kill.monsterId, kill.level, kill.expBonusPermille);
+				int exp = MonsterExp.Calc(kill.monsterId, kill.level, TalentRules.ApplyEliteBonus(talent, monster.MonsterType, kill.expBonusPermille));
 
 				if (exp > 0)
 				{
@@ -381,7 +389,7 @@ namespace BackendFunction
 			{
 				FieldKillDto kill = kills[roomAdds[i]];
 				Table_FieldRoom.Row room = Table_FieldRoom.Get(kill.roomId);
-				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType));
+				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType), gaugeBonus);
 			}
 
 			// 히어로패스 활동·의뢰 진행·도감 처치 수 — 배치 전체가 검증을 통과한 뒤에만 센다(discard 된 배치는 세지 않는다).
@@ -433,7 +441,7 @@ namespace BackendFunction
 		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·방 개방)을 통과해야 하고, 하나라도 어긋나면 아무것도 쌓지 않는다.
 		// 쌓은 처치는 gaugeKillIndex 로 표시해 나중 배치 정산이 게이지를 두 번 주지 않게 한다. 저장은 호출자가 한다.
 		// 쌓았으면 true.
-		public static bool CreditGaugeAhead(FieldSessionDto field, long sessionSeed, FieldKillDto[] requested)
+		public static bool CreditGaugeAhead(FieldSessionDto field, TalentDto talent, long sessionSeed, FieldKillDto[] requested)
 		{
 			if (requested == null || requested.Length == 0 || sessionSeed != field.seed)
 			{
@@ -499,10 +507,11 @@ namespace BackendFunction
 				}
 			}
 
+			int gaugeBonus = TalentRules.GetGaugeBonusPermille(talent);
 			for (int i = 0; i < roomAdds.Count; i++)
 			{
 				Table_FieldRoom.Row room = Table_FieldRoom.Get(roomAdds[i].roomId);
-				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(roomAdds[i].monsterId).MonsterType));
+				FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(roomAdds[i].monsterId).MonsterType), gaugeBonus);
 			}
 
 			field.gaugeKillIndex = kills[kills.Count - 1].killIndex + 1;

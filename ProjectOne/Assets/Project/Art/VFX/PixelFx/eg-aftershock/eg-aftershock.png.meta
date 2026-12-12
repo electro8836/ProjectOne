@@ -1,0 +1,929 @@
+fileFormatVersion: 2
+guid: f1e07fec49e9ec14bacf5b45703f7a4f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5285209320010421135
+    second: eg-aftershock_0
+  - first:
+      213: 4951210320105371521
+    second: eg-aftershock_1
+  - first:
+      213: -5757958417625187716
+    second: eg-aftershock_2
+  - first:
+      213: -8075225152817794042
+    second: eg-aftershock_3
+  - first:
+      213: -3281298776879141386
+    second: eg-aftershock_4
+  - first:
+      213: 3521311640529344702
+    second: eg-aftershock_5
+  - first:
+      213: -1526581452683298311
+    second: eg-aftershock_6
+  - first:
+      213: 190801204205845413
+    second: eg-aftershock_7
+  - first:
+      213: -7831878419112135145
+    second: eg-aftershock_8
+  - first:
+      213: 3360911223230985197
+    second: eg-aftershock_9
+  - first:
+      213: -8392158458867147843
+    second: eg-aftershock_10
+  - first:
+      213: -6463840008183760113
+    second: eg-aftershock_11
+  - first:
+      213: 2980250532280935096
+    second: eg-aftershock_12
+  - first:
+      213: -3238513413188684795
+    second: eg-aftershock_13
+  - first:
+      213: -7959563528467063076
+    second: eg-aftershock_14
+  - first:
+      213: 6110139412724639432
+    second: eg-aftershock_15
+  - first:
+      213: 6568265047485186607
+    second: eg-aftershock_16
+  - first:
+      213: -3363182768050865150
+    second: eg-aftershock_17
+  - first:
+      213: -1578136240296134310
+    second: eg-aftershock_18
+  - first:
+      213: 679045391419806216
+    second: eg-aftershock_19
+  - first:
+      213: 5687927266075043974
+    second: eg-aftershock_20
+  - first:
+      213: 5528265500829872654
+    second: eg-aftershock_21
+  - first:
+      213: -8986959170819162135
+    second: eg-aftershock_22
+  - first:
+      213: 809941186060830844
+    second: eg-aftershock_23
+  - first:
+      213: -3467826885385180521
+    second: eg-aftershock_24
+  - first:
+      213: -6981341377721682677
+    second: eg-aftershock_25
+  - first:
+      213: 3850102121533873863
+    second: eg-aftershock_26
+  - first:
+      213: -4071630940216541810
+    second: eg-aftershock_27
+  - first:
+      213: 473551264410118145
+    second: eg-aftershock_28
+  - first:
+      213: -1072201979101025337
+    second: eg-aftershock_29
+  - first:
+      213: -667207426172940278
+    second: eg-aftershock_30
+  - first:
+      213: 1468718804610234751
+    second: eg-aftershock_31
+  - first:
+      213: -8852503880156127819
+    second: eg-aftershock_32
+  - first:
+      213: 7997469388562408863
+    second: eg-aftershock_33
+  - first:
+      213: -5232797492943392917
+    second: eg-aftershock_34
+  - first:
+      213: 32069846978987645
+    second: eg-aftershock_35
+  - first:
+      213: 1400150872251581242
+    second: eg-aftershock_36
+  - first:
+      213: 6827465238264179512
+    second: eg-aftershock_37
+  - first:
+      213: -4455552843530219618
+    second: eg-aftershock_38
+  - first:
+      213: -8428066114801997083
+    second: eg-aftershock_39
+  - first:
+      213: -8409145075794157678
+    second: eg-aftershock_40
+  - first:
+      213: -2101715810123247524
+    second: eg-aftershock_41
+  - first:
+      213: -6192908460402145124
+    second: eg-aftershock_42
+  - first:
+      213: -9181098118519907173
+    second: eg-aftershock_43
+  - first:
+      213: -8686356109179866442
+    second: eg-aftershock_44
+  - first:
+      213: 4725957607279988010
+    second: eg-aftershock_45
+  - first:
+      213: -2975471177282345244
+    second: eg-aftershock_46
+  - first:
+      213: 6509858980731559167
+    second: eg-aftershock_47
+  - first:
+      213: 31944453548820354
+    second: eg-aftershock_48
+  - first:
+      213: 5499630748862303736
+    second: eg-aftershock_49
+  - first:
+      213: -3254336522400266200
+    second: eg-aftershock_50
+  - first:
+      213: -2467310382823349869
+    second: eg-aftershock_51
+  - first:
+      213: 536441075414161017
+    second: eg-aftershock_52
+  - first:
+      213: -3821240107238907517
+    second: eg-aftershock_53
+  - first:
+      213: 2471145520867489814
+    second: eg-aftershock_54
+  - first:
+      213: -8214441287412324654
+    second: eg-aftershock_55
+  - first:
+      213: -5871092659254147035
+    second: eg-aftershock_56
+  - first:
+      213: -3536474530391536926
+    second: eg-aftershock_57
+  - first:
+      213: -785740476036922209
+    second: eg-aftershock_58
+  - first:
+      213: -3562550624476378712
+    second: eg-aftershock_59
+  - first:
+      213: 694713885452221194
+    second: eg-aftershock_60
+  - first:
+      213: 2996298763960079865
+    second: eg-aftershock_61
+  - first:
+      213: -6006820079869036305
+    second: eg-aftershock_62
+  - first:
+      213: -6433742465758375474
+    second: eg-aftershock_63
+  - first:
+      213: -5908501151471785644
+    second: eg-aftershock_64
+  - first:
+      213: -1301033720959617286
+    second: eg-aftershock_65
+  - first:
+      213: -6500957326810745504
+    second: eg-aftershock_66
+  - first:
+      213: -4926306754794983028
+    second: eg-aftershock_67
+  - first:
+      213: -2015543675551241402
+    second: eg-aftershock_68
+  - first:
+      213: 5260579483620179841
+    second: eg-aftershock_69
+  - first:
+      213: 4112700726346701224
+    second: eg-aftershock_70
+  - first:
+      213: 5311831347468281390
+    second: eg-aftershock_71
+  - first:
+      213: 5259522243480313006
+    second: eg-aftershock_72
+  - first:
+      213: -7500303142210934859
+    second: eg-aftershock_73
+  - first:
+      213: 4866541140788383454
+    second: eg-aftershock_74
+  - first:
+      213: 8720448008161531791
+    second: eg-aftershock_75
+  - first:
+      213: 3096369770232667952
+    second: eg-aftershock_76
+  - first:
+      213: 1777987194013843847
+    second: eg-aftershock_77
+  - first:
+      213: -5221600973618030392
+    second: eg-aftershock_78
+  - first:
+      213: 3753762039886309724
+    second: eg-aftershock_79
+  - first:
+      213: 4551165642955323442
+    second: eg-aftershock_80
+  - first:
+      213: 6343442296853675659
+    second: eg-aftershock_81
+  - first:
+      213: -3676681877584285770
+    second: eg-aftershock_82
+  - first:
+      213: -9116723013439601749
+    second: eg-aftershock_83
+  - first:
+      213: -4375530501187128550
+    second: eg-aftershock_84
+  - first:
+      213: 6042537269694790661
+    second: eg-aftershock_85
+  - first:
+      213: -8366137165225601633
+    second: eg-aftershock_86
+  - first:
+      213: 4665879544477095537
+    second: eg-aftershock_87
+  - first:
+      213: 6617328055654679699
+    second: eg-aftershock_88
+  - first:
+      213: 2525721862672129789
+    second: eg-aftershock_89
+  - first:
+      213: 4076588680481983208
+    second: eg-aftershock_90
+  - first:
+      213: 4263782282991304590
+    second: eg-aftershock_91
+  - first:
+      213: 2451575926816029952
+    second: eg-aftershock_92
+  - first:
+      213: 7972856077406285022
+    second: eg-aftershock_93
+  - first:
+      213: -2434589765847441835
+    second: eg-aftershock_94
+  - first:
+      213: -3221415315476650886
+    second: eg-aftershock_95
+  - first:
+      213: 7856420770894076925
+    second: eg-aftershock_96
+  - first:
+      213: -8821816732211920369
+    second: eg-aftershock_97
+  - first:
+      213: -6164009954785039291
+    second: eg-aftershock_98
+  - first:
+      213: 3712290820028852098
+    second: eg-aftershock_99
+  - first:
+      213: -7522135916200398618
+    second: eg-aftershock_100
+  - first:
+      213: 7717612660054769236
+    second: eg-aftershock_101
+  - first:
+      213: 3734702426326712233
+    second: eg-aftershock_102
+  - first:
+      213: 87751955342898502
+    second: eg-aftershock_103
+  - first:
+      213: -2758693108908837177
+    second: eg-aftershock_104
+  - first:
+      213: 7784180290214747403
+    second: eg-aftershock_105
+  - first:
+      213: 7845264730999649416
+    second: eg-aftershock_106
+  - first:
+      213: -2222635513502143862
+    second: eg-aftershock_107
+  - first:
+      213: -2796168244845627561
+    second: eg-aftershock_108
+  - first:
+      213: -5873814013223033420
+    second: eg-aftershock_109
+  - first:
+      213: -1509598972522550235
+    second: eg-aftershock_110
+  - first:
+      213: 2624404853514008887
+    second: eg-aftershock_111
+  - first:
+      213: 5355104921506572094
+    second: eg-aftershock_112
+  - first:
+      213: -7280314574603216754
+    second: eg-aftershock_113
+  - first:
+      213: -1078090117677531157
+    second: eg-aftershock_114
+  - first:
+      213: -2884349587610417378
+    second: eg-aftershock_115
+  - first:
+      213: 1083839771060112000
+    second: eg-aftershock_116
+  - first:
+      213: 9204867666663658740
+    second: eg-aftershock_117
+  - first:
+      213: -2913215811211680009
+    second: eg-aftershock_118
+  - first:
+      213: -6739446714457717018
+    second: eg-aftershock_119
+  - first:
+      213: -3870805859024613845
+    second: eg-aftershock_120
+  - first:
+      213: -2941289313331931870
+    second: eg-aftershock_121
+  - first:
+      213: -4671524424492955349
+    second: eg-aftershock_122
+  - first:
+      213: -5606470679318767828
+    second: eg-aftershock_123
+  - first:
+      213: 4308871348394285939
+    second: eg-aftershock_124
+  - first:
+      213: -1425693594567004950
+    second: eg-aftershock_125
+  - first:
+      213: -7143404097836954254
+    second: eg-aftershock_126
+  - first:
+      213: -1174938294311369086
+    second: eg-aftershock_127
+  - first:
+      213: 5761713030680237520
+    second: eg-aftershock_128
+  - first:
+      213: -6290843324997563934
+    second: eg-aftershock_129
+  - first:
+      213: -3275643285193203676
+    second: eg-aftershock_130
+  - first:
+      213: -8037818226308387574
+    second: eg-aftershock_131
+  - first:
+      213: 1295507737794120984
+    second: eg-aftershock_132
+  - first:
+      213: 6546953798080122104
+    second: eg-aftershock_133
+  - first:
+      213: -8355655535347331414
+    second: eg-aftershock_134
+  - first:
+      213: 5997616897118333510
+    second: eg-aftershock_135
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: eg-aftershock_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17ce13d202a27a6b0800000000000000
+      internalID: -5285209320010421135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_1
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 187f022bd8b36b440800000000000000
+      internalID: 4951210320105371521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_2
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7afafd735f9710b0800000000000000
+      internalID: -5757958417625187716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_3
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 604fef402890fef80800000000000000
+      internalID: -8075225152817794042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_4
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 720
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fde132c52c7672d0800000000000000
+      internalID: -3281298776879141386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb81335c7463ed030800000000000000
+      internalID: 3521311640529344702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_6
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f9bc18c14e70dae0800000000000000
+      internalID: -1526581452683298311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_7
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5abf76f2facd5a200800000000000000
+      internalID: 190801204205845413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_8
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 716f5c8a2149f4390800000000000000
+      internalID: -7831878419112135145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_9
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 480
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de37e4e53fa54ae20800000000000000
+      internalID: 3360911223230985197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbb1f606850198b80800000000000000
+      internalID: -8392158458867147843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_11
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0bbf3b62c3db46a0800000000000000
+      internalID: -6463840008183760113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_12
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b2264ea11afb5920800000000000000
+      internalID: 2980250532280935096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_13
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 504fc86853d7e03d0800000000000000
+      internalID: -3238513413188684795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_14
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 240
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cded0967423f98190800000000000000
+      internalID: -7959563528467063076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c6e0974c639bc450800000000000000
+      internalID: 6110139412724639432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eg-aftershock_16
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 240
+        height: 240
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2208f1b24a272b50800000000000000
+      internalID: 6568265047485186607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 26372fdefe87350409a7a90f94061e46
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      eg-aftershock_0: -5285209320010421135
+      eg-aftershock_1: 4951210320105371521
+      eg-aftershock_10: -8392158458867147843
+      eg-aftershock_11: -6463840008183760113
+      eg-aftershock_12: 2980250532280935096
+      eg-aftershock_13: -3238513413188684795
+      eg-aftershock_14: -7959563528467063076
+      eg-aftershock_15: 6110139412724639432
+      eg-aftershock_16: 6568265047485186607
+      eg-aftershock_2: -5757958417625187716
+      eg-aftershock_3: -8075225152817794042
+      eg-aftershock_4: -3281298776879141386
+      eg-aftershock_5: 3521311640529344702
+      eg-aftershock_6: -1526581452683298311
+      eg-aftershock_7: 190801204205845413
+      eg-aftershock_8: -7831878419112135145
+      eg-aftershock_9: 3360911223230985197
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

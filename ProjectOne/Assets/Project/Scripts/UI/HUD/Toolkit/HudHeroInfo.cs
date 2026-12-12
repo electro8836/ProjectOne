@@ -52,6 +52,7 @@ namespace ProjectOne.UI
 
 			EventManager.Instance.Subscribe<UnitSpawnedEvent>(onUnitSpawned);
 			EventManager.Instance.Subscribe<CharacterExpChangeEvent>(onCharacterExpChanged);
+			EventManager.Instance.Subscribe<TalentChangedEvent>(onTalentChanged);
 
 			refreshLevel();
 			refreshExp();
@@ -62,6 +63,7 @@ namespace ProjectOne.UI
 			_levelRing.generateVisualContent -= onDrawLevelRing;
 			EventManager.Instance.Unsubscribe<UnitSpawnedEvent>(onUnitSpawned);
 			EventManager.Instance.Unsubscribe<CharacterExpChangeEvent>(onCharacterExpChanged);
+			EventManager.Instance.Unsubscribe<TalentChangedEvent>(onTalentChanged);
 
 			if (_hero != null)
 			{
@@ -215,6 +217,12 @@ namespace ProjectOne.UI
 		}
 
 		// ── 이벤트 ────────────────────────────────────────────────────
+
+		// 스킬 노드는 스탯을 바꾸지 않고 전투력만 올릴 수 있다 — 버전과 무관하게 다시 계산한다.
+		private void onTalentChanged(TalentChangedEvent e)
+		{
+			_lastStatVersion = -1;
+		}
 
 		// 부활·씬 전환으로 여러 번 도착한다. 구독을 갈아끼우고 캐시를 무효화해야 같은 값도 다시 그린다.
 		private void onUnitSpawned(UnitSpawnedEvent e)

@@ -39,8 +39,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1a930116a042662469309a8ed3dad63a
+    m_Address: PixelFx_eg-smash
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 25195c08bc83ce04f83f2baa6178ac42
     m_Address: slash_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 25ccd693ef14d5d4db3e4a60d44aa89d
+    m_Address: PixelFx_eg-aftershock
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects
@@ -53,6 +65,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2c4ecf42cddfeef4a80ab67e5d8c1927
     m_Address: PixelFx_sk-sh-storm
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2cad93fb5dbf7644fb99c0dd351b76b4
+    m_Address: PixelFx_eg-release
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects
@@ -237,8 +255,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a578801db69a5804eabec9d2084f6fab
+    m_Address: PixelFx_eg-charge
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a78724468b3030342a7f62b86720bcca
     m_Address: PixelFx_sk-rf-pierce-shot
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aadf408c190afd643869b428e038e465
+    m_Address: PixelFx_eg-dash
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects
@@ -269,6 +299,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb81e1c80eb12674d8c0f3ec14a67f45
     m_Address: PixelFx_sk-gs-rampage-sweep
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bf2a38f11d2906f49aeb3021e5fffc7d
+    m_Address: PixelFx_eg-field
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects
@@ -329,6 +365,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ec77282bead257e49a901c16d1d4509d
     m_Address: PixelFx_crit-hit-gold
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f2e9648ca48b9b447909780930e27794
+    m_Address: PixelFx_eg-finish
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3fa0b0fbace0a943ae9d4a22d6a5def
+    m_Address: PixelFx_eg-impact
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects

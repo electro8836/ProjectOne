@@ -149,6 +149,13 @@ namespace BackendFunction
 					}
 				}
 
+				if (ensureDomainRow(TalentOps.Table, JsonConvert.SerializeObject(new TalentDto()), out string talentJson, out string talentErr) == false)
+				{
+					return FuncResult.Error(talentErr);
+				}
+
+				response.talent = JsonConvert.DeserializeObject<TalentDto>(talentJson);
+
 				// 히어로패스 — 시즌 기준일은 행이 처음 생기는 날(= 계정 생성일)이다.
 				HeroPassDto heroPassDefault = new HeroPassDto();
 				heroPassDefault.startResetDay = HeroPassOps.Today();
@@ -203,7 +210,7 @@ namespace BackendFunction
 				// 신규 계정은 가입 경로를 늘리지 않도록 건너뛴다 — 첫 장착·강화나 랭킹 조회 때 올라간다.
 				if (isNewAccount == false)
 				{
-					RankOps.Refresh(response.loadout, response.inventory, response.character, response.skill, response.pet, response.costume);
+					RankOps.Refresh(response.loadout, response.inventory, response.character, response.skill, response.pet, response.costume, talent: response.talent);
 				}
 
 				// 5. 닉네임 — 없으면 Player + 8자리 숫자로 부여. 실패해도 로그인은 막지 않고 원인만 error 로 알린다(다음 로그인에 재시도).

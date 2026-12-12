@@ -50,6 +50,34 @@ namespace ProjectOne.Unit.AI
 			TryBasicAttack(self, sc);
 		}
 
+		// HUD 버튼에 올라가는 스킬 — 각인했으면 각인 액티브, 아니면 장비 스킬. 없으면 None.
+		// 각인한 뒤의 장비 스킬은 버튼에서 내려와 다른 스킬처럼 자동으로 나간다.
+		public static EDT.Skill FindButtonSkill(UnitBase self)
+		{
+			Hero hero = self as Hero;
+			if (hero == null || hero.SkillContainer == null)
+			{
+				return EDT.Skill.None;
+			}
+
+			if (hero.Engrave.Skill != EDT.Skill.None)
+			{
+				return hero.Engrave.Skill;
+			}
+
+			IReadOnlyList<EDT.Skill> all = hero.SkillContainer.GetAll();
+			for (int i = 0; i < all.Count; i++)
+			{
+				Table_Skill.Row row = Table_Skill.Get(all[i]);
+				if (row != null && row.SkillCategory == SkillCategoryTypes.Ultimate)
+				{
+					return all[i];
+				}
+			}
+
+			return EDT.Skill.None;
+		}
+
 		// 궁극기 자동 시전 — 자동 사용이 켜진 히어로 AI 가 부른다. 시전했으면 true.
 		// 다른 스킬과 같은 전투 판정(평타 사거리 안에 적)을 쓰고, 탐색 범위가 있는 궁극기는 그 범위 안에도 적이 있어야 쓴다.
 		// 탐색 범위가 없는 궁극기(ScanType None — 자기 강화·소환 등)는 전투 판정만 본다.
@@ -61,30 +89,20 @@ namespace ProjectOne.Unit.AI
 				return false;
 			}
 
-			IReadOnlyList<EDT.Skill> all = sc.GetAll();
-			for (int i = 0; i < all.Count; i++)
+			EDT.Skill id = FindButtonSkill(self);
+			ResolvedSkill resolved = self.Resolve(id);
+			if (resolved == null || resolved.IsValid == false
+				|| SkillContainer.IsDirectCastable(resolved.Row.CastingType) == false || sc.IsOnCooldown(id) == true)
 			{
-				ResolvedSkill resolved = self.Resolve(all[i]);
-				if (resolved == null || resolved.IsValid == false || resolved.Row.SkillCategory != SkillCategoryTypes.Ultimate)
-				{
-					continue;
-				}
-
-				// 궁극기 칸은 하나다 — 처음 찾은 것이 전부다.
-				if (SkillContainer.IsDirectCastable(resolved.Row.CastingType) == false || sc.IsOnCooldown(all[i]) == true)
-				{
-					return false;
-				}
-
-				if (resolved.Row.ScanType != SkillScanTypes.None && HasEnemyInRange(self, resolved.Row) == false)
-				{
-					return false;
-				}
-
-				return sc.TryCast(all[i]);
+				return false;
 			}
 
-			return false;
+			if (resolved.Row.ScanType != SkillScanTypes.None && HasEnemyInRange(self, resolved.Row) == false)
+			{
+				return false;
+			}
+
+			return sc.TryCast(id);
 		}
 
 		// 순서가 정해진 행동 1개를 시도한다 — 보스가 페이즈 행동 순서를 쓸 때 이 경로를 탄다.
@@ -158,8 +176,9 @@ namespace ProjectOne.Unit.AI
 				return false;
 			}
 
-			// 고유(Special) 스킬·궁극기는 HUD 버튼 수동 (castSpecial=true 인 PVP 등만 자동)
-			if ((sc.IsSpecial(id) == true || row.SkillCategory == SkillCategoryTypes.Ultimate) && castSpecial == false)
+			// 고유(Special) 스킬·HUD 버튼 스킬은 수동 (castSpecial=true 인 PVP 등만 자동)
+			bool isUltimate = row.SkillCategory == SkillCategoryTypes.Ultimate;
+			if ((sc.IsSpecial(id) == true || (isUltimate == true && id == FindButtonSkill(self))) && castSpecial == false)
 			{
 				return false;
 			}
@@ -167,6 +186,12 @@ namespace ProjectOne.Unit.AI
 			if (sc.IsOnCooldown(id) == true)
 			{
 				return false;
+			}
+
+			// 버튼에서 내려온 장비 스킬 중 자기 강화형은 탐색 범위가 없다 — 전투 판정(평타 사거리 안에 적)은 Select 가 이미 했다.
+			if (isUltimate == true && row.ScanType == SkillScanTypes.None)
+			{
+				return true;
 			}
 
 			return HasEnemyInRange(self, row);

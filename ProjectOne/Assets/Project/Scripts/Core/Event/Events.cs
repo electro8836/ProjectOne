@@ -286,6 +286,11 @@ namespace ProjectOne.Event
 		{
 		}
 
+		// 재능 변경 알림 — 노드 활성화 · 계열 선택 · 초기화. 재능 화면과 전투력 표시가 구독한다.
+		public readonly struct TalentChangedEvent
+		{
+		}
+
 		// 출석 수령 알림. 메뉴 알림 점이 구독한다.
 		public readonly struct DailyBonusChangedEvent
 		{

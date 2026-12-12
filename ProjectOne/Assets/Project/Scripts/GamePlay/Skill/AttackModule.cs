@@ -78,6 +78,42 @@ namespace ProjectOne.Skill
 			get { return 1 + ((backShot > 3) ? 3 : backShot); }
 		}
 
+		// 각인 보너스 — 이득(양수)에 gain, 대가(음수)에 cost 를 곱한다 (13.2). 개수로 세는 값은 바꾸지 않는다.
+		public void Scale(float gain, float cost)
+		{
+			sizeRate *= (sizeRate > 0f) ? gain : cost;
+			rangeRate *= (rangeRate > 0f) ? gain : cost;
+			damageRate *= (damageRate > 0f) ? gain : cost;
+			speedRate *= (speedRate > 0f) ? gain : cost;
+			splashRadius *= gain;
+			homing *= gain;
+			pull *= gain;
+			chill *= gain;
+			wave *= gain;
+		}
+
+		public void Add(in AttackModule other)
+		{
+			sizeRate += other.sizeRate;
+			count += other.count;
+			pierce += other.pierce;
+			bounce += other.bounce;
+			rangeRate += other.rangeRate;
+			damageRate += other.damageRate;
+			speedRate += other.speedRate;
+			splashRadius += other.splashRadius;
+			repeat += other.repeat;
+			echo += other.echo;
+			extraHit += other.extraHit;
+			backShot += other.backShot;
+			split += other.split;
+			homing += other.homing;
+			returnCount += other.returnCount;
+			pull += other.pull;
+			chill += other.chill;
+			wave += other.wave;
+		}
+
 		public void Add(EDT.ModuleEffectType type, float value)
 		{
 			switch (type)

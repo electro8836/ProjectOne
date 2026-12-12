@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -8,13 +7,14 @@ using ProjectOne.Event;
 using ProjectOne.Settings;
 using ProjectOne.Skill;
 using ProjectOne.Unit;
+using ProjectOne.Unit.AI;
 using ProjectOne.Utils;
 
 namespace ProjectOne.UI
 {
-	// 메인 HUD 궁극기 칸 — 마스터리 궁극기 칸에 낀 스킬을 수동으로 시전하고, 자동 사용 상태를 보여 준다.
+	// 메인 HUD 액티브 스킬 칸 — 각인 액티브(각인 전에는 장비 스킬)를 수동으로 시전하고, 자동 사용 상태를 보여 준다.
 	//
-	// 궁극기가 없으면(미해금·칸 비움·무기 미착용) 칸째 숨긴다.
+	// 쓸 스킬이 없으면(각인 전 무기 미착용 등) 칸째 숨긴다.
 	// 보유 스킬은 무기·슬롯이 바뀔 때 다시 등록되는데 알림이 없어 0.1초마다 폴링한다.
 	// 남은 시간 글자는 정수 초가 바뀔 때만 쓰고, 부채꼴 딤은 쿨타임 중에만 매 프레임 다시 그린다.
 	// AUTO 칩은 표시 전용이다 — 켜고 끄기는 설정(지금은 칸 위 임시 토글)에서 한다.
@@ -89,7 +89,7 @@ namespace ProjectOne.UI
 		private void refresh()
 		{
 			SkillContainer container = (_hero != null) ? _hero.SkillContainer : null;
-			EDT.Skill skill = findUltimate(container);
+			EDT.Skill skill = SkillSelector.FindButtonSkill(_hero);
 
 			if (skill != _skill)
 			{
@@ -154,27 +154,6 @@ namespace ProjectOne.UI
 			painter.Arc(center, radius, Angle.Degrees(start), Angle.Degrees(270f));
 			painter.ClosePath();
 			painter.Fill();
-		}
-
-		// 보유 스킬 중 궁극기. 궁극기 칸은 하나라 처음 찾은 것이 전부다.
-		private static EDT.Skill findUltimate(SkillContainer container)
-		{
-			if (container == null)
-			{
-				return EDT.Skill.None;
-			}
-
-			IReadOnlyList<EDT.Skill> all = container.GetAll();
-			for (int i = 0; i < all.Count; i++)
-			{
-				Table_Skill.Row row = Table_Skill.Get(all[i]);
-				if (row != null && row.SkillCategory == SkillCategoryTypes.Ultimate)
-				{
-					return all[i];
-				}
-			}
-
-			return EDT.Skill.None;
 		}
 
 		private void setVisible(bool visible)

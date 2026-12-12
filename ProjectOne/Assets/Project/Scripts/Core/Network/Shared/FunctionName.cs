@@ -59,5 +59,6 @@ namespace ProjectOne.Shared
 		public const string WorldBossStart = "WorldBossStart";
 		public const string WorldBossSettle = "WorldBossSettle";
 		public const string CodexClaim = "CodexClaim";
+		public const string SaveTalent = "SaveTalent";
 	}
 }

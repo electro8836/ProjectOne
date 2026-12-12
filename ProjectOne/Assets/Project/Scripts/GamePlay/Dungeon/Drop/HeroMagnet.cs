@@ -18,8 +18,7 @@ namespace ProjectOne.Dungeon
 		// 센서 전용 레이어 — Physics2D 매트릭스에서 Drop 레이어하고만 충돌하도록 설정돼 있다.
 		private const string SensorLayerName = "MagnetSensor";
 
-		// Stat_PickupRange 가 비어 있을 때 쓰는 기본 흡입 범위(반경).
-		// CharacterStat 에 StatDetail_PickupRange_Base 행이 생기면 그 값이 이 기본값을 대체한다.
+		// 기본 흡입 범위(반경). Stat_PickupRange 는 여기에 곱하는 증가율이다.
 		[SerializeField] private float _range = 2f;
 
 		private CircleCollider2D _sensor;
@@ -91,7 +90,7 @@ namespace ProjectOne.Dungeon
 			applyRange();
 		}
 
-		// 흡입 반경은 Stat_PickupRange 를 따른다. 값이 없으면 인스펙터 기본값으로 떨어진다.
+		// 흡입 반경 = 기본 반경 × (1 + Stat_PickupRange)
 		private void applyRange()
 		{
 			if (_owner == null || _owner.Stats == null)
@@ -106,8 +105,7 @@ namespace ProjectOne.Dungeon
 
 			_appliedStatVersion = _owner.Stats.Version;
 
-			float range = _owner.Stats.GetStat(Stat.Stat_PickupRange);
-			_sensor.radius = (range > 0f) ? range : _range;
+			_sensor.radius = _range * (1f + _owner.Stats.GetStat(Stat.Stat_PickupRange));
 		}
 
 		private void OnTriggerStay2D(Collider2D other)

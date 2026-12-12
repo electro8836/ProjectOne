@@ -79,8 +79,13 @@ namespace BackendFunction
 					return FuncResult.Error(fieldErr);
 				}
 
+				if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
+				{
+					return FuncResult.Error(talentErr);
+				}
+
 				FieldRoomRules.EnsureDefaults(field);
-				bool credited = FieldSettlement.CreditGaugeAhead(field, req.sessionSeed, req.kills);
+				bool credited = FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
 				if (FieldRoomRules.TryClaimBound(field, room) == false)
 				{
 					// 선반영한 게이지는 보상을 못 받아도 남겨 둔다 — 다음 배치 정산이 같은 처치를 다시 쌓지 않는다.
@@ -99,7 +104,7 @@ namespace BackendFunction
 				// 방 변이 — 정산 시점의 날짜로 계산하고, 클리어한 변이 방이면 수량에 배율을 건다(월드진행 설계 4.7).
 				RoomMutation mutation = RoomMutationRules.GetActive(field, ResetDay.FromUtc(DateTime.UtcNow), room);
 				List<RolledReward> rolled = new List<RolledReward>();
-				RewardRoller.Roll(room.BoundRewardGroupID, 0, RoomMutationRules.GetRewardPermille(mutation), new ServerRandomSource(), rolled, null);
+				RewardRoller.Roll(room.BoundRewardGroupID, 0, TalentRules.ApplyBoxReward(talent, RoomMutationRules.GetRewardPermille(mutation)), new ServerRandomSource(), rolled, null);
 				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, field, null, out string grantErr);
 				if (granted == null)
 				{
@@ -140,8 +145,13 @@ namespace BackendFunction
 					return FuncResult.Error(fieldErr);
 				}
 
+				if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
+				{
+					return FuncResult.Error(talentErr);
+				}
+
 				FieldRoomRules.EnsureDefaults(field);
-				FieldSettlement.CreditGaugeAhead(field, req.sessionSeed, req.kills);
+				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
 
 				List<FieldRoomDto> changed = new List<FieldRoomDto>();
 				if (FieldRoomRules.TryClear(field, room, changed) == false)

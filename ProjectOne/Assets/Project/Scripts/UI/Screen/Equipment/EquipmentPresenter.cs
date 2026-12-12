@@ -88,6 +88,7 @@ namespace ProjectOne.UI
 			view.OnTabSelected += onTabSelected;
 			view.OnSlotClicked += onSlotClicked;
 			view.OnStatClicked += onStatClicked;
+			view.OnTalentClicked += onTalentClicked;
 			view.OnCurrencyClicked += onCurrencyClicked;
 			view.OnSortClicked += onSortClicked;
 			view.OnStashClicked += onStashClicked;
@@ -98,6 +99,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<InventoryChangeEvent>(onInventoryChanged);
 			EventManager.Instance.Subscribe<PresetChangeEvent>(onPresetChanged);
 			EventManager.Instance.Subscribe<CharacterChangeEvent>(onCharacterChanged);
+			EventManager.Instance.Subscribe<TalentChangedEvent>(onTalentChanged);
 
 			loadSortMode();
 		}
@@ -114,6 +116,7 @@ namespace ProjectOne.UI
 			view.OnTabSelected -= onTabSelected;
 			view.OnSlotClicked -= onSlotClicked;
 			view.OnStatClicked -= onStatClicked;
+			view.OnTalentClicked -= onTalentClicked;
 			view.OnCurrencyClicked -= onCurrencyClicked;
 			view.OnSortClicked -= onSortClicked;
 			view.OnStashClicked -= onStashClicked;
@@ -124,6 +127,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<InventoryChangeEvent>(onInventoryChanged);
 			EventManager.Instance.Unsubscribe<PresetChangeEvent>(onPresetChanged);
 			EventManager.Instance.Unsubscribe<CharacterChangeEvent>(onCharacterChanged);
+			EventManager.Instance.Unsubscribe<TalentChangedEvent>(onTalentChanged);
 		}
 
 		// 아이콘은 부트에서 아틀라스로 상주하므로 프리로드 대기 없이 곧바로 슬롯을 만든다.
@@ -262,6 +266,12 @@ namespace ProjectOne.UI
 			UIManager.Instance.ShowStatPopupAsync(view.GetDestroyToken()).Forget();
 		}
 
+		// 재능 버튼 — 재능 보드를 화면 전체에 연다.
+		private void onTalentClicked()
+		{
+			UIManager.Instance.ShowTalentPopupAsync(view.GetDestroyToken()).Forget();
+		}
+
 		// 재화 버튼 — 보유 재화 전체를 훑어보는 목록 팝업을 상위 캔버스에 연다.
 		private void onCurrencyClicked()
 		{
@@ -279,6 +289,12 @@ namespace ProjectOne.UI
 			}
 
 			UIManager.Instance.ShowItemInfoPopupAsync(EQUIPMENT_POPUP_ADDRESS, uid, _stashMode, view.GetDestroyToken()).Forget();
+		}
+
+		// 스킬 노드는 스탯을 바꾸지 않고 전투력만 올릴 수 있다 — 버전과 무관하게 다시 계산한다.
+		private void onTalentChanged(TalentChangedEvent e)
+		{
+			_lastStatVersion = -1;
 		}
 
 		private void onEquipmentChanged(EquipmentChangeEvent e)

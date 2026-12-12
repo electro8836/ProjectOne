@@ -283,6 +283,10 @@
 	background-color: #2E57A8;
 }
 
+.theme-violet .stage-btn--talent .stage-btn__badge {
+	background-color: #7A3FC0;
+}
+
 .theme-violet .stage-btn--currency .stage-btn__badge {
 	background-color: #A06A1E;
 }
@@ -295,6 +299,10 @@
 
 .theme-violet .stage-btn--stat .stage-btn__icon {
 	background-image: url("../Violet/extraicon_stat.png");
+}
+
+.theme-violet .stage-btn--talent .stage-btn__icon {
+	background-image: url("../Violet/extraicon_talent.png");
 }
 
 .theme-violet .stage-btn--currency .stage-btn__icon {

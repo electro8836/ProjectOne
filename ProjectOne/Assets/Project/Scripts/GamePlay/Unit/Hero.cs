@@ -18,6 +18,22 @@ namespace ProjectOne.Unit
 			get { return _skillResolver; }
 		}
 
+		// 재능의 조건형 효과. 값은 TalentAspect 가 넣는다.
+		private HeroTalent _talent;
+
+		public HeroTalent Talent
+		{
+			get { return _talent; }
+		}
+
+		// 각인 액티브가 켜진 동안의 규칙. 값은 TalentAspect 가 넣는다.
+		private HeroEngrave _engrave;
+
+		public HeroEngrave Engrave
+		{
+			get { return _engrave; }
+		}
+
 		// 무기 조준·배치 — 무기를 손에서 분리한 프리팹만 붙는다. 없으면 null.
 		private HeroWeapon _weapon;
 
@@ -43,6 +59,8 @@ namespace ProjectOne.Unit
 		{
 			base.Awake();
 			_weapon = this.GetComponent<HeroWeapon>();
+			_talent = new HeroTalent(this);
+			_engrave = new HeroEngrave(this);
 		}
 
 		// base 가 UnitAnimator 좌우 반전까지 끝낸 뒤에 무기를 돌린다 — 반전 결과로 조준각을 구한다.
@@ -55,6 +73,12 @@ namespace ProjectOne.Unit
 			}
 
 			base.ManualTick(dt);
+
+			if (IsDead == false)
+			{
+				_talent.Tick(dt);
+				_engrave.Tick(dt);
+			}
 
 			if (_weapon != null && _mover != null && IsDead == false)
 			{
@@ -74,6 +98,7 @@ namespace ProjectOne.Unit
 		protected override void Die()
 		{
 			base.Die();
+			_engrave.OnDied();
 
 			if (_weapon != null)
 			{
@@ -113,11 +138,25 @@ namespace ProjectOne.Unit
 
 		public void TakeDamage(in DamageInfo info)
 		{
+			// 그림자 태세 — 대시 중에는 피해를 받지 않는다.
+			if (_engrave.IsDashing == true)
+			{
+				return;
+			}
+
 			HandleHit(info);
 
 			if (_vitals != null)
 			{
-				_vitals.ModifyHp(-info.Damage);
+				float damage = info.Damage;
+
+				// 불사 — 죽을 피해면 체력 1을 남긴다.
+				if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _talent.TryGuardDeath() == true)
+				{
+					damage = Mathf.Max(0f, _vitals.Hp - 1f);
+				}
+
+				_vitals.ModifyHp(-damage);
 				if (_vitals.IsHpZero)
 				{
 					Die();

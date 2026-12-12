@@ -52,6 +52,10 @@
 								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="능력치" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
 								<ui:VisualElement class="stage-btn__badge" picking-mode="Ignore"><ui:VisualElement class="stage-btn__icon" picking-mode="Ignore" /></ui:VisualElement>
 							</ui:Button>
+							<ui:Button name="talent-button" class="stage-btn stage-btn--talent">
+								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="재능" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
+								<ui:VisualElement class="stage-btn__badge" picking-mode="Ignore"><ui:VisualElement class="stage-btn__icon" picking-mode="Ignore" /></ui:VisualElement>
+							</ui:Button>
 							<ui:Button name="currency-button" class="stage-btn stage-btn--currency">
 								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="재화" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
 								<ui:VisualElement class="stage-btn__badge" picking-mode="Ignore"><ui:VisualElement class="stage-btn__icon" picking-mode="Ignore" /></ui:VisualElement>

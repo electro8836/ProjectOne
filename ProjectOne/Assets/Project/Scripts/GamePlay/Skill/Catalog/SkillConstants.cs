@@ -11,6 +11,9 @@ namespace ProjectOne.Skill
 		// OnLowHP 스킬의 체력 검사 주기(초)
 		public const float LOWHP_CHECK_INTERVAL = 0.5f;
 
+		// 주변에 적이 없어 미룬 Aura 스킬을 다시 시도하는 간격(초)
+		public const float AURA_RETRY_INTERVAL = 0.5f;
+
 		// ChainEffectIDs 순환 참조 방지 깊이
 		public const int CHAIN_DEPTH_LIMIT = 5;
 

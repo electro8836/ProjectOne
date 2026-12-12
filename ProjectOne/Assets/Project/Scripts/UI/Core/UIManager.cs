@@ -94,6 +94,7 @@ namespace ProjectOne.UI
 		// 위에 뜨는 팝업이 아래 팝업의 CTS 를 취소하면 안 되므로 둘 다 전용 CTS 를 쓴다.
 		private CancellationTokenSource _rankingCts;
 		private CancellationTokenSource _codexCts;
+		private CancellationTokenSource _talentCts;
 		private CancellationTokenSource _playerInfoCts;
 
 		// 공용 보상 팝업은 다른 팝업(메일 등) 위에 뜬다 — 아래 팝업의 CTS 를 취소하면 안 되므로 전용이다.
@@ -564,6 +565,7 @@ namespace ProjectOne.UI
 			cancelPopup(ref _heroPassCts);
 			cancelPopup(ref _rankingCts);
 			cancelPopup(ref _codexCts);
+			cancelPopup(ref _talentCts);
 			cancelPopup(ref _playerInfoCts);
 			cancelPopup(ref _rewardPopupCts);
 			cancelPopup(ref _worldBossChallengeCts);
@@ -1294,6 +1296,7 @@ namespace ProjectOne.UI
 		private const string HERO_PASS_POPUP_ADDRESS = "UIPrefab_PassPopup";
 		private const string RANKING_POPUP_ADDRESS = "UIPrefab_RankingPopup";
 		private const string CODEX_POPUP_ADDRESS = "UIPrefab_CodexPopup";
+		private const string TALENT_POPUP_ADDRESS = "UIPrefab_TalentPopup";
 		private const string PLAYER_INFO_POPUP_ADDRESS = "UIPrefab_PlayerInfoPopup";
 		private const string MAIL_BOX_POPUP_ADDRESS = "UIPrefab_MailBoxPopup";
 		private const string MAIL_SLOT_POPUP_ADDRESS = "UIPrefab_MailSlotPopup";
@@ -1998,6 +2001,38 @@ namespace ProjectOne.UI
 			if (ResourceManager.HasInstance)
 			{
 				ResourceManager.Instance.Release(CODEX_POPUP_ADDRESS);
+			}
+		}
+
+		// 재능 화면을 팝업 층(창·네비게이션 바보다 위)에 열고 닫힘을 기다린다.
+		public async UniTask ShowTalentPopupAsync(CancellationToken ct)
+		{
+			_talentCts?.Cancel();
+			_talentCts?.Dispose();
+			_talentCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(TALENT_POPUP_ADDRESS, _talentCts.Token);
+			if (prefab == null)
+			{
+				return;
+			}
+
+			GameObject go = spawnPopup(prefab);
+			TalentPopup popup = go.GetComponent<TalentPopup>();
+			if (popup == null)
+			{
+				Debug.LogError("[UIManager] UIPrefab_TalentPopup 루트에 TalentPopup 이 붙어 있지 않다.");
+				Destroy(go);
+				ResourceManager.Instance.Release(TALENT_POPUP_ADDRESS);
+				return;
+			}
+
+			await popup.ShowAsync(_talentCts.Token);
+			Destroy(go);
+
+			if (ResourceManager.HasInstance)
+			{
+				ResourceManager.Instance.Release(TALENT_POPUP_ADDRESS);
 			}
 		}
 

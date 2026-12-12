@@ -1,0 +1,49 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Talent.uss" />
+
+	<!-- 재능 — 화면 전체가 보드. 위: 포인트 · [공용 보드 | 각인] · 닫기, 아래: [중앙] · [초기화] · 고른 노드 정보 -->
+	<ui:VisualElement name="popup" class="popup theme-violet talent">
+		<ui:VisualElement name="stars" class="talent__layer" picking-mode="Ignore" />
+		<!-- 노드 · 연결선은 TalentBoardView 가 만든다 -->
+		<ui:VisualElement name="board-common" class="talent__layer talent__viewport" />
+		<ui:VisualElement name="board-engrave" class="talent__layer talent__viewport" />
+
+		<ui:VisualElement class="talent__point" picking-mode="Ignore">
+			<ui:Label name="point-title" text="남은 포인트" class="talent__point-title" picking-mode="Ignore" />
+			<ui:Label name="point-value" text="0" class="talent__point-value" picking-mode="Ignore" />
+		</ui:VisualElement>
+		<ui:VisualElement class="talent-toggle">
+			<ui:Button name="tab-common" class="talent-toggle__item"><ui:Label text="공용 보드" class="talent-toggle__text" picking-mode="Ignore" /></ui:Button>
+			<ui:Button name="tab-engrave" class="talent-toggle__item">
+				<ui:Label text="각인" class="talent-toggle__text" picking-mode="Ignore" />
+				<ui:VisualElement class="talent-toggle__lock" picking-mode="Ignore" />
+			</ui:Button>
+		</ui:VisualElement>
+		<ui:Button name="close" text="" class="btn btn--icon talent__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+
+		<ui:VisualElement class="talent__bottom" picking-mode="Ignore">
+			<ui:Label name="notice" text="" class="talent__notice" picking-mode="Ignore" />
+			<ui:VisualElement class="talent__tools" picking-mode="Ignore">
+				<ui:Button name="center" text="중앙" class="btn btn--small" />
+				<ui:Button name="reset" text="초기화" class="btn btn--small" />
+			</ui:VisualElement>
+			<ui:VisualElement name="card" class="talent-card">
+				<ui:VisualElement name="card-frame" class="talent-card__frame"><ui:VisualElement name="card-icon" class="talent-card__icon" /></ui:VisualElement>
+				<ui:VisualElement class="talent-card__body">
+					<ui:VisualElement class="talent-card__head">
+						<ui:Label name="card-name" text="" class="talent-card__name" />
+						<ui:Label name="card-sub" text="" class="talent-card__sub" />
+					</ui:VisualElement>
+					<ui:Label name="card-desc" text="" class="talent-card__desc" />
+				</ui:VisualElement>
+				<ui:VisualElement class="talent-card__side">
+					<ui:Label name="card-cost" text="" class="talent-card__cost" />
+					<ui:Button name="action" text="활성화" class="btn talent-card__action" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

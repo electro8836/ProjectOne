@@ -13,6 +13,7 @@ namespace ProjectOne.UI
 		event Action<int> OnTabSelected;
 		event Action<long, int> OnSlotClicked;
 		event Action OnStatClicked;
+		event Action OnTalentClicked;
 		event Action OnCurrencyClicked;
 		event Action OnSortClicked;
 		event Action OnStashClicked;

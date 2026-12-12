@@ -15,6 +15,7 @@ using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.UI;
 using ProjectOne.Unit;
+using ProjectOne.UserData;
 
 namespace ProjectOne.Field
 {
@@ -118,6 +119,8 @@ namespace ProjectOne.Field
 		public int GaugeRoomId => (_encounterRunning == true || _altarRunning == true) ? 0 : CurrentRoomId;
 
 		public bool InEncounter => _encounterRunning;
+
+		public bool InAltar => _altarRunning;
 
 		// 아직 스폰 전이면 null
 		public Hero Hero => _hero;
@@ -868,7 +871,7 @@ namespace ProjectOne.Field
 				}
 
 				_granted.Clear();
-				int permille = RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room));
+				int permille = TalentRules.ApplyBoxReward(Account.Instance.Talent.Settled, RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room)));
 				RewardGranter.RollWith(room.BoundRewardGroupID, 0, permille, ProjectOne.Utils.UnityRandomSource.Instance, _granted);
 				RewardGranter.ApplyAll(_granted, true);
 				return;

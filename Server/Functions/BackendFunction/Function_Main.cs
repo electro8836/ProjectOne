@@ -183,6 +183,8 @@ namespace BackendFunction
 					return new WorldBossFunctions().WorldBossSettle();
 				case FunctionName.CodexClaim:
 					return new CodexFunctions().CodexClaim();
+				case FunctionName.SaveTalent:
+					return new TalentFunctions().SaveTalent();
 				default:
 					return FuncResult.Error("unknown action: " + action);
 			}
