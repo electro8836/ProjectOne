@@ -120,6 +120,7 @@ import * as projectiles_flare from "./projectiles/flare.js";
 import * as projectiles_homing_missile from "./projectiles/homing-missile.js";
 import * as projectiles_laser_bolt from "./projectiles/laser-bolt.js";
 import * as projectiles_magic_missile from "./projectiles/magic-missile.js";
+import * as projectiles_mana_orb from "./projectiles/mana-orb.js";
 import * as projectiles_muzzle_pistol from "./projectiles/muzzle-pistol.js";
 import * as projectiles_muzzle_shotgun from "./projectiles/muzzle-shotgun.js";
 import * as projectiles_muzzle_smg from "./projectiles/muzzle-smg.js";
@@ -378,6 +379,7 @@ export const effects = {
   "projectiles/homing-missile": projectiles_homing_missile,
   "projectiles/laser-bolt": projectiles_laser_bolt,
   "projectiles/magic-missile": projectiles_magic_missile,
+  "projectiles/mana-orb": projectiles_mana_orb,
   "projectiles/muzzle-pistol": projectiles_muzzle_pistol,
   "projectiles/muzzle-shotgun": projectiles_muzzle_shotgun,
   "projectiles/muzzle-smg": projectiles_muzzle_smg,

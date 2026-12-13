@@ -14,7 +14,7 @@ namespace EDT {
             public ItemGradeType Grade { get; set; } = ItemGradeType.None;
             public string Acquisition { get; set; } = string.Empty;
             public CostumeType CostumeType { get; set; } = CostumeType.None;
-            public WeaponType WeaponType { get; set; } = WeaponType.None;
+            public WeaponShape WeaponShape { get; set; } = WeaponShape.None;
             public string SetAddress { get; set; } = string.Empty;
             public bool IsDefault { get; set; } = false;
             public Currency CostCurrencyType { get; set; } = Currency.None;
@@ -48,7 +48,7 @@ namespace EDT {
                 row.Grade = (ItemGradeType)reader.ReadInt32();
                 row.Acquisition = reader.ReadString();
                 row.CostumeType = (CostumeType)reader.ReadInt32();
-                row.WeaponType = (WeaponType)reader.ReadInt32();
+                row.WeaponShape = (WeaponShape)reader.ReadInt32();
                 row.SetAddress = reader.ReadString();
                 row.IsDefault = reader.ReadBoolean();
                 row.CostCurrencyType = (Currency)reader.ReadInt32();

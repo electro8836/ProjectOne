@@ -5783,6 +5783,14 @@
     "Equipment.EquipSkillBattlePower": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Costume.WeaponShape": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.WeaponShape": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

@@ -499,38 +499,38 @@ MonoBehaviour:
   _disabled: 1
   _equipSlots:
   - slot: 1
-    itemId: 1010101001
+    itemId: 1010101010
     grade: 1
     level: 1
     quality: 100
   _ownedEquipments:
   - slot: 1
-    itemId: 1010101001
+    itemId: 1010101010
     grade: 3
     level: 1
     quality: 80
   - slot: 1
-    itemId: 1010101002
+    itemId: 1010101010
     grade: 2
     level: 1
     quality: 45
   - slot: 1
-    itemId: 1010101003
+    itemId: 1010101012
     grade: 3
     level: 1
     quality: 50
   - slot: 1
-    itemId: 1010101004
+    itemId: 1010101011
     grade: 4
     level: 1
     quality: 77
   - slot: 1
-    itemId: 1010101004
+    itemId: 1010101011
     grade: 5
     level: 1
     quality: 90
   - slot: 1
-    itemId: 1010101004
+    itemId: 1010101011
     grade: 6
     level: 1
     quality: 15

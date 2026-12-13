@@ -225,6 +225,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 91c0832a0aa17ca4cadc6d910c69002b
+    m_Address: PixelFx_spark-pop-arcane
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 969697adef78b3d4b881d112af024000
     m_Address: VFX_ImpactCritical_1.1.0_Pink
     m_ReadOnly: 0

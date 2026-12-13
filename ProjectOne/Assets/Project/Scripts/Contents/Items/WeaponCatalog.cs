@@ -55,6 +55,11 @@ namespace ProjectOne.Items
 					Debug.LogWarning($"[WeaponCatalog] 무기 {row.ID} 에 RangeType 이 없습니다 — 근접·원거리 피해 보너스가 적용되지 않습니다.");
 				}
 
+				if (row.WeaponShape == WeaponShape.None)
+				{
+					Debug.LogWarning($"[WeaponCatalog] 무기 {row.ID} 에 WeaponShape 이 없습니다 — 무기 코스튬이 표시되지 않습니다.");
+				}
+
 				if (string.IsNullOrEmpty(row.AnimControllerName) == true)
 				{
 					Debug.LogWarning($"[WeaponCatalog] 애니메이터 오버라이드가 없는 무기입니다: {row.ID}");

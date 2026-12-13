@@ -74,11 +74,11 @@ namespace ProjectOne.Costumes
 			return row != null && row.CostumeType == CostumeType.Weapon;
 		}
 
-		// 무기 코스튬을 지금 든 무기에 씌울 수 있는가 — 직업(WeaponType) 제한.
+		// 무기 코스튬을 지금 든 무기에 씌울 수 있는가 — 무기 모양(WeaponShape) 제한.
 		//
 		// 착용 자체를 막지는 않는다. 안 맞는 무기를 들고 있는 동안만 장비 무기가 보이고,
 		// 맞는 무기로 갈아끼우면 코스튬이 다시 나타난다. 그래서 표시 시점마다 이 판정을 한다.
-		public static bool CanShowWeapon(int costumeId, WeaponType equipped)
+		public static bool CanShowWeapon(int costumeId, WeaponShape equipped)
 		{
 			Table_Costume.Row row = Get(costumeId);
 			if (row == null || row.CostumeType != CostumeType.Weapon)
@@ -86,13 +86,13 @@ namespace ProjectOne.Costumes
 				return false;
 			}
 
-			if (equipped == WeaponType.None)
+			if (equipped == WeaponShape.None)
 			{
 				// 무기를 안 들었으면 무기 스킨도 보이지 않는다.
 				return false;
 			}
 
-			return row.WeaponType == equipped;
+			return row.WeaponShape == equipped;
 		}
 
 		// ── 검증 ──────────────────────────────────────────────────────
@@ -120,15 +120,15 @@ namespace ProjectOne.Costumes
 					issues++;
 				}
 
-				if (row.CostumeType == CostumeType.Weapon && row.WeaponType == WeaponType.None)
+				if (row.CostumeType == CostumeType.Weapon && row.WeaponShape == WeaponShape.None)
 				{
-					Debug.LogWarning($"[CostumeCatalog] 무기 코스튬 {row.ID}({row.Name}) 에 WeaponType 이 없습니다 — 어떤 무기에도 표시되지 않습니다.");
+					Debug.LogWarning($"[CostumeCatalog] 무기 코스튬 {row.ID}({row.Name}) 에 WeaponShape 이 없습니다 — 어떤 무기에도 표시되지 않습니다.");
 					issues++;
 				}
 
-				if (row.CostumeType == CostumeType.Body && row.WeaponType != WeaponType.None)
+				if (row.CostumeType == CostumeType.Body && row.WeaponShape != WeaponShape.None)
 				{
-					Debug.LogWarning($"[CostumeCatalog] 바디 코스튬 {row.ID}({row.Name}) 에 WeaponType 이 있습니다 — 쓰이지 않는 값입니다.");
+					Debug.LogWarning($"[CostumeCatalog] 바디 코스튬 {row.ID}({row.Name}) 에 WeaponShape 이 있습니다 — 쓰이지 않는 값입니다.");
 					issues++;
 				}
 

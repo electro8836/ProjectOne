@@ -1,0 +1,314 @@
+{
+ "frames": [
+  {
+   "filename": "mana-orb 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 1",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 2",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 3",
+   "frame": {
+    "x": 0,
+    "y": 20,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 4",
+   "frame": {
+    "x": 40,
+    "y": 20,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 5",
+   "frame": {
+    "x": 80,
+    "y": 20,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 6",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 7",
+   "frame": {
+    "x": 40,
+    "y": 40,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 8",
+   "frame": {
+    "x": 80,
+    "y": 40,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 9",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 10",
+   "frame": {
+    "x": 40,
+    "y": 60,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  },
+  {
+   "filename": "mana-orb 11",
+   "frame": {
+    "x": 80,
+    "y": 60,
+    "w": 40,
+    "h": 20
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 20
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 20
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "mana-orb.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 120,
+   "h": 80
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "mana-orb",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "projectiles/mana-orb",
+   "name": "Mana orb",
+   "fps": 30,
+   "loop": true,
+   "frames": 12,
+   "frameSize": [
+    40,
+    20
+   ],
+   "pivot": [
+    30,
+    10
+   ],
+   "columns": 3,
+   "randomRotation": false,
+   "source": {
+    "id": "projectiles/mana-orb",
+    "version": "0.3.0",
+    "fps": 30,
+    "seed": null,
+    "opts": null,
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 0
+   }
+  }
+ }
+}

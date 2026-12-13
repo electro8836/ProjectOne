@@ -57,6 +57,30 @@ MonoBehaviour:
     m_SerializedLabels:
     - Avatar_Sets
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 96dbfa902a91f35478e014d08304a777
+    m_Address: WeaponHold_Staff_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4ac933e8179f2245b4599da9a77453d
+    m_Address: WeaponHold_LongSword_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6688540bbc22e44d89e4545bda85bd8
+    m_Address: WeaponHold_Crossbow_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf13880c5bd40554baaed47e09237fce
+    m_Address: WeaponFx_LongSword_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cf65be153e38dec47bd97be9f765fea4
     m_Address: WeaponHold_GreatSword_01
     m_ReadOnly: 0

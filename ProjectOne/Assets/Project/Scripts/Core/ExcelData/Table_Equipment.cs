@@ -10,6 +10,7 @@ namespace EDT {
             public int ID { get; set; } = 0;
             public EquipSlotTypes EquipSlotType { get; set; } = EquipSlotTypes.None;
             public WeaponType WeaponType { get; set; } = WeaponType.None;
+            public WeaponShape WeaponShape { get; set; } = WeaponShape.None;
             public ItemGradeType MaxGrade { get; set; } = ItemGradeType.None;
             public int EquipOptionGroupID { get; set; } = 0;
             public string Model { get; set; } = string.Empty;
@@ -46,6 +47,7 @@ namespace EDT {
                 row.ID = reader.ReadInt32();
                 row.EquipSlotType = (EquipSlotTypes)reader.ReadInt32();
                 row.WeaponType = (WeaponType)reader.ReadInt32();
+                row.WeaponShape = (WeaponShape)reader.ReadInt32();
                 row.MaxGrade = (ItemGradeType)reader.ReadInt32();
                 row.EquipOptionGroupID = reader.ReadInt32();
                 row.Model = reader.ReadString();

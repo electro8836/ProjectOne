@@ -144,7 +144,7 @@ namespace ProjectOne.UI
 			return AvatarCatalog.GetBodySet(row.SetAddress);
 		}
 
-		// 여기서만 인게임 규칙과 일부러 어긋난다 — CostumeCatalog.CanShowWeapon 의 직업 제한을 보지 않는다.
+		// 여기서만 인게임 규칙과 일부러 어긋난다 — CostumeCatalog.CanShowWeapon 의 모양 제한을 보지 않는다.
 		// 입어보기는 "지금 들 수 있는가"가 아니라 "이 코스튬이 어떻게 생겼는가"를 보여 주는 기능이라,
 		// 제한에 걸려 아무 변화도 없으면 버튼이 고장난 것처럼 보인다.
 		private Sprite resolveWeaponModel()

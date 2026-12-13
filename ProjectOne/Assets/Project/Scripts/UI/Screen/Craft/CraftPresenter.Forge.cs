@@ -79,8 +79,8 @@ namespace ProjectOne.UI
 
 		// 분류 탭 아래 세부 선택(분할 막대). 재료·유물은 세부 선택이 없다. 방어구·장신구의 0번은 전체.
 		private static readonly string[] SUBS_NONE = new string[0];
-		private static readonly string[] SUBS_WEAPON = { "대검", "단검", "수리검", "소총" };
-		private static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.GreatSword, WeaponType.Dagger, WeaponType.Shuriken, WeaponType.Rifle };
+		private static readonly string[] SUBS_WEAPON = { "검", "석궁", "지팡이" };
+		private static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.Sword, WeaponType.Crossbow, WeaponType.Staff };
 		private static readonly string[] SUBS_ARMOR = { "전체", "투구", "갑옷", "장갑", "신발" };
 		private static readonly EquipSlotTypes[] SUB_ARMOR_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Helmet, EquipSlotTypes.Armor, EquipSlotTypes.Gloves, EquipSlotTypes.Boots };
 		private static readonly string[] SUBS_ACCESSORY = { "전체", "반지", "목걸이" };

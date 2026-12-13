@@ -123,7 +123,7 @@ namespace ProjectOne.Unit
 			return AvatarCatalog.GetBodySet(row.SetAddress);
 		}
 
-		// 보일 무기 스프라이트. 코스튬 무기가 우선이고, 없거나 직업이 안 맞으면 장비 무기다.
+		// 보일 무기 스프라이트. 코스튬 무기가 우선이고, 없거나 무기 모양이 안 맞으면 장비 무기다.
 		// 둘 다 없으면 null — 무기가 감춰진다.
 		public static Sprite ResolveWeaponModel()
 		{
@@ -142,9 +142,9 @@ namespace ProjectOne.Unit
 		// 위와 같되 코스튬 무기 ID 와 장비 무기를 직접 받는다 — 내 Account 가 아닌 외형용.
 		public static Sprite ResolveWeaponModel(int costumeId, EquipmentInstance weapon)
 		{
-			// 직업 제한은 표시 시점에 본다 — 안 맞는 무기를 든 동안만 장비 무기가 보이고,
+			// 모양 제한은 표시 시점에 본다 — 안 맞는 무기를 든 동안만 장비 무기가 보이고,
 			// 맞는 무기로 갈아끼우면 코스튬이 다시 나타난다(착용 상태는 유지된다).
-			if (CostumeCatalog.CanShowWeapon(costumeId, GetWeaponType(weapon)) == true)
+			if (CostumeCatalog.CanShowWeapon(costumeId, getWeaponShape(weapon)) == true)
 			{
 				return AvatarCatalog.GetWeaponModel(CostumeCatalog.Get(costumeId).SetAddress);
 			}
@@ -163,16 +163,16 @@ namespace ProjectOne.Unit
 			return AvatarCatalog.GetWeaponModel(row.Model);
 		}
 
-		// 장비 무기의 종류. 미착용이면 None (Loadout.EquippedWeaponType 과 같은 규칙).
-		public static WeaponType GetWeaponType(EquipmentInstance weapon)
+		// 장비 무기의 모양. 미착용이면 None.
+		private static WeaponShape getWeaponShape(EquipmentInstance weapon)
 		{
 			if (weapon == null)
 			{
-				return WeaponType.None;
+				return WeaponShape.None;
 			}
 
 			Table_Equipment.Row row = weapon.Equipment;
-			return row != null ? row.WeaponType : WeaponType.None;
+			return row != null ? row.WeaponShape : WeaponShape.None;
 		}
 	}
 }

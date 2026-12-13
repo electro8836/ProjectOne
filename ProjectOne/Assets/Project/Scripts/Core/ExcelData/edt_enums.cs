@@ -52,16 +52,26 @@ namespace EDT {
 
     public enum WeaponType {
         None,
-        GreatSword,
-        Dagger,
-        Shuriken,
-        Rifle,
+        Sword,
+        Crossbow,
+        Staff,
     }
 
     public enum WeaponRangeType {
         None,
         Melee,
         Ranged,
+    }
+
+    public enum WeaponShape {
+        None,
+        LongSword,
+        GreatSword,
+        Dagger,
+        Crossbow,
+        Rifle,
+        Staff,
+        Shuriken,
     }
 
     public enum ItemMainCategory {
@@ -663,6 +673,8 @@ namespace EDT {
         PJT_Rifle_Mortar,
         PJT_Rifle_DroneBullet,
         PJT_Module_SwordWave,
+        PJT_Crossbow_Bolt,
+        PJT_Staff_Missile,
     }
 
     public enum ShopCategory {
@@ -814,6 +826,9 @@ namespace EDT {
         Skill_Engrave_Sage,
         Skill_Engrave_Shadow,
         Skill_Engrave_Overlord,
+        Skill_LongSword_Attack,
+        Skill_Crossbow_Attack,
+        Skill_Staff_Attack,
     }
 
     public enum SkillEffect {
@@ -1003,6 +1018,11 @@ namespace EDT {
         SE_Engrave_Overlord_Stun,
         SE_Engrave_Overlord_Aftershock,
         SE_Engrave_Overlord_Weaken,
+        SE_LongSword_Attack_Damage,
+        SE_Crossbow_Attack_Projectile,
+        SE_Crossbow_Attack_Damage,
+        SE_Staff_Attack_Projectile,
+        SE_Staff_Attack_Damage,
     }
 
     public enum SkillModifier {

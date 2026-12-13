@@ -229,7 +229,7 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 등급명에 등급색을 입히고, 무기 코스튬이면 어느 마스터리용인지 덧붙인다 — "<color=#..>신화</color> / 쌍검".
+		// 등급명에 등급색을 입히고, 무기 코스튬이면 어느 무기 모양용인지 덧붙인다 — "<color=#..>신화</color> / 대검".
 		private string buildGradeText(Table_Costume.Row row)
 		{
 			ItemGradeColorTable.GradeColor color = view.GradeColors.Get(row.Grade);
@@ -240,7 +240,7 @@ namespace ProjectOne.UI
 				return text;
 			}
 
-			string weaponName = WeaponTypeNames.Get(row.WeaponType);
+			string weaponName = WeaponShapeNames.Get(row.WeaponShape);
 			if (string.IsNullOrEmpty(weaponName) == true)
 			{
 				return text;

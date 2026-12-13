@@ -33,6 +33,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Projectile
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 46d194476b1905a4e9aeed62eeb77af5
+    m_Address: Prefab_Projectile_Staff_Missile
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48bd0b5a335c0c147b4d79a6f8c72efb
     m_Address: Prefab_Projectile_Shuriken_Straight
     m_ReadOnly: 0
@@ -41,6 +47,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5bcddb5351fdeb8428277eb55cba10a9
     m_Address: Prefab_Projectile_Monster_Arrow
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 68a39fd1d50520f4ba48038ac8070be3
+    m_Address: Prefab_Projectile_Crossbow_Bolt
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Projectile

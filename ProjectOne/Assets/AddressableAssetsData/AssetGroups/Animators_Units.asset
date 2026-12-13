@@ -33,6 +33,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 43c6d41d5676ba14181bfc8d69a55090
+    m_Address: AOC_Hero_LongSword
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4ca20d463b1737645abe55e205cd7fdc
     m_Address: AOC_Enemy_02
     m_ReadOnly: 0
@@ -41,6 +47,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6a1589fe8190616469ad5e58d9c9420f
     m_Address: AOC_Pet_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6a63df7027fd2e94eab785963377fbfb
+    m_Address: AOC_Hero_Crossbow
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 899e51adc3482e84d97f224b14a25e84
+    m_Address: AOC_Hero_Staff
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units
