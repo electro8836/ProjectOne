@@ -1,0 +1,590 @@
+{
+ "frames": [
+  {
+   "filename": "storm-orb 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 1",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 2",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 3",
+   "frame": {
+    "x": 432,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 4",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 5",
+   "frame": {
+    "x": 144,
+    "y": 60,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 6",
+   "frame": {
+    "x": 288,
+    "y": 60,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 7",
+   "frame": {
+    "x": 432,
+    "y": 60,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 8",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 9",
+   "frame": {
+    "x": 144,
+    "y": 120,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 10",
+   "frame": {
+    "x": 288,
+    "y": 120,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 11",
+   "frame": {
+    "x": 432,
+    "y": 120,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 12",
+   "frame": {
+    "x": 0,
+    "y": 180,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 13",
+   "frame": {
+    "x": 144,
+    "y": 180,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 14",
+   "frame": {
+    "x": 288,
+    "y": 180,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 15",
+   "frame": {
+    "x": 432,
+    "y": 180,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 16",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 17",
+   "frame": {
+    "x": 144,
+    "y": 240,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 18",
+   "frame": {
+    "x": 288,
+    "y": 240,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 19",
+   "frame": {
+    "x": 432,
+    "y": 240,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 20",
+   "frame": {
+    "x": 0,
+    "y": 300,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 21",
+   "frame": {
+    "x": 144,
+    "y": 300,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 22",
+   "frame": {
+    "x": 288,
+    "y": 300,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  },
+  {
+   "filename": "storm-orb 23",
+   "frame": {
+    "x": 432,
+    "y": 300,
+    "w": 144,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 60
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "storm-orb.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 576,
+   "h": 360
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "storm-orb",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "projectiles/plasma-shot",
+   "name": "Plasma shot",
+   "fps": 30,
+   "loop": true,
+   "frames": 24,
+   "frameSize": [
+    144,
+    60
+   ],
+   "pivot": [
+    108,
+    30
+   ],
+   "columns": 4,
+   "randomRotation": false,
+   "source": {
+    "id": "projectiles/plasma-shot",
+    "version": "0.3.0",
+    "fps": 30,
+    "seed": null,
+    "opts": {
+     "palette": [
+      "#141c4a",
+      "#1f4a8c",
+      "#2f8ad0",
+      "#58c8f4",
+      "#a8ecff",
+      "#e0fbff",
+      "#ffffff",
+      "#ffffff"
+     ],
+     "size": 4
+    },
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 0
+   }
+  }
+ }
+}

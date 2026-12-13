@@ -44,11 +44,36 @@ namespace ProjectOne.Skill
 		private EDT.Skill _normalSkill;
 		private EDT.Skill _weaponSkill;
 
+		// 각인 현자의 강화 — 켜진 동안 장비 스킬의 공격이 메아리로 한 번 더 나간다 (재능 설계 5.3)
+		private bool _weaponEcho;
+
+		// 무효화할 때마다 오른다 — 장비 스킬이 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
+		public int Version { get; private set; }
+
+		public void SetWeaponEcho(bool value)
+		{
+			if (_weaponEcho == value)
+			{
+				return;
+			}
+
+			_weaponEcho = value;
+			Invalidate();
+		}
+
+		// 장비 스킬이 부른 소환물의 공격에 붙는 모듈 — 장비 스킬 경로의 그 형태 합 (스킬성장 설계 12.4)
+		public AttackModule GetSummonModule(AttackForm form)
+		{
+			ensureCollected();
+			return (form != AttackForm.None) ? _weaponModules[(int)form] : default(AttackModule);
+		}
+
 		// 캐시 무효화 — 무기 교체 · 장비 착탈 · 노드 투자 · 트리 초기화 · 구조 변경 버프.
 		public void Invalidate()
 		{
 			_cache.Clear();
 			_collectedDirty = true;
+			Version++;
 		}
 
 		// 리졸브 결과를 얻는다. 데이터가 없으면 null.
@@ -113,7 +138,7 @@ namespace ProjectOne.Skill
 			applyAccumulated(resolved);
 
 			// [7] 공용 스킬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
-			applyModule(resolved, module);
+			ApplyModule(resolved, module);
 
 			// 검기는 타격을 투사체로도 내보낸다 — 그 투사체에는 같은 경로의 투사체 형태 모듈이 붙는다 (설계 12.3).
 			if (module.wave > 0f)
@@ -154,7 +179,7 @@ namespace ProjectOne.Skill
 
 		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기·사거리, 폭발 반경 (설계 12.4).
 		// 투사체 크기·개수·관통·튕김과 광선 갈래·꺾임, 잔상 타격은 발사·실행 시점에 Module 값을 읽는다.
-		private static void applyModule(ResolvedSkill resolved, AttackModule module)
+		public static void ApplyModule(ResolvedSkill resolved, AttackModule module)
 		{
 			resolved.Module = module;
 			if (module.IsEmpty == true)
@@ -173,9 +198,10 @@ namespace ProjectOne.Skill
 					resolved.Row.ScanRange *= 1f + module.rangeRate;
 					break;
 
-				// 지점에서 터지는 공격의 피격 반경은 ScanParam 이다 (EffectOrigin=Location). 전이는 ScanRange 가 튀는 거리다.
+				// 지점에서 터지는 공격의 피격 반경은 ScanParam 이다 (EffectOrigin=Location).
+				// 전이는 ScanRange 가 튀는 거리, 시전자 주변을 치는 원형은 ScanRange 가 반경이다.
 				case AttackForm.Area:
-					if (resolved.Row.ScanType == SkillScanTypes.Jump)
+					if (resolved.Row.ScanType == SkillScanTypes.Jump || resolved.Row.ScanType == SkillScanTypes.Circle)
 					{
 						resolved.Row.ScanRange *= module.SizeScale;
 						break;
@@ -600,6 +626,14 @@ namespace ProjectOne.Skill
 				if (row.Path != ModulePath.Normal)
 				{
 					addModule(_weaponModules, (size != null) ? size : weaponBoost);
+				}
+			}
+
+			if (_weaponEcho == true)
+			{
+				for (int form = 0; form < FORM_COUNT; form++)
+				{
+					_weaponModules[form].echo++;
 				}
 			}
 		}

@@ -1,0 +1,534 @@
+{
+ "frames": [
+  {
+   "filename": "sk-pc-ground-rift 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 1",
+   "frame": {
+    "x": 212,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 2",
+   "frame": {
+    "x": 424,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 3",
+   "frame": {
+    "x": 636,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 4",
+   "frame": {
+    "x": 0,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 5",
+   "frame": {
+    "x": 212,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 6",
+   "frame": {
+    "x": 424,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 7",
+   "frame": {
+    "x": 636,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 8",
+   "frame": {
+    "x": 0,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 9",
+   "frame": {
+    "x": 212,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 10",
+   "frame": {
+    "x": 424,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 11",
+   "frame": {
+    "x": 636,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 12",
+   "frame": {
+    "x": 0,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 13",
+   "frame": {
+    "x": 212,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 14",
+   "frame": {
+    "x": 424,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 15",
+   "frame": {
+    "x": 636,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 16",
+   "frame": {
+    "x": 0,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 17",
+   "frame": {
+    "x": 212,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 18",
+   "frame": {
+    "x": 424,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 19",
+   "frame": {
+    "x": 636,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 20",
+   "frame": {
+    "x": 0,
+    "y": 680,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-ground-rift 21",
+   "frame": {
+    "x": 212,
+    "y": 680,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "sk-pc-ground-rift.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 848,
+   "h": 816
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "sk-pc-ground-rift",
+    "from": 0,
+    "to": 21,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "melee/ground-rift",
+   "name": "Ground rift",
+   "fps": 30,
+   "loop": false,
+   "frames": 22,
+   "frameSize": [
+    212,
+    136
+   ],
+   "pivot": [
+    16,
+    68
+   ],
+   "columns": 4,
+   "randomRotation": false,
+   "source": {
+    "id": "melee/ground-rift",
+    "version": "0.3.0",
+    "fps": 30,
+    "seed": null,
+    "opts": null,
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 0
+   }
+  }
+ }
+}

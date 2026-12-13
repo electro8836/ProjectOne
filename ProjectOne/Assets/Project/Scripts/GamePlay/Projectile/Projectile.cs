@@ -410,7 +410,7 @@ namespace ProjectOne.Projectile
 
 			if (_data.hitRadius > 0f)
 			{
-				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale());
+				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale(), sizeScale());
 				return;
 			}
 
@@ -426,6 +426,11 @@ namespace ProjectOne.Projectile
 		private float damageScale()
 		{
 			return (_data.damageScale > 0f) ? _data.damageScale : 1f;
+		}
+
+		private float sizeScale()
+		{
+			return (_data.sizeScale > 0f) ? _data.sizeScale : 1f;
 		}
 
 		private void OnTriggerEnter2D(Collider2D other)
@@ -523,7 +528,7 @@ namespace ProjectOne.Projectile
 
 			if (_data.hitRadius > 0f)
 			{
-				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale());
+				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale(), sizeScale());
 			}
 			else
 			{

@@ -257,6 +257,7 @@ namespace ProjectOne.UI
 
 			hideFrom(_matViews, column);
 			setShown(_forgeBranch, column > 1);
+			_forgeMats.EnableInClassList("forge-mats--narrow", column > 5);
 
 			// 조합 수량
 			setShown(_forgeCount, data.canSelectCount);

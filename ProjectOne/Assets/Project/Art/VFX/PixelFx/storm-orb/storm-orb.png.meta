@@ -1,0 +1,838 @@
+fileFormatVersion: 2
+guid: e990290eb160f4c49bc799d900c543ec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4596722660437689188
+    second: storm-orb_0
+  - first:
+      213: 9221981125829205841
+    second: storm-orb_1
+  - first:
+      213: -2767816550841340263
+    second: storm-orb_2
+  - first:
+      213: -7185587552953521658
+    second: storm-orb_3
+  - first:
+      213: -459768333018065362
+    second: storm-orb_4
+  - first:
+      213: 5496178661747321104
+    second: storm-orb_5
+  - first:
+      213: -1419530098304892322
+    second: storm-orb_6
+  - first:
+      213: -3586528947264840349
+    second: storm-orb_7
+  - first:
+      213: 6181710725308603261
+    second: storm-orb_8
+  - first:
+      213: 2314865867230263155
+    second: storm-orb_9
+  - first:
+      213: -6442078725836478970
+    second: storm-orb_10
+  - first:
+      213: 2764343803161749957
+    second: storm-orb_11
+  - first:
+      213: -7284153811752690140
+    second: storm-orb_12
+  - first:
+      213: -1503392088742189218
+    second: storm-orb_13
+  - first:
+      213: 3197420237348076488
+    second: storm-orb_14
+  - first:
+      213: 7254455273010471366
+    second: storm-orb_15
+  - first:
+      213: -6795588557362640095
+    second: storm-orb_16
+  - first:
+      213: -3244786470000593956
+    second: storm-orb_17
+  - first:
+      213: -8373049800254324053
+    second: storm-orb_18
+  - first:
+      213: 1890156809018999570
+    second: storm-orb_19
+  - first:
+      213: 7111559133038875636
+    second: storm-orb_20
+  - first:
+      213: 8715996289677083027
+    second: storm-orb_21
+  - first:
+      213: -6469545786278888904
+    second: storm-orb_22
+  - first:
+      213: 8627739685320485859
+    second: storm-orb_23
+  - first:
+      213: 3914724195036060906
+    second: storm-orb_24
+  - first:
+      213: -6876237422648335577
+    second: storm-orb_25
+  - first:
+      213: -7607567163007648736
+    second: storm-orb_26
+  - first:
+      213: -829008470749895612
+    second: storm-orb_27
+  - first:
+      213: 2449500772545305484
+    second: storm-orb_28
+  - first:
+      213: -2817095892010815466
+    second: storm-orb_29
+  - first:
+      213: 5576660081541320924
+    second: storm-orb_30
+  - first:
+      213: 2571939991860970528
+    second: storm-orb_31
+  - first:
+      213: -1991821761576001354
+    second: storm-orb_32
+  - first:
+      213: 4577394741123245154
+    second: storm-orb_33
+  - first:
+      213: 1595900170930338876
+    second: storm-orb_34
+  - first:
+      213: 7067941060705804755
+    second: storm-orb_35
+  - first:
+      213: 2504181509009324498
+    second: storm-orb_36
+  - first:
+      213: -2706254896766044405
+    second: storm-orb_37
+  - first:
+      213: -5970941438237993492
+    second: storm-orb_38
+  - first:
+      213: 6899459538883087301
+    second: storm-orb_39
+  - first:
+      213: -7908563724881502543
+    second: storm-orb_40
+  - first:
+      213: 1097560981869245611
+    second: storm-orb_41
+  - first:
+      213: -8611399456968679550
+    second: storm-orb_42
+  - first:
+      213: -2539243991434387891
+    second: storm-orb_43
+  - first:
+      213: 8016245797485435986
+    second: storm-orb_44
+  - first:
+      213: 3224746540838898000
+    second: storm-orb_45
+  - first:
+      213: 7373086117480423669
+    second: storm-orb_46
+  - first:
+      213: -5895072550404491855
+    second: storm-orb_47
+  - first:
+      213: -8079587343159397069
+    second: storm-orb_48
+  - first:
+      213: -6576662720827833635
+    second: storm-orb_49
+  - first:
+      213: -3948156337804432014
+    second: storm-orb_50
+  - first:
+      213: 3768016634056203405
+    second: storm-orb_51
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: storm-orb_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9c7f9548192530c0800000000000000
+      internalID: -4596722660437689188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_1
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15f186a49fe0bff70800000000000000
+      internalID: 9221981125829205841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_2
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99ea7a3f28db699d0800000000000000
+      internalID: -2767816550841340263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_3
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60aacb3013aa74c90800000000000000
+      internalID: -7185587552953521658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e261c7713239e99f0800000000000000
+      internalID: -459768333018065362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_5
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 019e7837f59564c40800000000000000
+      internalID: 5496178661747321104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_6
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e52cf8685e0dc4ce0800000000000000
+      internalID: -1419530098304892322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_7
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36d9f99bce61a3ec0800000000000000
+      internalID: -3586528947264840349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7bdd3e0729d9c550800000000000000
+      internalID: 6181710725308603261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_9
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 377bfe6dd3e002020800000000000000
+      internalID: 2314865867230263155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_10
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6066a6bc7832996a0800000000000000
+      internalID: -6442078725836478970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_11
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c92288fa0cec5620800000000000000
+      internalID: 2764343803161749957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42e5c2983bc79ea90800000000000000
+      internalID: -7284153811752690140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_13
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e57a3605cd0e22be0800000000000000
+      internalID: -1503392088742189218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_14
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cbf6c4e3c48f5c20800000000000000
+      internalID: 3197420237348076488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_15
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c1afb292a00da460800000000000000
+      internalID: 7254455273010471366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12bc0be263831b1a0800000000000000
+      internalID: -6795588557362640095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_17
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd3fe9ba5e338f2d0800000000000000
+      internalID: -3244786470000593956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_18
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba28f29a193fccb80800000000000000
+      internalID: -8373049800254324053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_19
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2130d537a9f2b3a10800000000000000
+      internalID: 1890156809018999570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f397f35a5551b260800000000000000
+      internalID: 7111559133038875636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_21
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39143d5327075f870800000000000000
+      internalID: 8715996289677083027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_22
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ab8be626e8736a0800000000000000
+      internalID: -6469545786278888904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: storm-orb_23
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3eb61163883ebb770800000000000000
+      internalID: 8627739685320485859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 13b1f85ef758cdc40bc97beaa4f62d0f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      storm-orb_0: -4596722660437689188
+      storm-orb_1: 9221981125829205841
+      storm-orb_10: -6442078725836478970
+      storm-orb_11: 2764343803161749957
+      storm-orb_12: -7284153811752690140
+      storm-orb_13: -1503392088742189218
+      storm-orb_14: 3197420237348076488
+      storm-orb_15: 7254455273010471366
+      storm-orb_16: -6795588557362640095
+      storm-orb_17: -3244786470000593956
+      storm-orb_18: -8373049800254324053
+      storm-orb_19: 1890156809018999570
+      storm-orb_2: -2767816550841340263
+      storm-orb_20: 7111559133038875636
+      storm-orb_21: 8715996289677083027
+      storm-orb_22: -6469545786278888904
+      storm-orb_23: 8627739685320485859
+      storm-orb_3: -7185587552953521658
+      storm-orb_4: -459768333018065362
+      storm-orb_5: 5496178661747321104
+      storm-orb_6: -1419530098304892322
+      storm-orb_7: -3586528947264840349
+      storm-orb_8: 6181710725308603261
+      storm-orb_9: 2314865867230263155
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

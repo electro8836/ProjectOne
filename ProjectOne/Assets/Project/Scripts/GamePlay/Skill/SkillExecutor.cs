@@ -105,7 +105,8 @@ namespace ProjectOne.Skill
 
 		// 좌표 고정 효과의 발동 — 시전 시점 대상 스냅샷을 버리고, 지금 그 좌표 반경 안에 있는 적만 때린다.
 		// 반경은 스킬의 ScanParam 이다 (좌표 고정형에서 ScanParam 은 대상 수가 아니라 피격 반경).
-		public static void RunEffectAt(EDT.Skill skillId, SkillEffect effectId, UnitBase caster, Vector2 center, float damageScale)
+		// 직선 탐색 스킬은 lineDir 이 실려 온다 — center 에서 그 방향으로 시전 때와 같은 직선을 다시 친다.
+		public static void RunEffectAt(EDT.Skill skillId, SkillEffect effectId, UnitBase caster, Vector2 center, Vector2 lineDir, float damageScale)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -119,11 +120,23 @@ namespace ProjectOne.Skill
 			}
 
 			Table_Skill.Row row = resolved.Row;
-			List<UnitBase> hit = TargetResolver.ScanByType(SkillScanTypes.Circle, row.ApplyTarget, row.ScanParam, 0f, caster,
-				useOverride: true, centerOverride: center, facingOverride: Vector2.right);
+			bool isLine = lineDir != Vector2.zero;
+			List<UnitBase> hit;
+			if (isLine == true)
+			{
+				hit = TargetResolver.ScanByType(SkillScanTypes.Line, row.ApplyTarget, row.ScanRange, row.ScanParam, caster,
+					useOverride: true, centerOverride: center, facingOverride: lineDir);
+			}
+			else
+			{
+				hit = TargetResolver.ScanByType(SkillScanTypes.Circle, row.ApplyTarget, row.ScanParam, 0f, caster,
+					useOverride: true, centerOverride: center, facingOverride: Vector2.right);
+			}
 
 			SkillEffectApplier.Apply(effectId, caster, skillId, hit, 0, hasCenter: true, center: center,
-				damageScale: (damageScale > 0f) ? damageScale : 1f, centerScale: (row.Form == AttackForm.Area) ? resolved.Module.SizeScale : 1f);
+				damageScale: (damageScale > 0f) ? damageScale : 1f,
+				centerScale: (row.Form == AttackForm.Area || isLine == true) ? resolved.Module.SizeScale : 1f,
+				centerAngle: (isLine == true) ? Mathf.Atan2(lineDir.y, lineDir.x) * Mathf.Rad2Deg : 0f);
 		}
 
 		// 발동 시점 재탐색 — 시전 시점의 대상 스냅샷을 버리고, 스킬의 ScanType/ScanRange/ScanParam 으로
@@ -220,12 +233,25 @@ namespace ProjectOne.Skill
 				center = scanned[0].HitCenter;
 			}
 
+			// 직선을 베는 스킬의 좌표 고정 효과는 시전한 그 직선 자리에서 터진다 (땅 갈라짐) — 한 점이 아니라 시전 자리와 방향을 못 박는다.
+			Vector2 lineDir = Vector2.zero;
+			if (row.ScanType == SkillScanTypes.Line)
+			{
+				hasCenter = true;
+				center = caster.ScanOrigin;
+				lineDir = getFacing(caster).normalized;
+			}
+
 			// 캐스팅형은 대상 스냅샷을 쓰지 않는다 — 선딜 동안 회피가 성립해야 한다 (발동 시점 재탐색).
 			bool rescanAtFire = (row.CastingType == SkillCastingTypes.Casting);
 
 			if (isJump == true)
 			{
-				playJump(origin, scanned, extraDelay, module.echo);
+				playJump(origin, scanned, extraDelay, module.echo, LightningVfx.DEFAULT_COLOR);
+			}
+			else if (caster is SummonUnit summon && summon.LightningColor.a > 0f)
+			{
+				playJump(caster.HitCenter, scanned, extraDelay, module.echo, summon.LightningColor);
 			}
 
 			// 일반 효과를 먼저 예약한다. 좌표 고정·재탐색 예약은 지연이 0이면 그 자리에서 발동하면서
@@ -242,7 +268,7 @@ namespace ProjectOne.Skill
 				float delay = extraDelay + actionTime * effect.EffectTime;
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, scanned);
 
-				if (isJump == true)
+				if (row.Form == AttackForm.Area)
 				{
 					for (int k = 1; k <= module.echo; k++)
 					{
@@ -302,12 +328,12 @@ namespace ProjectOne.Skill
 
 					float delay = extraDelay + actionTime * effect.EffectTime;
 					caster.SkillContainer.SetCastCenter(center);
-					caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, null, center);
+					caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, null, center, lineDir);
 
 					// 공용 스킬 메아리 — 같은 자리에서 늦게 약하게 한 번 더 터진다 (스킬성장 설계 12.4).
 					for (int k = 1; k <= module.echo; k++)
 					{
-						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, null, center,
+						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, null, center, lineDir,
 							SkillConstants.ECHO_DAMAGE_RATE);
 					}
 				}
@@ -316,14 +342,14 @@ namespace ProjectOne.Skill
 			returnScanList(scanned);
 		}
 
-		// 전이 연출 — 맞은 적에서 옮겨 갈 적마다 번개 줄기를 긋는다. 메아리는 같은 줄을 늦게 다시 긋는다.
-		static void playJump(Vector2 origin, List<UnitBase> targets, float delay, int echo)
+		// 번개 줄기 연출 — 맞은 적(번개 전이)이나 정령에서 맞을 적마다 긋는다. 메아리는 같은 줄을 늦게 다시 긋는다.
+		static void playJump(Vector2 origin, List<UnitBase> targets, float delay, int echo, Color color)
 		{
 			for (int i = 0; i < targets.Count; i++)
 			{
 				for (int k = 0; k <= echo; k++)
 				{
-					LightningVfx.Instance.Play(origin, targets[i], delay + k * SkillConstants.ECHO_DELAY);
+					LightningVfx.Instance.Play(origin, targets[i], delay + k * SkillConstants.ECHO_DELAY, color);
 				}
 			}
 		}

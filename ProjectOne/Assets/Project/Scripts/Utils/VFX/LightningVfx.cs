@@ -23,7 +23,7 @@ namespace ProjectOne.Utils
 		// 동시에 긋는 줄기 상한 — 개수를 늘리는 공용 스킬이 겹치면 수백 줄이 된다. 넘치면 그림만 생략하고 피해는 그대로 들어간다.
 		private const int MAX_ACTIVE = 60;
 
-		private static readonly Color OUTER_COLOR = new Color(1f, 0.78f, 0.16f, 1f);
+		public static readonly Color DEFAULT_COLOR = new Color(1f, 0.78f, 0.16f, 1f);
 		private static readonly Color CORE_COLOR = new Color(1f, 1f, 0.88f, 1f);
 
 		private sealed class Bolt
@@ -43,8 +43,8 @@ namespace ProjectOne.Utils
 		private readonly Vector3[] _points = new Vector3[MAX_POINTS];
 		private Material _material;
 
-		// delay 초 뒤에 긋는다.
-		public void Play(Vector2 start, UnitBase target, float delay)
+		// delay 초 뒤에 긋는다. color 는 바깥 줄의 색이다.
+		public void Play(Vector2 start, UnitBase target, float delay, Color color)
 		{
 			if (target == null || _active.Count >= MAX_ACTIVE)
 			{
@@ -55,6 +55,8 @@ namespace ProjectOne.Utils
 			bolt.start = start;
 			bolt.end = target.HitCenter;
 			bolt.target = target;
+			bolt.outer.startColor = color;
+			bolt.outer.endColor = color;
 			bolt.time = (delay > 0f) ? -delay : 0f;
 			bolt.nextStrike = 0f;
 			bolt.root.SetActive(false);
@@ -162,7 +164,7 @@ namespace ProjectOne.Utils
 			Bolt bolt = new Bolt();
 			bolt.root = new GameObject("Lightning");
 			bolt.root.transform.SetParent(transform, false);
-			bolt.outer = createLayer(bolt.root.transform, "Outer", OUTER_COLOR, SORTING_ORDER);
+			bolt.outer = createLayer(bolt.root.transform, "Outer", DEFAULT_COLOR, SORTING_ORDER);
 			bolt.core = createLayer(bolt.root.transform, "Core", CORE_COLOR, SORTING_ORDER + 1);
 			return bolt;
 		}

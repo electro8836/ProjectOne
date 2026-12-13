@@ -1,0 +1,726 @@
+fileFormatVersion: 2
+guid: 6be51e24cebcc44478a9654cc61f51e6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3794770786884033221
+    second: sk-pc-great-cleave_0
+  - first:
+      213: 4906702213556981676
+    second: sk-pc-great-cleave_1
+  - first:
+      213: -2850674542931359201
+    second: sk-pc-great-cleave_2
+  - first:
+      213: -6580741684207221511
+    second: sk-pc-great-cleave_3
+  - first:
+      213: 8517250668012866870
+    second: sk-pc-great-cleave_4
+  - first:
+      213: 794568128896311233
+    second: sk-pc-great-cleave_5
+  - first:
+      213: 2254808305789678227
+    second: sk-pc-great-cleave_6
+  - first:
+      213: -3527342069279646885
+    second: sk-pc-great-cleave_7
+  - first:
+      213: -7478872208101998850
+    second: sk-pc-great-cleave_8
+  - first:
+      213: -1683434765947129027
+    second: sk-pc-great-cleave_9
+  - first:
+      213: -7082436050060076686
+    second: sk-pc-great-cleave_10
+  - first:
+      213: -6583518751987591259
+    second: sk-pc-great-cleave_11
+  - first:
+      213: 5746672085760916683
+    second: sk-pc-great-cleave_12
+  - first:
+      213: 716269693405157638
+    second: sk-pc-great-cleave_13
+  - first:
+      213: -8674426283828362126
+    second: sk-pc-great-cleave_14
+  - first:
+      213: -7201066408660662418
+    second: sk-pc-great-cleave_15
+  - first:
+      213: -7681273821286963001
+    second: sk-pc-great-cleave_16
+  - first:
+      213: -8058659192647575786
+    second: sk-pc-great-cleave_17
+  - first:
+      213: -8166316112314538816
+    second: sk-pc-great-cleave_18
+  - first:
+      213: -7161293039001682560
+    second: sk-pc-great-cleave_19
+  - first:
+      213: 1236018543039126903
+    second: sk-pc-great-cleave_20
+  - first:
+      213: -6356487586310731607
+    second: sk-pc-great-cleave_21
+  - first:
+      213: -4429794811042179552
+    second: sk-pc-great-cleave_22
+  - first:
+      213: -604706495355738717
+    second: sk-pc-great-cleave_23
+  - first:
+      213: 9007073994708190562
+    second: sk-pc-great-cleave_24
+  - first:
+      213: -9077696813976512301
+    second: sk-pc-great-cleave_25
+  - first:
+      213: -6992669598999122039
+    second: sk-pc-great-cleave_26
+  - first:
+      213: -6839227191952204385
+    second: sk-pc-great-cleave_27
+  - first:
+      213: 1798989075389260552
+    second: sk-pc-great-cleave_28
+  - first:
+      213: 5832723314029881983
+    second: sk-pc-great-cleave_29
+  - first:
+      213: -1816592796006967477
+    second: sk-pc-great-cleave_30
+  - first:
+      213: 4925886610573317127
+    second: sk-pc-great-cleave_31
+  - first:
+      213: 2198951280942400222
+    second: sk-pc-great-cleave_32
+  - first:
+      213: -9108607272454856940
+    second: sk-pc-great-cleave_33
+  - first:
+      213: -5828562194140101846
+    second: sk-pc-great-cleave_34
+  - first:
+      213: -5338920350499237529
+    second: sk-pc-great-cleave_35
+  - first:
+      213: -6822573998771865775
+    second: sk-pc-great-cleave_36
+  - first:
+      213: 6114692502218436659
+    second: sk-pc-great-cleave_37
+  - first:
+      213: 7725807502636389630
+    second: sk-pc-great-cleave_38
+  - first:
+      213: -9121547731192695568
+    second: sk-pc-great-cleave_39
+  - first:
+      213: -8368004707331863322
+    second: sk-pc-great-cleave_40
+  - first:
+      213: -5423822488628974919
+    second: sk-pc-great-cleave_41
+  - first:
+      213: 503224133393743722
+    second: sk-pc-great-cleave_42
+  - first:
+      213: -2632771197728858379
+    second: sk-pc-great-cleave_43
+  - first:
+      213: -5510944627603660421
+    second: sk-pc-great-cleave_44
+  - first:
+      213: 3611593610981147571
+    second: sk-pc-great-cleave_45
+  - first:
+      213: -3710423039894450610
+    second: sk-pc-great-cleave_46
+  - first:
+      213: 8509450800987440958
+    second: sk-pc-great-cleave_47
+  - first:
+      213: 7131428074493499540
+    second: sk-pc-great-cleave_48
+  - first:
+      213: -1503958178339750615
+    second: sk-pc-great-cleave_49
+  - first:
+      213: -2375357193733837959
+    second: sk-pc-great-cleave_50
+  - first:
+      213: 4469903151415668236
+    second: sk-pc-great-cleave_51
+  - first:
+      213: -7116233619852630321
+    second: sk-pc-great-cleave_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 544
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ca9044dcebb9a430800000000000000
+      internalID: 3794770786884033221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_1
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 544
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cafcfa99aab181440800000000000000
+      internalID: 4906702213556981676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_2
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 544
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1ac3525b9e5078d0800000000000000
+      internalID: -2850674542931359201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_3
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 544
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f40932fd428ca4a0800000000000000
+      internalID: -6580741684207221511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 408
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63d8dd13b5a533670800000000000000
+      internalID: 8517250668012866870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_5
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 408
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cf16b0e08fd60b00800000000000000
+      internalID: 794568128896311233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_6
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 408
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 392b1372530ba4f10800000000000000
+      internalID: 2254808305789678227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_7
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 408
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5b9b4f931d5c0fc0800000000000000
+      internalID: -3527342069279646885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 272
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efef98bf955b53890800000000000000
+      internalID: -7478872208101998850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_9
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 272
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d33bd25effc33a8e0800000000000000
+      internalID: -1683434765947129027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_10
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 272
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2799fb3dfe126bd90800000000000000
+      internalID: -7082436050060076686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_11
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 272
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a718a77394a2a4a0800000000000000
+      internalID: -6583518751987591259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 136
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bccbe6890d740cf40800000000000000
+      internalID: 5746672085760916683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_13
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 136
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 609dacebd73b0f900800000000000000
+      internalID: 716269693405157638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_14
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 136
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2744912014f3e9780800000000000000
+      internalID: -8674426283828362126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_15
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 136
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6788c3114ca01c90800000000000000
+      internalID: -7201066408660662418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c8eeab1822a66590800000000000000
+      internalID: -7681273821286963001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_17
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 0
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6171e403924e92090800000000000000
+      internalID: -8058659192647575786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-pc-great-cleave_18
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 0
+        width: 212
+        height: 136
+      alignment: 9
+      pivot: {x: 0.11320755, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c461f943ca6bae80800000000000000
+      internalID: -8166316112314538816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 36fdeb98d5ecda748879da0d9ba1da62
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      sk-pc-great-cleave_0: 3794770786884033221
+      sk-pc-great-cleave_1: 4906702213556981676
+      sk-pc-great-cleave_10: -7082436050060076686
+      sk-pc-great-cleave_11: -6583518751987591259
+      sk-pc-great-cleave_12: 5746672085760916683
+      sk-pc-great-cleave_13: 716269693405157638
+      sk-pc-great-cleave_14: -8674426283828362126
+      sk-pc-great-cleave_15: -7201066408660662418
+      sk-pc-great-cleave_16: -7681273821286963001
+      sk-pc-great-cleave_17: -8058659192647575786
+      sk-pc-great-cleave_18: -8166316112314538816
+      sk-pc-great-cleave_2: -2850674542931359201
+      sk-pc-great-cleave_3: -6580741684207221511
+      sk-pc-great-cleave_4: 8517250668012866870
+      sk-pc-great-cleave_5: 794568128896311233
+      sk-pc-great-cleave_6: 2254808305789678227
+      sk-pc-great-cleave_7: -3527342069279646885
+      sk-pc-great-cleave_8: -7478872208101998850
+      sk-pc-great-cleave_9: -1683434765947129027
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

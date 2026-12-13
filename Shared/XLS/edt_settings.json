@@ -5791,6 +5791,10 @@
     "Equipment.WeaponShape": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "SkillEffect.BleedBonus": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

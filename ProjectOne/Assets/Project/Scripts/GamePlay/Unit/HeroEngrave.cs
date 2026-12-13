@@ -15,7 +15,7 @@ namespace ProjectOne.Unit
 	// 각인 액티브가 켜져 있는 동안의 규칙과 1단 · 2단 노드 (재능 설계 5.3 · 5.4). Hero 가 하나를 가지고 매 틱 돌린다.
 	//
 	//   투신(Champion)   평타 타수마다 맞은 적 주변에 충격
-	//   현자(Sage)       강화 중 장비 스킬 쿨타임이 2배 빨리 준다
+	//   현자(Sage)       강화 중 장비 스킬의 공격이 메아리로 한 번 더 나간다
 	//   그림자(Shadow)   평타 타수마다 맞은 적 쪽으로 대시
 	//   패왕(Overlord)   모으기 · 내려치기는 EngraveSmash 가 하고, 노드가 바꾸는 부분만 여기서 맡는다
 	//
@@ -37,9 +37,6 @@ namespace ProjectOne.Unit
 		private const float DashLength = 3.5f;
 		private const float DashWidth = 1.6f;
 		private const string DashVfx = "PixelFx_eg-dash";
-
-		// 현자 — 강화 중 장비 스킬 쿨타임이 더 흐르는 속도 (원래 속도에 더한다)
-		private const float WeaponCooldownBonus = 1f;
 
 		// 패왕 — 모으는 동안 적을 끌어오는 시간
 		private const float PullDuration = 0.5f;
@@ -120,6 +117,7 @@ namespace ProjectOne.Unit
 			_skill = next;
 			_stance = findStance(next);
 			_active = false;
+			_hero.SkillResolver.SetWeaponEcho(false);
 			_dashRequested = false;
 			_pulses.Clear();
 			inheritCooldown();
@@ -128,15 +126,6 @@ namespace ProjectOne.Unit
 		public void Tick(float dt)
 		{
 			updateActive();
-
-			if (_active == true && _skill == EDT.Skill.Skill_Engrave_Sage)
-			{
-				EDT.Skill weaponSkill = getWeaponSkill();
-				if (weaponSkill != EDT.Skill.None)
-				{
-					_hero.SkillContainer.ReduceCooldown(weaponSkill, 0f, dt * WeaponCooldownBonus);
-				}
-			}
 
 			if (_dashRequested == true)
 			{
@@ -151,6 +140,7 @@ namespace ProjectOne.Unit
 		public void OnDied()
 		{
 			_active = false;
+			_hero.SkillResolver.SetWeaponEcho(false);
 			_dashRequested = false;
 			_pulses.Clear();
 			clearVeil();
@@ -343,6 +333,7 @@ namespace ProjectOne.Unit
 			}
 
 			_active = active;
+			_hero.SkillResolver.SetWeaponEcho(active == true && _skill == EDT.Skill.Skill_Engrave_Sage);
 			if (active == true)
 			{
 				_hitCount = 0;

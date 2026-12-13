@@ -45,6 +45,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1850cbc2ca6f3734098c79f958dd14a8
+    m_Address: PixelFx_spark-pop-storm
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1a930116a042662469309a8ed3dad63a
     m_Address: PixelFx_eg-smash
     m_ReadOnly: 0
@@ -89,6 +95,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e84d2b42502e104c8f3d8b1fc478315
     m_Address: PixelFx_line-slash
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 33cda392554d18342af656344c86779d
+    m_Address: PixelFx_plasma-blast
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects
@@ -201,6 +213,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 796ae49d69ce77148b8d5605f7970783
+    m_Address: PixelFx_summon-storm
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7fd5146a36d932e45b3f44a71fd32c1a
     m_Address: PixelFx_sk-gs-whirlwind
     m_ReadOnly: 0
@@ -239,6 +257,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 969697adef78b3d4b881d112af024000
     m_Address: VFX_ImpactCritical_1.1.0_Pink
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 979cf8cd0c8255f4fb3e6fc15bd374bd
+    m_Address: PixelFx_sk-mm-iai-slash
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9ae2e336b6cafce4a994fba25937c02e
+    m_Address: PixelFx_sk-pc-ground-rift
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects
@@ -297,6 +327,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae11e9910477e374dbef62a676256fa1
+    m_Address: PixelFx_sk-pc-great-cleave
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b6649eba319b2f8468bcf90197b59290
     m_Address: SmallPortal
     m_ReadOnly: 0
@@ -329,6 +365,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c259716b6bafb5b4398fca8450b2a7bc
     m_Address: PixelFx_blunt-hit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c666bc5e30c880c4fb4b327d2abcecd3
+    m_Address: PixelFx_myriad-sword-blast
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects

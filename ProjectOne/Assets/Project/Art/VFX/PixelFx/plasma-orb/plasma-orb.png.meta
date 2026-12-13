@@ -1,0 +1,829 @@
+fileFormatVersion: 2
+guid: b73178e7db3ec5749b82c43d8c05db35
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5403381540163675275
+    second: plasma-orb_0
+  - first:
+      213: -8400018841254863686
+    second: plasma-orb_1
+  - first:
+      213: -8722042639266617356
+    second: plasma-orb_2
+  - first:
+      213: 7871909918116255118
+    second: plasma-orb_3
+  - first:
+      213: 3731450503024094793
+    second: plasma-orb_4
+  - first:
+      213: -2234232147850405170
+    second: plasma-orb_5
+  - first:
+      213: 5447918672002914309
+    second: plasma-orb_6
+  - first:
+      213: -2203997821655428863
+    second: plasma-orb_7
+  - first:
+      213: 2050283764111725401
+    second: plasma-orb_8
+  - first:
+      213: 1650276470958251489
+    second: plasma-orb_9
+  - first:
+      213: 4103619491263653884
+    second: plasma-orb_10
+  - first:
+      213: -9210450474003915371
+    second: plasma-orb_11
+  - first:
+      213: 2983645167383383674
+    second: plasma-orb_12
+  - first:
+      213: 4813856209011363279
+    second: plasma-orb_13
+  - first:
+      213: 2213261185451153312
+    second: plasma-orb_14
+  - first:
+      213: 3984642248645863442
+    second: plasma-orb_15
+  - first:
+      213: -7382252007344369040
+    second: plasma-orb_16
+  - first:
+      213: 3268567284455790581
+    second: plasma-orb_17
+  - first:
+      213: -8325926037234428364
+    second: plasma-orb_18
+  - first:
+      213: -2203041368975261366
+    second: plasma-orb_19
+  - first:
+      213: -4122214600391053221
+    second: plasma-orb_20
+  - first:
+      213: 3809442134925067028
+    second: plasma-orb_21
+  - first:
+      213: 4372648679598921535
+    second: plasma-orb_22
+  - first:
+      213: -4330939304399090542
+    second: plasma-orb_23
+  - first:
+      213: -6329420595016605003
+    second: plasma-orb_24
+  - first:
+      213: 2895692104410208509
+    second: plasma-orb_25
+  - first:
+      213: 1393245396854687652
+    second: plasma-orb_26
+  - first:
+      213: -1010440710642636576
+    second: plasma-orb_27
+  - first:
+      213: -3416915351676525860
+    second: plasma-orb_28
+  - first:
+      213: 790570797891005364
+    second: plasma-orb_29
+  - first:
+      213: 2961506565161875700
+    second: plasma-orb_30
+  - first:
+      213: 5486864290396287158
+    second: plasma-orb_31
+  - first:
+      213: -7063705444010893886
+    second: plasma-orb_32
+  - first:
+      213: -5826371841010770461
+    second: plasma-orb_33
+  - first:
+      213: 4732942658992852444
+    second: plasma-orb_34
+  - first:
+      213: -6546702155077863572
+    second: plasma-orb_35
+  - first:
+      213: -828398807994968587
+    second: plasma-orb_36
+  - first:
+      213: -508913268408970671
+    second: plasma-orb_37
+  - first:
+      213: 8367270774445559229
+    second: plasma-orb_38
+  - first:
+      213: 7231290874937491105
+    second: plasma-orb_39
+  - first:
+      213: 9096575228781562021
+    second: plasma-orb_40
+  - first:
+      213: 3898522560903970332
+    second: plasma-orb_41
+  - first:
+      213: 4484597866657103621
+    second: plasma-orb_42
+  - first:
+      213: -6846674876648526716
+    second: plasma-orb_43
+  - first:
+      213: 7332487715267730368
+    second: plasma-orb_44
+  - first:
+      213: 4028703921995356518
+    second: plasma-orb_45
+  - first:
+      213: -8708740171307008251
+    second: plasma-orb_46
+  - first:
+      213: -3440855991200949801
+    second: plasma-orb_47
+  - first:
+      213: -2368167390012191862
+    second: plasma-orb_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: plasma-orb_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b84eb57e1eaacfa40800000000000000
+      internalID: 5403381540163675275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_1
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abc5a6c7e532d6b80800000000000000
+      internalID: -8400018841254863686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_2
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f7e3b25e6415f680800000000000000
+      internalID: -8722042639266617356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_3
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8591350d54ae3d60800000000000000
+      internalID: 7871909918116255118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e24b16676c8c330800000000000000
+      internalID: 3731450503024094793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_5
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eca5e91f2b96ef0e0800000000000000
+      internalID: -2234232147850405170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_6
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50893f9fa25ea9b40800000000000000
+      internalID: 5447918672002914309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_7
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1015e7298a3d961e0800000000000000
+      internalID: -2203997821655428863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95351a87832147c10800000000000000
+      internalID: 2050283764111725401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_9
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1edd6a0f4b5f6e610800000000000000
+      internalID: 1650276470958251489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_10
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf7a3267f2cf2f830800000000000000
+      internalID: 4103619491263653884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_11
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59d1babc718ed2080800000000000000
+      internalID: -9210450474003915371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7e82b1c879086920800000000000000
+      internalID: 2983645167383383674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_13
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcd4ee997b04ec240800000000000000
+      internalID: 4813856209011363279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_14
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a7d9f1625517be10800000000000000
+      internalID: 2213261185451153312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_15
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 218ec8b730b4c4730800000000000000
+      internalID: 3984642248645863442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07213d389e8fc8990800000000000000
+      internalID: -7382252007344369040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_17
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7537aa0a84c5d20800000000000000
+      internalID: 3268567284455790581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_18
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 436577cb16e547c80800000000000000
+      internalID: -8325926037234428364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_19
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a414db01c893d61e0800000000000000
+      internalID: -2203041368975261366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5033cf49a3fac6c0800000000000000
+      internalID: -4122214600391053221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_21
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4134d9c307bddd430800000000000000
+      internalID: 3809442134925067028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_22
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f37131b8ec4ceac30800000000000000
+      internalID: 4372648679598921535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plasma-orb_23
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29cc38126a965e3c0800000000000000
+      internalID: -4330939304399090542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: fd893af1229e0144e990c180bf8262c2
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      plasma-orb_0: 5403381540163675275
+      plasma-orb_1: -8400018841254863686
+      plasma-orb_10: 4103619491263653884
+      plasma-orb_11: -9210450474003915371
+      plasma-orb_12: 2983645167383383674
+      plasma-orb_13: 4813856209011363279
+      plasma-orb_14: 2213261185451153312
+      plasma-orb_15: 3984642248645863442
+      plasma-orb_16: -7382252007344369040
+      plasma-orb_17: 3268567284455790581
+      plasma-orb_18: -8325926037234428364
+      plasma-orb_19: -2203041368975261366
+      plasma-orb_2: -8722042639266617356
+      plasma-orb_20: -4122214600391053221
+      plasma-orb_21: 3809442134925067028
+      plasma-orb_22: 4372648679598921535
+      plasma-orb_23: -4330939304399090542
+      plasma-orb_3: 7871909918116255118
+      plasma-orb_4: 3731450503024094793
+      plasma-orb_5: -2234232147850405170
+      plasma-orb_6: 5447918672002914309
+      plasma-orb_7: -2203997821655428863
+      plasma-orb_8: 2050283764111725401
+      plasma-orb_9: 1650276470958251489
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

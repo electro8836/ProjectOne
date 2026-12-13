@@ -20,6 +20,7 @@ namespace EDT {
             public bool OnHitTrigger { get; set; } = false;
             public string EffectVFX { get; set; } = string.Empty;
             public string EffectSFX { get; set; } = string.Empty;
+            public float BleedBonus { get; set; } = 0f;
         }
 
         public const string Filename = "edt_skilleffect.bytes";
@@ -55,6 +56,7 @@ namespace EDT {
                 row.OnHitTrigger = reader.ReadBoolean();
                 row.EffectVFX = reader.ReadString();
                 row.EffectSFX = reader.ReadString();
+                row.BleedBonus = reader.ReadSingle();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

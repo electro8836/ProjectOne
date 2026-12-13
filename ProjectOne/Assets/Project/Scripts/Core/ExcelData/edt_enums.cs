@@ -684,6 +684,11 @@ namespace EDT {
         PJT_Rifle_PierceRound,
         PJT_Shotgun_Pellet,
         PJT_Shotgun_BurstPellet,
+        PJT_StormStaff_Bolt,
+        PJT_PlasmaShotgun_Pellet,
+        PJT_PlasmaShotgun_Blast,
+        PJT_MyriadSword_Blade,
+        PJT_MyriadSword_Rain,
     }
 
     public enum ShopCategory {
@@ -846,6 +851,17 @@ namespace EDT {
         Skill_Rifle_PierceRound,
         Skill_Shotgun_Attack,
         Skill_Shotgun_Burst,
+        Skill_StormStaff_Attack,
+        Skill_StormStaff_Spirit,
+        Skill_StormStaff_SpiritAttack,
+        Skill_SkyBreaker_Attack,
+        Skill_SkyBreaker_Rift,
+        Skill_Muramasa_Attack,
+        Skill_Muramasa_Iai,
+        Skill_PlasmaShotgun_Attack,
+        Skill_PlasmaShotgun_Blast,
+        Skill_MyriadSword_Attack,
+        Skill_MyriadSword_Rain,
     }
 
     public enum SkillEffect {
@@ -1052,6 +1068,24 @@ namespace EDT {
         SE_Shotgun_Attack_Damage,
         SE_Shotgun_Burst_Projectile,
         SE_Shotgun_Burst_Damage,
+        SE_StormStaff_Attack_Projectile,
+        SE_StormStaff_Attack_Damage,
+        SE_StormStaff_Spirit_Summon,
+        SE_StormStaff_Spirit_Damage,
+        SE_SkyBreaker_Attack_Damage,
+        SE_SkyBreaker_Rift_Slash,
+        SE_SkyBreaker_Rift_Blast,
+        SE_Muramasa_Attack_Damage,
+        SE_Muramasa_Iai_Damage,
+        SE_Muramasa_Iai_Bleed,
+        SE_PlasmaShotgun_Attack_Projectile,
+        SE_PlasmaShotgun_Attack_Damage,
+        SE_PlasmaShotgun_Blast_Projectile,
+        SE_PlasmaShotgun_Blast_Damage,
+        SE_MyriadSword_Attack_Projectile,
+        SE_MyriadSword_Attack_Damage,
+        SE_MyriadSword_Rain_Projectile,
+        SE_MyriadSword_Rain_Damage,
     }
 
     public enum SkillModifier {
@@ -1213,6 +1247,7 @@ namespace EDT {
         Summon_Spark,
         Summon_Rifle_Turret,
         Summon_Rifle_Drone,
+        Summon_StormSpirit,
     }
 
     public enum TableType {

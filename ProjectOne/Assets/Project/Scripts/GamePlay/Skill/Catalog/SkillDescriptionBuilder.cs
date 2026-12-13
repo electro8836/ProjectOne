@@ -34,7 +34,8 @@ namespace ProjectOne.Skill
 				sb.Append(prefix);
 			}
 
-			string range = rangePhrase(row);
+			// 소환의 탐색 범위는 부를지 말지를 가릴 뿐이라 적지 않는다.
+			string range = (row.Form == AttackForm.Summon) ? string.Empty : rangePhrase(row);
 			if (string.IsNullOrEmpty(range) == false)
 			{
 				sb.Append(range).Append(' ');
@@ -43,7 +44,15 @@ namespace ProjectOne.Skill
 			// Append 로 붙은 효과까지 포함하려면 테이블 슬롯이 아니라 리졸브 목록을 순회해야 한다.
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
-				appendEffectRow(sb, resolved.Effects[i], 0);
+				// 직선을 벤 자리가 늦게 다시 터지는 효과 — 첫 타격과 구분되게 언제 터지는지 적는다.
+				Table_SkillEffect.Row effect = resolved.Effects[i];
+				float delay = row.AnimLength * effect.EffectTime;
+				if (effect.EffectOrigin == SkillEffectOrigin.Location && row.ScanType == SkillScanTypes.Line && delay > 0f)
+				{
+					sb.Append('\n').Append(delay.ToString("0.##")).Append("초 뒤 같은 자리에 ");
+				}
+
+				appendEffectRow(sb, effect, 0);
 			}
 
 			if (row.Cooldown > 0f)
@@ -130,6 +139,11 @@ namespace ProjectOne.Skill
 					if (p.HitCount > 1)
 					{
 						sb.Append("를 ").Append(p.HitCount).Append("회 반복");
+					}
+
+					if (row.BleedBonus > 0f)
+					{
+						sb.Append(" (출혈 중인 적에게 ").Append((1f + row.BleedBonus).ToString("0.##")).Append("배)");
 					}
 
 					return sb.ToString();
@@ -226,7 +240,8 @@ namespace ProjectOne.Skill
 						return text;
 					}
 
-					return text + ((p.Count > 1) ? ", 발당 " : ", ") + describe(hit);
+					string explode = (projectile.ExplodeRadius > 0f) ? "반경 " + projectile.ExplodeRadius.ToString("0.##") + " 폭발로 " : string.Empty;
+					return text + ((p.Count > 1) ? ", 발당 " : ", ") + explode + describe(hit);
 				}
 
 				case SkillEffectTypes.Summon:
@@ -237,7 +252,22 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					return (p.Count > 1) ? ("소환물 " + p.Count + "체 소환") : "소환물 소환";
+					string text = (p.Count > 1) ? ("소환물 " + p.Count + "체 소환") : "소환물 소환";
+					if (p.Duration > 0f)
+					{
+						text += " (" + p.Duration.ToString("0.##") + "초)";
+					}
+
+					// 피해량은 소환물의 공격에 있다 — 무엇을 하는 소환물인지까지 이어 적는다.
+					Table_Summon.Row summon = Table_Summon.Get(p.RefID);
+					Table_Skill.Row attack = (summon != null) ? Table_Skill.Get(summon.SkillID_1) : null;
+					Table_SkillEffect.Row hit = (attack != null) ? Table_SkillEffect.Get(attack.EffectID_01) : null;
+					if (hit == null || hit.EffectType != SkillEffectTypes.Damage)
+					{
+						return text;
+					}
+
+					return text + "\n소환물 " + castingPrefix(attack) + rangePhrase(attack) + " " + describe(hit);
 				}
 
 				case SkillEffectTypes.Force:

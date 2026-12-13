@@ -33,6 +33,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Projectile
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2c911a8be4d195c45afaeeac07cee842
+    m_Address: Prefab_Projectile_PlasmaShotgun_Blast
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 46d194476b1905a4e9aeed62eeb77af5
     m_Address: Prefab_Projectile_Staff_Missile
     m_ReadOnly: 0
@@ -69,6 +75,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Projectile
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 700dcee23d8423c4fb04d499446176bf
+    m_Address: Prefab_Projectile_StormStaff_Bolt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7825ccf141d04ca4cab473e121f6de49
+    m_Address: Prefab_Projectile_MyriadSword
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 888083bbdc13b0a478d9bd5e8ba96be7
     m_Address: Prefab_Projectile_Shuriken
     m_ReadOnly: 0
@@ -89,6 +107,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c58669b225733c418254ec4d2cd3d28
     m_Address: Prefab_Projectile_Kunai
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9765c124dfb41854b9341959cfed71f9
+    m_Address: Prefab_Projectile_PlasmaShotgun_Pellet
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Projectile

@@ -1,0 +1,918 @@
+{
+ "frames": [
+  {
+   "filename": "summon-storm 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 1",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 2",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 3",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 4",
+   "frame": {
+    "x": 544,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 5",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 6",
+   "frame": {
+    "x": 136,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 7",
+   "frame": {
+    "x": 272,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 8",
+   "frame": {
+    "x": 408,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 9",
+   "frame": {
+    "x": 544,
+    "y": 96,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 10",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 11",
+   "frame": {
+    "x": 136,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 12",
+   "frame": {
+    "x": 272,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 13",
+   "frame": {
+    "x": 408,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 14",
+   "frame": {
+    "x": 544,
+    "y": 192,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 15",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 16",
+   "frame": {
+    "x": 136,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 17",
+   "frame": {
+    "x": 272,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 18",
+   "frame": {
+    "x": 408,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 19",
+   "frame": {
+    "x": 544,
+    "y": 288,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 20",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 21",
+   "frame": {
+    "x": 136,
+    "y": 384,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 22",
+   "frame": {
+    "x": 272,
+    "y": 384,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 23",
+   "frame": {
+    "x": 408,
+    "y": 384,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 24",
+   "frame": {
+    "x": 544,
+    "y": 384,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 25",
+   "frame": {
+    "x": 0,
+    "y": 480,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 26",
+   "frame": {
+    "x": 136,
+    "y": 480,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 27",
+   "frame": {
+    "x": 272,
+    "y": 480,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 28",
+   "frame": {
+    "x": 408,
+    "y": 480,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 29",
+   "frame": {
+    "x": 544,
+    "y": 480,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 30",
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 31",
+   "frame": {
+    "x": 136,
+    "y": 576,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 32",
+   "frame": {
+    "x": 272,
+    "y": 576,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 33",
+   "frame": {
+    "x": 408,
+    "y": 576,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  },
+  {
+   "filename": "summon-storm 34",
+   "frame": {
+    "x": 544,
+    "y": 576,
+    "w": 136,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 96
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "summon-storm.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 680,
+   "h": 672
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "summon-storm",
+    "from": 0,
+    "to": 34,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "arcane/blink-in",
+   "name": "Blink in",
+   "fps": 24,
+   "loop": false,
+   "frames": 35,
+   "frameSize": [
+    136,
+    96
+   ],
+   "pivot": [
+    68,
+    63
+   ],
+   "columns": 5,
+   "act": {
+    "windup": 0,
+    "recovery": 0,
+    "onBody": true,
+    "targets": [],
+    "hits": [
+     {
+      "t": 0.48,
+      "freeze": 0.03,
+      "shake": 0.1,
+      "amp": 1,
+      "push": 1.2
+     }
+    ],
+    "poses": [
+     {
+      "t": 0,
+      "how": "smooth",
+      "pose": {
+       "crouch": 7,
+       "lean": 3,
+       "fx": 9,
+       "fy": -12,
+       "bx": 12,
+       "by": -12,
+       "ffx": 8,
+       "fbx": -6
+      }
+     },
+     {
+      "t": 0.48,
+      "how": "smooth",
+      "pose": {
+       "crouch": 7,
+       "lean": 3,
+       "fx": 9,
+       "fy": -12,
+       "bx": 12,
+       "by": -12,
+       "ffx": 8,
+       "fbx": -6
+      }
+     },
+     {
+      "t": 0.56,
+      "how": "snap",
+      "pose": {
+       "crouch": 6,
+       "lean": 3,
+       "fx": 9,
+       "fy": -12,
+       "bx": 12,
+       "by": -12,
+       "ffx": 8,
+       "fbx": -6
+      }
+     },
+     {
+      "t": 0.95,
+      "how": "smooth",
+      "pose": {
+       "crouch": 3,
+       "fx": 11,
+       "fy": -21,
+       "bx": 9,
+       "by": -21,
+       "ffx": 7,
+       "fbx": -7
+      }
+     },
+     {
+      "t": 1.4,
+      "how": "smooth",
+      "pose": {
+       "crouch": 3,
+       "fx": 11,
+       "fy": -21,
+       "bx": 9,
+       "by": -21,
+       "ffx": 7,
+       "fbx": -7
+      }
+     }
+    ]
+   },
+   "randomRotation": false,
+   "source": {
+    "id": "arcane/blink-in",
+    "version": "0.3.0",
+    "fps": 24,
+    "seed": null,
+    "opts": {
+     "palette": [
+      "#141c4a",
+      "#1f4a8c",
+      "#2f8ad0",
+      "#58c8f4",
+      "#a8ecff",
+      "#e0fbff",
+      "#ffffff"
+     ]
+    },
+    "pivot": [
+     68,
+     63
+    ],
+    "randomRotation": false,
+    "margin": 0
+   }
+  }
+ }
+}

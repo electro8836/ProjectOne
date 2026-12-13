@@ -108,6 +108,7 @@ namespace ProjectOne.Skill
 			dst.OnHitTrigger = src.OnHitTrigger;
 			dst.EffectVFX = src.EffectVFX;
 			dst.EffectSFX = src.EffectSFX;
+			dst.BleedBonus = src.BleedBonus;
 			return dst;
 		}
 

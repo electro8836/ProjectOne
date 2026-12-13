@@ -507,6 +507,16 @@
 	align-items: center;
 }
 
+/* 6칸(3티어 제작법) — 화면 폭에 들어가게 칸 간격을 좁힌다 */
+.forge-mats--narrow .forge-mat {
+	width: 174px;
+}
+
+.forge-mats--narrow .forge-branch {
+	left: 87px;
+	right: 87px;
+}
+
 /* 칸 위로 가로선까지 올라가는 짧은 선 */
 .forge-mat__stub {
 	position: absolute;

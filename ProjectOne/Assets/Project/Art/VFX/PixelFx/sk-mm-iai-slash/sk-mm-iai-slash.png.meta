@@ -1,0 +1,684 @@
+fileFormatVersion: 2
+guid: 72331543aa1441645b61863aad261508
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1653190537963566929
+    second: sk-mm-iai-slash_0
+  - first:
+      213: 9109599906760944268
+    second: sk-mm-iai-slash_1
+  - first:
+      213: -8394055699830140196
+    second: sk-mm-iai-slash_2
+  - first:
+      213: -306886872469714335
+    second: sk-mm-iai-slash_3
+  - first:
+      213: 6381057870256716174
+    second: sk-mm-iai-slash_4
+  - first:
+      213: -832740999582075593
+    second: sk-mm-iai-slash_5
+  - first:
+      213: 1946723591572251083
+    second: sk-mm-iai-slash_6
+  - first:
+      213: -2263202489737408797
+    second: sk-mm-iai-slash_7
+  - first:
+      213: -1006674927544639684
+    second: sk-mm-iai-slash_8
+  - first:
+      213: 3877085780159308011
+    second: sk-mm-iai-slash_9
+  - first:
+      213: 585224889544721257
+    second: sk-mm-iai-slash_10
+  - first:
+      213: -6933982281201104516
+    second: sk-mm-iai-slash_11
+  - first:
+      213: 6172933093627154359
+    second: sk-mm-iai-slash_12
+  - first:
+      213: -7495173721977410619
+    second: sk-mm-iai-slash_13
+  - first:
+      213: 5093991146269852427
+    second: sk-mm-iai-slash_14
+  - first:
+      213: -4867119654386497220
+    second: sk-mm-iai-slash_15
+  - first:
+      213: 1153340088287225580
+    second: sk-mm-iai-slash_16
+  - first:
+      213: 171396210389487960
+    second: sk-mm-iai-slash_17
+  - first:
+      213: 7570100593080685351
+    second: sk-mm-iai-slash_18
+  - first:
+      213: 6814724112884944216
+    second: sk-mm-iai-slash_19
+  - first:
+      213: 4754445807945703908
+    second: sk-mm-iai-slash_20
+  - first:
+      213: -6515635870232517493
+    second: sk-mm-iai-slash_21
+  - first:
+      213: 3041656862870095498
+    second: sk-mm-iai-slash_22
+  - first:
+      213: 2740579761633924577
+    second: sk-mm-iai-slash_23
+  - first:
+      213: -6418477671690190845
+    second: sk-mm-iai-slash_24
+  - first:
+      213: -42784956552429566
+    second: sk-mm-iai-slash_25
+  - first:
+      213: -5965668474326594136
+    second: sk-mm-iai-slash_26
+  - first:
+      213: -8379904877064862589
+    second: sk-mm-iai-slash_27
+  - first:
+      213: -3637980956958363877
+    second: sk-mm-iai-slash_28
+  - first:
+      213: 4363614273488047894
+    second: sk-mm-iai-slash_29
+  - first:
+      213: -95394893350786584
+    second: sk-mm-iai-slash_30
+  - first:
+      213: 6038783542648758098
+    second: sk-mm-iai-slash_31
+  - first:
+      213: 8932107521563294295
+    second: sk-mm-iai-slash_32
+  - first:
+      213: 8964362666904665081
+    second: sk-mm-iai-slash_33
+  - first:
+      213: 2556051508257635929
+    second: sk-mm-iai-slash_34
+  - first:
+      213: -3119401915596669227
+    second: sk-mm-iai-slash_35
+  - first:
+      213: 585725616410572439
+    second: sk-mm-iai-slash_36
+  - first:
+      213: 1674671885459649868
+    second: sk-mm-iai-slash_37
+  - first:
+      213: 3068284584002932728
+    second: sk-mm-iai-slash_38
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa805a6f6ffae09e0800000000000000
+      internalID: -1653190537963566929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_1
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 480
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8aea68b9dccb6e70800000000000000
+      internalID: 9109599906760944268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_2
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 480
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd218ca80d2528b80800000000000000
+      internalID: -8394055699830140196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_3
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 480
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a4634f308bdbbf0800000000000000
+      internalID: -306886872469714335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 360
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e89bcdf13521e8850800000000000000
+      internalID: 6381057870256716174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_5
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 360
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 735b10219728174f0800000000000000
+      internalID: -832740999582075593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_6
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 360
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc16987dac6240b10800000000000000
+      internalID: 1946723591572251083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_7
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 360
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ee0c68935d7790e0800000000000000
+      internalID: -2263202489737408797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3fd86bac729702f0800000000000000
+      internalID: -1006674927544639684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_9
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 240
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be02d12b9fc2ec530800000000000000
+      internalID: 3877085780159308011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_10
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 240
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 963c707bfe22f1800800000000000000
+      internalID: 585224889544721257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_11
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 240
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c79c7226adb85cf90800000000000000
+      internalID: -6933982281201104516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bf46eb61f9aaa550800000000000000
+      internalID: 6172933093627154359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_13
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 120
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cba1b3063bcbf790800000000000000
+      internalID: -7495173721977410619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_14
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 120
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b03466a55fd71b640800000000000000
+      internalID: 5093991146269852427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_15
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 120
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3988f02674847cb0800000000000000
+      internalID: -4867119654386497220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce6e39b13bc710010800000000000000
+      internalID: 1153340088287225580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_17
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 0
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8511d1cf1fbe06200800000000000000
+      internalID: 171396210389487960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sk-mm-iai-slash_18
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 0
+        width: 196
+        height: 120
+      alignment: 9
+      pivot: {x: 0.08163265, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7235c8c91666e0960800000000000000
+      internalID: 7570100593080685351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: bdd5b01af3738c2488fea196f62e87cb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      sk-mm-iai-slash_0: -1653190537963566929
+      sk-mm-iai-slash_1: 9109599906760944268
+      sk-mm-iai-slash_10: 585224889544721257
+      sk-mm-iai-slash_11: -6933982281201104516
+      sk-mm-iai-slash_12: 6172933093627154359
+      sk-mm-iai-slash_13: -7495173721977410619
+      sk-mm-iai-slash_14: 5093991146269852427
+      sk-mm-iai-slash_15: -4867119654386497220
+      sk-mm-iai-slash_16: 1153340088287225580
+      sk-mm-iai-slash_17: 171396210389487960
+      sk-mm-iai-slash_18: 7570100593080685351
+      sk-mm-iai-slash_2: -8394055699830140196
+      sk-mm-iai-slash_3: -306886872469714335
+      sk-mm-iai-slash_4: 6381057870256716174
+      sk-mm-iai-slash_5: -832740999582075593
+      sk-mm-iai-slash_6: 1946723591572251083
+      sk-mm-iai-slash_7: -2263202489737408797
+      sk-mm-iai-slash_8: -1006674927544639684
+      sk-mm-iai-slash_9: 3877085780159308011
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

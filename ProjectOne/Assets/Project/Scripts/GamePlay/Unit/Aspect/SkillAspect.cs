@@ -3,6 +3,7 @@ using UnityEngine;
 using ProjectOne.Items;
 using ProjectOne.SkillBooks;
 using ProjectOne.Shared;
+using ProjectOne.Summons;
 using ProjectOne.UserData;
 
 namespace ProjectOne.Unit
@@ -78,13 +79,19 @@ namespace ProjectOne.Unit
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
-		// 무기를 바꿨으면 이전 장비 스킬의 남은 쿨타임을 버린다 (설계 3.2).
+		// 무기를 바꿨으면 이전 장비 스킬의 남은 쿨타임과 불러 둔 소환물을 버린다 (설계 3.2).
 		private void discardOldWeaponCooldown(Hero hero, EquipmentInstance weapon)
 		{
 			long uid = (weapon != null) ? weapon.uid : 0;
 			if (uid != _weaponUid && hero.SkillContainer != null)
 			{
 				hero.SkillContainer.DiscardRetainedCooldown(_weaponSkill);
+
+				// 히어로의 소환물은 장비 스킬이 부른 것뿐이다.
+				if (SummonManager.HasInstance == true)
+				{
+					SummonManager.Instance.ReleaseAllOf(hero);
+				}
 			}
 
 			_weaponUid = uid;

@@ -87,6 +87,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8bc057e90af23c4cba58a1c451b55f3
+    m_Address: Prefab_Summon_StormSpirit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b876c6bb66c806646910074de973a5ab
     m_Address: Prefab_Dummy
     m_ReadOnly: 0

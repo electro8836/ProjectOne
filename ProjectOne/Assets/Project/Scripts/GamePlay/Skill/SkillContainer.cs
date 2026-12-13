@@ -48,6 +48,7 @@ namespace ProjectOne.Skill
 
 			// 좌표 고정 효과 — 발동 시점에 이 좌표를 중심으로 다시 탐색한다 (EffectOrigin=Location)
 			public Vector2 center;
+			public Vector2 lineDir;		// 직선 탐색 스킬의 좌표 고정 방향. 0이면 원형
 			public bool hasCenter;
 
 			// 발동 시점에 시전자 기준으로 범위를 다시 탐색한다 (캐스팅형)
@@ -76,7 +77,7 @@ namespace ProjectOne.Skill
 		// Aura 스킬의 다음 틱까지 남은 시간 (Skill → remaining)
 		readonly Dictionary<EDT.Skill, float> _auraTimers = new Dictionary<EDT.Skill, float>();
 
-		// 해제된 스킬의 쿨타임 종료 시각(_clock 기준). 같은 스킬이 다시 등록되면 이어받는다.
+		// 해제된 스킬의 쿨타임(Aura 는 다음 틱) 종료 시각(_clock 기준). 같은 스킬이 다시 등록되면 이어받는다.
 		// Aspect 재적용(강화·승급·마스터리 변경)은 해제 → 재등록이라, 이게 없으면 그때마다 쿨타임이 초기화된다.
 		readonly Dictionary<EDT.Skill, float> _retainedCooldownEnds = new Dictionary<EDT.Skill, float>();
 
@@ -160,7 +161,8 @@ namespace ProjectOne.Skill
 			}
 
 			float cooldownEnd;
-			if (_retainedCooldownEnds.TryGetValue(id, out cooldownEnd) == true)
+			bool hasRetained = _retainedCooldownEnds.TryGetValue(id, out cooldownEnd);
+			if (hasRetained == true)
 			{
 				_retainedCooldownEnds.Remove(id);
 				rt.RestoreCooldown(cooldownEnd - _clock);
@@ -176,7 +178,9 @@ namespace ProjectOne.Skill
 			}
 			else if (rt.CastingType == SkillCastingTypes.Aura)
 			{
-				_auraTimers[id] = 0f;	// 등록 즉시 첫 틱
+				// 다시 등록된 것이면 남은 간격을 잇는다 — 강화·승급 때마다 바로 발동하지 않게.
+				// 처음 등록이면 바로 발동하되, 장비 스킬은 무기를 든 때부터 간격을 센다 (스킬성장 설계 3.2).
+				_auraTimers[id] = (hasRetained == true) ? Mathf.Max(0f, cooldownEnd - _clock) : ((source == SkillAspect.WeaponSource) ? rt.CastingParam : 0f);
 			}
 		}
 
@@ -190,9 +194,14 @@ namespace ProjectOne.Skill
 
 			_byId.Remove(id);
 			_ordered.Remove(rt);
-			_auraTimers.Remove(id);
 
-			if (rt.RemainingCooldown > 0f)
+			float auraRemaining;
+			if (_auraTimers.TryGetValue(id, out auraRemaining) == true)
+			{
+				_auraTimers.Remove(id);
+				_retainedCooldownEnds[id] = _clock + auraRemaining;
+			}
+			else if (rt.RemainingCooldown > 0f)
 			{
 				_retainedCooldownEnds[id] = _clock + rt.RemainingCooldown;
 			}
@@ -208,6 +217,12 @@ namespace ProjectOne.Skill
 				if (_ordered[i].RemainingCooldown > 0f)
 				{
 					remaining[_ordered[i].Id] = _ordered[i].RemainingCooldown;
+				}
+
+				float auraRemaining;
+				if (_auraTimers.TryGetValue(_ordered[i].Id, out auraRemaining) == true)
+				{
+					remaining[_ordered[i].Id] = auraRemaining;
 				}
 			}
 
@@ -243,6 +258,12 @@ namespace ProjectOne.Skill
 			while (e.MoveNext() == true)
 			{
 				float left = e.Current.Value - elapsed;
+				if (_auraTimers.ContainsKey(e.Current.Key) == true)
+				{
+					_auraTimers[e.Current.Key] = Mathf.Max(0f, left);
+					continue;
+				}
+
 				if (left <= 0f)
 				{
 					continue;
@@ -727,13 +748,14 @@ namespace ProjectOne.Skill
 
 		// 좌표 고정 예약 — 대상 스냅샷 대신 좌표를 싣는다. 발동 시점에 그 좌표로 다시 탐색하므로
 		// 시전 후 범위를 벗어난 적은 맞지 않고, 뒤늦게 들어온 적은 맞는다 (EffectOrigin=Location).
-		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, Vector2 center, float damageScale = 1f)
+		// lineDir 이 있으면 원이 아니라 center 에서 그 방향으로 뻗는 직선을 다시 탐색한다.
+		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, Vector2 center, Vector2 lineDir, float damageScale = 1f)
 		{
-			scheduleEffectInternal(delay, skillId, effectId, targets, true, center, false, damageScale);
+			scheduleEffectInternal(delay, skillId, effectId, targets, true, center, false, damageScale, lineDir);
 		}
 
 		void scheduleEffectInternal(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, bool hasCenter, Vector2 center, bool rescan,
-			float damageScale)
+			float damageScale, Vector2 lineDir = default(Vector2))
 		{
 			PendingEffect p = default(PendingEffect);
 			p.kind = PendingKind.Effect;
@@ -744,6 +766,7 @@ namespace ProjectOne.Skill
 			p.repeat = 1;
 			p.center = center;
 			p.hasCenter = hasCenter;
+			p.lineDir = lineDir;
 			p.rescan = rescan;
 			p.damageScale = damageScale;
 
@@ -844,7 +867,7 @@ namespace ProjectOne.Skill
 					}
 					else if (p.hasCenter == true)
 					{
-						SkillExecutor.RunEffectAt(p.skillId, p.effectId, _owner, p.center, p.damageScale);
+						SkillExecutor.RunEffectAt(p.skillId, p.effectId, _owner, p.center, p.lineDir, p.damageScale);
 					}
 					else
 					{

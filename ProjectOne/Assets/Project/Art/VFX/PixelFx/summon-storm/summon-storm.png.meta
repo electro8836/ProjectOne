@@ -1,0 +1,1181 @@
+fileFormatVersion: 2
+guid: 7be48bb3f42319c419561342e4868ad4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3571515217917627326
+    second: summon-storm_0
+  - first:
+      213: -8355122233192771560
+    second: summon-storm_1
+  - first:
+      213: -6950129368569218517
+    second: summon-storm_2
+  - first:
+      213: 750955622365820110
+    second: summon-storm_3
+  - first:
+      213: -2890210521817715309
+    second: summon-storm_4
+  - first:
+      213: 4632551502720958940
+    second: summon-storm_5
+  - first:
+      213: -4144790259550063112
+    second: summon-storm_6
+  - first:
+      213: -2533644260692172710
+    second: summon-storm_7
+  - first:
+      213: 582229642411562288
+    second: summon-storm_8
+  - first:
+      213: 2093361212356554360
+    second: summon-storm_9
+  - first:
+      213: 7392931359270081248
+    second: summon-storm_10
+  - first:
+      213: 2719225662168478577
+    second: summon-storm_11
+  - first:
+      213: 7027411773626953031
+    second: summon-storm_12
+  - first:
+      213: 7342095391157971914
+    second: summon-storm_13
+  - first:
+      213: -4442050259192464204
+    second: summon-storm_14
+  - first:
+      213: -2358552413276827861
+    second: summon-storm_15
+  - first:
+      213: 1648718036609189780
+    second: summon-storm_16
+  - first:
+      213: -4885860220986373970
+    second: summon-storm_17
+  - first:
+      213: 4361205369692834605
+    second: summon-storm_18
+  - first:
+      213: 7071490386896611493
+    second: summon-storm_19
+  - first:
+      213: -4286142489326949315
+    second: summon-storm_20
+  - first:
+      213: -7997842802610746625
+    second: summon-storm_21
+  - first:
+      213: -2088481184885657421
+    second: summon-storm_22
+  - first:
+      213: 4140624729830654
+    second: summon-storm_23
+  - first:
+      213: -1796274449545253875
+    second: summon-storm_24
+  - first:
+      213: 3818770978711026401
+    second: summon-storm_25
+  - first:
+      213: 6803497884188452512
+    second: summon-storm_26
+  - first:
+      213: 3154922647642238449
+    second: summon-storm_27
+  - first:
+      213: 361219409529602909
+    second: summon-storm_28
+  - first:
+      213: -5811157466087013308
+    second: summon-storm_29
+  - first:
+      213: -7057952107937364542
+    second: summon-storm_30
+  - first:
+      213: -5855198755539907385
+    second: summon-storm_31
+  - first:
+      213: -5138773601450062270
+    second: summon-storm_32
+  - first:
+      213: 9200726002474011379
+    second: summon-storm_33
+  - first:
+      213: -6990447775956628869
+    second: summon-storm_34
+  - first:
+      213: 1764922922536328736
+    second: summon-storm_35
+  - first:
+      213: -2224369837783425014
+    second: summon-storm_36
+  - first:
+      213: -4747794863748284660
+    second: summon-storm_37
+  - first:
+      213: 5953225709535436687
+    second: summon-storm_38
+  - first:
+      213: 4139394402661290543
+    second: summon-storm_39
+  - first:
+      213: -2096394398552275510
+    second: summon-storm_40
+  - first:
+      213: 8882537041425939617
+    second: summon-storm_41
+  - first:
+      213: -4869545935039923868
+    second: summon-storm_42
+  - first:
+      213: -9116611699245322659
+    second: summon-storm_43
+  - first:
+      213: -3546269636442144968
+    second: summon-storm_44
+  - first:
+      213: 8089785676361763933
+    second: summon-storm_45
+  - first:
+      213: -5238164073723034790
+    second: summon-storm_46
+  - first:
+      213: 9172218019706586532
+    second: summon-storm_47
+  - first:
+      213: 1007282906527584613
+    second: summon-storm_48
+  - first:
+      213: 1062669969795519493
+    second: summon-storm_49
+  - first:
+      213: -6516140068175462147
+    second: summon-storm_50
+  - first:
+      213: -3807752894103840000
+    second: summon-storm_51
+  - first:
+      213: -515667857440277824
+    second: summon-storm_52
+  - first:
+      213: 1235111976368224715
+    second: summon-storm_53
+  - first:
+      213: 4363987812299147707
+    second: summon-storm_54
+  - first:
+      213: -5247727374567978832
+    second: summon-storm_55
+  - first:
+      213: 1849247699205974738
+    second: summon-storm_56
+  - first:
+      213: -5501324281405586403
+    second: summon-storm_57
+  - first:
+      213: -4312776892811069956
+    second: summon-storm_58
+  - first:
+      213: 2297286073840076624
+    second: summon-storm_59
+  - first:
+      213: 4637682463615713072
+    second: summon-storm_60
+  - first:
+      213: 7764855061011447815
+    second: summon-storm_61
+  - first:
+      213: 8951004683135358091
+    second: summon-storm_62
+  - first:
+      213: 6589387708701817371
+    second: summon-storm_63
+  - first:
+      213: -7089131572042600546
+    second: summon-storm_64
+  - first:
+      213: 8638708635600288114
+    second: summon-storm_65
+  - first:
+      213: 4061342578227810633
+    second: summon-storm_66
+  - first:
+      213: 6528979843980703270
+    second: summon-storm_67
+  - first:
+      213: 5013628888378324081
+    second: summon-storm_68
+  - first:
+      213: -5633893639072195202
+    second: summon-storm_69
+  - first:
+      213: 2940198633980956794
+    second: summon-storm_70
+  - first:
+      213: 1609381536223049221
+    second: summon-storm_71
+  - first:
+      213: 7554432788627431073
+    second: summon-storm_72
+  - first:
+      213: -3493248315194704051
+    second: summon-storm_73
+  - first:
+      213: -6082306976893078372
+    second: summon-storm_74
+  - first:
+      213: -2480045395220876211
+    second: summon-storm_75
+  - first:
+      213: -5872956418633684713
+    second: summon-storm_76
+  - first:
+      213: -2849038833667526572
+    second: summon-storm_77
+  - first:
+      213: 7462987747458227899
+    second: summon-storm_78
+  - first:
+      213: 8170426995558181285
+    second: summon-storm_79
+  - first:
+      213: -3636882672889914935
+    second: summon-storm_80
+  - first:
+      213: 1357003467064252143
+    second: summon-storm_81
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: summon-storm_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 576
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebbc1e10b22909130800000000000000
+      internalID: 3571515217917627326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_1
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 576
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8109393a894ac0c80800000000000000
+      internalID: -8355122233192771560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_2
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 576
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2afb63a92e2c8f90800000000000000
+      internalID: -6950129368569218517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_3
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 576
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec47239e82eeb6a00800000000000000
+      internalID: 750955622365820110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_4
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 576
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39d65f8e7d8e3e7d0800000000000000
+      internalID: -2890210521817715309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd182632c012a4040800000000000000
+      internalID: 4632551502720958940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_6
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 480
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f5f40f083fba76c0800000000000000
+      internalID: -4144790259550063112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_7
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 480
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a506c3ef7ffa6dcd0800000000000000
+      internalID: -2533644260692172710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_8
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 480
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 035d4a566ce741800800000000000000
+      internalID: 582229642411562288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_9
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 480
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87ee7197eec1d0d10800000000000000
+      internalID: 2093361212356554360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e2932ed6e7f89660800000000000000
+      internalID: 7392931359270081248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_11
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 384
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 173bda92551acb520800000000000000
+      internalID: 2719225662168478577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_12
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 384
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74dae6976c1668160800000000000000
+      internalID: 7027411773626953031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_13
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 384
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acbe001bbdc54e560800000000000000
+      internalID: 7342095391157971914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_14
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 384
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bcb66203daaa52c0800000000000000
+      internalID: -4442050259192464204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 288
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2f8e76831db44fd0800000000000000
+      internalID: -2358552413276827861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_16
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 288
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 497cedaa15c61e610800000000000000
+      internalID: 1648718036609189780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_17
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 288
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea845e1f300f13cb0800000000000000
+      internalID: -4885860220986373970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_18
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 288
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2b41155d2d168c30800000000000000
+      internalID: 4361205369692834605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_19
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 288
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a8ef8f5a0bf22260800000000000000
+      internalID: 7071490386896611493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 192
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3c65fa6d109484c0800000000000000
+      internalID: -4286142489326949315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_21
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 192
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffac8fc6854f10190800000000000000
+      internalID: -7997842802610746625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_22
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 192
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b0bdc67d693403e0800000000000000
+      internalID: -2088481184885657421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_23
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 192
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef47b2250e5be0000800000000000000
+      internalID: 4140624729830654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_24
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 192
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0caebbb7e95217e0800000000000000
+      internalID: -1796274449545253875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ea34a0f8fffef430800000000000000
+      internalID: 3818770978711026401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_26
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 96
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a6ac297741ea6e50800000000000000
+      internalID: 6803497884188452512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_27
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 96
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fdec8abe6988cb20800000000000000
+      internalID: 3154922647642238449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_28
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 96
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d530dfe932f430500800000000000000
+      internalID: 361219409529602909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_29
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 96
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 444460cc21f9a5fa0800000000000000
+      internalID: -5811157466087013308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c58ca4d3fd1d0e90800000000000000
+      internalID: -7057952107937364542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_31
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 0
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cc0cb601c72ebea0800000000000000
+      internalID: -5855198755539907385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_32
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 0
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24e0a68c2a86fa8b0800000000000000
+      internalID: -5138773601450062270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_33
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 0
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fac92d3d8b8faf70800000000000000
+      internalID: 9200726002474011379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: summon-storm_34
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 0
+        width: 136
+        height: 96
+      alignment: 9
+      pivot: {x: 0.5, y: 0.34375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7a8f25e8c0fcfe90800000000000000
+      internalID: -6990447775956628869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 9f63ce254a7754844ba1c9445b2acb42
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      summon-storm_0: 3571515217917627326
+      summon-storm_1: -8355122233192771560
+      summon-storm_10: 7392931359270081248
+      summon-storm_11: 2719225662168478577
+      summon-storm_12: 7027411773626953031
+      summon-storm_13: 7342095391157971914
+      summon-storm_14: -4442050259192464204
+      summon-storm_15: -2358552413276827861
+      summon-storm_16: 1648718036609189780
+      summon-storm_17: -4885860220986373970
+      summon-storm_18: 4361205369692834605
+      summon-storm_19: 7071490386896611493
+      summon-storm_2: -6950129368569218517
+      summon-storm_20: -4286142489326949315
+      summon-storm_21: -7997842802610746625
+      summon-storm_22: -2088481184885657421
+      summon-storm_23: 4140624729830654
+      summon-storm_24: -1796274449545253875
+      summon-storm_25: 3818770978711026401
+      summon-storm_26: 6803497884188452512
+      summon-storm_27: 3154922647642238449
+      summon-storm_28: 361219409529602909
+      summon-storm_29: -5811157466087013308
+      summon-storm_3: 750955622365820110
+      summon-storm_30: -7057952107937364542
+      summon-storm_31: -5855198755539907385
+      summon-storm_32: -5138773601450062270
+      summon-storm_33: 9200726002474011379
+      summon-storm_34: -6990447775956628869
+      summon-storm_4: -2890210521817715309
+      summon-storm_5: 4632551502720958940
+      summon-storm_6: -4144790259550063112
+      summon-storm_7: -2533644260692172710
+      summon-storm_8: 582229642411562288
+      summon-storm_9: 2093361212356554360
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

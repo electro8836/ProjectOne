@@ -49,10 +49,11 @@ namespace ProjectOne.Skill
 		// buffOwner 는 버프가 부여한 효과일 때만 넘어온다 — StatChange 모디파이어 회수를 버프 수명에 맡긴다.
 		// valueScale 은 버프가 전달하는 수치 배율이다 — StatChange 의 Value 에만 곱한다.
 		// centerScale 은 좌표 고정형 연출의 크기 배율이다 — 공용 스킬이 범위를 키우면 폭발 그림도 함께 커진다.
+		// centerAngle 은 좌표 고정형 연출의 방향(도)이다 — 직선을 따라 터지는 그림을 그 직선에 맞춘다.
 		// damageScale 은 평타 재타격(NormalAttack)이 전달하는 피해 배율이다 — Damage 의 Ratio·FlatValue 에만 곱한다.
 		public static void Apply(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> scanned, int depth,
 			bool hasCenter = false, Vector2 center = default(Vector2), BuffRuntime buffOwner = null, float valueScale = 1f, float damageScale = 1f,
-			float centerScale = 1f)
+			float centerScale = 1f, float centerAngle = 0f)
 		{
 			if (effectId == SkillEffect.None || caster == null)
 			{
@@ -140,7 +141,7 @@ namespace ProjectOne.Skill
 					vfxExcluded = caster;
 				}
 
-				playEffectPresentation(row, targets, vfxExcluded, hasCenter, center, centerScale);
+				playEffectPresentation(row, targets, vfxExcluded, hasCenter, center, centerScale, centerAngle);
 
 				// 적중 개념이 없는 효과는 "성공"을 적중으로 간주한다 (설계 5.6).
 				if (succeeded == true)
@@ -158,7 +159,9 @@ namespace ProjectOne.Skill
 
 		// 지정한 위치를 중심으로 반경 안의 대상을 새로 탐색해 효과를 적용한다.
 		// 투사체 착탄 폭발(Projectile.ExplodeRadius)이 쓰는 경로다 — 스킬의 탐색 결과와 무관하다.
-		public static void ApplyAtPosition(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, Vector3 center, float radius, float damageScale = 1f)
+		// 폭발 그림은 맞은 대상마다가 아니라 착탄점에서 한 번 낸다. sizeScale 은 커진 탄의 크기 배율로, 반경과 그림이 함께 커진다.
+		public static void ApplyAtPosition(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, Vector3 center, float radius,
+			float damageScale = 1f, float sizeScale = 1f)
 		{
 			if (effectId == SkillEffect.None || caster == null)
 			{
@@ -166,10 +169,10 @@ namespace ProjectOne.Skill
 			}
 
 			// 착탄은 적에게만 적용한다 — 탐색이 진영을 걸러 준다.
-			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius, 0f, caster,
+			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius * sizeScale, 0f, caster,
 				useOverride: true, centerOverride: new Vector2(center.x, center.y), facingOverride: Vector2.right);
 
-			Apply(effectId, caster, skillId, scanned, 0, damageScale: damageScale);
+			Apply(effectId, caster, skillId, scanned, 0, hasCenter: true, center: center, damageScale: damageScale, centerScale: sizeScale);
 		}
 
 		// 리졸브 사본에서 먼저 찾는다 — 모디파이어가 반영된 값을 써야 한다 (설계 11.1).
@@ -634,10 +637,24 @@ namespace ProjectOne.Skill
 				}
 			}
 
+			// 장비 스킬이 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 장비 스킬로 본다 —
+			// 주인의 스탯으로 계산하고, 처치·적중 발동과 흡혈도 주인의 것이다 (스킬성장 설계 3.2).
+			UnitBase attacker = caster;
+			if (caster.Owner != null && resolved != null && resolved.IsValid == true && resolved.Row.Form != AttackForm.None)
+			{
+				attacker = caster.Owner;
+			}
+
 			// 크기·개수 모듈의 대가 — 피해 배율 (스킬성장 설계 12.5)
 			float moduleScale = (resolved != null) ? resolved.Module.DamageScale : 1f;
 
-			DamageCalculator.Result result = DamageCalculator.Calculate(caster, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
+			// 출혈 중인 적에게 더 큰 피해 — 효과 행의 BleedBonus (무라마사 발도)
+			if (row.BleedBonus > 0f && target.BuffContainer != null && target.BuffContainer.Has(SkillConstants.BLEED_BUFF) == true)
+			{
+				moduleScale *= 1f + row.BleedBonus;
+			}
+
+			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
 				isNormal, range, extraBonus);
 			if (result.IsAvoided == true)
 			{
@@ -662,7 +679,7 @@ namespace ProjectOne.Skill
 			}
 
 			DamageInfo info = default(DamageInfo);
-			info.Attacker = caster;
+			info.Attacker = attacker;
 			info.Damage = result.Damage;
 			info.HitPoint = target.HitCenter;
 			info.IsCritical = result.IsCritical;
@@ -683,15 +700,15 @@ namespace ProjectOne.Skill
 			}
 
 			// 처치 시 발동 — 이 피해가 막타였을 때 한 번. 수단(평타·스킬·지속 피해·연쇄)과 무관하다.
-			if (target.IsDead == true && caster.SkillContainer != null && caster.IsDead == false)
+			if (target.IsDead == true && attacker.SkillContainer != null && attacker.IsDead == false)
 			{
-				caster.SkillContainer.TriggerOnKill(target.HitCenter, byNormalAttack);
+				attacker.SkillContainer.TriggerOnKill(target.HitCenter, byNormalAttack);
 			}
 
 			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [9])
-			if (result.LifeOnHit > 0f && caster.Vitals != null)
+			if (result.LifeOnHit > 0f && attacker.Vitals != null)
 			{
-				caster.Vitals.ModifyHp(result.LifeOnHit);
+				attacker.Vitals.ModifyHp(result.LifeOnHit);
 			}
 
 			// 공용 스킬 — 냉각 · 흡인 · 충격파 (설계 12.4)
@@ -701,14 +718,14 @@ namespace ProjectOne.Skill
 			}
 
 			// 온히트 계열 발동 — 다단히트에는 TRUE 를 넣지 않는 것이 데이터 규약이다 (설계 5.7)
-			if (triggersOnHit == true && caster.SkillContainer != null)
+			if (triggersOnHit == true && attacker.SkillContainer != null)
 			{
 				// 발동될 스킬이 좌표 고정형이면 이 대상 자리에서 터진다.
 				Vector2 hitOrigin = target.HitCenter;
-				caster.SkillContainer.TriggerOnHit(hitOrigin, byNormalAttack);
+				attacker.SkillContainer.TriggerOnHit(hitOrigin, byNormalAttack);
 				if (result.IsCritical == true)
 				{
-					caster.SkillContainer.TriggerOnCrit(hitOrigin, byNormalAttack);
+					attacker.SkillContainer.TriggerOnCrit(hitOrigin, byNormalAttack);
 				}
 			}
 
@@ -1532,7 +1549,8 @@ namespace ProjectOne.Skill
 		//
 		// VFX 만 Additive 다. EffectSFX 는 PlaySFXThrottled 로 낸다 — 여러 유닛이 같은 프레임에
 		// 같은 피격음을 내면 파형이 그대로 합쳐져 소리가 찢어진다. 상한은 AudioManager 인스펙터에서 조정한다.
-		static void playEffectPresentation(Table_SkillEffect.Row row, List<UnitBase> targets, UnitBase excluded, bool hasCenter, Vector2 center, float centerScale)
+		static void playEffectPresentation(Table_SkillEffect.Row row, List<UnitBase> targets, UnitBase excluded, bool hasCenter, Vector2 center, float centerScale,
+			float centerAngle)
 		{
 			// 좌표 고정 효과는 대상이 아니라 고정 좌표에서 1회 터진다 —
 			// 회피에 성공해(대상 0명) 데미지가 안 들어가도 장판이 터지는 것은 보여야 한다.
@@ -1540,7 +1558,7 @@ namespace ProjectOne.Skill
 			{
 				if (string.IsNullOrEmpty(row.EffectVFX) == false)
 				{
-					VFXManager.Instance.PlayOneShot(row.EffectVFX, new Vector3(center.x, center.y, 0f), Quaternion.identity, centerScale);
+					VFXManager.Instance.PlayOneShot(row.EffectVFX, new Vector3(center.x, center.y, 0f), Quaternion.Euler(0f, 0f, centerAngle), centerScale);
 				}
 
 				if (string.IsNullOrEmpty(row.EffectSFX) == false)

@@ -1,0 +1,482 @@
+{
+ "frames": [
+  {
+   "filename": "sk-pc-great-cleave 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 1",
+   "frame": {
+    "x": 212,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 2",
+   "frame": {
+    "x": 424,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 3",
+   "frame": {
+    "x": 636,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 4",
+   "frame": {
+    "x": 0,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 5",
+   "frame": {
+    "x": 212,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 6",
+   "frame": {
+    "x": 424,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 7",
+   "frame": {
+    "x": 636,
+    "y": 136,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 8",
+   "frame": {
+    "x": 0,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 9",
+   "frame": {
+    "x": 212,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 10",
+   "frame": {
+    "x": 424,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 11",
+   "frame": {
+    "x": 636,
+    "y": 272,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 12",
+   "frame": {
+    "x": 0,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 13",
+   "frame": {
+    "x": 212,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 14",
+   "frame": {
+    "x": 424,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 15",
+   "frame": {
+    "x": 636,
+    "y": 408,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 16",
+   "frame": {
+    "x": 0,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 17",
+   "frame": {
+    "x": 212,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  },
+  {
+   "filename": "sk-pc-great-cleave 18",
+   "frame": {
+    "x": 424,
+    "y": 544,
+    "w": 212,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 136
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "sk-pc-great-cleave.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 848,
+   "h": 680
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "sk-pc-great-cleave",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "melee/wave-cleave",
+   "name": "Wave cleave",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    212,
+    136
+   ],
+   "pivot": [
+    24,
+    68
+   ],
+   "columns": 4,
+   "randomRotation": false,
+   "source": {
+    "id": "melee/wave-cleave",
+    "version": "0.3.0",
+    "fps": 30,
+    "seed": null,
+    "opts": {
+     "palette": [
+      "#1f0b10",
+      "#7a2a10",
+      "#c9541a",
+      "#f08a24",
+      "#ffc23c",
+      "#ffe98a",
+      "#fffbe0",
+      "#ffffff"
+     ],
+     "length": 176,
+     "width": 96,
+     "thick": 18
+    },
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 8
+   }
+  }
+ }
+}
