@@ -570,6 +570,8 @@ namespace ProjectOne.Skill
 
 			// 공격의 사거리 태그(근접/원거리 보너스)와 집속 보너스(평타만) — 스킬성장 설계 3.4·12.2
 			bool isNormal = isNormalAttackDamage(caster, skillId);
+			// 휘두른 평타가 직접 낸 타격 — 재타격·지속 피해는 빼고 본다 (장비 스킬의 발동 조건)
+			bool byNormalAttack = isNormal == true && _normalAttackDepth == 0 && _periodicTickDepth == 0;
 			ResolvedSkill resolved = caster.Resolve(skillId);
 			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
 			float extraBonus = (isNormal == true) ? BeamFocus.GetBonus(caster, target) : 0f;
@@ -637,7 +639,7 @@ namespace ProjectOne.Skill
 			// 처치 시 발동 — 이 피해가 막타였을 때 한 번. 수단(평타·스킬·지속 피해·연쇄)과 무관하다.
 			if (target.IsDead == true && caster.SkillContainer != null && caster.IsDead == false)
 			{
-				caster.SkillContainer.TriggerOnKill(target.HitCenter);
+				caster.SkillContainer.TriggerOnKill(target.HitCenter, byNormalAttack);
 			}
 
 			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [9])
@@ -657,10 +659,10 @@ namespace ProjectOne.Skill
 			{
 				// 발동될 스킬이 좌표 고정형이면 이 대상 자리에서 터진다.
 				Vector2 hitOrigin = target.HitCenter;
-				caster.SkillContainer.TriggerOnHit(hitOrigin);
+				caster.SkillContainer.TriggerOnHit(hitOrigin, byNormalAttack);
 				if (result.IsCritical == true)
 				{
-					caster.SkillContainer.TriggerOnCrit(hitOrigin);
+					caster.SkillContainer.TriggerOnCrit(hitOrigin, byNormalAttack);
 				}
 			}
 

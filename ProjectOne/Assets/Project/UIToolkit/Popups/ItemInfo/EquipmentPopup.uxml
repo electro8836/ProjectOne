@@ -49,7 +49,6 @@
 							<ui:VisualElement class="attack-skill__body">
 								<ui:VisualElement class="attack-line">
 									<ui:Label name="attack-skill-name" text="" class="attack-line__name" />
-									<ui:Label name="attack-skill-cooldown" text="" class="attack-skill__cooldown" />
 								</ui:VisualElement>
 								<ui:VisualElement class="attack-line">
 									<ui:Label name="attack-skill-form" text="" class="chip attack-tag" />

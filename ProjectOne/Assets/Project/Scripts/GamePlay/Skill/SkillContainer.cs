@@ -226,6 +226,12 @@ namespace ProjectOne.Skill
 			return (_retainedCooldownEnds.TryGetValue(id, out end) == true) ? Mathf.Max(0f, end - _clock) : 0f;
 		}
 
+		// 해제돼 보관 중인 쿨타임을 버린다 — 무기를 바꾸면 이전 장비 스킬은 처음부터 다시 쓴다.
+		public void DiscardRetainedCooldown(EDT.Skill id)
+		{
+			_retainedCooldownEnds.Remove(id);
+		}
+
 		// 내보낸 쿨타임을 이어받는다 — elapsed 는 내보낸 뒤 흐른 시간이다.
 		// 등록된 스킬은 바로 적용하고, 아직 없는 스킬은 보관해 두었다가 등록될 때 이어받는다.
 		public void ImportCooldowns(Dictionary<EDT.Skill, float> remaining, float elapsed)
@@ -470,7 +476,7 @@ namespace ProjectOne.Skill
 			for (int i = 0; i < _ordered.Count; i++)
 			{
 				SkillRuntime rt = _ordered[i];
-				// 장비 스킬 · 각인 액티브는 조준 거리의 기준이 아니다 — 사거리 긴 평타가 짧은 액티브에 맞춰지지 않게.
+				// 각인 액티브는 조준 거리의 기준이 아니다 — 사거리 긴 평타가 짧은 액티브에 맞춰지지 않게.
 				if (IsDirectCastable(rt.CastingType) == false || rt.Source == "Special" || rt.SkillCategory == SkillCategoryTypes.Ultimate)
 				{
 					continue;
@@ -1128,39 +1134,40 @@ namespace ProjectOne.Skill
 
 		// OnHitTrigger=TRUE 인 효과가 적중했을 때 호출 — OnHit 스킬을 확률 발동한다.
 		// origin 은 이 발동을 유발한 대상의 위치다 (좌표 고정형 효과의 중심).
-		public void TriggerOnHit(Vector2 origin)
+		// byNormalAttack 은 평타가 직접 낸 타격인가 — 장비 스킬은 이때만 발동한다 (스킬성장 설계 3.2).
+		public void TriggerOnHit(Vector2 origin, bool byNormalAttack)
 		{
-			triggerByChance(SkillCastingTypes.OnHit, origin);
+			triggerByChance(SkillCastingTypes.OnHit, origin, byNormalAttack);
 		}
 
 		// 치명타 발생 시 (OnHitTrigger=TRUE 인 효과에서만)
-		public void TriggerOnCrit(Vector2 origin)
+		public void TriggerOnCrit(Vector2 origin, bool byNormalAttack)
 		{
-			triggerByChance(SkillCastingTypes.OnCrit, origin);
+			triggerByChance(SkillCastingTypes.OnCrit, origin, byNormalAttack);
 		}
 
 		// 피격 시 — OnHitTrigger 와 무관하게 동작한다 (설계 2.2)
 		public void TriggerOnDamaged(Vector2 origin)
 		{
-			triggerByChance(SkillCastingTypes.OnDamaged, origin);
+			triggerByChance(SkillCastingTypes.OnDamaged, origin, true);
 		}
 
 		// 막기 성공 시 — origin 은 막은 공격의 공격자 위치다.
 		public void TriggerOnBlock(Vector2 origin)
 		{
-			triggerByChance(SkillCastingTypes.OnBlock, origin);
+			triggerByChance(SkillCastingTypes.OnBlock, origin, true);
 		}
 
 		// 회피 성공 시 — origin 은 피한 공격의 공격자 위치다.
 		public void TriggerOnEvade(Vector2 origin)
 		{
-			triggerByChance(SkillCastingTypes.OnEvade, origin);
+			triggerByChance(SkillCastingTypes.OnEvade, origin, true);
 		}
 
 		// 적 처치 시 — 수단 무관. 광역으로 3명을 처치하면 3회 호출된다.
-		public void TriggerOnKill(Vector2 origin)
+		public void TriggerOnKill(Vector2 origin, bool byNormalAttack)
 		{
-			triggerByChance(SkillCastingTypes.OnKill, origin);
+			triggerByChance(SkillCastingTypes.OnKill, origin, byNormalAttack);
 
 			Hero hero = _owner as Hero;
 			if (hero != null)
@@ -1183,7 +1190,7 @@ namespace ProjectOne.Skill
 			TriggerOnCombo(origin, victims);
 
 			// 스윙 단위 확률 발동 — OnHit 과 달리 맞은 대상 수와 무관하게 스윙당 한 번 굴린다.
-			triggerByChance(SkillCastingTypes.OnSwingHit, origin);
+			triggerByChance(SkillCastingTypes.OnSwingHit, origin, true);
 
 			Hero hero = _owner as Hero;
 			if (hero != null)
@@ -1235,7 +1242,8 @@ namespace ProjectOne.Skill
 			}
 		}
 
-		void triggerByChance(SkillCastingTypes type, Vector2 origin)
+		// weaponSkill 이 false 면 장비 스킬은 건너뛴다 — 장비 스킬이 자기 피해로 다시 발동하지 않게.
+		void triggerByChance(SkillCastingTypes type, Vector2 origin, bool weaponSkill)
 		{
 			if (_owner == null || _owner.IsDead == true)
 			{
@@ -1250,21 +1258,27 @@ namespace ProjectOne.Skill
 				chanceScale += _owner.Stats.GetStat(Stat.Stat_TriggerChanceBonus);
 			}
 
-			rollTriggers(type, origin, chanceScale);
+			rollTriggers(type, origin, chanceScale, weaponSkill);
 
 			// 추가 판정 — 같은 발동 조건으로 확률을 한 번 더 굴린다. 확률 증가와 곱으로 쌓인다.
 			if (isNormalTrigger == true && _owner.Stats != null && Random.value < _owner.Stats.GetStat(Stat.Stat_ExtraTriggerRate))
 			{
-				rollTriggers(type, origin, chanceScale);
+				rollTriggers(type, origin, chanceScale, weaponSkill);
 			}
 		}
 
-		void rollTriggers(SkillCastingTypes type, Vector2 origin, float chanceScale)
+		void rollTriggers(SkillCastingTypes type, Vector2 origin, float chanceScale, bool weaponSkill)
 		{
 			for (int i = 0; i < _ordered.Count; i++)
 			{
 				SkillRuntime rt = _ordered[i];
 				if (rt.CastingType != type || rt.CanCast() == false)
+				{
+					continue;
+				}
+
+				bool isWeaponSkill = rt.Source == SkillAspect.WeaponSource;
+				if (isWeaponSkill == true && weaponSkill == false)
 				{
 					continue;
 				}
@@ -1276,7 +1290,7 @@ namespace ProjectOne.Skill
 				}
 
 				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin);
-				rt.StartCooldown(1f);
+				rt.StartCooldown((isWeaponSkill == true) ? getCooldownSpeed(rt, 1f) : 1f);
 			}
 		}
 

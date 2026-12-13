@@ -34,12 +34,19 @@ namespace ProjectOne.Items
 					Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 기본공격이 없거나 Normal 분류가 아닙니다: {row.NormalAttackSkill}");
 				}
 
+				// 장비 스킬은 2티어부터 있고, 버튼이 아니라 조건으로 자동 발동한다 (스킬성장 설계 3.2)
+				if ((row.EquipSkill != EDT.Skill.None) != (row.Tier >= 2))
+				{
+					Debug.LogWarning($"[WeaponCatalog] 장비 스킬은 2티어 무기부터 있어야 합니다: {row.ID} (티어 {row.Tier}, {row.EquipSkill})");
+				}
+
 				if (row.EquipSkill != EDT.Skill.None)
 				{
 					Table_Skill.Row equip = Table_Skill.Get(row.EquipSkill);
-					if (equip == null || equip.SkillCategory != SkillCategoryTypes.Ultimate)
+					if (equip == null || (equip.SkillCategory != SkillCategoryTypes.Active && equip.SkillCategory != SkillCategoryTypes.Passive)
+						|| ProjectOne.Skill.SkillContainer.IsDirectCastable(equip.CastingType) == true)
 					{
-						Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 장비 스킬이 없거나 Ultimate 분류가 아닙니다: {row.EquipSkill}");
+						Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 장비 스킬이 없거나 자동 발동 스킬이 아닙니다: {row.EquipSkill}");
 					}
 				}
 

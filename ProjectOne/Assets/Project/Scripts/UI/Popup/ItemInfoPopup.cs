@@ -58,7 +58,6 @@ namespace ProjectOne.UI
 		private VisualElement _attackSkill;
 		private VisualElement _attackSkillIcon;
 		private Label _attackSkillName;
-		private Label _attackSkillCooldown;
 		private Label _attackSkillForm;
 		private Label _attackSkillRange;
 		private Label _attackSkillDesc;
@@ -98,7 +97,6 @@ namespace ProjectOne.UI
 			_attackSkill = root.Q("attack-skill");
 			_attackSkillIcon = root.Q("attack-skill-icon");
 			_attackSkillName = root.Q<Label>("attack-skill-name");
-			_attackSkillCooldown = root.Q<Label>("attack-skill-cooldown");
 			_attackSkillForm = root.Q<Label>("attack-skill-form");
 			_attackSkillRange = root.Q<Label>("attack-skill-range");
 			_attackSkillDesc = root.Q<Label>("attack-skill-desc");
@@ -207,7 +205,6 @@ namespace ProjectOne.UI
 			}
 
 			_attackSkillName.text = data.skillName;
-			_attackSkillCooldown.text = data.cooldownText;
 			setTag(_attackSkillForm, data.skillForm);
 			setTag(_attackSkillRange, data.skillRange);
 			_attackSkillDesc.text = data.skillDesc;

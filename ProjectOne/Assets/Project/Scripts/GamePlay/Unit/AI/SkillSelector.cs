@@ -50,8 +50,7 @@ namespace ProjectOne.Unit.AI
 			TryBasicAttack(self, sc);
 		}
 
-		// HUD 버튼에 올라가는 스킬 — 각인했으면 각인 액티브, 아니면 장비 스킬. 없으면 None.
-		// 각인한 뒤의 장비 스킬은 버튼에서 내려와 다른 스킬처럼 자동으로 나간다.
+		// HUD 버튼에 올라가는 스킬 — 각인 액티브. 각인 전에는 None 이다.
 		public static EDT.Skill FindButtonSkill(UnitBase self)
 		{
 			Hero hero = self as Hero;
@@ -60,22 +59,7 @@ namespace ProjectOne.Unit.AI
 				return EDT.Skill.None;
 			}
 
-			if (hero.Engrave.Skill != EDT.Skill.None)
-			{
-				return hero.Engrave.Skill;
-			}
-
-			IReadOnlyList<EDT.Skill> all = hero.SkillContainer.GetAll();
-			for (int i = 0; i < all.Count; i++)
-			{
-				Table_Skill.Row row = Table_Skill.Get(all[i]);
-				if (row != null && row.SkillCategory == SkillCategoryTypes.Ultimate)
-				{
-					return all[i];
-				}
-			}
-
-			return EDT.Skill.None;
+			return hero.Engrave.Skill;
 		}
 
 		// 궁극기 자동 시전 — 자동 사용이 켜진 히어로 AI 가 부른다. 시전했으면 true.
@@ -90,6 +74,11 @@ namespace ProjectOne.Unit.AI
 			}
 
 			EDT.Skill id = FindButtonSkill(self);
+			if (id == EDT.Skill.None)
+			{
+				return false;
+			}
+
 			ResolvedSkill resolved = self.Resolve(id);
 			if (resolved == null || resolved.IsValid == false
 				|| SkillContainer.IsDirectCastable(resolved.Row.CastingType) == false || sc.IsOnCooldown(id) == true)
@@ -177,8 +166,7 @@ namespace ProjectOne.Unit.AI
 			}
 
 			// 고유(Special) 스킬·HUD 버튼 스킬은 수동 (castSpecial=true 인 PVP 등만 자동)
-			bool isUltimate = row.SkillCategory == SkillCategoryTypes.Ultimate;
-			if ((sc.IsSpecial(id) == true || (isUltimate == true && id == FindButtonSkill(self))) && castSpecial == false)
+			if ((sc.IsSpecial(id) == true || id == FindButtonSkill(self)) && castSpecial == false)
 			{
 				return false;
 			}
@@ -186,12 +174,6 @@ namespace ProjectOne.Unit.AI
 			if (sc.IsOnCooldown(id) == true)
 			{
 				return false;
-			}
-
-			// 버튼에서 내려온 장비 스킬 중 자기 강화형은 탐색 범위가 없다 — 전투 판정(평타 사거리 안에 적)은 Select 가 이미 했다.
-			if (isUltimate == true && row.ScanType == SkillScanTypes.None)
-			{
-				return true;
 			}
 
 			return HasEnemyInRange(self, row);

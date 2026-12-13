@@ -143,12 +143,6 @@
 	flex-shrink: 1;
 }
 
-.attack-skill__cooldown {
-	font-size: 30px;
-	color: var(--ink-sub);
-	margin-left: auto;
-}
-
 .attack-skill__desc {
 	font-size: 32px;
 	color: var(--ink-sub);

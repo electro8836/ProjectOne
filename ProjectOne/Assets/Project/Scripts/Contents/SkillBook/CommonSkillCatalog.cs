@@ -126,6 +126,13 @@ namespace ProjectOne.SkillBooks
 		// 검증 3~6번 (설계 11장).
 		private static void buildSkills()
 		{
+			HashSet<EDT.Skill> weaponSkills = new HashSet<EDT.Skill>();
+			Dictionary<int, Table_Equipment.Row>.Enumerator w = Table_Equipment.All().GetEnumerator();
+			while (w.MoveNext() == true)
+			{
+				weaponSkills.Add(w.Current.Value.EquipSkill);
+			}
+
 			HashSet<EDT.Skill> seen = new HashSet<EDT.Skill>();
 			Dictionary<int, Table_CommonSkill.Row>.Enumerator e = Table_CommonSkill.All().GetEnumerator();
 			while (e.MoveNext() == true)
@@ -145,7 +152,8 @@ namespace ProjectOne.SkillBooks
 					continue;
 				}
 
-				if (skill.SkillCategory == SkillCategoryTypes.Normal || skill.SkillCategory == SkillCategoryTypes.Ultimate)
+				if (skill.SkillCategory == SkillCategoryTypes.Normal || skill.SkillCategory == SkillCategoryTypes.Ultimate
+					|| weaponSkills.Contains(row.SkillID) == true)
 				{
 					Debug.LogError($"[CommonSkillCatalog] 평타·장비 스킬은 공용 스킬이 될 수 없습니다: {row.ID} {row.SkillID} ({skill.SkillCategory})");
 					continue;

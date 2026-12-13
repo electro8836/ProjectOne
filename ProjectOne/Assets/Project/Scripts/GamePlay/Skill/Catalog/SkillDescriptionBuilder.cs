@@ -28,7 +28,7 @@ namespace ProjectOne.Skill
 			Table_Skill.Row row = resolved.Row;
 			StringBuilder sb = new StringBuilder(256);
 
-			string prefix = castingPrefix(row.CastingType);
+			string prefix = castingPrefix(row);
 			if (string.IsNullOrEmpty(prefix) == false)
 			{
 				sb.Append(prefix);
@@ -335,21 +335,25 @@ namespace ProjectOne.Skill
 
 		// ── 머리말 ────────────────────────────────────────────────────
 
-		static string castingPrefix(SkillCastingTypes type)
+		// 발동 조건과 확률·타수 — 확률이 100% 면 적지 않는다.
+		static string castingPrefix(Table_Skill.Row row)
 		{
-			switch (type)
+			float param = row.CastingParam;
+			string chance = (param > 0f && param < 1f) ? " " + (param * 100f).ToString("0.##") + "% 확률" : string.Empty;
+
+			switch (row.CastingType)
 			{
 				case SkillCastingTypes.Passive:   return "[상시] ";
-				case SkillCastingTypes.Aura:      return "[오라] ";
-				case SkillCastingTypes.OnHit:     return "[평타 적중 시] ";
-				case SkillCastingTypes.OnCrit:    return "[치명타 시] ";
-				case SkillCastingTypes.OnCombo:   return "[연타 시] ";
-				case SkillCastingTypes.OnKill:    return "[처치 시] ";
-				case SkillCastingTypes.OnDamaged: return "[피격 시] ";
+				case SkillCastingTypes.Aura:      return "[" + param.ToString("0.##") + "초마다] ";
+				case SkillCastingTypes.OnHit:     return "[평타 적중 시" + chance + "] ";
+				case SkillCastingTypes.OnCrit:    return "[치명타 시" + chance + "] ";
+				case SkillCastingTypes.OnCombo:   return "[평타 " + param.ToString("0") + "타마다] ";
+				case SkillCastingTypes.OnKill:    return "[처치 시" + chance + "] ";
+				case SkillCastingTypes.OnDamaged: return "[피격 시" + chance + "] ";
 				case SkillCastingTypes.OnLowHP:   return "[체력 부족 시] ";
-				case SkillCastingTypes.OnSwingHit: return "[스윙 시] ";
-				case SkillCastingTypes.OnBlock:   return "[막기 성공 시] ";
-				case SkillCastingTypes.OnEvade:   return "[회피 성공 시] ";
+				case SkillCastingTypes.OnSwingHit: return "[스윙 시" + chance + "] ";
+				case SkillCastingTypes.OnBlock:   return "[막기 성공 시" + chance + "] ";
+				case SkillCastingTypes.OnEvade:   return "[회피 성공 시" + chance + "] ";
 				default:                          return string.Empty;
 			}
 		}

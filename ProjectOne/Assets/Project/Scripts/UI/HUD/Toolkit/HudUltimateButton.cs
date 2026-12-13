@@ -12,9 +12,9 @@ using ProjectOne.Utils;
 
 namespace ProjectOne.UI
 {
-	// 메인 HUD 액티브 스킬 칸 — 각인 액티브(각인 전에는 장비 스킬)를 수동으로 시전하고, 자동 사용 상태를 보여 준다.
+	// 메인 HUD 액티브 스킬 칸 — 각인 액티브를 수동으로 시전하고, 자동 사용 상태를 보여 준다.
 	//
-	// 쓸 스킬이 없으면(각인 전 무기 미착용 등) 칸째 숨긴다.
+	// 각인 전에는 칸째 숨긴다.
 	// 보유 스킬은 무기·슬롯이 바뀔 때 다시 등록되는데 알림이 없어 0.1초마다 폴링한다.
 	// 남은 시간 글자는 정수 초가 바뀔 때만 쓰고, 부채꼴 딤은 쿨타임 중에만 매 프레임 다시 그린다.
 	// AUTO 칩은 표시 전용이다 — 켜고 끄기는 설정(지금은 칸 위 임시 토글)에서 한다.
@@ -37,7 +37,7 @@ namespace ProjectOne.UI
 		private UnitBase _hero;
 		private IntervalTimer _timer;
 
-		// 지금 표시 중인 궁극기. None 이면 칸이 숨어 있다.
+		// 지금 표시 중인 각인 액티브. None 이면 칸이 숨어 있다.
 		private EDT.Skill _skill = EDT.Skill.None;
 		private bool _visible;
 		// 표시 중인 남은 시간(정수 초). 0 이면 쿨타임 표시가 꺼져 있다.

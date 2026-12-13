@@ -326,13 +326,29 @@ namespace ProjectOne.Skill
 		// ── 광선 ──────────────────────────────────────────────────────
 
 		// 광선 한 줄의 대상 — TargetResolver 버퍼는 다음 탐색에 덮어써지므로 줄마다 옮겨 담는다.
-		static readonly List<UnitBase> _beamHits = new List<UnitBase>(16);
+		static List<UnitBase> _beamHits;
 
 		// 꺾임이 다시 맞히지 않을 대상 — 이 광선 다발이 이미 맞힌 적.
-		static readonly List<UnitBase> _beamHitAll = new List<UnitBase>(16);
+		static List<UnitBase> _beamHitAll;
+
+		// 레이저 평타가 적중하는 도중에 장비 스킬 광선이 끼어들 수 있다(과충전) — 발사마다 목록을 새로 빌리고 끝나면 되돌린다.
+		static void fireBeams(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
+		{
+			List<UnitBase> outerHits = _beamHits;
+			List<UnitBase> outerHitAll = _beamHitAll;
+			_beamHits = rentScanList();
+			_beamHitAll = rentScanList();
+
+			fireBeamLines(resolved, caster, extraDelay, actionTime);
+
+			returnScanList(_beamHits);
+			returnScanList(_beamHitAll);
+			_beamHits = outerHits;
+			_beamHitAll = outerHitAll;
+		}
 
 		// 조준 → 본 줄 + 다중 발사 갈래 → 줄마다 도탄 꺾임. 모든 줄은 직선 위 적 전부를 1회씩 때린다.
-		static void fireBeams(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
+		static void fireBeamLines(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
 		{
 			Table_Skill.Row row = resolved.Row;
 			AttackModule module = resolved.Module;
@@ -350,7 +366,6 @@ namespace ProjectOne.Skill
 			}
 
 			// 시전자에게 거는 효과(집속 버프 등)는 갈래·꺾임마다 반복하지 않는다 — 한 번만.
-			_beamHits.Clear();
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				Table_SkillEffect.Row effect = resolved.Effects[i];
@@ -360,7 +375,6 @@ namespace ProjectOne.Skill
 				}
 			}
 
-			_beamHitAll.Clear();
 			int lines = 1 + module.count;
 			float half = (lines - 1) * 0.5f;
 			int directions = module.DirectionCount;

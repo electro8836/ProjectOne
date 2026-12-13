@@ -5779,6 +5779,10 @@
     "TalentEngravePoint.QuestID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Equipment.EquipSkillBattlePower": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

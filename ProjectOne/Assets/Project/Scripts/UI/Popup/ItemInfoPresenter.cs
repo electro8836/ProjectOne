@@ -37,7 +37,6 @@ namespace ProjectOne.UI
 		public bool hasSkill;
 		public string skillIcon;
 		public string skillName;
-		public string cooldownText;
 		public string skillForm;
 		public string skillRange;
 		public string skillDesc;
@@ -358,7 +357,6 @@ namespace ProjectOne.UI
 
 			data.skillIcon = skill.Icon;
 			data.skillName = skill.Name;
-			data.cooldownText = (skill.Cooldown > 0f) ? "쿨타임 " + skill.Cooldown.ToString("0.#") + "초" : string.Empty;
 			data.skillForm = getFormLabel(skill.Form);
 			data.skillRange = getRangeLabel(skill.Range);
 			data.skillDesc = ProjectOne.Skill.SkillDescriptionBuilder.Build(skill.ID);

@@ -9,7 +9,7 @@ using ProjectOne.UserData;
 
 namespace ProjectOne.Unit.Stats
 {
-	// 전투력 계산 — 전투력 = Σ(최종스탯 × Weight) + Σ(활성 스킬옵션 Point) + Σ(장착 공용 스킬 점수) + Σ(재능 스킬 노드 점수)
+	// 전투력 계산 — 전투력 = Σ(최종스탯 × Weight) + Σ(활성 스킬옵션 Point) + 장비 스킬 점수 + Σ(장착 공용 스킬 점수) + Σ(재능 스킬 노드 점수)
 	//
 	// Stat 축 (Table_BattlePower_Stat)
 	//   Weight 는 "기준 빌드에서의 한계 기여도"다. 실제 피해식은 곱연산(DamageCalculator)이지만
@@ -118,6 +118,9 @@ namespace ProjectOne.Unit.Stats
 			{
 				total += sumOptions(skills);
 			}
+
+			EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
+			total += BattlePowerRules.GetWeaponSkillPower((weapon != null) ? weapon.itemId : 0);
 
 			total += sumEquippedSkills();
 
