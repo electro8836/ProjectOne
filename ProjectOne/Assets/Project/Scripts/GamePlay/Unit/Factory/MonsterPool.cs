@@ -8,6 +8,9 @@ namespace ProjectOne.Unit
 {
 	public class MonsterPool : PoolBase<Monster>
 	{
+		// 몬스터끼리는 닿음 검사를 하지 않는 레이어 (Physics 2D 충돌 행렬). 겹침은 UnitSimulator 의 분리 벡터가 맡는다.
+		private const string MonsterLayerName = "Monster";
+
 		private GameObject _prefab;
 
 		private int _monsterId;
@@ -26,6 +29,7 @@ namespace ProjectOne.Unit
 		protected override Monster CreateItem()
 		{
 			GameObject val = Object.Instantiate<GameObject>(_prefab, transform);
+			val.layer = LayerMask.NameToLayer(MonsterLayerName);
 			Monster component = val.GetComponent<Monster>();
 			if (component == null)
 			{

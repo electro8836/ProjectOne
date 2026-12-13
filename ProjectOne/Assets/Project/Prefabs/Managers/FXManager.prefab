@@ -44,4 +44,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78cb1f33d137ca74a83d37f37c441255, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.Utils.VFXManager
-  _maxIdlePerAddress: 32
+  _maxIdlePerAddress: 512

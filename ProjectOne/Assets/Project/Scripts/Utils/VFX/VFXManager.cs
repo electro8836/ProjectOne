@@ -12,7 +12,8 @@ namespace ProjectOne.Utils
 	public sealed class VFXManager : MonoSingleton<VFXManager>
 	{
 		// 주소별로 풀에 보관할 최대 비활성 인스턴스 수 (초과 반환분은 파괴) — PoolBase.maxCapacity 대응
-		[SerializeField] private int _maxIdlePerAddress = 32;
+		// 한 번에 많이 뜨는 타격 이펙트가 파괴·재생성되지 않게 넉넉히 둔다. 실제로 뜬 만큼만 늘어난다.
+		[SerializeField] private int _maxIdlePerAddress = 512;
 
 		// 로드된 프리팹 (주소 → 프리팹). ResourceManager 로 Acquire, 매니저 수명 동안 유지
 		private readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();

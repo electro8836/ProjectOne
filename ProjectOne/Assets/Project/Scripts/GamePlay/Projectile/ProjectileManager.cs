@@ -13,6 +13,9 @@ namespace ProjectOne.Projectile
 	{
 		[SerializeField] private int _poolCapacityPerPrefab = 16;
 
+		// 프리팹별로 풀에 보관할 최대 수 (초과 반환분은 파괴)
+		[SerializeField] private int _poolMaxPerPrefab = 300;
+
 		// 주소별 발사체 풀 / 로드된 프리팹 / 로드 실패 주소(재시도·경고 폭주 방지)
 		private readonly Dictionary<string, ProjectilePool> _pools = new Dictionary<string, ProjectilePool>();
 		private readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
@@ -115,7 +118,7 @@ namespace ProjectOne.Projectile
 			// Setup(프리팹/용량) 주입을 Awake/prewarm 전에 끝내기 위해 비활성 상태로 생성 후 활성화
 			go.SetActive(false);
 			ProjectilePool pool = go.AddComponent<ProjectilePool>();
-			pool.Setup(prefab, _poolCapacityPerPrefab);
+			pool.Setup(prefab, _poolCapacityPerPrefab, _poolMaxPerPrefab);
 			go.SetActive(true);
 			_pools.Add(address, pool);
 			return pool;
