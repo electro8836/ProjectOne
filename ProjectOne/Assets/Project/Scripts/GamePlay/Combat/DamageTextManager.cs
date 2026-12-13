@@ -6,8 +6,9 @@ using ProjectOne.Utils;
 
 namespace ProjectOne.Combat
 {
-	// 피격 수치 팝업 관리자 — DamageTakenEvent 를 구독해 DamageNumbersPro 프리팹을 띄운다.
-	// 풀링·이동·페이드·색상은 전부 라이브러리와 프리팹 설정이 담당한다.
+	// 피격 수치 팝업 관리자 — 전투 이벤트를 구독해 숫자와 문구를 띄운다.
+	// 많이 뜨는 피해 숫자는 DamageNumberBatch 가 한 메시로 묶어 그린다.
+	// 회복·무효화·브레이크는 DamageNumbersPro 프리팹을 쓴다 — 풀링·이동·페이드·색상은 전부 라이브러리와 프리팹 설정이 담당한다.
 	// 코드로 SetScale/SetColor 를 건드리지 않는다 — 풀에서 재사용된 인스턴스에 이전 값이 남기 때문.
 	//
 	// 부트 씬에 프리팹으로 배치되는 것이 전제다 — 인스펙터 프리팹 참조를 들고 있어서
@@ -15,12 +16,8 @@ namespace ProjectOne.Combat
 	// (공개 API 가 없어 Instance 를 부르는 곳이 없으므로 실제로 그 경로를 타지는 않는다)
 	public sealed class DamageTextManager : MonoSingleton<DamageTextManager>
 	{
-		[Header("몬스터 피격")]
-		[SerializeField] private DamageNumber _monsterHitPrefab;
-		[SerializeField] private DamageNumber _monsterCritPrefab;
-
-		[Header("히어로/소환물 피격")]
-		[SerializeField] private DamageNumber _heroHitPrefab;
+		[Header("피해 숫자 (몬스터 일반·치명타, 히어로/소환물 피격)")]
+		[SerializeField] private DamageNumberBatch _damageNumbers;
 
 		[Header("회복")]
 		[SerializeField] private DamageNumber _healPrefab;
@@ -53,9 +50,6 @@ namespace ProjectOne.Combat
 			// 매니저는 영속(DontDestroyOnLoad)이고 Transform 이 identity 라 풀 부모 조건을 만족한다.
 			DamageNumber.poolParent = transform;
 
-			prewarm(_monsterHitPrefab);
-			prewarm(_monsterCritPrefab);
-			prewarm(_heroHitPrefab);
 			prewarm(_healPrefab);
 			prewarm(_missPrefab);
 			prewarm(_blockPrefab);
@@ -96,30 +90,24 @@ namespace ProjectOne.Combat
 				return;
 			}
 
-			DamageNumber prefab;
-			if (e.Target.GetUnitType() == UnitType.Monster)
-			{
-				if (e.IsCritical == true)
-				{
-					prefab = _monsterCritPrefab;
-				}
-				else
-				{
-					prefab = _monsterHitPrefab;
-				}
-			}
-			else
-			{
-				prefab = _heroHitPrefab;
-			}
-
 			// 인스펙터 미연결 방어
-			if (prefab == null)
+			if (_damageNumbers == null)
 			{
 				return;
 			}
 
-			prefab.Spawn(spawnPos(e.Target), e.Damage);
+			if (e.Target.GetUnitType() != UnitType.Monster)
+			{
+				_damageNumbers.SpawnHeroHit(spawnPos(e.Target), e.Damage);
+			}
+			else if (e.IsCritical == true)
+			{
+				_damageNumbers.SpawnMonsterCrit(spawnPos(e.Target), e.Damage);
+			}
+			else
+			{
+				_damageNumbers.SpawnMonsterHit(spawnPos(e.Target), e.Damage);
+			}
 		}
 
 		private void onHealApplied(HealAppliedEvent e)

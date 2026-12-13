@@ -27,12 +27,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 0f5bfe1636f4d4f48855962d8900c933
-    m_Address: NormalDamageText
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1204404ef70009b4595786e291f86b5e
     m_Address: UIPrefab_RewardPopup
     m_ReadOnly: 0
@@ -135,12 +129,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5364578acffa1984a9b872b4ae68c143
-    m_Address: HitDamageText
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 54eb3fce0d571e3418ac8eda4ed5de89
     m_Address: UIPrefab_Shop
     m_ReadOnly: 0
@@ -239,12 +227,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a4aebce4e42002647a366f85c973755a
     m_Address: UIPrefab_InteractionGage
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: af695a07ddea4724aa8a2e3489b71505
-    m_Address: CriticalDamageText
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

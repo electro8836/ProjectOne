@@ -38,7 +38,8 @@
 | Popup | `PanelSettings_Popup` | 350 | 팝업, 툴팁 |
 | System | `PanelSettings_System` | 400 | 알림 메시지, 획득 로그, 네트워크 딤 |
 | Loading | `PanelSettings_Loading` | 999 | 로딩 화면 — 층 구조의 유일한 예외 |
-| World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지, 피해 숫자 |
+| World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지 |
+| World | (캔버스 없음, 정렬 레이어 `UI` 순서 1000 ~ 1003) | — | 피해 숫자, 회복 · MISS · BLOCK · BREAK |
 
 - HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 시험 HUD → 던전 메시지. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
 - 타이틀(`TitleHUD`)은 2.Title 씬에 놓인 화면이라 `Start` 에서 `UIManager.AttachToHudLayer` 로 스스로 붙고, 씬이 내려가면 떨어진다.
@@ -221,10 +222,25 @@ Assets/Project/Scripts/UI/
 
 | 대상 | 이유 |
 |---|---|
-| 머리 위 게이지·리스폰 타이머·피해 숫자 (`UIManager._worldCanvas` 등 World Space) | 월드 좌표에 붙어 유닛을 따라간다 |
+| 머리 위 게이지·리스폰 타이머 (`UIManager._worldCanvas` 등 World Space) | 월드 좌표에 붙어 유닛을 따라간다 |
 | 개발용 모션 보기(`DevMotionViewer`, Dev 씬) | 게임에 들어가지 않는 개발 도구다 |
 
 화면 UI 는 전부 UI Toolkit 이다. 새 화면 UI 에 UGUI 를 쓰지 않는다.
+
+### 10.1 피해 숫자
+
+전투 이벤트를 받아 띄우는 입구는 `DamageTextManager` 하나다.
+
+| 종류 | 그리는 방법 | 모양을 정하는 곳 |
+|---|---|---|
+| 몬스터 일반 · 치명타, 히어로 피격 | `DamageNumberBatch` — 떠 있는 숫자 전부를 한 메시로 묶어 한 번에 그린다 | `DamageTextManager` 프리팹의 `DamageNumberBatch` (색 · 등장 배율 · 떠오르는 높이) |
+| 회복 · MISS · BLOCK · BREAK | DamageNumbersPro 프리팹 | `Prefabs/UI/FloatingText/` |
+
+- 동시에 뜨는 수를 제한하지 않는다. 버퍼가 모자라면 두 배로 늘리고, 한 번 늘린 뒤로는 메모리를 새로 할당하지 않는다.
+- 겹치면 몬스터 일반 → 치명타 → 히어로 피격 순으로 위에 그리고, 같은 종류는 나중에 뜬 것이 위다.
+- 글자 모양과 간격은 시작할 때 TextMeshPro 로 0 ~ 9 를 한 번 만들어 복사해 둔다. 글꼴을 바꾸면 자동으로 따라간다.
+- 표기는 유효 숫자 7자리까지다. 그 아래 자리는 반올림해 0 으로 채운다 (`12345678` → `12345680`).
+- 씬이 로드되면 떠 있던 숫자를 모두 지운다.
 
 ---
 
