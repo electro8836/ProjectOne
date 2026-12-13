@@ -48,9 +48,11 @@ namespace ProjectOne.Skill
 		// hasCenter/center 는 좌표 고정형(EffectOrigin=Location) 전용 — 연출을 대상마다가 아니라 그 좌표에서 1회 낸다.
 		// buffOwner 는 버프가 부여한 효과일 때만 넘어온다 — StatChange 모디파이어 회수를 버프 수명에 맡긴다.
 		// valueScale 은 버프가 전달하는 수치 배율이다 — StatChange 의 Value 에만 곱한다.
+		// centerScale 은 좌표 고정형 연출의 크기 배율이다 — 공용 스킬이 범위를 키우면 폭발 그림도 함께 커진다.
 		// damageScale 은 평타 재타격(NormalAttack)이 전달하는 피해 배율이다 — Damage 의 Ratio·FlatValue 에만 곱한다.
 		public static void Apply(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> scanned, int depth,
-			bool hasCenter = false, Vector2 center = default(Vector2), BuffRuntime buffOwner = null, float valueScale = 1f, float damageScale = 1f)
+			bool hasCenter = false, Vector2 center = default(Vector2), BuffRuntime buffOwner = null, float valueScale = 1f, float damageScale = 1f,
+			float centerScale = 1f)
 		{
 			if (effectId == SkillEffect.None || caster == null)
 			{
@@ -138,7 +140,7 @@ namespace ProjectOne.Skill
 					vfxExcluded = caster;
 				}
 
-				playEffectPresentation(row, targets, vfxExcluded, hasCenter, center);
+				playEffectPresentation(row, targets, vfxExcluded, hasCenter, center, centerScale);
 
 				// 적중 개념이 없는 효과는 "성공"을 적중으로 간주한다 (설계 5.6).
 				if (succeeded == true)
@@ -283,7 +285,7 @@ namespace ProjectOne.Skill
 		// 연속 발사의 2발 이후. shotIndex 는 부채꼴 각도를 유지하기 위한 회차다.
 		// angleOffset · damageScale 은 사방 발사 방향과 메아리 배율이다 — 첫 발과 같은 값을 예약에 실어 보낸다.
 		public static void RunProjectileShot(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int shotIndex,
-			float angleOffset, float damageScale)
+			float angleOffset, float damageScale, int swing)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -310,7 +312,7 @@ namespace ProjectOne.Skill
 
 			// 첫 발과 같은 부채꼴을 유지해야 한다 — 발 수·각도를 첫 발과 똑같이 맞춘다.
 			addModuleShots(getProjectileModule(caster, skillId, p.RefID), ref p);
-			launchShot(caster, targets, skillId, projectile, p, shotIndex, angleOffset, damageScale);
+			launchShot(caster, targets, skillId, projectile, p, shotIndex, angleOffset, damageScale, swing);
 		}
 
 		// ── EffectOrigin 해석 (설계 2.6) ──────────────────────────────
@@ -524,7 +526,51 @@ namespace ProjectOne.Skill
 				return;
 			}
 
+			// 한 공격이 낸 투사체는 몇 발이 맞아도 1타다 (부채꼴 · 다중 발사 · 연사 · 관통).
+			if (_currentSwing != 0 && tryCountSwing(_currentSwing) == false)
+			{
+				return;
+			}
+
 			caster.SkillContainer.NotifyNormalAttackHit(skillId, origin, victims);
+		}
+
+		// 공격 번호 — 투사체를 내는 효과가 발동할 때마다 1씩 오른다. 그 공격의 모든 발(연사·메아리 포함)이 같은 번호를 갖는다.
+		static int _swingSerial;
+
+		// 지금 적중을 처리 중인 투사체의 공격 번호. 0 이면 투사체가 아니다.
+		static int _currentSwing;
+
+		// 최근에 1타로 센 공격 번호 — 날아가는 발이 이만큼 많은 공격에 걸쳐 있지는 않는다.
+		static readonly int[] _countedSwings = new int[32];
+		static int _countedIndex;
+
+		static bool tryCountSwing(int swing)
+		{
+			for (int i = 0; i < _countedSwings.Length; i++)
+			{
+				if (_countedSwings[i] == swing)
+				{
+					return false;
+				}
+			}
+
+			_countedSwings[_countedIndex] = swing;
+			_countedIndex = (_countedIndex + 1) % _countedSwings.Length;
+			return true;
+		}
+
+		// 투사체가 적중을 처리하는 앞뒤로 부른다. 반환값은 바깥 적중의 번호이며 Exit 에 그대로 돌려준다.
+		public static int EnterSwing(int swing)
+		{
+			int outer = _currentSwing;
+			_currentSwing = swing;
+			return outer;
+		}
+
+		public static void ExitSwing(int outer)
+		{
+			_currentSwing = outer;
 		}
 
 		// 후속 적중 중첩 깊이 — 0 보다 크면 지금 나는 피해가 튕긴 투사체의 적중이다(notifyNormalHit 이 본다).
@@ -1011,20 +1057,21 @@ namespace ProjectOne.Skill
 			addModuleShots(module, ref p);
 
 			// 공용 스킬 — 사방 발사는 방향마다, 연사·메아리는 그 묶음을 늦게 한 번 더 쏜다 (설계 12.4).
+			int swing = ++_swingSerial;
 			int directions = module.DirectionCount;
 			for (int d = 0; d < directions; d++)
 			{
 				float angle = AttackModule.BackShotAngle(d);
-				fireVolley(row, caster, skillId, targets, projectile, p, angle, 0f, 1f);
+				fireVolley(row, caster, skillId, targets, projectile, p, angle, 0f, 1f, swing);
 
 				for (int k = 1; k <= module.repeat; k++)
 				{
-					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.REPEAT_INTERVAL, 1f);
+					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.REPEAT_INTERVAL, 1f, swing);
 				}
 
 				for (int k = 1; k <= module.echo; k++)
 				{
-					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.ECHO_DELAY, SkillConstants.ECHO_DAMAGE_RATE);
+					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.ECHO_DELAY, SkillConstants.ECHO_DAMAGE_RATE, swing);
 				}
 			}
 
@@ -1033,7 +1080,7 @@ namespace ProjectOne.Skill
 
 		// 한 묶음 — Interval 이 0이면 Count 개를 같은 순간에 부채꼴로, 있으면 한 발씩 순차로. delay 가 있으면 묶음째 예약한다.
 		static void fireVolley(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets,
-			Table_Projectile.Row projectile, in ProjectileParams p, float angleOffset, float delay, float damageScale)
+			Table_Projectile.Row projectile, in ProjectileParams p, float angleOffset, float delay, float damageScale, int swing)
 		{
 			if (delay > 0f)
 			{
@@ -1047,14 +1094,14 @@ namespace ProjectOne.Skill
 					for (int i = 0; i < p.Count; i++)
 					{
 						caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-							delay, 0f, 1, i, skillId, row.ID, targets, damageScale, angleOffset);
+							delay, 0f, 1, i, skillId, row.ID, targets, damageScale, angleOffset, swing);
 					}
 
 					return;
 				}
 
 				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-					delay, p.Interval, p.Count, 0, skillId, row.ID, targets, damageScale, angleOffset);
+					delay, p.Interval, p.Count, 0, skillId, row.ID, targets, damageScale, angleOffset, swing);
 				return;
 			}
 
@@ -1062,26 +1109,26 @@ namespace ProjectOne.Skill
 			{
 				for (int i = 0; i < p.Count; i++)
 				{
-					launchShot(caster, targets, skillId, projectile, p, i, angleOffset, damageScale);
+					launchShot(caster, targets, skillId, projectile, p, i, angleOffset, damageScale, swing);
 				}
 
 				return;
 			}
 
 			// Interval 이 있으면 한 발씩 순차 발사한다. 2발 이후는 예약 큐가 맡는다.
-			launchShot(caster, targets, skillId, projectile, p, 0, angleOffset, damageScale);
+			launchShot(caster, targets, skillId, projectile, p, 0, angleOffset, damageScale, swing);
 
 			if (p.Count > 1 && caster.SkillContainer != null)
 			{
 				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-					p.Interval, p.Interval, p.Count - 1, 1, skillId, row.ID, targets, damageScale, angleOffset);
+					p.Interval, p.Interval, p.Count - 1, 1, skillId, row.ID, targets, damageScale, angleOffset, swing);
 			}
 		}
 
 		// shotIndex 로 부채꼴 각도를 계산한다 — 순차 발사에서도 각도가 유지되어야 한다.
 		// 부채꼴의 기준 방향은 첫 대상이고, 유도 대상은 탐색된 적에게 발사 회차 순으로 나눠 준다.
 		static void launchShot(UnitBase caster, List<UnitBase> targets, EDT.Skill skillId,
-			Table_Projectile.Row projectile, in ProjectileParams p, int shotIndex, float angleOffset, float damageScale)
+			Table_Projectile.Row projectile, in ProjectileParams p, int shotIndex, float angleOffset, float damageScale, int swing)
 		{
 			UnitBase aim = pickAliveTarget(targets);
 			UnitBase target = pickAliveTargetAt(targets, shotIndex);
@@ -1107,6 +1154,7 @@ namespace ProjectOne.Skill
 
 			data.prefabPath = projectile.PrefabPath;
 			data.damageScale = damageScale;
+			data.swingId = swing;
 
 			// 공용 스킬 모듈 — 거대화·장거리·관통·도탄·유도·분열·부메랑 (스킬성장 설계 12.4)
 			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
@@ -1484,7 +1532,7 @@ namespace ProjectOne.Skill
 		//
 		// VFX 만 Additive 다. EffectSFX 는 PlaySFXThrottled 로 낸다 — 여러 유닛이 같은 프레임에
 		// 같은 피격음을 내면 파형이 그대로 합쳐져 소리가 찢어진다. 상한은 AudioManager 인스펙터에서 조정한다.
-		static void playEffectPresentation(Table_SkillEffect.Row row, List<UnitBase> targets, UnitBase excluded, bool hasCenter, Vector2 center)
+		static void playEffectPresentation(Table_SkillEffect.Row row, List<UnitBase> targets, UnitBase excluded, bool hasCenter, Vector2 center, float centerScale)
 		{
 			// 좌표 고정 효과는 대상이 아니라 고정 좌표에서 1회 터진다 —
 			// 회피에 성공해(대상 0명) 데미지가 안 들어가도 장판이 터지는 것은 보여야 한다.
@@ -1492,7 +1540,7 @@ namespace ProjectOne.Skill
 			{
 				if (string.IsNullOrEmpty(row.EffectVFX) == false)
 				{
-					VFXManager.Instance.PlayOneShot(row.EffectVFX, new Vector3(center.x, center.y, 0f));
+					VFXManager.Instance.PlayOneShot(row.EffectVFX, new Vector3(center.x, center.y, 0f), Quaternion.identity, centerScale);
 				}
 
 				if (string.IsNullOrEmpty(row.EffectSFX) == false)

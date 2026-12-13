@@ -22,6 +22,9 @@ namespace ProjectOne.Projectile
 		[SerializeField] private float _closeRange = 0f;
 		[SerializeField] private float _closeTurnRate = 1440f;
 
+		// 관통 — 타겟을 맞힌 뒤에는 유도를 멈추고 그 방향으로 곧게 나아간다.
+		private bool _isStraight;
+
 		// 발사 후 흐른 시간 — 선회 가속 계산용
 		private float _elapsed;
 
@@ -45,6 +48,7 @@ namespace ProjectOne.Projectile
 			base.OnLaunch(data, speed, maxDistance, lifeTime);
 			_target = data.target;
 			_isTargetLost = false;
+			_isStraight = false;
 			_elapsed = 0f;
 			_lastTargetPos = (_target != null) ? (Vector2)_target.HitCenter : Vector2.zero;
 		}
@@ -63,10 +67,25 @@ namespace ProjectOne.Projectile
 			}
 		}
 
+		// 관통 시작 — 지금 진행 방향 그대로 직진한다. 종료는 Projectile 이 거리로 정한다.
+		public void GoStraight()
+		{
+			_isStraight = true;
+			_target = null;
+		}
+
 		public override float Tick(float deltaTime, ref Vector3 position, out Vector2 facing)
 		{
 			Vector2 current = new Vector2(position.x, position.y);
 			_elapsed += deltaTime;
+
+			if (_isStraight == true)
+			{
+				float straightStep = _speed * deltaTime;
+				position += new Vector3(_direction.x, _direction.y, 0f) * straightStep;
+				facing = _direction;
+				return straightStep;
+			}
 
 			// 타겟 생존 여부 갱신 — null/사망이면 소실 처리(마지막 위치 고정)
 			if (_isTargetLost == false)

@@ -1,0 +1,838 @@
+fileFormatVersion: 2
+guid: 23167dca77a9d7b44be1a0efc39e2c67
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5378205896304654809
+    second: volt-orb_0
+  - first:
+      213: -5951662524700454919
+    second: volt-orb_1
+  - first:
+      213: 1233574559365202816
+    second: volt-orb_2
+  - first:
+      213: 5008948494445874499
+    second: volt-orb_3
+  - first:
+      213: -3614971046864575287
+    second: volt-orb_4
+  - first:
+      213: -5645611318543114906
+    second: volt-orb_5
+  - first:
+      213: 4666051247792165602
+    second: volt-orb_6
+  - first:
+      213: -5687201197238558521
+    second: volt-orb_7
+  - first:
+      213: 4948332486851396830
+    second: volt-orb_8
+  - first:
+      213: -3724599651842971660
+    second: volt-orb_9
+  - first:
+      213: -8934184858975163719
+    second: volt-orb_10
+  - first:
+      213: 443773619086166721
+    second: volt-orb_11
+  - first:
+      213: -1044807826052750777
+    second: volt-orb_12
+  - first:
+      213: 8371950865315989059
+    second: volt-orb_13
+  - first:
+      213: -8959178057670802016
+    second: volt-orb_14
+  - first:
+      213: 6788756319053763225
+    second: volt-orb_15
+  - first:
+      213: 5807034481868662927
+    second: volt-orb_16
+  - first:
+      213: -6539886344305549423
+    second: volt-orb_17
+  - first:
+      213: -1831053357562799446
+    second: volt-orb_18
+  - first:
+      213: 3957330210779350049
+    second: volt-orb_19
+  - first:
+      213: -6068011886346554968
+    second: volt-orb_20
+  - first:
+      213: -4071781368868968005
+    second: volt-orb_21
+  - first:
+      213: -7933822725061237252
+    second: volt-orb_22
+  - first:
+      213: 75003509524123739
+    second: volt-orb_23
+  - first:
+      213: 4692675398638177424
+    second: volt-orb_24
+  - first:
+      213: 2749656693708479006
+    second: volt-orb_25
+  - first:
+      213: 2047079637400884928
+    second: volt-orb_26
+  - first:
+      213: 1090126678485174118
+    second: volt-orb_27
+  - first:
+      213: -5718070559435558533
+    second: volt-orb_28
+  - first:
+      213: 4919867933794333874
+    second: volt-orb_29
+  - first:
+      213: 7116355656470215881
+    second: volt-orb_30
+  - first:
+      213: -3430282760360008865
+    second: volt-orb_31
+  - first:
+      213: 4406949387813870603
+    second: volt-orb_32
+  - first:
+      213: -662820275567790704
+    second: volt-orb_33
+  - first:
+      213: -480613083771432446
+    second: volt-orb_34
+  - first:
+      213: 4524494799972605748
+    second: volt-orb_35
+  - first:
+      213: 8604833738349327035
+    second: volt-orb_36
+  - first:
+      213: -5665630299020478399
+    second: volt-orb_37
+  - first:
+      213: 4652149599815411940
+    second: volt-orb_38
+  - first:
+      213: 1245470968292825090
+    second: volt-orb_39
+  - first:
+      213: 6025496542418630719
+    second: volt-orb_40
+  - first:
+      213: 3672749162757516195
+    second: volt-orb_41
+  - first:
+      213: 6484401880398992435
+    second: volt-orb_42
+  - first:
+      213: 3958370681982064858
+    second: volt-orb_43
+  - first:
+      213: -2237075078054725663
+    second: volt-orb_44
+  - first:
+      213: 7282626607088315446
+    second: volt-orb_45
+  - first:
+      213: 2087161576760250744
+    second: volt-orb_46
+  - first:
+      213: 2920758337515697998
+    second: volt-orb_47
+  - first:
+      213: -8416733811736296604
+    second: volt-orb_48
+  - first:
+      213: -4087248420205755482
+    second: volt-orb_49
+  - first:
+      213: 6207240570552631437
+    second: volt-orb_50
+  - first:
+      213: -2959812707004609116
+    second: volt-orb_51
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: volt-orb_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d9762a84c933aa40800000000000000
+      internalID: 5378205896304654809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_1
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ff89309772776da0800000000000000
+      internalID: -5951662524700454919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_2
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0830ce6a6898e1110800000000000000
+      internalID: 1233574559365202816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_3
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 300
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34d8cadfd1c538540800000000000000
+      internalID: 5008948494445874499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c4a05e5cfa05ddc0800000000000000
+      internalID: -3614971046864575287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_5
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66d1052ea62c6a1b0800000000000000
+      internalID: -5645611318543114906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_6
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e29b6853e421c040800000000000000
+      internalID: 4666051247792165602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_7
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 240
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c06b68a4a00311b0800000000000000
+      internalID: -5687201197238558521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed48d4ded220ca440800000000000000
+      internalID: 4948332486851396830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_9
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f72b55b9509f4cc0800000000000000
+      internalID: -3724599651842971660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_10
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9baac13c436630480800000000000000
+      internalID: -8934184858975163719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_11
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 180
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ca025e51c9982600800000000000000
+      internalID: 443773619086166721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 742e39d51d81081f0800000000000000
+      internalID: -1044807826052750777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_13
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3460f2c94f42f2470800000000000000
+      internalID: 8371950865315989059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_14
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a5ce09360b9aa380800000000000000
+      internalID: -8959178057670802016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_15
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 120
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99253ef57e1863e50800000000000000
+      internalID: 6788756319053763225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f88e932281bb69050800000000000000
+      internalID: 5807034481868662927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_17
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19f5d380508ad35a0800000000000000
+      internalID: -6539886344305549423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_18
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaadea13caac696e0800000000000000
+      internalID: -1831053357562799446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_19
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 60
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 124cc602cd24be630800000000000000
+      internalID: 3957330210779350049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a1377dc6571acba0800000000000000
+      internalID: -6068011886346554968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_21
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb9e2811b602e77c0800000000000000
+      internalID: -4071781368868968005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_22
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5adc9444665e190800000000000000
+      internalID: -7933822725061237252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: volt-orb_23
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 144
+        height: 60
+      alignment: 9
+      pivot: {x: 0.75, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b50d7166b477a0100800000000000000
+      internalID: 75003509524123739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a93052ef063bb964e87e7f2c471afde3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      volt-orb_0: 5378205896304654809
+      volt-orb_1: -5951662524700454919
+      volt-orb_10: -8934184858975163719
+      volt-orb_11: 443773619086166721
+      volt-orb_12: -1044807826052750777
+      volt-orb_13: 8371950865315989059
+      volt-orb_14: -8959178057670802016
+      volt-orb_15: 6788756319053763225
+      volt-orb_16: 5807034481868662927
+      volt-orb_17: -6539886344305549423
+      volt-orb_18: -1831053357562799446
+      volt-orb_19: 3957330210779350049
+      volt-orb_2: 1233574559365202816
+      volt-orb_20: -6068011886346554968
+      volt-orb_21: -4071781368868968005
+      volt-orb_22: -7933822725061237252
+      volt-orb_23: 75003509524123739
+      volt-orb_3: 5008948494445874499
+      volt-orb_4: -3614971046864575287
+      volt-orb_5: -5645611318543114906
+      volt-orb_6: 4666051247792165602
+      volt-orb_7: -5687201197238558521
+      volt-orb_8: 4948332486851396830
+      volt-orb_9: -3724599651842971660
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

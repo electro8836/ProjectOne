@@ -27,6 +27,7 @@ namespace ProjectOne.Projectile
 		public int returnCount;       // 사라질 때 시전자에게 돌아오는 횟수 (부메랑)
 		public bool followUp;         // 후속 적중 — 온히트·평타 적중 통지를 일으키지 않는다 (분열 갈래·검기)
 		public UnitBase ignoreUnit;   // 처음부터 맞히지 않을 대상 — 분열 갈래가 갈라져 나온 적
+		public int swingId;           // 이 발을 낸 공격의 번호 — 한 공격의 여러 발이 맞아도 평타 1타로 센다 (0=발마다 센다)
 		public string prefabPath;     // 이 발사체의 프리팹 주소 — 분열 갈래를 같은 모양으로 낸다
 
 		public string expireVFX;      // 소멸(수명/사거리 만료) 시 출력 VFX 주소 (없으면 빈 문자열)

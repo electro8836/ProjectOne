@@ -16,12 +16,17 @@ namespace ProjectOne.Utils
 		private ParticleSystemRenderSpace[] _baseAlignments;
 		private bool _aligned;
 
+		// 프리펩 원래 크기 — 재생 때 크기 배율의 기준
+		private Vector3 _baseScale = Vector3.one;
+
 		public string Address => _address;
+		public Vector3 BaseScale => _baseScale;
 
 		// VFXManager 가 인스턴스 생성 직후 1회 호출
 		public void Initialize(string address)
 		{
 			_address = address;
+			_baseScale = transform.localScale;
 			if (_ps == null)
 			{
 				// 루트에 파티클이 있으면 그것을, 없으면 자식에서 첫 파티클을 대표로 사용

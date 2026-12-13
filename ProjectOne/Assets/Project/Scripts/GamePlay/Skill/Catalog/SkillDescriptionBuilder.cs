@@ -216,7 +216,17 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					return (p.Count > 1) ? ("투사체 " + p.Count + "발 발사") : "투사체 발사";
+					string text = (p.Count > 1) ? ("투사체 " + p.Count + "발 발사") : "투사체 발사";
+
+					// 피해량은 투사체의 적중 효과에 있다 — 맞았을 때 무엇을 주는지까지 이어 적는다.
+					Table_Projectile.Row projectile = Table_Projectile.Get(p.RefID);
+					Table_SkillEffect.Row hit = (projectile != null) ? Table_SkillEffect.Get(projectile.HitEffectID_1) : null;
+					if (hit == null || hit.EffectType != SkillEffectTypes.Damage)
+					{
+						return text;
+					}
+
+					return text + ((p.Count > 1) ? ", 발당 " : ", ") + describe(hit);
 				}
 
 				case SkillEffectTypes.Summon:
@@ -372,6 +382,8 @@ namespace ProjectOne.Skill
 					return "사거리 " + row.ScanRange.ToString("0.##") + " 내 대상에게";
 				case SkillScanTypes.RandomTarget:
 					return "사거리 " + row.ScanRange.ToString("0.##") + " 내 무작위 대상에게";
+				case SkillScanTypes.Jump:
+					return "맞은 적 주변 " + row.ScanRange.ToString("0.##") + " 안의 다른 적 " + row.ScanParam.ToString("0.##") + "명에게";
 				default:
 					return string.Empty;
 			}

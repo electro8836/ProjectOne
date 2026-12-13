@@ -66,7 +66,7 @@ namespace ProjectOne.Utils
 		}
 
 		// one-shot : 월드 좌표에 rotation 만큼 돌려 고정 소환 (방향성 SkillVFX 용)
-		public void PlayOneShot(string address, Vector3 worldPosition, Quaternion rotation)
+		public void PlayOneShot(string address, Vector3 worldPosition, Quaternion rotation, float scale = 1f)
 		{
 			if (string.IsNullOrEmpty(address))
 			{
@@ -76,11 +76,11 @@ namespace ProjectOne.Utils
 			VFXItem item = tryGetItemSync(address);
 			if (item != null)
 			{
-				activateOneShot(item, null, Vector3.zero, rotation, worldPosition, true);
+				activateOneShot(item, null, Vector3.zero, rotation, worldPosition, true, scale);
 				return;
 			}
 
-			playOneShotAsync(address, null, Vector3.zero, rotation, worldPosition, true).Forget();
+			playOneShotAsync(address, null, Vector3.zero, rotation, worldPosition, true, scale).Forget();
 		}
 
 		// one-shot : 프리팹 직접 참조로 월드 좌표 고정 소환 (인스펙터 링크용). 주소 등록 불필요 — 항상 동기 스폰.
@@ -224,7 +224,7 @@ namespace ProjectOne.Utils
 		// 회전은 무회전이어도 반드시 명시해서 덮어쓴다.
 		// 풀 반환 경로가 transform 을 되돌리지 않고 SetParent(anchor, false) 도 localRotation 을 보존하므로,
 		// 생략하면 회전을 준 VFX 가 반환된 뒤 재사용되는 인스턴스에 그 각도가 그대로 남는다.
-		private void activateOneShot(VFXItem item, Transform anchor, Vector3 localOffset, Quaternion localRotation, Vector3 worldPosition, bool useWorld)
+		private void activateOneShot(VFXItem item, Transform anchor, Vector3 localOffset, Quaternion localRotation, Vector3 worldPosition, bool useWorld, float scale = 1f)
 		{
 			if (useWorld == true)
 			{
@@ -238,6 +238,9 @@ namespace ProjectOne.Utils
 				item.transform.localPosition = localOffset;
 				item.transform.localRotation = localRotation;
 			}
+
+			// 크기도 회전과 같은 이유로 매번 덮어쓴다.
+			item.transform.localScale = item.BaseScale * scale;
 
 			// 회전을 준 경우에만 파티클을 트랜스폼 기준으로 정렬한다 — 프리펩 원본(View)은 회전을 무시한다.
 			item.SetAlignedToTransform(localRotation != Quaternion.identity);
@@ -268,7 +271,7 @@ namespace ProjectOne.Utils
 
 		// ── 비동기 스폰 (최초 로드 필요 시에만) ───────────────────────
 
-		private async UniTask playOneShotAsync(string address, Transform anchor, Vector3 localOffset, Quaternion localRotation, Vector3 worldPosition, bool useWorld)
+		private async UniTask playOneShotAsync(string address, Transform anchor, Vector3 localOffset, Quaternion localRotation, Vector3 worldPosition, bool useWorld, float scale = 1f)
 		{
 			VFXItem item = await getItemAsync(address);
 			if (item == null || _isQuitting == true)
@@ -283,7 +286,7 @@ namespace ProjectOne.Utils
 				return;
 			}
 
-			activateOneShot(item, anchor, localOffset, localRotation, worldPosition, useWorld);
+			activateOneShot(item, anchor, localOffset, localRotation, worldPosition, useWorld, scale);
 		}
 
 		private async UniTask attachAsync(VFXHandle handle)

@@ -17,6 +17,9 @@ namespace ProjectOne.UI
 				case WeaponShape.Rifle:			return "소총";
 				case WeaponShape.Staff:			return "지팡이";
 				case WeaponShape.Shuriken:		return "수리검";
+				case WeaponShape.Blade:			return "도";
+				case WeaponShape.Shotgun:		return "산탄총";
+				case WeaponShape.MagicSword:	return "마검";
 			}
 
 			return string.Empty;

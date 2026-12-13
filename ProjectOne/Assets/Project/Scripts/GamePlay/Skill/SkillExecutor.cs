@@ -105,7 +105,7 @@ namespace ProjectOne.Skill
 
 		// 좌표 고정 효과의 발동 — 시전 시점 대상 스냅샷을 버리고, 지금 그 좌표 반경 안에 있는 적만 때린다.
 		// 반경은 스킬의 ScanParam 이다 (좌표 고정형에서 ScanParam 은 대상 수가 아니라 피격 반경).
-		public static void RunEffectAt(EDT.Skill skillId, SkillEffect effectId, UnitBase caster, Vector2 center)
+		public static void RunEffectAt(EDT.Skill skillId, SkillEffect effectId, UnitBase caster, Vector2 center, float damageScale)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -122,7 +122,8 @@ namespace ProjectOne.Skill
 			List<UnitBase> hit = TargetResolver.ScanByType(SkillScanTypes.Circle, row.ApplyTarget, row.ScanParam, 0f, caster,
 				useOverride: true, centerOverride: center, facingOverride: Vector2.right);
 
-			SkillEffectApplier.Apply(effectId, caster, skillId, hit, 0, hasCenter: true, center: center);
+			SkillEffectApplier.Apply(effectId, caster, skillId, hit, 0, hasCenter: true, center: center,
+				damageScale: (damageScale > 0f) ? damageScale : 1f, centerScale: (row.Form == AttackForm.Area) ? resolved.Module.SizeScale : 1f);
 		}
 
 		// 발동 시점 재탐색 — 시전 시점의 대상 스냅샷을 버리고, 스킬의 ScanType/ScanRange/ScanParam 으로
@@ -174,7 +175,18 @@ namespace ProjectOne.Skill
 			// scanned 는 TargetResolver 내부 버퍼(또는 호출자 버퍼) 직참조 — ScheduleEffect 가 즉시 복사해 스냅샷을 만든다.
 			// 탐색 없이 적을 대상으로 하는 스킬은 유발한 타격에 맞은 적을 그대로 쓴다.
 			List<UnitBase> found;
-			if (victims != null && row.ScanType == SkillScanTypes.None && row.ApplyTarget == SkillApplyTarget.Enemy)
+			bool isJump = row.ScanType == SkillScanTypes.Jump;
+			if (isJump == true)
+			{
+				// 전이는 발동시킨 적이 있어야 튄다 — 조건 발동형 전용이다.
+				if (hasOrigin == false)
+				{
+					return;
+				}
+
+				found = TargetResolver.ScanJump(row.ApplyTarget, row.ScanRange, row.ScanParam, caster, origin);
+			}
+			else if (victims != null && row.ScanType == SkillScanTypes.None && row.ApplyTarget == SkillApplyTarget.Enemy)
 			{
 				found = victims;
 			}
@@ -211,6 +223,11 @@ namespace ProjectOne.Skill
 			// 캐스팅형은 대상 스냅샷을 쓰지 않는다 — 선딜 동안 회피가 성립해야 한다 (발동 시점 재탐색).
 			bool rescanAtFire = (row.CastingType == SkillCastingTypes.Casting);
 
+			if (isJump == true)
+			{
+				playJump(origin, scanned, extraDelay, module.echo);
+			}
+
 			// 일반 효과를 먼저 예약한다. 좌표 고정·재탐색 예약은 지연이 0이면 그 자리에서 발동하면서
 			// TargetResolver 를 다시 부른다.
 			bool waveFired = false;
@@ -224,6 +241,14 @@ namespace ProjectOne.Skill
 
 				float delay = extraDelay + actionTime * effect.EffectTime;
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, scanned);
+
+				if (isJump == true)
+				{
+					for (int k = 1; k <= module.echo; k++)
+					{
+						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, scanned, SkillConstants.ECHO_DAMAGE_RATE);
+					}
+				}
 
 				// 공용 스킬 다중 발사 — 타격은 같은 대상에게 잔상 타격이 뒤따른다. 메아리는 늦게 약하게 한 번 더 (스킬성장 설계 12.4).
 				if (row.Form == AttackForm.Strike)
@@ -278,10 +303,29 @@ namespace ProjectOne.Skill
 					float delay = extraDelay + actionTime * effect.EffectTime;
 					caster.SkillContainer.SetCastCenter(center);
 					caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, null, center);
+
+					// 공용 스킬 메아리 — 같은 자리에서 늦게 약하게 한 번 더 터진다 (스킬성장 설계 12.4).
+					for (int k = 1; k <= module.echo; k++)
+					{
+						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, null, center,
+							SkillConstants.ECHO_DAMAGE_RATE);
+					}
 				}
 			}
 
 			returnScanList(scanned);
+		}
+
+		// 전이 연출 — 맞은 적에서 옮겨 갈 적마다 번개 줄기를 긋는다. 메아리는 같은 줄을 늦게 다시 긋는다.
+		static void playJump(Vector2 origin, List<UnitBase> targets, float delay, int echo)
+		{
+			for (int i = 0; i < targets.Count; i++)
+			{
+				for (int k = 0; k <= echo; k++)
+				{
+					LightningVfx.Instance.Play(origin, targets[i], delay + k * SkillConstants.ECHO_DELAY);
+				}
+			}
 		}
 
 		// 탐색 결과 사본 풀 — scheduleEffects 는 온히트 발동으로 재진입하므로 하나를 공유하지 않는다.

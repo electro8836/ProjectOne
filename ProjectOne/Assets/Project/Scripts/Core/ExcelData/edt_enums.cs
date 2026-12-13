@@ -72,6 +72,9 @@ namespace EDT {
         Rifle,
         Staff,
         Shuriken,
+        Blade,
+        Shotgun,
+        MagicSword,
     }
 
     public enum ItemMainCategory {
@@ -326,6 +329,7 @@ namespace EDT {
         Line,
         Target,
         RandomTarget,
+        Jump,
     }
 
     public enum SkillEffectTypes {
@@ -675,6 +679,11 @@ namespace EDT {
         PJT_Module_SwordWave,
         PJT_Crossbow_Bolt,
         PJT_Staff_Missile,
+        PJT_MagicSword_Blade,
+        PJT_VoltStaff_Bolt,
+        PJT_Rifle_PierceRound,
+        PJT_Shotgun_Pellet,
+        PJT_Shotgun_BurstPellet,
     }
 
     public enum ShopCategory {
@@ -829,6 +838,14 @@ namespace EDT {
         Skill_LongSword_Attack,
         Skill_Crossbow_Attack,
         Skill_Staff_Attack,
+        Skill_MagicSword_Attack,
+        Skill_MagicSword_Blast,
+        Skill_VoltStaff_Attack,
+        Skill_VoltStaff_Jump,
+        Skill_Blade_Bleed,
+        Skill_Rifle_PierceRound,
+        Skill_Shotgun_Attack,
+        Skill_Shotgun_Burst,
     }
 
     public enum SkillEffect {
@@ -879,7 +896,6 @@ namespace EDT {
         SE_GreatSword_Rampage_Grant,
         SE_GreatSword_Rampage_Sweep_NormalAttack,
         SE_GreatSword_GreatCleave_Damage,
-        SE_GreatSword_GreatCleave_Vulnerable,
         SE_Shuriken_Split_Projectile,
         SE_Shuriken_VitalKunai_Projectile,
         SE_Shuriken_PierceVolley_Projectile,
@@ -1023,6 +1039,19 @@ namespace EDT {
         SE_Crossbow_Attack_Damage,
         SE_Staff_Attack_Projectile,
         SE_Staff_Attack_Damage,
+        SE_MagicSword_Attack_Projectile,
+        SE_MagicSword_Attack_Damage,
+        SE_MagicSword_Blast_Damage,
+        SE_VoltStaff_Attack_Projectile,
+        SE_VoltStaff_Attack_Damage,
+        SE_VoltStaff_Jump_Damage,
+        SE_Blade_Bleed_Buff,
+        SE_Rifle_PierceRound_Projectile,
+        SE_Rifle_PierceRound_Damage,
+        SE_Shotgun_Attack_Projectile,
+        SE_Shotgun_Attack_Damage,
+        SE_Shotgun_Burst_Projectile,
+        SE_Shotgun_Burst_Damage,
     }
 
     public enum SkillModifier {

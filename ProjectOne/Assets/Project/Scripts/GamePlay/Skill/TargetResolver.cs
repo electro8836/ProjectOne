@@ -11,6 +11,9 @@ namespace ProjectOne.Skill
 	{
 		private static readonly List<UnitBase> _scratch = new List<UnitBase>(32);
 
+		// 발동시킨 대상으로 보는 거리의 제곱 — 발동 좌표는 그 대상의 피격 중심을 그대로 쓴다.
+		private const float JUMP_SAME_SQR = 0.0001f;
+
 		// Target 스캔용 후보 거리(sqrMagnitude) — _scratch 와 인덱스 1:1 대응
 		private static readonly List<float> _scratchDist = new List<float>(32);
 
@@ -152,6 +155,26 @@ namespace ProjectOne.Skill
 				return _scratch;
 			}
 			}
+		}
+
+		// 전이 — origin 에 서 있는 적(발동시킨 대상)을 빼고, range 안의 가까운 적을 count 명까지 찾는다.
+		public static List<UnitBase> ScanJump(SkillApplyTarget applyTarget, float range, float count, UnitBase caster, Vector2 origin)
+		{
+			int limit = (count < 1f) ? 1 : (int)count;
+			List<UnitBase> found = ScanByType(SkillScanTypes.Target, applyTarget, range, limit + 1, caster,
+				useOverride: true, centerOverride: origin, facingOverride: Vector2.right);
+
+			// 가까운 순이라 발동시킨 대상은 맨 앞이다. 그 타격으로 죽었으면 목록에 없다.
+			if (found.Count > 0 && (found[0].HitCenter - origin).sqrMagnitude < JUMP_SAME_SQR)
+			{
+				found.RemoveAt(0);
+			}
+			else if (found.Count > limit)
+			{
+				found.RemoveAt(found.Count - 1);
+			}
+
+			return found;
 		}
 
 		// 지점 기준 반경 안에서 가장 가까운 적 하나 — 발사체 튕김용. exclude 에 든 유닛(이미 맞은 대상)은 건너뛴다.

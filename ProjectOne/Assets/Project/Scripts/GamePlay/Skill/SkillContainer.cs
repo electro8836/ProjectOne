@@ -56,6 +56,9 @@ namespace ProjectOne.Skill
 			// 공용 스킬 메아리 · 분열의 피해 배율, 사방 발사 방향(도) — 0 이하 배율은 1로 본다
 			public float damageScale;
 			public float angle;
+
+			// ProjectileShot 전용 — 이 발이 속한 공격의 번호
+			public int swing;
 		}
 
 		// 캐스팅 중 이동/스킬 차단에 쓰는 차단 키
@@ -724,9 +727,9 @@ namespace ProjectOne.Skill
 
 		// 좌표 고정 예약 — 대상 스냅샷 대신 좌표를 싣는다. 발동 시점에 그 좌표로 다시 탐색하므로
 		// 시전 후 범위를 벗어난 적은 맞지 않고, 뒤늦게 들어온 적은 맞는다 (EffectOrigin=Location).
-		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, Vector2 center)
+		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, Vector2 center, float damageScale = 1f)
 		{
-			scheduleEffectInternal(delay, skillId, effectId, targets, true, center, false, 1f);
+			scheduleEffectInternal(delay, skillId, effectId, targets, true, center, false, damageScale);
 		}
 
 		void scheduleEffectInternal(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, bool hasCenter, Vector2 center, bool rescan,
@@ -756,7 +759,7 @@ namespace ProjectOne.Skill
 		// 반복 예약 — count 회를 interval 간격으로. 첫 발동은 delay 뒤다.
 		// 다단히트 2타 이후 / 지속 회복 2틱 이후 / 연속 발사 2발 이후가 이 경로를 쓴다.
 		public void ScheduleRepeat(PendingKind kind, float delay, float interval, int count, int startIndex,
-			EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale = 1f, float angle = 0f)
+			EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale = 1f, float angle = 0f, int swing = 0)
 		{
 			if (count <= 0)
 			{
@@ -774,6 +777,7 @@ namespace ProjectOne.Skill
 			p.targets = rentTargetList(targets);
 			p.damageScale = damageScale;
 			p.angle = angle;
+			p.swing = swing;
 
 			_pending.Add(p);
 		}
@@ -840,7 +844,7 @@ namespace ProjectOne.Skill
 					}
 					else if (p.hasCenter == true)
 					{
-						SkillExecutor.RunEffectAt(p.skillId, p.effectId, _owner, p.center);
+						SkillExecutor.RunEffectAt(p.skillId, p.effectId, _owner, p.center, p.damageScale);
 					}
 					else
 					{
@@ -858,7 +862,7 @@ namespace ProjectOne.Skill
 					break;
 
 				case PendingKind.ProjectileShot:
-					SkillEffectApplier.RunProjectileShot(p.effectId, _owner, p.skillId, p.targets, p.index, p.angle, (p.damageScale > 0f) ? p.damageScale : 1f);
+					SkillEffectApplier.RunProjectileShot(p.effectId, _owner, p.skillId, p.targets, p.index, p.angle, (p.damageScale > 0f) ? p.damageScale : 1f, p.swing);
 					break;
 
 				case PendingKind.RemoveModifier:

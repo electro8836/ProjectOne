@@ -33,6 +33,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0e747f45a3373e340b4bdf22df345456
+    m_Address: PixelFx_spark-pop-volt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 13a4ff7bc02cdae4eb470ae8ee4c0f6c
     m_Address: PixelFx_sk-gs-rampage
     m_ReadOnly: 0
@@ -267,6 +273,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a64c8cb6764e642469386397fe41e937
+    m_Address: PixelFx_magic-sword-blast
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a78724468b3030342a7f62b86720bcca
     m_Address: PixelFx_sk-rf-pierce-shot
     m_ReadOnly: 0
@@ -353,6 +365,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dc22224ba6402a34db2340a4e4896821
     m_Address: PixelFx_line-slash-blood
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e0a69d47b453a8a4097476c03cfc8d2b
+    m_Address: PixelFx_spark-pop-crimson
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects

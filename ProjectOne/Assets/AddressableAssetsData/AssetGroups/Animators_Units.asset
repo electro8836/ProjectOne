@@ -45,6 +45,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ce9acc5415888b4089edd3cda9545aa
+    m_Address: AOC_Hero_Blade
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6a1589fe8190616469ad5e58d9c9420f
     m_Address: AOC_Pet_04
     m_ReadOnly: 0
@@ -95,6 +101,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b0d5a84151f73454a806d48a8efe3f84
     m_Address: AOC_Pet_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7321f23fccb9e34887e7131d72f77f8
+    m_Address: AOC_Hero_MagicSword
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b902aefeb3708fd4995bf7c52cfba53a
+    m_Address: AOC_Hero_Shotgun
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units

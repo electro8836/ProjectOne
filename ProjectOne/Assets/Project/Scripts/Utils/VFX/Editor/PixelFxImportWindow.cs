@@ -425,6 +425,8 @@ namespace ProjectOne.Editor
 			// 기본(View) 정렬은 트랜스폼 회전을 무시한다 — 방향성 SkillVFX 가 바라보는 방향으로 돌도록 로컬 정렬을 쓴다
 			renderer.alignment = ParticleSystemRenderSpace.Local;
 			renderer.sharedMaterial = material;
+			// 기본값(0.5)은 화면 절반보다 큰 프레임을 줄여 그린다 — 그림이 판정 범위보다 작아 보이지 않게 제한을 푼다
+			renderer.maxParticleSize = 10f;
 			renderer.sortingLayerName = SortingLayerName;
 			renderer.sortingOrder = 0;
 

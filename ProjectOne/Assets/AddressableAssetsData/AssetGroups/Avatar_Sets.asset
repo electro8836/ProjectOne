@@ -39,6 +39,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Avatar_Sets
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2aef289d41ff7414fb197b90531c19d0
+    m_Address: WeaponHold_Shotgun_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 42e21be0787d41c469d9ee88dbb90e27
+    m_Address: WeaponHold_Blade_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6fb9567c54e3aba408e39a05bbaa9b20
     m_Address: WeaponFx_Rifle_01
     m_ReadOnly: 0
@@ -95,6 +107,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d73f1acf7a7baa3469a91b8cdc3499c4
     m_Address: WeaponFx_Shuriken_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Avatar_Sets
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dbcf19ad40c3c49448dfba6d75f0b1ce
+    m_Address: WeaponHold_MagicSword_01
     m_ReadOnly: 0
     m_SerializedLabels:
     - Avatar_Sets

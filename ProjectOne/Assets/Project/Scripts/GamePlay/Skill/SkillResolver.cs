@@ -152,7 +152,7 @@ namespace ProjectOne.Skill
 			return default(AttackModule);
 		}
 
-		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기·사거리 (설계 12.4).
+		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기·사거리, 폭발 반경 (설계 12.4).
 		// 투사체 크기·개수·관통·튕김과 광선 갈래·꺾임, 잔상 타격은 발사·실행 시점에 Module 값을 읽는다.
 		private static void applyModule(ResolvedSkill resolved, AttackModule module)
 		{
@@ -171,6 +171,17 @@ namespace ProjectOne.Skill
 				case AttackForm.Beam:
 					resolved.Row.ScanParam *= module.SizeScale;
 					resolved.Row.ScanRange *= 1f + module.rangeRate;
+					break;
+
+				// 지점에서 터지는 공격의 피격 반경은 ScanParam 이다 (EffectOrigin=Location). 전이는 ScanRange 가 튀는 거리다.
+				case AttackForm.Area:
+					if (resolved.Row.ScanType == SkillScanTypes.Jump)
+					{
+						resolved.Row.ScanRange *= module.SizeScale;
+						break;
+					}
+
+					resolved.Row.ScanParam *= module.SizeScale;
 					break;
 			}
 		}

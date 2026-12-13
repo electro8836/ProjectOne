@@ -263,6 +263,7 @@ namespace ProjectOne.Skill
 				case SkillScanTypes.Line:	return paramKey == "Width";
 				case SkillScanTypes.Target:	return paramKey == "MaxTarget";
 				case SkillScanTypes.RandomTarget:	return paramKey == "MaxTarget";
+				case SkillScanTypes.Jump:	return paramKey == "MaxTarget";
 			}
 
 			return false;
