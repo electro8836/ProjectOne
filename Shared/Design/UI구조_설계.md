@@ -114,7 +114,7 @@ public abstract class ToolkitScreen : UIScreen
 public enum UIPopupId { None, Common, RoomInfo, Settings, OpenSource, Continue }
 
 // 결과를 await 로 받는다. 닫힘·취소 시 Release 까지 처리한다.
-UniTask<TResult> ShowPopupAsync<TPopup, TArgs, TResult>(UIPopupId id, TArgs args, CancellationToken ct)
+UniTask<TResult> ShowPopupAsync<TPopup, TArgs, TResult>(UIPopupId id, TArgs args, CancellationToken ct, TResult loadCancelledResult = default)
 	where TPopup : UIPopup<TArgs, TResult>;
 ```
 
@@ -123,7 +123,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 {
 	public UniTask<TResult> ShowAsync(TArgs args, CancellationToken ct);
 	protected abstract void OnShow(TArgs args);
-	protected virtual TResult CancelledResult { get; }	// 취소·닫기로 끝났을 때의 결과
+	protected virtual TResult CancelledResult { get; }	// 취소·닫기로 끝났을 때의 결과 (프리펩 로드 중 취소는 loadCancelledResult)
 	protected void Close(TResult result);				// 내부 UniTaskCompletionSource 완료
 }
 ```

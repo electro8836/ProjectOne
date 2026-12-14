@@ -22,6 +22,8 @@ namespace ProjectOne.Flow
 	// PatchConfig는 인스펙터 주입 — AddressableAutoMarker.MarkAll()이 label 자동 갱신.
 	public class PatchState : IGameState
 	{
+		private const float StorageRetrySeconds = 1f;	// 안내창이 고르지 않고 닫혔을 때 다시 띄우기까지
+
 		public async UniTask EnterAsync(CancellationToken ct)
 		{
 			// 로딩 화면 표시 — 여기부터 로비 진입까지 여러 State 를 가로질러 유지된다(ToLobby 흐름).
@@ -127,6 +129,12 @@ namespace ProjectOne.Flow
 				if (result == CommonPopupResult.Button1)
 				{
 					UIManager.Instance.QuitGame();
+				}
+
+				// 공간이 거의 없으면 안내창 번들도 못 받아 바로 돌아온다 — 쉬지 않고 되풀이하지 않게 한다.
+				if (result == CommonPopupResult.Closed)
+				{
+					await UniTask.Delay(System.TimeSpan.FromSeconds(StorageRetrySeconds), DelayType.Realtime, cancellationToken: ct);
 				}
 
 				available = AssetBundleLoader.Instance.GetAvailableStorageBytes();

@@ -2454,10 +2454,11 @@ namespace ProjectOne.UI
 		// ── UI Toolkit 팝업 ─────────────────────────────────────────────
 		// 팝업마다 ShowXxxPopupAsync 를 두지 않고 이 함수 하나로 연다 (UI구조_설계.md 4.1).
 		// 같은 ID 를 다시 열면 앞의 것을 닫고, 다른 ID 는 위에 겹친다 — 위 팝업이 아래 팝업을 취소하지 않는다.
+		// loadCancelledResult 는 프리펩을 불러오는 중에 취소됐을 때의 결과다 — 아직 팝업이 없어 CancelledResult 를 물을 수 없다.
 
 		private readonly Dictionary<UIPopupId, CancellationTokenSource> _toolkitPopupCts = new Dictionary<UIPopupId, CancellationTokenSource>();
 
-		public async UniTask<TResult> ShowPopupAsync<TPopup, TArgs, TResult>(UIPopupId id, TArgs args, CancellationToken ct)
+		public async UniTask<TResult> ShowPopupAsync<TPopup, TArgs, TResult>(UIPopupId id, TArgs args, CancellationToken ct, TResult loadCancelledResult = default)
 			where TPopup : UIPopup<TArgs, TResult>
 		{
 			string address = UIPopupCatalog.GetAddress(id);
@@ -2477,7 +2478,7 @@ namespace ProjectOne.UI
 			CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
 			_toolkitPopupCts[id] = cts;
 
-			TResult result = await showPopupCoreAsync<TPopup, TArgs, TResult>(address, args, cts.Token);
+			TResult result = await showPopupCoreAsync<TPopup, TArgs, TResult>(address, args, cts.Token, loadCancelledResult);
 
 			CancellationTokenSource current;
 			if (_toolkitPopupCts.TryGetValue(id, out current) == true && current == cts)
@@ -2489,12 +2490,17 @@ namespace ProjectOne.UI
 			return result;
 		}
 
-		private async UniTask<TResult> showPopupCoreAsync<TPopup, TArgs, TResult>(string address, TArgs args, CancellationToken ct)
+		private async UniTask<TResult> showPopupCoreAsync<TPopup, TArgs, TResult>(string address, TArgs args, CancellationToken ct, TResult loadCancelledResult)
 			where TPopup : UIPopup<TArgs, TResult>
 		{
 			// 로드 중 취소돼도 ShowPopupAsync 의 CTS 정리까지 이어지게 예외 대신 결과로 받는다.
 			(bool cancelled, GameObject prefab) = await ResourceManager.Instance.AcquireAsync<GameObject>(address, ct).SuppressCancellationThrow();
-			if (cancelled == true || prefab == null)
+			if (cancelled == true)
+			{
+				return loadCancelledResult;
+			}
+
+			if (prefab == null)
 			{
 				return default;
 			}

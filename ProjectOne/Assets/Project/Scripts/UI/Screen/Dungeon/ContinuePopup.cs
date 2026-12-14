@@ -147,7 +147,7 @@ namespace ProjectOne.UI
 		public static async UniTask ShowPausedAsync(ContinuePopupData data, CancellationToken ct)
 		{
 			Time.timeScale = 0f;
-			ContinueChoice choice = await UIManager.Instance.ShowPopupAsync<ContinuePopup, ContinuePopupData, ContinueChoice>(UIPopupId.Continue, data, ct);
+			ContinueChoice choice = await UIManager.Instance.ShowPopupAsync<ContinuePopup, ContinuePopupData, ContinueChoice>(UIPopupId.Continue, data, ct, ContinueChoice.Canceled);
 			Time.timeScale = 1f;
 
 			ct.ThrowIfCancellationRequested();
