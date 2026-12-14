@@ -50,6 +50,11 @@ namespace ProjectOne.UI
 			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
 		}
 
+		public override bool OnBackPressed()
+		{
+			return PressButton("cancel");
+		}
+
 		protected override void OnDestroy()
 		{
 			_isDestroyed = true;

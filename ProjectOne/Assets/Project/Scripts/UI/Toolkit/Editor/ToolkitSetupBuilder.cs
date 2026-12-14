@@ -91,7 +91,7 @@ namespace ProjectOne.Editor
 			return true;
 		}
 
-		// 기준 해상도는 UGUI CanvasScaler 와 맞춘다(세로 1080x1920, 높이 기준).
+		// 기준 해상도는 세로 1080x1920. 화면 비율이 달라도 이 크기보다 작아지지 않는다 — 긴 화면은 세로가, 넓은 화면은 가로가 늘어난다.
 		private static PanelSettings getOrCreatePanelSettings(string layerName, int sortingOrder, ThemeStyleSheet theme)
 		{
 			string path = CommonDir + "PanelSettings_" + layerName + ".asset";
@@ -112,8 +112,7 @@ namespace ProjectOne.Editor
 			settings.themeStyleSheet = theme;
 			settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
 			settings.referenceResolution = new Vector2Int(1080, 1920);
-			settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-			settings.match = 1f;
+			settings.screenMatchMode = PanelScreenMatchMode.Expand;
 			settings.sortingOrder = sortingOrder;
 
 			AssetDatabase.CreateAsset(settings, path);
@@ -144,6 +143,7 @@ namespace ProjectOne.Editor
 			buildNotices();
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_MainHUD.prefab", typeof(UI.MainHud), "Assets/Project/UIToolkit/HUD/MainHud/MainHud.uxml", true, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_Joystick.prefab", typeof(UI.JoystickController), "Assets/Project/UIToolkit/HUD/Joystick/Joystick.uxml", false, false);
+			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_IdleMode.prefab", typeof(UI.IdleModeScreen), "Assets/Project/UIToolkit/HUD/IdleMode/IdleMode.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_SystemLogInfo.prefab", typeof(UI.SystemLogInfo), "Assets/Project/UIToolkit/HUD/SystemLog/SystemLogInfo.uxml", true, false);
 			buildLoading();
 
@@ -154,6 +154,8 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_MailBoxPopup.prefab", typeof(UI.MailBoxPopup), PopupsDir + "Mail/MailBoxPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_MailSlotPopup.prefab", typeof(UI.MailSlotPopup), PopupsDir + "Mail/MailSlotPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_AccountPopup.prefab", typeof(UI.AccountPopup), PopupsDir + "Account/AccountPopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_SettingsPopup.prefab", typeof(UI.SettingsPopup), PopupsDir + "Settings/SettingsPopup.uxml", false, false);
+			buildOpenSource();
 			buildView(PopupDir + "UIPrefab_NicknamePopup.prefab", typeof(UI.NicknamePopup), PopupsDir + "Account/NicknamePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_RankingPopup.prefab", typeof(UI.RankingPopup), PopupsDir + "Ranking/RankingPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_CodexPopup.prefab", typeof(UI.CodexPopup), PopupsDir + "Codex/CodexPopup.uxml", true, false);
@@ -175,6 +177,18 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_WorldBossResultPopup.prefab", typeof(UI.WorldBossResultPopup), PopupsDir + "Dungeon/WorldBossResultPopup.uxml", true, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_TrialDungeon.prefab", typeof(UI.TrialDungeonUI), "Assets/Project/UIToolkit/HUD/Dungeon/TrialDungeonHud.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_DungeonMessage.prefab", typeof(UI.DungeonMessage), "Assets/Project/UIToolkit/HUD/Dungeon/DungeonMessage.uxml", false, false);
+		}
+
+		// 오픈소스 고지 — 본문 파일을 함께 연결한다.
+		private static void buildOpenSource()
+		{
+			GameObject go = new GameObject("UIPrefab_OpenSourcePopup");
+			UI.OpenSourcePopup view = go.AddComponent<UI.OpenSourcePopup>();
+			SerializedObject so = new SerializedObject(view);
+			so.FindProperty("_layout").objectReferenceValue = loadUxml(PopupsDir + "Settings/OpenSourcePopup.uxml");
+			so.FindProperty("_notices").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>(PopupsDir + "Settings/OpenSourceNotices.txt");
+			so.ApplyModifiedPropertiesWithoutUndo();
+			savePrefab(go, PopupDir + "UIPrefab_OpenSourcePopup.prefab");
 		}
 
 		// 로딩 화면 — 모든 UI 위(정렬 999)에 덮고 UIManager 와 따로 뜨므로 자기 UIDocument 를 가진다.

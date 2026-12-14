@@ -13,6 +13,16 @@
 	justify-content: flex-end;
 }
 
+/* 안전 영역 아래(홈 막대 자리) — 바와 같은 색으로 화면 끝까지 채운다. 남는 길이는 화면 밖이다 */
+.nav__below {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	height: 300px;
+	background-color: #1A152E;
+}
+
 /* 바 — 윗선 + 아래로 어두워지는 면. 탭은 바닥에 붙는다 */
 .nav__bar {
 	flex-direction: row;

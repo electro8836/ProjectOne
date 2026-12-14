@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using ProjectOne.Unit.Input;
 using ProjectOne.CameraSystem;
 using ProjectOne.Settings;
+using ProjectOne.UI;
 
 namespace ProjectOne.Unit
 {
@@ -76,7 +77,7 @@ namespace ProjectOne.Unit
 			_hero.SetManualMoving(move.sqrMagnitude >= 0.01f);
 
 			// 조이스틱을 놓은 동안은 자동전투가 이동을 맡는다 — 잡으면 바로 직접 이동으로 돌아온다.
-			if (move.sqrMagnitude < 0.01f && SettingsManager.Instance.UseAutoBattle == true)
+			if (move.sqrMagnitude < 0.01f && isAutoBattle() == true)
 			{
 				move = HeroAutoMover.GetMove(_hero);
 			}
@@ -88,6 +89,17 @@ namespace ProjectOne.Unit
 			}
 
 			_mover.Move(move, _hero.MoveSpeed);
+		}
+
+		// 방치 모드는 손을 놓고 보는 화면이다 — 설정을 바꾸지 않고 그동안만 자동전투로 다룬다.
+		static bool isAutoBattle()
+		{
+			if (SettingsManager.Instance.UseAutoBattle == true)
+			{
+				return true;
+			}
+
+			return UIManager.HasInstance == true && UIManager.Instance.IsIdleMode == true;
 		}
 
 		// [테스트] WASD 방향 — 대각선은 길이 1 로 맞춘다

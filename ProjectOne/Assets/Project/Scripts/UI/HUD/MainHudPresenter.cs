@@ -1,11 +1,8 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
-using EDT;
 using ProjectOne.Event;
 using ProjectOne.Mail;
 using ProjectOne.UserData;
-using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -108,7 +105,7 @@ namespace ProjectOne.UI
 			}
 			else if (result == MenuPopupResult.Quit)
 			{
-				await confirmQuitAsync(ct);
+				await UIManager.Instance.ConfirmQuitAsync(ct);
 			}
 			else if (result == MenuPopupResult.Account)
 			{
@@ -146,36 +143,14 @@ namespace ProjectOne.UI
 			{
 				await UIManager.Instance.ShowCodexPopupAsync(ct);
 			}
-		}
-
-		// 잘못 눌러 꺼지지 않도록 한 번 더 확인받는다.
-		private async UniTask confirmQuitAsync(CancellationToken ct)
-		{
-			CommonPopupData data;
-			data.title = Loc.Get(Localization.Menu_Quit);
-			data.desc = Loc.Get(Localization.Menu_QuitConfirm);
-			data.button1Text = Loc.Get(Localization.Common_No);
-			data.button2Text = Loc.Get(Localization.Common_Yes);
-			data.isDanger = false;
-
-			// 아니오·닫기·Dim 은 팝업만 닫는다.
-			(bool cancelled, CommonPopupResult result) = await UIManager.Instance.ShowCommonPopupAsync(data, ct).SuppressCancellationThrow();
-			if (cancelled == true || result != CommonPopupResult.Button2)
+			else if (result == MenuPopupResult.Setting)
 			{
-				return;
+				await UIManager.Instance.ShowPopupAsync<SettingsPopup, NoResult, NoResult>(UIPopupId.Settings, default, ct);
 			}
-
-			quitGame();
-		}
-
-		// 에디터에서는 플레이 모드를 유지한 채 로그만 남기고, 빌드에서는 앱을 종료한다.
-		private void quitGame()
-		{
-#if UNITY_EDITOR
-			Debug.Log("[MainHudPresenter] 게임 종료 요청 (에디터에서는 종료하지 않음)");
-#else
-			Application.Quit();
-#endif
+			else if (result == MenuPopupResult.Idle)
+			{
+				await UIManager.Instance.OpenIdleModeAsync(ct);
+			}
 		}
 	}
 }

@@ -124,6 +124,12 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			// 막대(Slider)를 잡았으면 막대가 끌기를 가진다.
+			if (((VisualElement)evt.target).GetFirstAncestorOfType<SliderInt>() != null)
+			{
+				return;
+			}
+
 			// 밀 거리가 없으면 끌기를 시작하지 않는다 — 클릭은 그대로 행에 간다.
 			if (maxOffset() <= 0f)
 			{

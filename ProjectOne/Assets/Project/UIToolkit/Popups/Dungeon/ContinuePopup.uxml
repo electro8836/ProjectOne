@@ -5,8 +5,10 @@
 
 	<!-- 계속하기(사망·시간 초과) — 짙은 덮개 위 제목·안내 + 버튼. 보일 버튼은 ContinuePopupData 가 정한다 -->
 	<ui:VisualElement name="screen" class="theme-violet dungeon-continue">
+		<ui:VisualElement class="safe-bleed dungeon-continue__back" />
 		<ui:Label name="title" text="" class="dungeon-continue__title" />
 		<ui:Label name="desc" text="" class="dungeon-continue__desc" />
+		<ui:Label name="count" text="" class="dungeon-continue__count" />
 		<ui:VisualElement class="dungeon-continue__buttons">
 			<ui:Button name="exit" text="#Common_Leave" class="btn popup__button" />
 			<ui:Button name="revive" text="#Continue_Revive" class="btn btn--green popup__button" />

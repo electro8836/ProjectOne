@@ -159,6 +159,76 @@ namespace ProjectOne.Settings
 			}
 		}
 
+		public bool ShowDamageNumbers
+		{
+			get
+			{
+				EnsureLoaded();
+				return _data.showDamageNumbers;
+			}
+		}
+
+		public void SetShowDamageNumbers(bool enabled)
+		{
+			EnsureLoaded();
+			if (_data.showDamageNumbers == enabled)
+			{
+				return;
+			}
+
+			_data.showDamageNumbers = enabled;
+			Save();
+		}
+
+		public bool UseCameraShake
+		{
+			get
+			{
+				EnsureLoaded();
+				return _data.useCameraShake;
+			}
+		}
+
+		public void SetUseCameraShake(bool enabled)
+		{
+			EnsureLoaded();
+			if (_data.useCameraShake == enabled)
+			{
+				return;
+			}
+
+			_data.useCameraShake = enabled;
+			Save();
+		}
+
+		public int FrameRate
+		{
+			get
+			{
+				EnsureLoaded();
+				return _data.frameRate;
+			}
+		}
+
+		public void SetFrameRate(int frameRate)
+		{
+			EnsureLoaded();
+			if (_data.frameRate == frameRate)
+			{
+				return;
+			}
+
+			_data.frameRate = frameRate;
+			Save();
+			ApplyFrameRate();
+		}
+
+		// 부팅 때와 방치 모드가 끝났을 때도 부른다.
+		public void ApplyFrameRate()
+		{
+			Application.targetFrameRate = FrameRate;
+		}
+
 		// 화면 언어. 고른 적이 없으면 기기 언어다.
 		public GameLanguage Language
 		{

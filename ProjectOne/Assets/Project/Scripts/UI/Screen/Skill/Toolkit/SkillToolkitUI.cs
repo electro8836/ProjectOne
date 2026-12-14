@@ -467,6 +467,24 @@ namespace ProjectOne.UI
 			if (OnPromoteClicked != null) { OnPromoteClicked.Invoke(); }
 		}
 
+		// 스킬 상세 → 칸 고르기 안내 순으로 닫고, 둘 다 없으면 창을 닫게 둔다.
+		public override bool OnBackPressed()
+		{
+			if (_isPopupShown == true)
+			{
+				onPopupCloseButtonClicked();
+				return true;
+			}
+
+			if (_slotHint.ClassListContains("slot-hint--visible") == true)
+			{
+				onSlotHintCancelButtonClicked();
+				return true;
+			}
+
+			return base.OnBackPressed();
+		}
+
 		private void onPopupCloseButtonClicked()
 		{
 			if (OnPopupCloseClicked != null) { OnPopupCloseClicked.Invoke(); }

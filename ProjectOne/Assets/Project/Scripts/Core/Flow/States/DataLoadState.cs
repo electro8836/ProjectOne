@@ -125,9 +125,15 @@ namespace ProjectOne.Flow
 
 			SettingsManager.Instance.SetLanguage(language);
 
-			// 스스로 나가는 것이라 아직 보내지 않은 변경을 앱 종료 때처럼 먼저 보낸다.
+			// 스스로 나가는 것이라 아직 보내지 않은 변경을 먼저 보낸다.
 			LoadoutSyncFlusher.FlushAll();
-			FieldSettleTicker.FlushAll();
+
+			// 처치는 세션 교체로 보낸다 — 주기 배치는 앞 배치의 응답을 기다리는 중이면 나가지 않고, 다음 로그인이 원장을 비운다.
+			// 로딩 뒤에서 사냥이 이어지면 새 처치가 또 쌓이므로 보내는 동안 게임을 멈춘다.
+			await ensureLoadingAsync(CancellationToken.None);
+			Time.timeScale = 0f;
+			await FieldSessionRotation.RotateAsync(CancellationToken.None);
+			Time.timeScale = 1f;
 
 			await GoToTitleAsync(null);
 		}

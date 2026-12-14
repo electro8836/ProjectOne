@@ -371,6 +371,18 @@ namespace ProjectOne.UI
 			_settings.AddToClassList("map-settings--open");
 		}
 
+		// 설정 판이 열려 있으면 그것부터 닫는다.
+		public override bool OnBackPressed()
+		{
+			if (_settings.ClassListContains("map-settings--open") == true)
+			{
+				closeSettings();
+				return true;
+			}
+
+			return base.OnBackPressed();
+		}
+
 		private void closeSettings()
 		{
 			_settings.RemoveFromClassList("map-settings--open");

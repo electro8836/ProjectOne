@@ -53,6 +53,20 @@
 	background-color: #000000;
 }
 
+/* 안전 영역 밖(노치 옆 · 홈 막대 뒤)까지 채우는 요소 — 실제 여백은 ToolkitScreen 이 음수로 준다 */
+.safe-bleed {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+}
+
+/* 전체창 뒤에 코드가 까는 바탕 */
+.screen-back {
+	background-color: #000000;
+}
+
 /* 네비게이션 바를 가리는 창 — 아래 여백이 필요 없다 */
 .screen--full {
 	padding-bottom: 6px;

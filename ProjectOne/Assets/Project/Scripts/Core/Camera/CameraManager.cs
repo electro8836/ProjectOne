@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Unity.Cinemachine;
 using ProjectOne.Event;
+using ProjectOne.Settings;
 using ProjectOne.Unit;
 using ProjectOne.Utils;
 
@@ -190,7 +191,7 @@ namespace ProjectOne.CameraSystem
 		// 등록된 프리셋 id로 카메라 쉐이크 발생 (예: Shake("shake_01"))
 		public void Shake(string id)
 		{
-			if (string.IsNullOrEmpty(id) == true)
+			if (string.IsNullOrEmpty(id) == true || SettingsManager.Instance.UseCameraShake == false)
 			{
 				return;
 			}

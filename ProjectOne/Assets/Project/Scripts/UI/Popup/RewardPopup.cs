@@ -100,6 +100,12 @@ namespace ProjectOne.UI
 			close();
 		}
 
+		public override bool OnBackPressed()
+		{
+			close();
+			return true;
+		}
+
 		private void close()
 		{
 			if (_tcs != null)

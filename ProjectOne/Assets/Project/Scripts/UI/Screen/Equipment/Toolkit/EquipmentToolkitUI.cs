@@ -340,6 +340,18 @@ namespace ProjectOne.UI
 			if (OnStashClicked != null) { OnStashClicked.Invoke(); }
 		}
 
+		// 보관함이 펼쳐져 있으면 그것부터 닫는다.
+		public override bool OnBackPressed()
+		{
+			if (_stashSection.style.display.value == DisplayStyle.Flex)
+			{
+				onStashCloseButtonClicked();
+				return true;
+			}
+
+			return base.OnBackPressed();
+		}
+
 		private void onStashCloseButtonClicked()
 		{
 			if (OnStashCloseClicked != null) { OnStashCloseClicked.Invoke(); }

@@ -24,6 +24,9 @@ namespace ProjectOne.Boot
 
 		private void Start()
 		{
+			// 켜 두고 보는 게임이다 — 조작이 없어도 화면이 꺼지지 않게 한다.
+			Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
 			// 앱 일시정지/종료 시 미저장 장착 변경을 flush 할 전역 컴포넌트 생성(1회).
 			LoadoutSyncFlusher.Ensure();
 

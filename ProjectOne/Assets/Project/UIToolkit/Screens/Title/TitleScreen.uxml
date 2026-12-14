@@ -4,8 +4,9 @@
 
 	<ui:VisualElement name="screen" class="title">
 		<!-- 키아트 한 장(배경·로고) + 아래 어둠 띠 -->
-		<ui:VisualElement class="title-art" picking-mode="Ignore" />
-		<ui:VisualElement class="title-shade" picking-mode="Ignore" />
+		<ui:VisualElement class="safe-bleed title-art" picking-mode="Ignore">
+			<ui:VisualElement class="title-shade" picking-mode="Ignore" />
+		</ui:VisualElement>
 
 		<!-- 메뉴 버튼 자리 — 아직 기능 없음 -->
 		<ui:VisualElement class="title-menu" picking-mode="Ignore">
@@ -32,6 +33,6 @@
 			</ui:Button>
 		</ui:VisualElement>
 
-		<ui:Label text="Ver. 1.0.130" class="title-ver" picking-mode="Ignore" />
+		<ui:Label name="version" class="title-ver" picking-mode="Ignore" />
 	</ui:VisualElement>
 </ui:UXML>

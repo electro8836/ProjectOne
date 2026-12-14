@@ -1,6 +1,7 @@
 using UnityEngine;
 using DamageNumbersPro;
 using ProjectOne.Event;
+using ProjectOne.Settings;
 using ProjectOne.Unit;
 using ProjectOne.Utils;
 
@@ -85,7 +86,7 @@ namespace ProjectOne.Combat
 
 		private void onDamageTaken(DamageTakenEvent e)
 		{
-			if (e.Target == null || e.Damage <= 0)
+			if (e.Target == null || e.Damage <= 0 || SettingsManager.Instance.ShowDamageNumbers == false)
 			{
 				return;
 			}
@@ -112,7 +113,7 @@ namespace ProjectOne.Combat
 
 		private void onHealApplied(HealAppliedEvent e)
 		{
-			if (e.Target == null || e.Amount <= 0)
+			if (e.Target == null || e.Amount <= 0 || SettingsManager.Instance.ShowDamageNumbers == false)
 			{
 				return;
 			}
@@ -128,7 +129,7 @@ namespace ProjectOne.Combat
 
 		private void onDamageAvoided(DamageAvoidedEvent e)
 		{
-			if (e.Target == null)
+			if (e.Target == null || SettingsManager.Instance.ShowDamageNumbers == false)
 			{
 				return;
 			}
@@ -155,7 +156,7 @@ namespace ProjectOne.Combat
 
 		private void onMonsterBroken(MonsterBrokenEvent e)
 		{
-			if (e.Target == null)
+			if (e.Target == null || SettingsManager.Instance.ShowDamageNumbers == false)
 			{
 				return;
 			}

@@ -1,0 +1,49 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="IdleMode.uss" />
+
+	<!-- 방치 모드 — 검은 바탕에 시계와 얻은 것만 보인다. 풀리는 길은 아래 [밀어서 해제] 하나다 -->
+	<ui:VisualElement class="idle">
+		<ui:VisualElement class="safe-bleed idle__back" />
+
+		<ui:Label name="clock" class="idle__clock" picking-mode="Ignore" />
+		<ui:Label name="elapsed" class="idle__elapsed" picking-mode="Ignore" />
+
+		<ui:Label name="room" class="idle__room" picking-mode="Ignore" />
+		<ui:VisualElement class="idle__gauge" picking-mode="Ignore">
+			<ui:VisualElement name="gauge-fill" class="idle__gauge-fill" picking-mode="Ignore" />
+		</ui:VisualElement>
+
+		<ui:VisualElement class="idle__list" picking-mode="Ignore">
+			<ui:VisualElement class="idle-row idle-row--first" picking-mode="Ignore">
+				<ui:VisualElement class="idle-row__icon idle-row__icon--gold" picking-mode="Ignore" />
+				<ui:Label text="#Currency_Gold_Name" class="idle-row__name" picking-mode="Ignore" />
+				<ui:Label name="gold" class="idle-row__value" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:VisualElement class="idle-row" picking-mode="Ignore">
+				<ui:VisualElement class="idle-row__icon idle-row__icon--exp" picking-mode="Ignore" />
+				<ui:Label text="#Idle_Exp" class="idle-row__name" picking-mode="Ignore" />
+				<ui:Label name="exp" class="idle-row__value" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:VisualElement class="idle-row" picking-mode="Ignore">
+				<ui:VisualElement class="idle-row__icon idle-row__icon--kill" picking-mode="Ignore" />
+				<ui:Label text="#Common_Kill" class="idle-row__name" picking-mode="Ignore" />
+				<ui:Label name="kill" class="idle-row__value" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:VisualElement class="idle-row" picking-mode="Ignore">
+				<ui:VisualElement class="idle-row__icon idle-row__icon--equipment" picking-mode="Ignore" />
+				<ui:Label text="#Common_Equipment" class="idle-row__name" picking-mode="Ignore" />
+				<ui:Label name="equipment" class="idle-row__value" picking-mode="Ignore" />
+			</ui:VisualElement>
+		</ui:VisualElement>
+
+		<ui:Label name="bag" class="idle__bag" picking-mode="Ignore" />
+
+		<ui:VisualElement name="slide" class="idle-slide">
+			<ui:Label text="#Idle_Release" class="idle-slide__text" picking-mode="Ignore" />
+			<ui:VisualElement name="knob" class="idle-slide__knob" picking-mode="Ignore">
+				<ui:VisualElement class="idle-slide__arrow" picking-mode="Ignore" />
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

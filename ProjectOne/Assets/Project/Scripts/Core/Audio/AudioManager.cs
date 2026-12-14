@@ -252,12 +252,12 @@ namespace ProjectOne.Audio
 			bus.setVolume(volume);
 		}
 
+		// 기기에 쓰는 것(PlayerPrefs.Save)은 설정 화면이 닫힐 때 한다 — 막대를 끄는 동안 매번 쓰지 않는다.
 		private void saveVolumePrefs()
 		{
 			PlayerPrefs.SetFloat("MasterVolume", _masterVolume);
 			PlayerPrefs.SetFloat("BGMVolume",    _bgmVolume);
 			PlayerPrefs.SetFloat("SFXVolume",    _sfxVolume);
-			PlayerPrefs.Save();
 		}
 
 		private void loadVolumePrefs()

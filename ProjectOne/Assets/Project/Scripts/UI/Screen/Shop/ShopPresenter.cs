@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using EDT;
@@ -107,19 +108,102 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			if (row.GoodsType == GoodsType.HeroPass)
-			{
-				requestHeroPass(row);
-				return;
-			}
-
 			if (row.GoodsType == GoodsType.Box)
 			{
 				requestBoxOpen(row);
 				return;
 			}
 
+			if (needsConfirm(row) == true)
+			{
+				confirmPurchaseAsync(row, view.GetDestroyToken()).Forget();
+				return;
+			}
+
+			buy(row);
+		}
+
+		private void buy(Table_ShopGoods.Row row)
+		{
+			if (row.GoodsType == GoodsType.HeroPass)
+			{
+				requestHeroPass(row);
+				return;
+			}
+
 			requestPurchase(row, 1, false);
+		}
+
+		// ── 구매 확인 ─────────────────────────────────────────────────────
+
+		// 현금과 유료 재화(다이아·루비)를 쓰는 상품만 묻는다.
+		private static bool needsConfirm(Table_ShopGoods.Row row)
+		{
+			if (row.PriceType == PriceType.Cash)
+			{
+				return true;
+			}
+
+			EDT.Currency currency;
+			return ShopRules.TryGetCurrencyPrice(row, out currency) == true && (currency == EDT.Currency.Dia || currency == EDT.Currency.Ruby);
+		}
+
+		// 살 수 없는 상품은 묻지 않는다. 묻는 사이 한도·판매 기간이 바뀔 수 있어 확인 뒤 다시 본다.
+		private async UniTaskVoid confirmPurchaseAsync(Table_ShopGoods.Row row, CancellationToken ct)
+		{
+			if (_pendingGoodsId != 0 || hasEnoughPrice(row, 1) == false)
+			{
+				return;
+			}
+
+			CommonPopupData data;
+			data.title = Loc.Get(Localization.Shop_ConfirmTitle);
+			data.desc = Loc.Format(Localization.Shop_ConfirmDesc, formatGoodsName(row), formatPrice(row));
+			data.button1Text = Loc.Get(Localization.Common_Cancel);
+			data.button2Text = Loc.Get(Localization.Shop_ConfirmBuy);
+			data.isDanger = false;
+
+			CommonPopupResult result = await UIManager.Instance.ShowCommonPopupAsync(data, ct);
+			if (result != CommonPopupResult.Button2 || _isDisposed == true)
+			{
+				return;
+			}
+
+			if (ShopPurchaseCounter.CanPurchase(row) == false || ShopRules.IsOnSale(row, System.DateTime.UtcNow) == false)
+			{
+				render(_categoryIndex);
+				return;
+			}
+
+			buy(row);
+		}
+
+		// 현금으로 사는 재화는 이름에 수량이 없다("다이아") — 얼마나 받는지 붙여 보인다.
+		private static string formatGoodsName(Table_ShopGoods.Row row)
+		{
+			string name = Loc.Get(row.Name);
+			if (row.PriceType != PriceType.Cash || row.GoodsType != GoodsType.Currency)
+			{
+				return name;
+			}
+
+			List<RewardPreviewItem> preview = new List<RewardPreviewItem>();
+			RewardPreview.Build(row.RewardGroupID, preview);
+			return (preview.Count == 1) ? name + " " + preview[0].count.ToString("N0", CultureInfo.InvariantCulture) : name;
+		}
+
+		// 현금은 상품 칸과 같은 표기, 재화는 "다이아 300".
+		private static string formatPrice(Table_ShopGoods.Row row)
+		{
+			string price = row.Price.ToString("N0", CultureInfo.InvariantCulture);
+
+			EDT.Currency currency;
+			if (ShopRules.TryGetCurrencyPrice(row, out currency) == true)
+			{
+				return Loc.Get(Table_Currency.Get(currency).Name) + " " + price;
+			}
+
+			return "₩" + price;
 		}
 
 		// ── 보물상자 ──────────────────────────────────────────────────────

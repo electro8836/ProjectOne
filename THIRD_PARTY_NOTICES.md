@@ -2,6 +2,8 @@
 
 이 저장소와 게임에 포함된 서드파티 소프트웨어·에셋의 저작권 및 라이선스 고지.
 
+게임 안(설정 → 오픈소스 고지)에 보이는 전체 목록과 라이선스 본문은 `ProjectOne/Assets/Project/UIToolkit/Popups/Settings/OpenSourceNotices.txt` 에 있다 — FMOD, LDNOOBW(CC-BY-4.0), badwords-ko, UniTask, VContainer, Newtonsoft.Json, Google Sign-In, WebSocket4Net, Pretendard, Noto Sans JP. 이 파일에는 저장소에서의 사용처를 함께 적어야 하는 항목만 둔다.
+
 ## pixelfx
 
 - 사용처: `Tools/pixelfx/` (고정 사본 0.3.0, 커밋 `a841596`), 이를 렌더한 `ProjectOne/Assets/Project/Art/VFX/PixelFx/` 시트, `.claude/skills/pixelfx/`

@@ -6,6 +6,7 @@
 
 	<!-- 재능 — 화면 전체가 보드. 위: 포인트 · [공용 보드 | 각인] · 닫기, 아래: [중앙] · [초기화] · 고른 노드 정보 -->
 	<ui:VisualElement name="popup" class="popup theme-violet talent">
+		<ui:VisualElement class="safe-bleed talent__back" />
 		<ui:VisualElement name="stars" class="talent__layer" picking-mode="Ignore" />
 		<!-- 노드 · 연결선은 TalentBoardView 가 만든다 -->
 		<ui:VisualElement name="board-common" class="talent__layer talent__viewport" />

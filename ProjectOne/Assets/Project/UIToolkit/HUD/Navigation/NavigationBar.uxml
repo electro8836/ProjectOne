@@ -4,6 +4,7 @@
 
 	<!-- 하단 네비게이션 바 — 탭 순서는 NavigationBar._tabScreens 와 같다 -->
 	<ui:VisualElement name="nav" class="nav" picking-mode="Ignore">
+		<ui:VisualElement class="nav__below" />
 		<ui:VisualElement class="nav__bar">
 			<ui:Button name="tab-0" class="nav-tab"><ui:VisualElement class="nav-tab__icon nav-icon-shop" picking-mode="Ignore" /><ui:Label text="#Nav_Shop" class="nav-tab__label" picking-mode="Ignore" /></ui:Button>
 			<ui:Button name="tab-1" class="nav-tab"><ui:VisualElement class="nav-tab__icon nav-icon-bag" picking-mode="Ignore" /><ui:Label text="#Common_Equipment" class="nav-tab__label" picking-mode="Ignore" /></ui:Button>

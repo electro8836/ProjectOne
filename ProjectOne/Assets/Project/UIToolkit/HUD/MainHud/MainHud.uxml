@@ -7,7 +7,7 @@
 	<ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
 
 		<!-- 필드 방 교체 페이드 — HUD 맨 뒤에 깔아 월드만 가린다 -->
-		<ui:VisualElement name="field-fade" class="field-fade" picking-mode="Ignore" />
+		<ui:VisualElement name="field-fade" class="safe-bleed field-fade" picking-mode="Ignore" />
 
 		<!-- 필드 문 방향 화살표 — 방향 표시를 켜면 화면 밖 문마다 히어로 둘레에 코드가 하나씩 만든다. 다른 HUD 요소 뒤에 깔린다 -->
 		<ui:VisualElement name="door-markers" class="door-markers" picking-mode="Ignore" />
@@ -184,8 +184,6 @@
 			<!-- 궁극기 버튼 -->
 			<!-- 칸(슬롯)째 숨긴다 — AUTO 칩이 원 밖으로 나오므로 버튼의 원형 클리핑 밖에 둔다 -->
 			<ui:VisualElement name="ultimate-slot" class="ultimate-slot" picking-mode="Ignore">
-				<!-- 임시 — 설정 화면이 생기면 그쪽으로 옮긴다 -->
-				<ui:Button name="ultimate-auto-toggle" text="#Hud_AutoSwitch" class="ultimate-slot__toggle hud-text" />
 				<ui:Button name="ultimate" class="ultimate">
 					<ui:VisualElement class="ultimate__face" picking-mode="Ignore">
 						<ui:VisualElement name="ultimate-icon" class="ultimate__icon" picking-mode="Ignore" />

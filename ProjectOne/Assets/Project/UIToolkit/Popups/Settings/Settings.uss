@@ -1,0 +1,257 @@
+/* 설정 · 오픈소스 고지 팝업. 판과 글자 결은 계정 팝업(Account.uss)과 같다. */
+
+/* 내용이 길면 창은 여기까지만 커지고 안쪽이 스크롤된다 */
+.settings-window {
+	max-height: 1680px;
+}
+
+.theme-violet .settings-head {
+	margin-bottom: 0;
+	flex-shrink: 0;
+}
+
+.settings-scroll {
+	flex-shrink: 1;
+}
+
+.settings {
+	padding: 0 40px 24px 40px;
+}
+
+.settings-section {
+	margin: 44px 0 14px 0;
+	padding: 0;
+	font-size: 34px;
+	color: #F2F2F5;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
+.settings-section--first {
+	margin-top: 32px;
+}
+
+.settings-panel {
+	padding: 0 28px 0 32px;
+	border-radius: 18px;
+	background-color: #26272C;
+}
+
+/* ── 줄 — 왼쪽 이름, 오른쪽 조작 ── */
+.settings-row {
+	flex-direction: row;
+	align-items: center;
+	height: 98px;
+	border-top-width: 3px;
+	border-top-color: #383A42;
+}
+
+.settings-row--first {
+	border-top-width: 0;
+}
+
+.settings-row__name {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0 16px 0 0;
+	padding: 0;
+	font-size: 34px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
+.settings-row__name--slider {
+	flex-grow: 0;
+	flex-shrink: 0;
+	width: 190px;
+}
+
+/* 막대 값 — 세 자리(100)까지 자리를 잡아 둔다 */
+.settings-row__value {
+	width: 84px;
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #FFD447;
+	-unity-text-align: middle-right;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
+.settings-row__text {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #A8ACBA;
+	-unity-text-outline-width: 0;
+}
+
+/* ── 볼륨 막대 — 일괄 분해의 품질 막대와 같은 모양 ── */
+.settings-slider {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0;
+}
+
+.settings-slider .unity-base-slider__tracker {
+	height: 24px;
+	margin-top: -12px;
+	border-width: 3px;
+	border-color: #0A0814;
+	border-radius: 12px;
+	background-color: #1A1B20;
+}
+
+.settings-slider .unity-base-slider__fill {
+	border-radius: 9px;
+	background-color: #7C68E4;
+}
+
+.settings-slider .unity-base-slider__dragger {
+	width: 56px;
+	height: 56px;
+	margin-top: -28px;
+	border-width: 4px;
+	border-color: #0A0814;
+	border-radius: 28px;
+	background-image: none;
+	background-color: #FFFFFF;
+}
+
+/* ── 스위치 — 켜면 보라, 손잡이가 오른쪽으로 ── */
+.settings-switch,
+.settings-switch:hover:enabled {
+	width: 112px;
+	height: 64px;
+	margin: 0;
+	padding: 0;
+	flex-shrink: 0;
+	border-width: 3px;
+	border-radius: 32px;
+	border-color: #0A0814;
+	background-image: none;
+	background-color: #3A3C44;
+}
+
+.settings-switch--on,
+.settings-switch--on:hover:enabled {
+	background-color: #7C68E4;
+}
+
+.settings-switch__knob {
+	position: absolute;
+	left: 5px;
+	top: 5px;
+	width: 48px;
+	height: 48px;
+	border-radius: 24px;
+	background-color: #A8ACBA;
+	transition-property: left;
+	transition-duration: 0.12s;
+}
+
+.settings-switch--on .settings-switch__knob {
+	left: 53px;
+	background-color: #FFFFFF;
+}
+
+/* ── 여러 개 중 하나 — 어두운 홈 안의 버튼 줄 ── */
+.settings-choice {
+	flex-direction: row;
+	flex-shrink: 0;
+	padding: 4px;
+	border-width: 3px;
+	border-color: #0A0814;
+	border-radius: 16px;
+	background-color: #18171C;
+}
+
+.settings-choice__item,
+.settings-choice__item:hover:enabled {
+	width: 140px;
+	height: 64px;
+	margin: 0;
+	padding: 0;
+	border-width: 0;
+	border-radius: 11px;
+	background-image: none;
+	background-color: rgba(0, 0, 0, 0);
+}
+
+.settings-choice__item {
+	font-size: 30px;
+	color: #A8ACBA;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.settings-choice__item--wide,
+.settings-choice__item--wide:hover:enabled {
+	width: 166px;
+}
+
+.settings-choice__item--on,
+.settings-choice__item--on:hover:enabled {
+	background-color: #7C68E4;
+	color: #FFFFFF;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
+/* ── 보기 버튼 ── */
+.settings-button {
+	min-width: 160px;
+	height: 68px;
+	margin: 0;
+	padding: 0 24px 4px 24px;
+	flex-shrink: 0;
+	border-width: 3px;
+	border-bottom-width: 7px;
+	border-color: #0A0814;
+	border-bottom-color: #34353E;
+	border-radius: 16px;
+	background-image: none;
+	background-color: #545662;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
+.settings-button:hover:enabled {
+	background-color: #545662;
+	border-color: #0A0814;
+	border-bottom-color: #34353E;
+}
+
+.settings-button:active {
+	translate: 0 4px;
+}
+
+/* ── 오픈소스 고지 본문 ── */
+.notices {
+	padding: 24px 40px;
+}
+
+.notices__text {
+	margin: 0 0 24px 0;
+	padding: 0;
+	font-size: 24px;
+	color: #C8C9CF;
+	white-space: normal;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.notices__title {
+	margin: 20px 0 8px 0;
+	font-size: 32px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}

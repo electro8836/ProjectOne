@@ -51,11 +51,11 @@ namespace ProjectOne.Network
 
 		private void OnApplicationQuit()
 		{
-			FlushAll();
+			flushAll();
 		}
 
-		// 종료·타이틀 이동 — 남은 드랍은 더 이상 주울 수 없으니 미획득으로 확정하고 전부 보낸다.
-		public static void FlushAll()
+		// 종료 — 남은 드랍은 더 이상 주울 수 없으니 미획득으로 확정하고 전부 보낸다.
+		private static void flushAll()
 		{
 			FieldKillLedger.Instance.ResolveAll();
 			NetworkManager.Instance.FlushFieldBatch();

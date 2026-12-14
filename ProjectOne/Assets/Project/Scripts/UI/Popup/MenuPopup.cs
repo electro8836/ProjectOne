@@ -1,6 +1,5 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Mail;
 using ProjectOne.UserData;
@@ -21,7 +20,9 @@ namespace ProjectOne.UI
 		Map,
 		Costume,
 		Pet,
-		Codex
+		Codex,
+		Setting,
+		Idle
 	}
 
 	// 메인 메뉴 팝업(UIPrefab_MenuPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Menu/MenuPopup.uxml.
@@ -159,12 +160,14 @@ namespace ProjectOne.UI
 
 		private void onSettingClicked()
 		{
-			Debug.Log("[MenuPopup] 설정 기능 준비 중");
+			_result = MenuPopupResult.Setting;
+			Close();
 		}
 
 		private void onAfkClicked()
 		{
-			Debug.Log("[MenuPopup] 방치모드 기능 준비 중");
+			_result = MenuPopupResult.Idle;
+			Close();
 		}
 	}
 }

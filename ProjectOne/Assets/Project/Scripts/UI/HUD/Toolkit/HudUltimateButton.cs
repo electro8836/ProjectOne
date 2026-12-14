@@ -17,7 +17,7 @@ namespace ProjectOne.UI
 	// 각인 전에는 칸째 숨긴다.
 	// 보유 스킬은 무기·슬롯이 바뀔 때 다시 등록되는데 알림이 없어 0.1초마다 폴링한다.
 	// 남은 시간 글자는 정수 초가 바뀔 때만 쓰고, 부채꼴 딤은 쿨타임 중에만 매 프레임 다시 그린다.
-	// AUTO 칩은 표시 전용이다 — 켜고 끄기는 설정(지금은 칸 위 임시 토글)에서 한다.
+	// AUTO 칩은 표시 전용이다 — 켜고 끄기는 설정 화면에서 한다.
 	public sealed class HudUltimateButton
 	{
 		private const float RefreshInterval = 0.1f;
@@ -57,7 +57,6 @@ namespace ProjectOne.UI
 			_ct = ct;
 
 			_button.clicked += onClicked;
-			root.Q<Button>("ultimate-auto-toggle").clicked += onAutoToggleClicked;
 			_cooltime.generateVisualContent += drawCooltime;
 			EventManager.Instance.Subscribe<UnitSpawnedEvent>(onUnitSpawned);
 			SettingsManager.Instance.UltimateAutoChanged += onUltimateAutoChanged;
@@ -201,12 +200,6 @@ namespace ProjectOne.UI
 			{
 				refresh();
 			}
-		}
-
-		// 임시 — 설정 화면이 생기면 그쪽으로 옮긴다.
-		private void onAutoToggleClicked()
-		{
-			SettingsManager.Instance.SetUseUltimateAuto(SettingsManager.Instance.UseUltimateAuto == false);
 		}
 
 		private void onUnitSpawned(UnitSpawnedEvent e)

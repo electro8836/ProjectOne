@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Network;
@@ -33,6 +34,8 @@ namespace ProjectOne.UI
 			_buttonApple = root.Q<Button>("apple");
 			_buttonGoogle = root.Q<Button>("google");
 			_buttonDiscord = root.Q<Button>("discord");
+
+			root.Q<Label>("version").text = "Ver. " + Application.version;
 
 			_buttonGuest.clicked += onGuestClicked;
 			_buttonApple.clicked += onComingSoonClicked;

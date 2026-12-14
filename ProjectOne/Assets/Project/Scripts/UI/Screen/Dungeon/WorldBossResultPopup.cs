@@ -78,6 +78,11 @@ namespace ProjectOne.UI
 			_resummon.clicked += onResummonClicked;
 		}
 
+		public override bool OnBackPressed()
+		{
+			return PressButton("exit");
+		}
+
 		protected override void OnDestroy()
 		{
 			_icons.ReleaseAll();

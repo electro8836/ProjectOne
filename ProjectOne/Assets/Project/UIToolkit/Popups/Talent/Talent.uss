@@ -1,7 +1,10 @@
 /* 재능 화면 — 별자리 보드. 노드 모양 · 연결선 · 별은 TalentBoardView 가 그리고, 여기서는 배치와 글자만 정한다 */
 
-.talent {
+.talent__back {
 	background-color: #0D0B1A;
+}
+
+.talent {
 	opacity: 0;
 	transition-property: opacity;
 	transition-duration: 0.15s;

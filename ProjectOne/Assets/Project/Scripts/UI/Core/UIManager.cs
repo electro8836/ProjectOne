@@ -4,10 +4,15 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.InputSystem;
+using EDT;
 using ProjectOne.Audio;
 using ProjectOne.Utils;
 using ProjectOne.Event;
+using ProjectOne.Field;
 using ProjectOne.Items;
+using ProjectOne.Loading;
+using ProjectOne.Localizing;
 using ProjectOne.Mail;
 using ProjectOne.Ranking;
 using ProjectOne.Resources;
@@ -126,6 +131,12 @@ namespace ProjectOne.UI
 		private Label _networkBlockerText;
 		private bool _networkMessageShown;
 
+		// 응답을 기다리며 입력을 막고 있거나 재연결 문구가 떠 있는가.
+		public bool IsNetworkBusy
+		{
+			get { return _blockerRefCount > 0 || _networkMessageShown == true; }
+		}
+
 		protected override void Awake()
 		{
 			base.Awake();
@@ -133,6 +144,176 @@ namespace ProjectOne.UI
 			validateCanvases();
 			validateToolkitLayers();
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
+		}
+
+		private void Update()
+		{
+			SafeArea.Refresh();
+
+			// 안드로이드의 뒤로가기도 Esc 로 들어온다.
+			if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame == true)
+			{
+				handleBack();
+			}
+		}
+
+		// ── 뒤로가기 ──────────────────────────────────────────────────
+		//
+		// 맨 위 팝업 → 맨 위 창 → 종료 확인 순으로 하나씩 닫는다.
+		// 로딩·응답 대기 중에는 무시한다. 방치 모드는 밀어서만 푼다.
+
+		private readonly List<ToolkitScreen> _openPopups = new List<ToolkitScreen>();
+
+		private void handleBack()
+		{
+			if (IsIdleMode == true || IsNetworkBusy == true || LoadingManager.Instance.IsShowing == true)
+			{
+				return;
+			}
+
+			// 부팅 중 — 문구가 아직 없어 종료 확인창을 채울 수 없다.
+			if (Loc.Language == GameLanguage.None)
+			{
+				return;
+			}
+
+			ToolkitScreen popup = getTopPopup();
+			if (popup != null)
+			{
+				popup.OnBackPressed();
+				return;
+			}
+
+			if (_windowStack.Count == 0)
+			{
+				ConfirmQuitAsync(destroyCancellationToken).Forget();
+				return;
+			}
+
+			ToolkitScreen window = _windowStack.Peek().screen as ToolkitScreen;
+			if (window == null || window.OnBackPressed() == false)
+			{
+				CloseWindowAsync().Forget();
+			}
+		}
+
+		// 닫힌 팝업은 파괴돼 null 이 된다 — 뒤에서부터 걷어 내며 살아 있는 맨 위를 찾는다.
+		private ToolkitScreen getTopPopup()
+		{
+			while (_openPopups.Count > 0)
+			{
+				int last = _openPopups.Count - 1;
+				if (_openPopups[last] != null)
+				{
+					return _openPopups[last];
+				}
+
+				_openPopups.RemoveAt(last);
+			}
+
+			return null;
+		}
+
+		// 잘못 눌러 꺼지지 않도록 한 번 더 확인받는다. 아니오·닫기·Dim 은 팝업만 닫는다.
+		public async UniTask ConfirmQuitAsync(CancellationToken ct)
+		{
+			CommonPopupData data;
+			data.title = Loc.Get(Localization.Menu_Quit);
+			data.desc = Loc.Get(Localization.Menu_QuitConfirm);
+			data.button1Text = Loc.Get(Localization.Common_No);
+			data.button2Text = Loc.Get(Localization.Common_Yes);
+			data.isDanger = false;
+
+			CommonPopupResult result = await ShowCommonPopupAsync(data, ct);
+			if (result == CommonPopupResult.Button2)
+			{
+				QuitGame();
+			}
+		}
+
+		// 에디터에서는 플레이 모드를 유지한 채 로그만 남기고, 빌드에서는 앱을 종료한다.
+		public void QuitGame()
+		{
+#if UNITY_EDITOR
+			Debug.Log("[UIManager] 게임 종료 요청 (에디터에서는 종료하지 않음)");
+#else
+			Application.Quit();
+#endif
+		}
+
+		// ── 방치 모드 ─────────────────────────────────────────────────
+		//
+		// 필드 사냥을 켜 둔 채 화면만 검게 덮는다. System 층에 띄우고 그 아래 층은 모두 숨겨 그리지 않는다.
+		// 팝업이 뜨거나 상태가 바뀌면(층 이동·타이틀) 저절로 풀린다.
+
+		private const string IdleModeAddress = "UIPrefab_IdleMode";
+
+		private IdleModeScreen _idleMode;
+
+		public bool IsIdleMode
+		{
+			get { return _idleMode != null; }
+		}
+
+		public async UniTask OpenIdleModeAsync(CancellationToken ct)
+		{
+			if (IsIdleMode == true)
+			{
+				return;
+			}
+
+			if (isInField() == false)
+			{
+				ShowAlertMessage(Loc.Get(Localization.Idle_FieldOnly));
+				return;
+			}
+
+			ToolkitScreen popupBefore = getTopPopup();	// 막 닫힌 메뉴는 이 프레임까지 남아 있다
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(IdleModeAddress, ct);
+			if (prefab == null)
+			{
+				return;
+			}
+
+			// 불러오는 사이 필드를 떠났거나 창·팝업(사망 등)이 떴으면 그만둔다 — 가려진 것은 누를 수 없다.
+			ToolkitScreen popup = getTopPopup();
+			if (IsIdleMode == true || isInField() == false || _windowStack.Count > 0 || (popup != null && popup != popupBefore))
+			{
+				ResourceManager.Instance.Release(IdleModeAddress);
+				return;
+			}
+
+			_idleMode = Instantiate(prefab, this.transform).GetComponent<IdleModeScreen>();
+			_idleMode.OnReleased += CloseIdleMode;
+			attachToLayer(_idleMode, _systemLayer);
+			setLayersShown(false);
+		}
+
+		public void CloseIdleMode()
+		{
+			if (IsIdleMode == false)
+			{
+				return;
+			}
+
+			setLayersShown(true);
+			Destroy(_idleMode.gameObject);
+			_idleMode = null;
+			releaseWindow(IdleModeAddress);
+		}
+
+		private static bool isInField()
+		{
+			return FieldDirector.HasInstance == true && FieldDirector.Instance.CurrentFieldId > 0;
+		}
+
+		private void setLayersShown(bool shown)
+		{
+			DisplayStyle display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+			_hudLayer.rootVisualElement.style.display = display;
+			_windowLayer.rootVisualElement.style.display = display;
+			_navigationLayer.rootVisualElement.style.display = display;
+			_popupLayer.rootVisualElement.style.display = display;
 		}
 
 		// EventSystem 이 없으면 UI 포인터 이벤트가 **발생 자체를 하지 않는다** —
@@ -244,11 +425,15 @@ namespace ProjectOne.UI
 		// 팝업 프리펩을 UIManager 아래에 만들고 팝업 층에 붙인다.
 		private GameObject spawnPopup(GameObject prefab)
 		{
+			CloseIdleMode();
+
 			GameObject go = Instantiate(prefab, this.transform);
 			ToolkitScreen toolkit = go.GetComponent<ToolkitScreen>();
 			if (toolkit != null && _popupLayer != null)
 			{
 				toolkit.Attach(getLayerRoot(_popupLayer));
+				getTopPopup();	// 닫힌 팝업이 목록에 쌓이지 않게 먼저 걷어 낸다
+				_openPopups.Add(toolkit);
 			}
 
 			return go;
@@ -553,6 +738,7 @@ namespace ProjectOne.UI
 		// 걷어 둔 것은 다음 마을 진입의 Ensure* 가 다시 세운다.
 		public void ResetForTitle()
 		{
+			CloseIdleMode();
 			CloseAllWindowsAsync().Forget();
 
 			// 떠 있는 팝업 — 취소를 받은 Show 메서드가 스스로 파괴·해제한다.
@@ -2338,6 +2524,7 @@ namespace ProjectOne.UI
 		// 각 State의 EnterAsync에서 필요한 창을 새로 열도록 위임.
 		private void onGameStateChanged(GameStateChangedEvent e)
 		{
+			CloseIdleMode();
 			CloseAllWindowsAsync().Forget();
 		}
 	}

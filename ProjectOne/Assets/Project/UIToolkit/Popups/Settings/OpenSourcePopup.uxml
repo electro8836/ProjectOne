@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Settings.uss" />
+
+	<!-- 오픈소스 고지 — 본문은 OpenSourcePopup 이 고지 파일을 문단으로 나눠 채운다. -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window settings-window">
+			<ui:VisualElement class="px-wood popup__head item-head settings-head">
+				<ui:Label text="#Settings_OpenSource" class="popup__name item-head__name item-head__name--medium" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:ScrollView name="scroll" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" class="settings-scroll">
+				<ui:VisualElement name="notices" class="notices" />
+			</ui:ScrollView>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

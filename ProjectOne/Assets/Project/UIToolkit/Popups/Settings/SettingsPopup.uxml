@@ -1,0 +1,99 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Settings.uss" />
+
+	<!-- 설정 — 소리 · 전투 · 화면과 언어 · 정보를 위에서 아래로 스크롤한다. 바꾸는 즉시 저장 · 적용한다. -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window settings-window">
+			<ui:VisualElement class="px-wood popup__head item-head settings-head">
+				<ui:Label text="#Menu_Settings" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:ScrollView name="scroll" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" class="settings-scroll">
+				<ui:VisualElement class="settings">
+					<ui:Label text="#Settings_Sound" class="settings-section settings-section--first" />
+					<ui:VisualElement class="settings-panel">
+						<ui:VisualElement class="settings-row settings-row--first">
+							<ui:Label text="#Settings_MasterVolume" class="settings-row__name settings-row__name--slider" />
+							<ui:SliderInt name="master" low-value="0" high-value="100" fill="true" class="settings-slider" />
+							<ui:Label name="master-value" text="" class="settings-row__value" />
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_BgmVolume" class="settings-row__name settings-row__name--slider" />
+							<ui:SliderInt name="bgm" low-value="0" high-value="100" fill="true" class="settings-slider" />
+							<ui:Label name="bgm-value" text="" class="settings-row__value" />
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_SfxVolume" class="settings-row__name settings-row__name--slider" />
+							<ui:SliderInt name="sfx" low-value="0" high-value="100" fill="true" class="settings-slider" />
+							<ui:Label name="sfx-value" text="" class="settings-row__value" />
+						</ui:VisualElement>
+					</ui:VisualElement>
+
+					<ui:Label text="#Settings_Battle" class="settings-section" />
+					<ui:VisualElement class="settings-panel">
+						<ui:VisualElement class="settings-row settings-row--first">
+							<ui:Label text="#Settings_JoystickFixed" class="settings-row__name" />
+							<ui:Button name="joystick-fixed" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_UltimateAuto" class="settings-row__name" />
+							<ui:Button name="ultimate-auto" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_AttackRange" class="settings-row__name" />
+							<ui:Button name="attack-range" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_SkillRange" class="settings-row__name" />
+							<ui:Button name="skill-range" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_DamageNumber" class="settings-row__name" />
+							<ui:Button name="damage-number" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_CameraShake" class="settings-row__name" />
+							<ui:Button name="camera-shake" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
+						</ui:VisualElement>
+					</ui:VisualElement>
+
+					<ui:Label text="#Settings_Display" class="settings-section" />
+					<ui:VisualElement class="settings-panel">
+						<ui:VisualElement class="settings-row settings-row--first">
+							<ui:Label text="#Settings_FrameRate" class="settings-row__name" />
+							<ui:VisualElement class="settings-choice">
+								<ui:Button name="frame-30" text="30" class="settings-choice__item" />
+								<ui:Button name="frame-60" text="60" class="settings-choice__item" />
+							</ui:VisualElement>
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_Language" class="settings-row__name" />
+							<ui:VisualElement class="settings-choice">
+								<ui:Button name="language-ko" text="#Settings_LanguageKorean" class="settings-choice__item settings-choice__item--wide" />
+								<ui:Button name="language-ja" text="日本語" class="settings-choice__item settings-choice__item--wide" />
+								<ui:Button name="language-en" text="English" class="settings-choice__item settings-choice__item--wide" />
+							</ui:VisualElement>
+						</ui:VisualElement>
+					</ui:VisualElement>
+
+					<ui:Label text="#Settings_Info" class="settings-section" />
+					<ui:VisualElement class="settings-panel">
+						<ui:VisualElement class="settings-row settings-row--first">
+							<ui:Label text="#Settings_Version" class="settings-row__name" />
+							<ui:Label name="version" text="" class="settings-row__text" />
+						</ui:VisualElement>
+						<ui:VisualElement class="settings-row">
+							<ui:Label text="#Settings_OpenSource" class="settings-row__name" />
+							<ui:Button name="open-source" text="#Settings_View" class="settings-button" />
+						</ui:VisualElement>
+					</ui:VisualElement>
+				</ui:VisualElement>
+			</ui:ScrollView>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

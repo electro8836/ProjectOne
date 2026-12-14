@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.CameraSystem;
@@ -12,6 +13,7 @@ namespace ProjectOne.UI
 	{
 		Exit,     // 나가기 — 마을로 복귀
 		Revive,   // 무료 부활 — 필드
+		Canceled, // 고르지 않고 닫힘 — 타이틀 복귀 등
 	}
 
 	// 계속하기 팝업 표시 데이터.
@@ -26,6 +28,10 @@ namespace ProjectOne.UI
 
 		public bool showRevive;   // 무료 부활 (필드)
 		public bool showExit;
+		public int autoReviveSeconds;   // 이만큼 지나면 누르지 않아도 부활한다. 0 이면 기다린다
+
+		// 필드는 손을 놓고 사냥하는 곳이다 — 쓰러진 채로 멈춰 있지 않게 한다.
+		private const int FieldReviveSeconds = 5;
 
 		// 필드 사망 — 같은 방 입구에서 부활하고 방 게이지가 줄어든다 (월드진행 설계 4.5).
 		public static ContinuePopupData ForFieldDeath()
@@ -34,6 +40,7 @@ namespace ProjectOne.UI
 			data.title = Loc.Get(Localization.Continue_Dead);
 			data.desc = Loc.Get(Localization.Continue_FieldDesc);
 			data.showRevive = true;
+			data.autoReviveSeconds = FieldReviveSeconds;
 			return data;
 		}
 
@@ -44,6 +51,7 @@ namespace ProjectOne.UI
 			data.title = Loc.Get(Localization.Continue_EncounterTitle);
 			data.desc = Loc.Get(Localization.Continue_EncounterDesc);
 			data.showRevive = true;
+			data.autoReviveSeconds = FieldReviveSeconds;
 			return data;
 		}
 
@@ -54,6 +62,7 @@ namespace ProjectOne.UI
 			data.title = Loc.Get(Localization.Continue_Dead);
 			data.desc = Loc.Get(Localization.Continue_AltarDesc);
 			data.showRevive = true;
+			data.autoReviveSeconds = FieldReviveSeconds;
 			return data;
 		}
 
@@ -120,21 +129,44 @@ namespace ProjectOne.UI
 	// 사망·시간초과 시 뜨는 계속하기 팝업(UIPrefab_ContinuePopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Dungeon/ContinuePopup.uxml.
 	//
 	// 세 상황(필드 사망 / 시험 패배 / 시간 초과)이 같은 프리팹을 쓰고, 무엇을 보여줄지는
-	// ContinuePopupData 가 정한다. 게임 정지(Time.timeScale)는 호출부가 담당한다.
-	public class ContinuePopup : ToolkitScreen
+	// ContinuePopupData 가 정한다.
+	// 팝업 층에 띄운다 — 창 층에 두면 메뉴·탭이 다른 창을 열 때 함께 닫혀 부활이 끊긴다.
+	public class ContinuePopup : UIPopup<ContinuePopupData, ContinueChoice>
 	{
 		private Label _titleText;
 		private Label _descText;
+		private Label _countText;	// 자동 부활까지 남은 시간
 		private Button _exitButton;
 		private Button _reviveButton;	// 무료 부활
 
-		private ContinuePopupData _data;
-		private UniTaskCompletionSource<ContinueChoice> _choiceSource;
+		private float _autoReviveLeft;
+		private int _shownSeconds;
+
+		// 게임을 멈추고 창을 띄운 뒤 고르면 다시 움직인다. 던전의 남은 제한시간도 timeScale 0 으로 함께 멈춘다.
+		// 타이틀 복귀나 씬 전환으로 닫히면 취소 예외를 낸다 — 부활·마을 복귀로 이어지지 않게 한다.
+		public static async UniTask ShowPausedAsync(ContinuePopupData data, CancellationToken ct)
+		{
+			Time.timeScale = 0f;
+			ContinueChoice choice = await UIManager.Instance.ShowPopupAsync<ContinuePopup, ContinuePopupData, ContinueChoice>(UIPopupId.Continue, data, ct);
+			Time.timeScale = 1f;
+
+			ct.ThrowIfCancellationRequested();
+			if (choice == ContinueChoice.Canceled)
+			{
+				throw new System.OperationCanceledException();
+			}
+		}
+
+		protected override ContinueChoice CancelledResult
+		{
+			get { return ContinueChoice.Canceled; }
+		}
 
 		protected override void OnBind(VisualElement root)
 		{
 			_titleText = root.Q<Label>("title");
 			_descText = root.Q<Label>("desc");
+			_countText = root.Q<Label>("count");
 			_exitButton = root.Q<Button>("exit");
 			_reviveButton = root.Q<Button>("revive");
 
@@ -142,33 +174,48 @@ namespace ProjectOne.UI
 			_reviveButton.clicked += onReviveClicked;
 		}
 
-		protected override void OnDestroy()
+		// 창이 떠 있는 동안 게임은 멈춰 있다(timeScale 0) — 실제 시간으로 센다.
+		private void Update()
 		{
-			_choiceSource?.TrySetCanceled();
-			base.OnDestroy();
-		}
-
-		// 표시 후 선택까지 대기.
-		public async UniTask<ContinueChoice> ShowAsync(ContinuePopupData data, CancellationToken ct)
-		{
-			_data = data;
-			apply();
-
-			_choiceSource = new UniTaskCompletionSource<ContinueChoice>();
-
-			using (ct.Register(onCanceled))
+			// 통신 중에는 세지 않는다 — 재연결이 끝나며 되돌리는 시간 배율(멈춤)이 부활 뒤에 덮인다.
+			if (_autoReviveLeft <= 0f || UIManager.Instance.IsNetworkBusy == true)
 			{
-				return await _choiceSource.Task;
+				return;
 			}
+
+			_autoReviveLeft -= Time.unscaledDeltaTime;
+			if (_autoReviveLeft <= 0f)
+			{
+				onReviveClicked();
+				return;
+			}
+
+			refreshCount();
 		}
 
-		private void apply()
+		protected override void OnShow(ContinuePopupData data)
 		{
-			_titleText.text = _data.title;
-			_descText.text = _data.desc;
+			_titleText.text = data.title;
+			_descText.text = data.desc;
 
-			setShown(_exitButton, _data.showExit);
-			setShown(_reviveButton, _data.showRevive);
+			setShown(_exitButton, data.showExit);
+			setShown(_reviveButton, data.showRevive);
+
+			_autoReviveLeft = data.autoReviveSeconds;
+			setShown(_countText, _autoReviveLeft > 0f);
+			refreshCount();
+		}
+
+		private void refreshCount()
+		{
+			int seconds = Mathf.CeilToInt(_autoReviveLeft);
+			if (seconds == _shownSeconds)
+			{
+				return;
+			}
+
+			_shownSeconds = seconds;
+			_countText.text = Loc.Format(Localization.Continue_AutoRevive, seconds);
 		}
 
 		private static void setShown(VisualElement element, bool shown)
@@ -178,19 +225,20 @@ namespace ProjectOne.UI
 
 		// ── 입력 ──────────────────────────────────────────────────────
 
+		// 부활·나가기는 골라야 한다 — 뒤로가기로 닫지 않는다.
+		public override bool OnBackPressed()
+		{
+			return true;
+		}
+
 		private void onReviveClicked()
 		{
-			_choiceSource?.TrySetResult(ContinueChoice.Revive);
+			Close(ContinueChoice.Revive);
 		}
 
 		private void onExitClicked()
 		{
-			_choiceSource?.TrySetResult(ContinueChoice.Exit);
-		}
-
-		private void onCanceled()
-		{
-			_choiceSource?.TrySetCanceled();
+			Close(ContinueChoice.Exit);
 		}
 	}
 }

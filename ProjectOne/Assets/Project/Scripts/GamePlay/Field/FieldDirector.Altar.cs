@@ -649,16 +649,11 @@ namespace ProjectOne.Field
 
 			await DeathSequence.PlayAsync(ct);
 
-			Time.timeScale = 0f;
-
-			ContinuePopup popup = await UIManager.Instance.OpenWindowAsync<ContinuePopup>(ContinuePopupAddress, ct);
-			if (popup != null)
+			// 방치 모드에서는 누를 사람이 없다 — 묻지 않고 부활해 사냥을 이어 간다.
+			if (UIManager.Instance.IsIdleMode == false)
 			{
-				await popup.ShowAsync(ContinuePopupData.ForAltarDefeat(), ct);
-				await UIManager.Instance.CloseWindowAsync(false);
+				await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForAltarDefeat(), ct);
 			}
-
-			Time.timeScale = 1f;
 
 			MonsterSpawnManager.Instance.ClearAlive();
 			moveHero(_arrivalPos);

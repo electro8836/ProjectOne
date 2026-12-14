@@ -33,8 +33,6 @@ namespace ProjectOne.Field
 	// 로그인 상태면 입장·보상·클리어·실패는 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
 	public sealed partial class FieldDirector : MonoBehaviour
 	{
-		private const string ContinuePopupAddress = "UIPrefab_ContinuePopup";
-
 		// 방에 들어선 뒤 첫 몬스터가 나오기까지(초) — 들어오자마자 맞지 않게
 		private const float FirstSpawnDelay = 0.5f;
 
@@ -1082,17 +1080,12 @@ namespace ProjectOne.Field
 			// 연출은 timeScale 1 에서 돈다 — 0 이면 사망 애니메이션도 카메라 줌도 멈춘다.
 			await DeathSequence.PlayAsync(ct);
 
-			Time.timeScale = 0f;
-
-			ContinuePopup popup = await UIManager.Instance.OpenWindowAsync<ContinuePopup>(ContinuePopupAddress, ct);
-			if (popup != null)
+			// 방치 모드에서는 누를 사람이 없다 — 묻지 않고 부활해 사냥을 이어 간다.
+			if (UIManager.Instance.IsIdleMode == false)
 			{
 				ContinuePopupData data = (encounter == true) ? ContinuePopupData.ForEncounterDefeat() : ContinuePopupData.ForFieldDeath();
-				await popup.ShowAsync(data, ct);
-				await UIManager.Instance.CloseWindowAsync(false);
+				await ContinuePopup.ShowPausedAsync(data, ct);
 			}
-
-			Time.timeScale = 1f;
 
 			MonsterSpawnManager.Instance.ClearAlive();
 			if (encounter == true)

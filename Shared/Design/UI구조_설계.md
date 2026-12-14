@@ -36,7 +36,7 @@
 | Window | `PanelSettings_Window` | 200 | 전체 창(장비·스킬·상점 …) |
 | Navigation | `PanelSettings_Navigation` | 300 | 하단 네비게이션 바 |
 | Popup | `PanelSettings_Popup` | 350 | 팝업, 툴팁 |
-| System | `PanelSettings_System` | 400 | 알림 메시지, 획득 로그, 네트워크 딤 |
+| System | `PanelSettings_System` | 400 | 알림 메시지, 획득 로그, 방치 모드, 네트워크 딤 |
 | Loading | `PanelSettings_Loading` | 999 | 로딩 화면 — 층 구조의 유일한 예외 |
 | World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지 |
 | World | (캔버스 없음, 정렬 레이어 `UI` 순서 1000 ~ 1003) | — | 피해 숫자, 회복 · MISS · BLOCK · BREAK |
@@ -44,9 +44,12 @@
 - HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 시험 HUD → 던전 메시지. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
 - 타이틀(`TitleHUD`)은 2.Title 씬에 놓인 화면이라 `Start` 에서 `UIManager.AttachToHudLayer` 로 스스로 붙고, 씬이 내려가면 떨어진다.
 - 로딩 화면(`LoadingUI`)은 `LoadingManager` 가 UIManager 와 따로 띄우고 모든 UI 를 덮어야 해서, 층에 붙지 않고 자기 UIDocument 를 가진다.
-- 모든 PanelSettings 는 기준 해상도 1080 x 1920 · Match Height(1) 이고 테마 `Theme.tss`(기본 테마 + `Theme.uss`)를 쓴다. 층 루트에 바로 붙는 요소(툴팁·네트워크 딤)도 테마를 받는다. 각 UXML 도 `<Style>` 로 `Theme.uss` 를 가져온다.
+- 모든 PanelSettings 는 기준 해상도 1080 x 1920 · Expand 다 — 어느 비율에서도 이 크기보다 작아지지 않는다. 긴 화면(20:9)은 폭 1080 그대로 세로가 2400 으로 늘고, 넓은 화면(태블릿)은 세로 1920 그대로 가로가 는다.
+- 모든 PanelSettings 는 테마 `Theme.tss`(기본 테마 + `Theme.uss`)를 쓴다. 층 루트에 바로 붙는 요소(툴팁·네트워크 딤)도 테마를 받는다. 각 UXML 도 `<Style>` 로 `Theme.uss` 를 가져온다.
 - 층 루트는 `pickingMode = Ignore` 로 두어 빈 곳의 입력을 아래 층으로 통과시킨다. 자식 UIDocument 는 `UIManager.Awake` 시점에 루트가 없으므로 층을 처음 쓸 때 설정한다.
-- 안전 영역(노치)은 층 루트의 padding 으로 한 번만 처리한다. `Screen.safeArea` 가 바뀔 때만 다시 계산한다.
+- 안전 영역(노치 · 홈 막대)은 `SafeArea` 가 `Screen.safeArea` 를 UI 단위로 바꿔 들고, `ToolkitScreen` 이 자기 컨테이너를 그 크기로 줄인다. 값이 바뀔 때만 다시 맞춘다. 화면 USS 에서는 신경 쓰지 않는다.
+  - 화면 끝까지 채워야 하는 요소에는 `safe-bleed` 클래스를 붙인다. 팝업 딤(`.popup__dim`)과 전체창(`.screen`) 뒤의 검은 바탕은 자동으로 채운다.
+  - 층 루트의 padding 으로는 처리하지 않는다 — 절대 배치한 자식은 부모의 padding 을 무시한다.
 
 ### 2.2 입력
 
@@ -56,7 +59,9 @@
   - 소리는 FMOD 이벤트다(`UIManager._clickSfx` / `_tabClickSfx`).
   - 끌어서 스크롤한 뒤의 클릭은 `ScrollDragManipulator` 가 삼키므로 소리가 나지 않는다.
 - 모바일 게임이라 hover 표시를 쓰지 않는다. `Theme.uss` 가 기본 테마의 버튼 hover·눌림 배경을 같은 강도로 덮고, 색 배경 버튼은 화면 USS 에서 `:hover:enabled` 로 자기 색을 다시 지정한다.
-- 뒤로가기 키는 팝업 스택 → 창 스택 순으로 맨 위부터 닫는다.
+- 뒤로가기(안드로이드 뒤로 · Esc)는 `UIManager` 가 받아 **맨 위 팝업 → 맨 위 창 → 종료 확인** 순으로 하나씩 닫는다. 로딩 · 응답 대기 · 방치 모드에서는 무시한다.
+  - 기본 동작은 이름이 `close` 인 버튼을 누른 것과 같다(`ToolkitScreen.OnBackPressed`). 그 버튼이 없는 창은 그대로 닫는다. 새 팝업은 닫기 버튼 이름을 `close` 로 짓고, 그럴 수 없으면 재정의한다.
+  - 화면 안에 먼저 닫을 것(장비 보관함 · 스킬 상세 · 지도 설정)이 있는 창과, 닫기 버튼 이름이 다른 팝업(닉네임 변경 · 보상 · 월드보스 결과)은 재정의한다. 계속하기(사망) 화면은 뒤로가기로 닫히지 않는다.
 
 ---
 
@@ -102,11 +107,11 @@ public abstract class ToolkitScreen : UIScreen
 
 팝업은 두 경로로 연다.
 
-- **결과형 공용 팝업** — `ShowPopupAsync` 하나로 연다. 공용 확인 팝업(`UIPopupId.Common`)이 쓴다.
+- **결과형 공용 팝업** — `ShowPopupAsync` 하나로 연다. 공용 확인 · 방 정보 · 설정 · 오픈소스 고지 팝업이 쓴다.
 - **화면별 팝업** — 인자·결과 모양이 팝업마다 달라 `UIManager.ShowXxxPopupAsync` 를 둔다. 프리펩 생성은 `spawnPopup` 이 하고 `ToolkitScreen` 이면 Popup 층에 붙인다. 같은 팝업이 겹쳐 열리지 않도록 팝업별 취소 토큰을 하나씩 둔다.
 
 ```csharp
-public enum UIPopupId { None, Common }
+public enum UIPopupId { None, Common, RoomInfo, Settings, OpenSource, Continue }
 
 // 결과를 await 로 받는다. 닫힘·취소 시 Release 까지 처리한다.
 UniTask<TResult> ShowPopupAsync<TPopup, TArgs, TResult>(UIPopupId id, TArgs args, CancellationToken ct)
@@ -133,6 +138,32 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 - 레이아웃 최상위에 `.popup`(딤 + 창)을 둔다. 틀 스타일(`.popup` · `.popup__dim` · `.popup__window` · `.popup__head` · `.popup__buttons`)은 `Theme.uss` 에 있다.
 - 열림은 `UIPopup` 이 `.popup` 을 표시한 뒤 한 프레임 뒤에 `.popup--open` 을 붙여 USS 전환을 건다(같은 프레임에 붙이면 전환이 생략된다).
 - 닫힘은 결과 확정 즉시 파괴한다.
+
+### 4.3 설정
+
+메뉴 팝업의 [설정] 이 연다(`SettingsPopup`). 한 장을 스크롤하며, 바꾸는 즉시 적용 · 저장된다.
+
+| 묶음 | 항목 | 값의 주인 |
+|---|---|---|
+| 소리 | 전체 · 배경음 · 효과음 (0 ~ 100) | `AudioManager` |
+| 전투 | 조이스틱 위치 고정, 각인 스킬 자동 사용, 기본공격 사거리 표시, 스킬 범위 표시, 피해 숫자 표시, 화면 흔들림 | `SettingsManager` |
+| 화면 · 언어 | 프레임 30 / 60 (기본 60), 언어 | `SettingsManager` |
+| 정보 | 버전(`Application.version`), 오픈소스 고지 | — |
+
+- 값은 이 기기에만 저장한다. 소리는 막대를 끄는 동안 적용만 하고, 기기 저장은 팝업이 닫힐 때 한 번 한다.
+- 피해 숫자를 끄면 회복 · MISS · BLOCK · BREAK 도 뜨지 않는다.
+- 언어를 바꾸면 확인을 받고 타이틀로 돌아간다 (`다국어_설계.md` 3.2).
+- 오픈소스 고지의 본문은 `Popups/Settings/OpenSourceNotices.txt` 다. 게임에 넣는 서드파티가 늘면 저장소 루트의 `THIRD_PARTY_NOTICES.md` 와 함께 고친다.
+
+### 4.4 방치 모드
+
+메뉴 팝업의 [방치 모드] 가 켠다(`UIManager.OpenIdleModeAsync` · `IdleModeScreen`). **필드에서만** 켤 수 있고, 저절로 켜지지 않는다.
+
+- 사냥은 그대로 돌고 화면만 검게 덮는다. 시계, 방치한 시간, 층 · 방 이름과 방 게이지, 방치를 시작한 뒤 얻은 골드 · 경험치 · 처치 · 장비 수, 가방 칸 수를 1초마다 바뀐 것만 고친다. 자동 분해된 장비도 센다.
+- 부담 줄이기 — 카메라의 `cullingMask` 를 비우고 아래 층(HUD ~ Popup)을 숨긴다. 프레임은 30, 화면은 3프레임에 한 번만 그린다. 해제하면 모두 되돌린다.
+- 자동전투가 꺼져 있으면 방치하는 동안만 켠다.
+- 방치 중 히어로가 쓰러지면 계속하기 화면 없이 부활해 이어서 사냥한다. 방 게이지 감소는 똑같이 적용된다.
+- 푸는 방법은 아래 손잡이를 오른쪽 끝까지 미는 것뿐이다. 팝업이 떠야 하거나 다른 곳으로 이동하면 저절로 풀린다.
 
 ---
 
@@ -208,12 +239,12 @@ Assets/Project/UIToolkit/
   Pixel/        도트 9-slice 부품 (pixelui 생성)
   Equipment/ · Skill/     장비·스킬 화면
   Screens/      Title/ · Shop/ · Craft/ · Costume/ · Pet/ · Map/
-  Popups/       Popups.uss(공통) · Common/ · Reward/ · ItemInfo/ · Mail/ · Ranking/ · Quest/ · Dungeon/ …
-  HUD/          MainHud/ · Joystick/ · Dungeon/ · Navigation/ · Notice/ · SystemLog/ · Loading/
+  Popups/       Popups.uss(공통) · Common/ · Settings/ · Reward/ · ItemInfo/ · Mail/ · Ranking/ · Quest/ · Dungeon/ …
+  HUD/          MainHud/ · Joystick/ · Dungeon/ · Navigation/ · Notice/ · SystemLog/ · IdleMode/ · Loading/
 
 Assets/Project/Scripts/UI/
   Core/         UIManager · UIScreen · UIScreenCatalog · UIPopupCatalog · LoadingUI · MVP/
-  Toolkit/      ToolkitScreen · UIPopup · ToolkitIconLoader · ScrollDragManipulator · Components/ · Editor/
+  Toolkit/      ToolkitScreen · SafeArea · UIPopup · ToolkitIconLoader · ScrollDragManipulator · Components/ · Editor/
   Screen/ · Popup/ · HUD/ · Notice/   화면별 View 와 Presenter (HUD/Toolkit/ 에 Hud… 위젯)
 ```
 

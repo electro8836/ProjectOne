@@ -1,0 +1,163 @@
+/* 방치 모드 — 켜 둔 채 오래 보는 화면이라 어둡게, 움직이는 것 없이 둔다 */
+
+.idle {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	align-items: center;
+	-unity-text-outline-width: 0;
+}
+
+.idle__back {
+	background-color: #000000;
+}
+
+.idle__clock {
+	margin: 130px 0 0 0;
+	padding: 0;
+	font-size: 190px;
+	color: #E8E6F2;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.idle__elapsed {
+	margin: 10px 0 0 0;
+	padding: 0;
+	font-size: 40px;
+	color: #8A8896;
+}
+
+.idle__room {
+	margin: 80px 0 0 0;
+	padding: 0;
+	font-size: 38px;
+	color: #E8E6F2;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.idle__gauge {
+	width: 600px;
+	height: 14px;
+	margin-top: 22px;
+	border-radius: 7px;
+	background-color: #24222E;
+	overflow: hidden;
+}
+
+.idle__gauge-fill {
+	height: 100%;
+	border-radius: 7px;
+	background-color: #A87A28;
+}
+
+.idle__list {
+	width: 680px;
+	margin-top: 74px;
+}
+
+.idle-row {
+	flex-direction: row;
+	align-items: center;
+	height: 108px;
+	border-top-width: 2px;
+	border-top-color: #1E1D26;
+}
+
+.idle-row--first {
+	border-top-width: 0;
+}
+
+.idle-row__icon {
+	width: 52px;
+	height: 52px;
+	margin: 0 32px 0 4px;
+	flex-shrink: 0;
+	-unity-background-image-tint-color: #C9C7D2;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.idle-row__icon--gold {
+	-unity-background-image-tint-color: #FFFFFF;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Currency/Icon_Gold.png");
+}
+
+.idle-row__icon--exp {
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_arrow_up.png");
+}
+
+.idle-row__icon--kill {
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_skull.png");
+}
+
+.idle-row__icon--equipment {
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_bag_1.png");
+}
+
+.idle-row__name {
+	flex-grow: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 36px;
+	color: #8A8896;
+}
+
+.idle-row__value {
+	margin: 0;
+	padding: 0;
+	font-size: 46px;
+	color: #E8E6F2;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-right;
+}
+
+.idle__bag {
+	margin: 50px 0 0 0;
+	padding: 0;
+	font-size: 34px;
+	color: #8A8896;
+}
+
+/* ── 밀어서 해제 — 손잡이를 오른쪽 끝까지 끌면 풀린다 ── */
+.idle-slide {
+	position: absolute;
+	left: 50%;
+	bottom: 240px;
+	width: 700px;
+	height: 120px;
+	translate: -50% 0;
+	border-width: 3px;
+	border-radius: 60px;
+	border-color: #34323F;
+	background-color: #101016;
+	justify-content: center;
+}
+
+.idle-slide__text {
+	margin: 0;
+	padding: 0 0 0 60px;
+	font-size: 34px;
+	color: #8A8896;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.idle-slide__knob {
+	position: absolute;
+	left: 7px;
+	top: 7px;
+	width: 100px;
+	height: 100px;
+	border-radius: 50px;
+	background-color: #5A4DA8;
+	align-items: center;
+	justify-content: center;
+}
+
+.idle-slide__arrow {
+	width: 52px;
+	height: 52px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_arrow_next.png");
+	-unity-background-scale-mode: scale-to-fit;
+}

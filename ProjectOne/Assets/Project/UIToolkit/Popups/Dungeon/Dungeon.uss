@@ -122,6 +122,9 @@
 	bottom: 0;
 	justify-content: center;
 	align-items: center;
+}
+
+.dungeon-continue__back {
 	background-color: rgb(8, 6, 20);
 }
 
@@ -142,6 +145,15 @@
 	color: #ECE8FA;
 	white-space: normal;
 	-unity-text-align: middle-center;
+}
+
+.dungeon-continue__count {
+	margin: 0 0 28px 0;
+	padding: 0;
+	font-size: 44px;
+	color: var(--gold);
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
 }
 
 .dungeon-continue__buttons {

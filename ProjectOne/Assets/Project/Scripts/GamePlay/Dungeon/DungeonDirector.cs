@@ -30,9 +30,6 @@ namespace ProjectOne.Dungeon
 		// 히어로 배치 기준 위치
 		private static readonly Vector3 HeroBasePos = new Vector3(0f, 0f, 0f);
 
-		// UI 프리팹 주소(Addressable) — 씬 직렬화로 숨는 것을 막기 위해 코드 상수로 고정
-		private const string ContinuePopupAddress = "UIPrefab_ContinuePopup";
-
 		// 종료 메시지(통과·승급)를 띄워 두는 최소 시간(초).
 		// 서버 응답이 이보다 늦으면 응답이 올 때까지 메시지를 띄운 채 기다린다.
 		private const float ResultDelaySeconds = 3f;
@@ -298,7 +295,7 @@ namespace ProjectOne.Dungeon
 				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마을로 보낸다.
 				if (_timedOut == true && worldBossMode == null)
 				{
-					await showContinueAsync(ContinuePopupData.ForTimeout(), ct);
+					await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForTimeout(), ct);
 					return false;
 				}
 
@@ -309,7 +306,7 @@ namespace ProjectOne.Dungeon
 					await DeathSequence.PlayAsync(ct);
 					if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
 					{
-						await showContinueAsync(ContinuePopupData.ForTrialDefeat(), ct);
+						await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForTrialDefeat(), ct);
 					}
 
 					return false;
@@ -405,24 +402,6 @@ namespace ProjectOne.Dungeon
 					hero.Vitals.FullHeal();
 				}
 			}
-		}
-
-		// 팝업이 떠 있는 동안 게임을 멈춘다.
-		//
-		// 남은 제한시간은 updateRemainTime 이 Time.deltaTime 으로 깎으므로 timeScale 0 만으로 함께 멈춘다 —
-		// 정지 플래그를 따로 두면 두 벌이 되어 한쪽만 풀리는 사고가 난다.
-		private async UniTask showContinueAsync(ContinuePopupData data, CancellationToken ct)
-		{
-			Time.timeScale = 0f;
-
-			ContinuePopup popup = await UIManager.Instance.OpenWindowAsync<ContinuePopup>(ContinuePopupAddress, ct);
-			if (popup != null)
-			{
-				await popup.ShowAsync(data, ct);
-				await UIManager.Instance.CloseWindowAsync(false);
-			}
-
-			Time.timeScale = 1f;
 		}
 
 		// ── 종료 ──────────────────────────────────────────────────────

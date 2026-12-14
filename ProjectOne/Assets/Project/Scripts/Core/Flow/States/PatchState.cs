@@ -2,8 +2,11 @@
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using EDT;
 using ProjectOne.Loading;
+using ProjectOne.Localizing;
 using ProjectOne.Resources;
+using ProjectOne.UI;
 using UnityEngine;
 
 namespace ProjectOne.Flow
@@ -76,15 +79,7 @@ namespace ProjectOne.Flow
 			}
 
 			// 4. 여유 공간 확인
-			long available = AssetBundleLoader.Instance.GetAvailableStorageBytes();
-			if (available < check.totalBytes)
-			{
-				long needMB = check.totalBytes / 1024 / 1024;
-				long freeMB = available / 1024 / 1024;
-				Debug.LogError($"[PatchState] 저장 공간 부족: 필요 {needMB} MB, 여유 {freeMB} MB");
-				// TODO: 사용자에게 오류 UI 표시 후 재시도 유도
-				return;
-			}
+			await waitForStorageAsync(check.totalBytes, ct);
 
 			// 5. 다운로드
 			long totalMB = check.totalBytes / 1024 / 1024;
@@ -100,6 +95,49 @@ namespace ProjectOne.Flow
 		public UniTask ExitAsync()
 		{
 			return UniTask.CompletedTask;
+		}
+
+		// 공간이 모자라면 안내하고, 유저가 비운 뒤 [다시 확인] 을 누를 때마다 다시 잰다.
+		// 로딩 화면은 팝업보다 위에 그려지므로 안내하는 동안 걷어 둔다.
+		private static async UniTask waitForStorageAsync(long needBytes, CancellationToken ct)
+		{
+			long available = AssetBundleLoader.Instance.GetAvailableStorageBytes();
+			if (available >= needBytes)
+			{
+				return;
+			}
+
+			await LoadingManager.Instance.HideAsync();
+
+			while (available < needBytes)
+			{
+				long needMB = toCeilMB(needBytes);
+				long freeMB = available / 1024 / 1024;
+				Debug.LogWarning($"[PatchState] 저장 공간 부족: 필요 {needMB} MB, 여유 {freeMB} MB");
+
+				CommonPopupData data;
+				data.title = Loc.Get(Localization.Patch_StorageTitle);
+				data.desc = Loc.Format(Localization.Patch_StorageDesc, needMB, freeMB);
+				data.button1Text = Loc.Get(Localization.Menu_Quit);
+				data.button2Text = Loc.Get(Localization.Patch_StorageRetry);
+				data.isDanger = false;
+
+				CommonPopupResult result = await UIManager.Instance.ShowCommonPopupAsync(data, ct);
+				ct.ThrowIfCancellationRequested();
+				if (result == CommonPopupResult.Button1)
+				{
+					UIManager.Instance.QuitGame();
+				}
+
+				available = AssetBundleLoader.Instance.GetAvailableStorageBytes();
+			}
+
+			await LoadingManager.Instance.ShowAsync(LoadingFlow.ToTown, ct);
+		}
+
+		private static long toCeilMB(long bytes)
+		{
+			return (bytes + 1024 * 1024 - 1) / 1024 / 1024;
 		}
 
 		private void onPatchProgress(BundleDownloadProgress prog)

@@ -27,6 +27,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 07b244137fb13f948b9bb477814a26a8
+    m_Address: UIPrefab_OpenSourcePopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1204404ef70009b4595786e291f86b5e
     m_Address: UIPrefab_RewardPopup
     m_ReadOnly: 0
@@ -107,6 +113,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4985cc5bf22442742aa4724d0b96cc90
     m_Address: UIPrefab_WarningMessage
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4abdac3d5f94ea348bf708145621e685
+    m_Address: UIPrefab_IdleMode
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -245,6 +257,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5855efb17426fd4ba990a4475b4e7b8
     m_Address: UIPrefab_CraftInfo
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b70be3a2e5d91ff4e8ccfd782f64cbfb
+    m_Address: UIPrefab_SettingsPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
