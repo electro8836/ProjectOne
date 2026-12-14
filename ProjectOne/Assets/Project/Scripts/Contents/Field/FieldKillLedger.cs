@@ -249,6 +249,21 @@ namespace ProjectOne.Field
 			_dirty = false;
 		}
 
+		// 그 계정의 미정산 처치를 세션 시드와 함께 꺼내 본다 — 앱을 켠 채 타이틀로 돌아와 다시 로그인할 때 쓴다(DataLoadState).
+		public bool TryPeekUnsettled(string userKey, out long sessionSeed, out FieldKillBatchDto kills)
+		{
+			sessionSeed = 0;
+			kills = null;
+			if (_active == false || _userKey != userKey || _kills.Count == 0)
+			{
+				return false;
+			}
+
+			sessionSeed = _seed;
+			kills = PeekUnsettled();
+			return true;
+		}
+
 		// 남은 드랍을 전부 미획득으로 확정한다 — 씬 이탈(드랍 풀 파괴)·앱 종료 시점.
 		public void ResolveAll()
 		{

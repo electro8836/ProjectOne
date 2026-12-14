@@ -119,7 +119,8 @@ namespace ProjectOne.Flow
 			return handler.Task;
 		}
 
-		// 지난 접속에서 정산하지 못한 처치(기기 기록)를 서버에 보낸다. 실패하면 false — 기록은 그대로 남는다.
+		// 지난 접속에서 정산하지 못한 처치를 서버에 보낸다. 실패하면 false — 기록은 그대로 남는다.
+		// 앱을 켠 채 타이틀로 돌아왔으면 원장에 최신 처치가 있다. 앱을 다시 켰으면 기기 기록을 읽는다.
 		// 서버에 닿는데도 마지막 시도까지 처리하지 못하면 기록을 버린다 — 이것 때문에 로그인이 막히면 안 된다.
 		private static async UniTask<bool> settleSavedKillsAsync(bool isLastAttempt)
 		{
@@ -131,13 +132,18 @@ namespace ProjectOne.Flow
 			// 타이틀로 돌아오기 전에 보낸 정산이 아직 응답을 기다리는 중일 수 있다.
 			await UniTask.WaitWhile(NetworkManager.Instance.IsFieldSettling);
 
-			// 마지막 주기 저장 뒤의 처치까지 적는다(앱을 켠 채 타이틀로 돌아온 경우).
-			FieldKillLedger.Instance.SaveIfDirty();
+			FieldKillLedger ledger = FieldKillLedger.Instance;
+			string userKey = NetworkManager.Instance.UserKey;
+			int settledIndex = -1;
+			int remaining = 0;
 
 			// 서버가 한 번에 받는 처치 수에는 상한이 있다 — 남은 몫이 줄어드는 동안 이어 보낸다.
 			for (int round = 0; round < MaxSavedKillRounds; round++)
 			{
-				if (FieldKillStore.TryLoad(NetworkManager.Instance.UserKey, out long sessionSeed, out FieldKillBatchDto kills) == false)
+				long sessionSeed;
+				FieldKillBatchDto kills;
+				bool fromLedger = ledger.TryPeekUnsettled(userKey, out sessionSeed, out kills);
+				if (fromLedger == false && FieldKillStore.TryLoad(userKey, out sessionSeed, out kills) == false)
 				{
 					return true;
 				}
@@ -161,15 +167,31 @@ namespace ProjectOne.Flow
 							return false;
 						}
 
-						Debug.LogError("[DataLoadState] 지난 처치를 정산하지 못해 기록을 버린다.");
+						remaining = kills.groupIndexes.Length;
 						break;
 					}
 				}
 
-				if (response.nextKillIndex >= kills.startIndex + kills.groupIndexes.Length)
+				if (fromLedger == true)
+				{
+					ledger.OnSettled(response.nextKillIndex);
+				}
+
+				int endIndex = kills.startIndex + kills.groupIndexes.Length;
+				remaining = Mathf.Max(endIndex - Mathf.Max(response.nextKillIndex, kills.startIndex), 0);
+
+				// 다 보냈거나, 서버가 더 받지 않는다(처치 수 상한).
+				if (remaining == 0 || response.nextKillIndex <= settledIndex)
 				{
 					break;
 				}
+
+				settledIndex = response.nextKillIndex;
+			}
+
+			if (remaining > 0)
+			{
+				Debug.LogError($"[DataLoadState] 지난 처치 {remaining}마리를 정산하지 못해 기록을 버린다.");
 			}
 
 			FieldKillStore.Delete();
