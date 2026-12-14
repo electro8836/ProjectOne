@@ -9,7 +9,7 @@ namespace EDT {
         public class Row {
             public int ID { get; set; } = 0;
             public int FieldID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public int X { get; set; } = 0;
             public int Y { get; set; } = 0;
             public int Doors { get; set; } = 0;
@@ -52,7 +52,7 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.FieldID = reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.X = reader.ReadInt32();
                 row.Y = reader.ReadInt32();
                 row.Doors = reader.ReadInt32();

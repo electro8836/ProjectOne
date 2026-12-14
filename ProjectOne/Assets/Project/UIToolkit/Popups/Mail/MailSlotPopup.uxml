@@ -9,7 +9,7 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="px-paper popup__window">
 			<ui:VisualElement class="px-wood popup__head item-head">
-				<ui:Label text="우편" class="popup__name item-head__name" />
+				<ui:Label text="#Mail_Title" class="popup__name item-head__name" />
 				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 			<ui:Label name="title" text="" class="mail-detail__title popup__body" />
@@ -20,12 +20,12 @@
 				</ui:ScrollView>
 			</ui:VisualElement>
 			<ui:VisualElement name="attach-group" class="popup__body">
-				<ui:Label text="첨부 보상" class="mail-detail__caption" />
+				<ui:Label text="#Mail_Attachment" class="mail-detail__caption" />
 				<ui:VisualElement name="attachments" class="mail-attachments" />
 			</ui:VisualElement>
 			<ui:VisualElement class="popup__buttons">
-				<ui:Button name="claim" text="받기" class="btn btn--green popup__button" />
-				<ui:Button name="delete" text="삭제" class="btn btn--red popup__button" />
+				<ui:Button name="claim" text="#Common_Claim" class="btn btn--green popup__button" />
+				<ui:Button name="delete" text="#Common_Delete" class="btn btn--red popup__button" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>

@@ -4,6 +4,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
 using ProjectOne.Unit;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -190,8 +191,8 @@ namespace ProjectOne.UI
 			_stateInitialized = false;
 
 			Table_Monster.Row row = Table_Monster.Get(_boss.GetTableID());
-			_name.text = (row != null) ? row.Name : string.Empty;
-			_level.text = $"레벨 {_boss.Level}";
+			_name.text = (row != null) ? Loc.Get(row.Name) : string.Empty;
+			_level.text = Loc.Format(Localization.Common_LevelValue, _boss.Level);
 
 			_boss.HpChanged += onBossHpChanged;
 			refreshHp();
@@ -313,7 +314,7 @@ namespace ProjectOne.UI
 				return string.Empty;
 			}
 
-			return row.Desc;
+			return Loc.Get(row.Desc);
 		}
 
 		private void onUnitSpawned(UnitSpawnedEvent evt)

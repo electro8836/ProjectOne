@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Reward;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -137,7 +138,7 @@ namespace ProjectOne.UI
 			dot.pickingMode = PickingMode.Ignore;
 			box.root.Add(dot);
 
-			Label claim = new Label("받기");
+			Label claim = new Label(Loc.Get(Localization.Common_Claim));
 			claim.AddToClassList("pass-reward__claim");
 			claim.pickingMode = PickingMode.Ignore;
 			box.root.Add(claim);

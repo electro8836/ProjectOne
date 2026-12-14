@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EDT;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Consumables
 {
@@ -191,7 +192,7 @@ namespace ProjectOne.Consumables
 
 				if (_byItem.ContainsKey(item.ID) == false)
 				{
-					Debug.LogWarning($"[ConsumableCatalog] Item {item.ID}({item.Name}) 는 Consumable 인데 Consumable 행이 없습니다.");
+					Debug.LogWarning($"[ConsumableCatalog] Item {item.ID}({Loc.Get(item.Name)}) 는 Consumable 인데 Consumable 행이 없습니다.");
 					issues++;
 				}
 			}

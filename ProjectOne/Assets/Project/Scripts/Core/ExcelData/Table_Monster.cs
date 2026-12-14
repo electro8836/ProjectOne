@@ -8,8 +8,8 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
+            public Localization Desc { get; set; } = Localization.None;
             public MonsterType MonsterType { get; set; } = MonsterType.None;
             public string PrefabPath { get; set; } = string.Empty;
             public int StatGroupID { get; set; } = 0;
@@ -44,8 +44,8 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Name = reader.ReadString();
-                row.Desc = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Desc = (Localization)reader.ReadInt32();
                 row.MonsterType = (MonsterType)reader.ReadInt32();
                 row.PrefabPath = reader.ReadString();
                 row.StatGroupID = reader.ReadInt32();

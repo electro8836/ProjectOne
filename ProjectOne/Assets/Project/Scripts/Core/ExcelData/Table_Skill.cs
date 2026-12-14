@@ -8,8 +8,8 @@ namespace EDT {
     {
         public class Row {
             public Skill ID { get; set; } = Skill.None;
-            public string Name { get; set; } = string.Empty;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
+            public Localization Desc { get; set; } = Localization.None;
             public string Icon { get; set; } = string.Empty;
             public SkillCategoryTypes SkillCategory { get; set; } = SkillCategoryTypes.None;
             public string AnimName { get; set; } = string.Empty;
@@ -54,8 +54,8 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = (Skill)reader.ReadInt32();
-                row.Name = reader.ReadString();
-                row.Desc = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Desc = (Localization)reader.ReadInt32();
                 row.Icon = reader.ReadString();
                 row.SkillCategory = (SkillCategoryTypes)reader.ReadInt32();
                 row.AnimName = reader.ReadString();

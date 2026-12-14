@@ -3,6 +3,8 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -98,7 +100,7 @@ namespace ProjectOne.UI
 			buttons.AddToClassList("costume-card__buttons");
 
 			_preview = new Button();
-			_preview.text = "입어보기";
+			_preview.text = Loc.Get(Localization.Costume_Preview);
 			_preview.AddToClassList("btn");
 			_preview.AddToClassList("btn--small");
 			_preview.AddToClassList("costume-card__preview");

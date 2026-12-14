@@ -8,6 +8,7 @@ using ProjectOne.Buff;
 using ProjectOne.Event;
 using ProjectOne.Unit;
 using ProjectOne.Utils;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -146,20 +147,20 @@ namespace ProjectOne.UI
 		{
 			if (totalSeconds >= 86400)
 			{
-				return (totalSeconds / 86400) + "일";
+				return Loc.Format(Localization.Time_Day, totalSeconds / 86400);
 			}
 
 			if (totalSeconds >= 3600)
 			{
-				return (totalSeconds / 3600) + "시간";
+				return Loc.Format(Localization.Time_Hour, totalSeconds / 3600);
 			}
 
 			if (totalSeconds >= 60)
 			{
-				return (totalSeconds / 60) + "분";
+				return Loc.Format(Localization.Time_Minute, totalSeconds / 60);
 			}
 
-			return totalSeconds + "초";
+			return Loc.Format(Localization.Time_Second, totalSeconds);
 		}
 
 		private Cell getOrCreateCell(int index)

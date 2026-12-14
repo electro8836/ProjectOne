@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -125,7 +126,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			addLog("자동분해 " + formatEquipment(row, e.Grade, e.Quality));
+			addLog(Loc.Format(Localization.Log_AutoDismantle, formatEquipment(row, e.Grade, e.Quality)));
 		}
 
 		// 한 번에 여러 레벨이 올라도 최종 레벨로 한 줄만 찍는다. 획득 로그와 구분되게 노란색으로 찍는다.
@@ -136,7 +137,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			addLog($"<color=#DFE528>히어로패스 레벨 {e.Level} 달성!</color>");
+			addLog("<color=#DFE528>" + Loc.Format(Localization.Log_HeroPassLevel, e.Level) + "</color>");
 		}
 
 		// 못 주운 장비 드랍은 범위 안에 있는 동안 계속 획득을 시도한다 — 쿨타임을 두고 한 줄만 찍는다.
@@ -148,7 +149,7 @@ namespace ProjectOne.UI
 			}
 
 			_nextInventoryFullLogTime = Time.time + InventoryFullLogCooldown;
-			addLog("<color=red>인벤토리가 가득 차서 장비를 획득할 수 없습니다.</color>");
+			addLog("<color=red>" + Loc.Get(Localization.Log_InventoryFull) + "</color>");
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────
@@ -247,10 +248,10 @@ namespace ProjectOne.UI
 			// TextColor 가 비어 있으면 색 태그 없이 기본 색으로 찍는다.
 			if (string.IsNullOrEmpty(row.TextColor) == true)
 			{
-				return "획득 " + count + " " + row.Name;
+				return Loc.Format(Localization.Log_Gain, count + " " + Loc.Get(row.Name));
 			}
 
-			return "획득 " + count + " <color=" + row.TextColor + ">" + row.Name + "</color>";
+			return Loc.Format(Localization.Log_Gain, count + " <color=" + row.TextColor + ">" + Loc.Get(row.Name) + "</color>");
 		}
 
 		private string formatItem(RewardAcquiredEvent e)
@@ -265,17 +266,17 @@ namespace ProjectOne.UI
 			// 장비 등급은 인스턴스가, 스택 아이템 등급은 Item 테이블이 갖는다.
 			if (e.IsEquipment == true)
 			{
-				return "획득 " + formatEquipment(row, e.Grade, e.Quality);
+				return Loc.Format(Localization.Log_Gain, formatEquipment(row, e.Grade, e.Quality));
 			}
 
 			string name = formatName(row, row.Grade);
 
 			if (e.Count > 1)
 			{
-				return "획득 " + name + " x" + e.Count.ToString("N0");
+				return Loc.Format(Localization.Log_Gain, name + " x" + e.Count.ToString("N0"));
 			}
 
-			return "획득 " + name;
+			return Loc.Format(Localization.Log_Gain, name);
 		}
 
 		// <color=등급색>이름</color>(78.2%)
@@ -286,7 +287,7 @@ namespace ProjectOne.UI
 
 		private string formatName(Table_Item.Row row, ItemGradeType grade)
 		{
-			return "<color=#" + getGradeColorHex(grade) + ">" + row.Name + "</color>";
+			return "<color=#" + getGradeColorHex(grade) + ">" + Loc.Get(row.Name) + "</color>";
 		}
 
 		private string getGradeColorHex(ItemGradeType grade)

@@ -10,6 +10,7 @@ using ProjectOne.Npcs;
 using ProjectOne.Quests;
 using ProjectOne.Town;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -158,7 +159,7 @@ namespace ProjectOne.UI
 			}
 
 			_talking = true;
-			_name.text = string.IsNullOrEmpty(_target.Row.Title) == true ? _target.Row.Name : _target.Row.Title + " " + _target.Row.Name;
+			_name.text = _target.Row.Title == Localization.None ? Loc.Get(_target.Row.Name) : Loc.Get(_target.Row.Title) + " " + Loc.Get(_target.Row.Name);
 			_text.text = text;
 			bool hasAction = UIScreenCatalog.FromNpcType(_target.Row.NpcType) != UIScreenId.None;
 			_action.text = getActionLabel(_target.Row.NpcType);
@@ -185,7 +186,7 @@ namespace ProjectOne.UI
 			_measurePending = false;
 			if (_lineHeight <= 0f)
 			{
-				_lineHeight = _text.MeasureTextSize("가", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+				_lineHeight = _text.MeasureTextSize("가", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;	// 번역 제외
 			}
 
 			float height = _text.layout.height;
@@ -287,13 +288,13 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case NpcType.Shop:
-					return "상점 열기";
+					return Loc.Get(Localization.Hud_OpenShop);
 
 				case NpcType.Blacksmith:
-					return "제작 열기";
+					return Loc.Get(Localization.Hud_OpenCraft);
 
 				case NpcType.Storage:
-					return "보관함 열기";
+					return Loc.Get(Localization.Hud_OpenStash);
 			}
 
 			return string.Empty;

@@ -16,6 +16,7 @@ using ProjectOne.Shared;
 using ProjectOne.UI;
 using ProjectOne.Unit;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
 {
@@ -112,7 +113,7 @@ namespace ProjectOne.Field
 
 			if (CurrencyManager.Instance.GetAmount(altar.ActivateCurrency) < FieldAltarRules.SealCost)
 			{
-				UIManager.Instance.ShowAlertMessage("인장이 부족합니다.");
+				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.Altar_NotEnoughSeal));
 				return false;
 			}
 
@@ -619,14 +620,14 @@ namespace ProjectOne.Field
 
 			if (cleared == false)
 			{
-				UIManager.Instance.ShowAlertMessage(altar.Name + " " + stage.Stage.ToString() + "단계 실패");
+				UIManager.Instance.ShowAlertMessage(Loc.Format(Localization.Altar_StageFailed, Loc.Get(altar.Name), stage.Stage));
 				return;
 			}
 
-			string message = altar.Name + " " + stage.Stage.ToString() + "단계 성공";
+			string message = Loc.Format(Localization.Altar_StageCleared, Loc.Get(altar.Name), stage.Stage);
 			if (opened == true)
 			{
-				message += " — " + (stage.Stage + 1).ToString() + "단계 개방";
+				message += " — " + Loc.Format(Localization.Altar_StageOpened, stage.Stage + 1);
 			}
 
 			UIManager.Instance.ShowSystemMessage(message);

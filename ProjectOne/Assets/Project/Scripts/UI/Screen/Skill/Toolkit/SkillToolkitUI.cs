@@ -6,6 +6,7 @@ using EDT;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Resources;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -330,7 +331,7 @@ namespace ProjectOne.UI
 
 			// 미보유는 버튼 줄을 통째로 감춘다 — 장착도 성장도 할 수 없다.
 			_popupButtons.style.display = data.isOwned ? DisplayStyle.Flex : DisplayStyle.None;
-			_equipButton.text = data.isEquipped ? "해제" : "장착";
+			_equipButton.text = data.isEquipped ? Loc.Get(Localization.Common_Unequip) : Loc.Get(Localization.Common_Equip);
 			_equipButton.EnableInClassList("s-action--unequip", data.isEquipped);
 			_equipButton.SetEnabled(data.canEquip);
 			applyCost(_levelUp, data.levelUp);

@@ -17,6 +17,7 @@ using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.Summons;
 using ProjectOne.Reward;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Dungeon
 {
@@ -470,7 +471,7 @@ namespace ProjectOne.Dungeon
 			DungeonMessage message = UIManager.HasInstance ? UIManager.Instance.DungeonMessage : null;
 			if (message != null)
 			{
-				message.ShowClear("시험 통과!");
+				message.ShowClear(Loc.Get(Localization.Trial_Passed));
 			}
 
 			UniTask delay = UniTask.Delay(System.TimeSpan.FromSeconds(ResultDelaySeconds), cancellationToken: _cts.Token);
@@ -494,12 +495,12 @@ namespace ProjectOne.Dungeon
 			if (resp.promoted == true)
 			{
 				Table_MercenaryRank.Row row = Account.Instance.Mercenary.Row;
-				message.ShowClear(((row != null) ? row.Name : string.Empty) + " 계급 승급!");
+				message.ShowClear(Loc.Format(Localization.Trial_RankUp, (row != null) ? row.Name : string.Empty));
 			}
 			else
 			{
 				Debug.LogWarning($"[DungeonDirector] 승급 거절: {resp.error}");
-				message.ShowFailed("승급 실패");
+				message.ShowFailed(Loc.Get(Localization.Trial_PromoteFailed));
 			}
 
 			await UniTask.Delay(System.TimeSpan.FromSeconds(ResultDelaySeconds), cancellationToken: _cts.Token);

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using EDT;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Monsters
 {
@@ -333,13 +334,13 @@ namespace ProjectOne.Monsters
 
 			if (_statsByGroup.ContainsKey(row.StatGroupID) == false)
 			{
-				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({row.Name}) 의 StatGroupID={row.StatGroupID} 가 MonsterStat 에 없습니다 — 스탯이 전부 0이 됩니다.");
+				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({Loc.Get(row.Name)}) 의 StatGroupID={row.StatGroupID} 가 MonsterStat 에 없습니다 — 스탯이 전부 0이 됩니다.");
 				issues++;
 			}
 
 			if (row.AIType == MonsterAIType.None)
 			{
-				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({row.Name}) 에 AIType 이 없습니다 — 기본 AI 로 동작합니다.");
+				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({Loc.Get(row.Name)}) 에 AIType 이 없습니다 — 기본 AI 로 동작합니다.");
 				issues++;
 			}
 
@@ -347,7 +348,7 @@ namespace ProjectOne.Monsters
 			IReadOnlyList<EDT.Skill> owned = GetSkillSet(row.SkillSetGroupID);
 			if (owned.Count == 0)
 			{
-				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({row.Name}) 의 SkillSetGroupID={row.SkillSetGroupID} 가 MonsterSkillSet 에 없습니다 — 스킬이 하나도 등록되지 않습니다.");
+				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({Loc.Get(row.Name)}) 의 SkillSetGroupID={row.SkillSetGroupID} 가 MonsterSkillSet 에 없습니다 — 스킬이 하나도 등록되지 않습니다.");
 				issues++;
 			}
 
@@ -358,7 +359,7 @@ namespace ProjectOne.Monsters
 				Table_Skill.Row skill = Table_Skill.Get(owned[i]);
 				if (skill == null)
 				{
-					Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({row.Name}) 의 스킬세트 {row.SkillSetGroupID} 에 있는 {owned[i]} 가 Skill 에 없습니다.");
+					Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({Loc.Get(row.Name)}) 의 스킬세트 {row.SkillSetGroupID} 에 있는 {owned[i]} 가 Skill 에 없습니다.");
 					issues++;
 					continue;
 				}
@@ -371,7 +372,7 @@ namespace ProjectOne.Monsters
 
 			if (normalCount != 1)
 			{
-				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({row.Name}) 의 기본공격(SkillCategory=Normal)이 {normalCount}개입니다 — 정확히 1개여야 합니다.");
+				Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({Loc.Get(row.Name)}) 의 기본공격(SkillCategory=Normal)이 {normalCount}개입니다 — 정확히 1개여야 합니다.");
 				issues++;
 			}
 
@@ -471,14 +472,14 @@ namespace ProjectOne.Monsters
 				// 페이즈는 보스 AI 가 구동한다 — 다른 AI 의 보스 등급(유적 코어 등)은 페이즈가 없어도 된다.
 				if (row.MonsterType == MonsterType.Boss && row.AIType == MonsterAIType.Boss && phases.Count == 0)
 				{
-					Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 에 BossMonsterPhase 행이 없습니다 — 일반 몬스터처럼 동작합니다.");
+					Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 에 BossMonsterPhase 행이 없습니다 — 일반 몬스터처럼 동작합니다.");
 					issues++;
 					continue;
 				}
 
 				if (phases.Count > 0 && row.MonsterType != MonsterType.Boss)
 				{
-					Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({row.Name}) 는 MonsterType 이 Boss 가 아닌데 페이즈 데이터가 있습니다 — 페이즈는 무시됩니다.");
+					Debug.LogWarning($"[MonsterCatalog] 몬스터 {row.ID}({Loc.Get(row.Name)}) 는 MonsterType 이 Boss 가 아닌데 페이즈 데이터가 있습니다 — 페이즈는 무시됩니다.");
 					issues++;
 				}
 
@@ -491,7 +492,7 @@ namespace ProjectOne.Monsters
 
 					if (phase.HpThreshold > prevThreshold)
 					{
-						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 의 HpThreshold={phase.HpThreshold} 가 이전 페이즈보다 큽니다 — PhaseOrder 순으로 내림차순이어야 합니다.");
+						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 페이즈 {phase.PhaseOrder} 의 HpThreshold={phase.HpThreshold} 가 이전 페이즈보다 큽니다 — PhaseOrder 순으로 내림차순이어야 합니다.");
 						issues++;
 					}
 
@@ -500,7 +501,7 @@ namespace ProjectOne.Monsters
 					IReadOnlyList<EDT.Skill> set = GetSkillSet(phase.SkillSetGroupID);
 					if (set.Count == 0)
 					{
-						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 의 SkillSetGroupID={phase.SkillSetGroupID} 가 MonsterSkillSet 에 없습니다.");
+						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 페이즈 {phase.PhaseOrder} 의 SkillSetGroupID={phase.SkillSetGroupID} 가 MonsterSkillSet 에 없습니다.");
 						issues++;
 					}
 
@@ -508,7 +509,7 @@ namespace ProjectOne.Monsters
 					{
 						if (contains(owned, set[k]) == false)
 						{
-							Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 의 {set[k]} 가 보유 세트({row.SkillSetGroupID})에 없습니다 — 등록되지 않아 시전할 수 없습니다.");
+							Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 페이즈 {phase.PhaseOrder} 의 {set[k]} 가 보유 세트({row.SkillSetGroupID})에 없습니다 — 등록되지 않아 시전할 수 없습니다.");
 							issues++;
 						}
 					}
@@ -520,19 +521,19 @@ namespace ProjectOne.Monsters
 
 					if (contains(owned, phase.PhaseSkillID) == false)
 					{
-						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 의 PhaseSkillID={phase.PhaseSkillID} 가 보유 세트({row.SkillSetGroupID})에 없습니다 — 전멸기를 시전할 수 없습니다.");
+						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 페이즈 {phase.PhaseOrder} 의 PhaseSkillID={phase.PhaseSkillID} 가 보유 세트({row.SkillSetGroupID})에 없습니다 — 전멸기를 시전할 수 없습니다.");
 						issues++;
 					}
 
 					// 자기 대상 관문은 전환 연출(무적 시전)일 뿐이라 파훼 수단이 필요 없다.
 					if (phase.GimmickCount <= 0 && isPhaseShowOnly(phase.PhaseSkillID) == false)
 					{
-						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 에 전멸기가 있는데 GimmickCount 가 0입니다 — 파훼할 수단이 없습니다.");
+						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 페이즈 {phase.PhaseOrder} 에 전멸기가 있는데 GimmickCount 가 0입니다 — 파훼할 수단이 없습니다.");
 						issues++;
 					}
 					else if (phase.GimmickRequired > phase.GimmickCount)
 					{
-						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({row.Name}) 페이즈 {phase.PhaseOrder} 의 GimmickRequired={phase.GimmickRequired} 가 소환 개수 {phase.GimmickCount} 보다 큽니다 — 파훼가 불가능합니다.");
+						Debug.LogWarning($"[MonsterCatalog] 보스 {row.ID}({Loc.Get(row.Name)}) 페이즈 {phase.PhaseOrder} 의 GimmickRequired={phase.GimmickRequired} 가 소환 개수 {phase.GimmickCount} 보다 큽니다 — 파훼가 불가능합니다.");
 						issues++;
 					}
 				}

@@ -11,7 +11,7 @@ namespace EDT {
             public int NpcID { get; set; } = 0;
             public int QuestID { get; set; } = 0;
             public DialogTriggerType TriggerType { get; set; } = DialogTriggerType.None;
-            public string Text { get; set; } = string.Empty;
+            public Localization Text { get; set; } = Localization.None;
         }
 
         public const string Filename = "edt_npcdialog.bytes";
@@ -38,7 +38,7 @@ namespace EDT {
                 row.NpcID = reader.ReadInt32();
                 row.QuestID = reader.ReadInt32();
                 row.TriggerType = (DialogTriggerType)reader.ReadInt32();
-                row.Text = reader.ReadString();
+                row.Text = (Localization)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

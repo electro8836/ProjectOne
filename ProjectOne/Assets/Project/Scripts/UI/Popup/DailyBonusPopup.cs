@@ -4,6 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine.UIElements;
 using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -182,13 +183,13 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case DailyBonusType.Newbie:
-					return "신규 출석";
+					return Loc.Get(Localization.DailyBonus_TitleNew);
 
 				case DailyBonusType.Month:
-					return "월간 출석";
+					return Loc.Get(Localization.DailyBonus_TitleMonthly);
 			}
 
-			return "주간 출석";
+			return Loc.Get(Localization.DailyBonus_TitleWeekly);
 		}
 
 		private void onCellClaimClicked(DailyBonusCell cell)

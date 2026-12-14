@@ -5,6 +5,7 @@ using EDT;
 using ProjectOne.Items;
 using ProjectOne.Upgrade;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -212,10 +213,10 @@ namespace ProjectOne.UI
 		private async UniTaskVoid decomposeAsync(CancellationToken ct)
 		{
 			CommonPopupData data;
-			data.title = "분해";
-			data.desc = "아이템분해시 소모한 등급과 강화에 따라 일부 재화를 얻을 수 있습니다.";
-			data.button1Text = "취소";
-			data.button2Text = "분해";
+			data.title = Loc.Get(Localization.Common_Dismantle);
+			data.desc = Loc.Get(Localization.ItemInfo_DismantleDesc);
+			data.button1Text = Loc.Get(Localization.Common_Cancel);
+			data.button2Text = Loc.Get(Localization.Common_Dismantle);
 			data.isDanger = true;
 
 			// 취소·닫기·Dim 은 확인 팝업만 닫는다.
@@ -243,7 +244,7 @@ namespace ProjectOne.UI
 			Inventory inventory = Account.Instance.Inventory;
 
 			view.SetStashVisible(true);
-			view.SetStashLabel(instance.inStash == true ? "인벤토리로 이동" : "보관함으로 이동");
+			view.SetStashLabel(instance.inStash == true ? Loc.Get(Localization.ItemInfo_ToInventory) : Loc.Get(Localization.ItemInfo_ToStash));
 			view.SetStashInteractable(instance.inStash == true || inventory.StashCount < inventory.StashCapacity);
 		}
 
@@ -289,18 +290,18 @@ namespace ProjectOne.UI
 			{
 				_craftMode = CraftMode.Enhance;
 				_canCraft = true;
-				view.SetEnchantLabel("강화");
+				view.SetEnchantLabel(Loc.Get(Localization.Common_Enhance));
 			}
 			else if (EquipmentUpgrade.CanPromote(instance) == true)
 			{
 				_craftMode = CraftMode.Promote;
 				_canCraft = true;
-				view.SetEnchantLabel("승급");
+				view.SetEnchantLabel(Loc.Get(Localization.Common_Promote));
 			}
 			else
 			{
 				_canCraft = false;
-				view.SetEnchantLabel("최대치");
+				view.SetEnchantLabel(Loc.Get(Localization.ItemInfo_Max));
 			}
 
 			view.SetEnchantInteractable(_canCraft);
@@ -326,7 +327,7 @@ namespace ProjectOne.UI
 
 		private string equipLabel()
 		{
-			return isEquipped() ? "장착해제" : "장착";
+			return isEquipped() ? Loc.Get(Localization.ItemInfo_Unequip) : Loc.Get(Localization.Common_Equip);
 		}
 
 		// ── 기본 옵션 ─────────────────────────────────────────────────────
@@ -344,7 +345,7 @@ namespace ProjectOne.UI
 			}
 
 			Table_Skill.Row normal = Table_Skill.Get(equip.NormalAttackSkill);
-			data.normalName = (normal != null) ? normal.Name : string.Empty;
+			data.normalName = (normal != null) ? Loc.Get(normal.Name) : string.Empty;
 			data.normalForm = (normal != null) ? getFormLabel(normal.Form) : string.Empty;
 			data.normalRange = (normal != null) ? getRangeLabel(normal.Range) : string.Empty;
 
@@ -356,7 +357,7 @@ namespace ProjectOne.UI
 			}
 
 			data.skillIcon = skill.Icon;
-			data.skillName = skill.Name;
+			data.skillName = Loc.Get(skill.Name);
 			data.skillForm = getFormLabel(skill.Form);
 			data.skillRange = getRangeLabel(skill.Range);
 			data.skillDesc = ProjectOne.Skill.SkillDescriptionBuilder.Build(skill.ID);
@@ -367,11 +368,11 @@ namespace ProjectOne.UI
 		{
 			switch (form)
 			{
-				case AttackForm.Strike:		return "타격";
-				case AttackForm.Projectile:	return "투사체";
-				case AttackForm.Beam:		return "광선";
-				case AttackForm.Area:		return "범위";
-				case AttackForm.Summon:		return "소환";
+				case AttackForm.Strike:		return Loc.Get(Localization.AttackForm_Strike);
+				case AttackForm.Projectile:	return Loc.Get(Localization.AttackForm_Projectile);
+				case AttackForm.Beam:		return Loc.Get(Localization.AttackForm_Beam);
+				case AttackForm.Area:		return Loc.Get(Localization.AttackForm_Area);
+				case AttackForm.Summon:		return Loc.Get(Localization.AttackForm_Summon);
 			}
 
 			return string.Empty;
@@ -381,8 +382,8 @@ namespace ProjectOne.UI
 		{
 			switch (range)
 			{
-				case AttackRange.Melee:		return "근접";
-				case AttackRange.Ranged:	return "원거리";
+				case AttackRange.Melee:		return Loc.Get(Localization.AttackRange_Melee);
+				case AttackRange.Ranged:	return Loc.Get(Localization.AttackRange_Ranged);
 			}
 
 			return string.Empty;

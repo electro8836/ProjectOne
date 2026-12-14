@@ -5,6 +5,7 @@ using EDT;
 using ProjectOne.Shared;
 using ProjectOne.Upgrade;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -93,21 +94,21 @@ namespace ProjectOne.UI
 			EquipmentDecompose.CollectTargets(_setting, _targets);
 
 			CommonPopupData data;
-			data.title = "분해";
+			data.title = Loc.Get(Localization.Common_Dismantle);
 			data.isDanger = true;
 
 			if (_targets.Count == 0)
 			{
-				data.desc = "분해할 장비가 없습니다.";
-				data.button1Text = "확인";
+				data.desc = Loc.Get(Localization.Decomposition_Empty);
+				data.button1Text = Loc.Get(Localization.Common_Confirm);
 				data.button2Text = null;
 				await UIManager.Instance.ShowCommonPopupAsync(data, ct).SuppressCancellationThrow();
 				return;
 			}
 
-			data.desc = "조건에 맞는 장비 " + _targets.Count.ToString() + "개를 분해합니다.\n계속하시겠습니까?";
-			data.button1Text = "취소";
-			data.button2Text = "분해";
+			data.desc = Loc.Format(Localization.Decomposition_Confirm, _targets.Count);
+			data.button1Text = Loc.Get(Localization.Common_Cancel);
+			data.button2Text = Loc.Get(Localization.Common_Dismantle);
 
 			// 취소·닫기·Dim 은 확인 팝업만 닫는다.
 			(bool cancelled, CommonPopupResult result) = await UIManager.Instance.ShowCommonPopupAsync(data, ct).SuppressCancellationThrow();

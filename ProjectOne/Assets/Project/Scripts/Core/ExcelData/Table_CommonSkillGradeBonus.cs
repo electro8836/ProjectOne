@@ -12,7 +12,7 @@ namespace EDT {
             public ItemGradeType Grade { get; set; } = ItemGradeType.None;
             public SkillModifier ModifierID { get; set; } = SkillModifier.None;
             public float Value { get; set; } = 0f;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Desc { get; set; } = Localization.None;
         }
 
         public const string Filename = "edt_commonskillgradebonus.bytes";
@@ -40,7 +40,7 @@ namespace EDT {
                 row.Grade = (ItemGradeType)reader.ReadInt32();
                 row.ModifierID = (SkillModifier)reader.ReadInt32();
                 row.Value = reader.ReadSingle();
-                row.Desc = reader.ReadString();
+                row.Desc = (Localization)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

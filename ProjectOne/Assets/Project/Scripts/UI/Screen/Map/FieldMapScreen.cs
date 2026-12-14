@@ -5,6 +5,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
 using ProjectOne.Field;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -55,7 +56,7 @@ namespace ProjectOne.UI
 		{
 			int fieldId = FieldProgress.GetCurrentFieldId();
 			Table_Field.Row field = Table_Field.Get(fieldId);
-			_title.text = (field != null) ? field.Name + " " + field.Order.ToString() + "층" : "지도";
+			_title.text = (field != null) ? Loc.Format(Localization.Common_FieldFloor, Loc.Get(field.Name), field.Order) : Loc.Get(Localization.Common_Map);
 
 			_panel.SetField(fieldId);
 			return UniTask.CompletedTask;

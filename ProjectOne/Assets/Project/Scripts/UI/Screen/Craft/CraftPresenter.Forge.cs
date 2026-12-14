@@ -9,6 +9,7 @@ using ProjectOne.Shared;
 using ProjectOne.Upgrade;
 using ProjectOne.UserData;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -78,17 +79,16 @@ namespace ProjectOne.UI
 		private const int RECIPE_TAB_RELIC = 4;
 
 		// 분류 탭 아래 세부 선택(분할 막대). 재료·유물은 세부 선택이 없다. 방어구·장신구의 0번은 전체.
-		private static readonly string[] SUBS_NONE = new string[0];
-		private static readonly string[] SUBS_WEAPON = { "검", "석궁", "지팡이" };
+		private static readonly Localization[] SUBS_NONE = new Localization[0];
+		private static readonly Localization[] SUBS_WEAPON = { Localization.WeaponType_Sword, Localization.WeaponType_Crossbow, Localization.WeaponType_Staff };
 		private static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.Sword, WeaponType.Crossbow, WeaponType.Staff };
-		private static readonly string[] SUBS_ARMOR = { "전체", "투구", "갑옷", "장갑", "신발" };
+		private static readonly Localization[] SUBS_ARMOR = { Localization.Common_All, Localization.EquipSlot_Helmet, Localization.EquipSlot_Armor, Localization.EquipSlot_Gloves, Localization.EquipSlot_Boots };
 		private static readonly EquipSlotTypes[] SUB_ARMOR_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Helmet, EquipSlotTypes.Armor, EquipSlotTypes.Gloves, EquipSlotTypes.Boots };
-		private static readonly string[] SUBS_ACCESSORY = { "전체", "반지", "목걸이" };
+		private static readonly Localization[] SUBS_ACCESSORY = { Localization.Common_All, Localization.EquipSlot_Ring, Localization.EquipSlot_Amulet };
 		private static readonly EquipSlotTypes[] SUB_ACCESSORY_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Ring, EquipSlotTypes.Amulet };
 
-		private const string HINT_UPGRADE = "실패 시 재료만 소모 · 실패할수록 확률 상승 · 품질은 새로 정해짐";
-		private const string HINT_BASE = "품질은 무작위";
-		private const string RATE_PREFIX = "확률 ";
+		private const Localization HINT_UPGRADE = Localization.Craft_HintUpgrade;
+		private const Localization HINT_BASE = Localization.Craft_HintBase;
 
 		private int _recipeTab = RECIPE_TAB_MATERIAL;
 		private int _recipeSub;
@@ -188,7 +188,7 @@ namespace ProjectOne.UI
 			view.SetRecipeSubs(getSubLabels(_recipeTab), _recipeSub);
 		}
 
-		private static string[] getSubLabels(int tab)
+		private static Localization[] getSubLabels(int tab)
 		{
 			switch (tab)
 			{
@@ -372,7 +372,7 @@ namespace ProjectOne.UI
 			Table_Currency.Row row = Table_Currency.Get(currency);
 			if (row != null)
 			{
-				UIManager.Instance.ShowTooltipAsync(row.Name, row.Desc, cell.Root, view.GetDestroyToken()).Forget();
+				UIManager.Instance.ShowTooltipAsync(Loc.Get(row.Name), Loc.Get(row.Desc), cell.Root, view.GetDestroyToken()).Forget();
 			}
 		}
 
@@ -431,7 +431,7 @@ namespace ProjectOne.UI
 			{
 				Table_ForgeRecipe.Row recipe = Table_ForgeRecipe.Get(_selectedRecipeId);
 				int next = (data.equipment != null) ? ForgeRules.GetSuccessRate(recipe, data.equipment.forgeFails) : 0;
-				UIManager.Instance.ShowAlertMessage("제작 실패 — 다음 성공 확률 " + formatRate(next));
+				UIManager.Instance.ShowAlertMessage(Loc.Format(Localization.Craft_Failed, formatRate(next)));
 			}
 			else
 			{
@@ -492,7 +492,7 @@ namespace ProjectOne.UI
 				row.recipeId = recipe.ID;
 				row.resultItemId = recipe.ResultItemID;
 				row.grade = getResultGrade(recipe, source, item);
-				row.name = (item != null) ? item.Name : recipe.ResultItemID.ToString();
+				row.name = (item != null) ? Loc.Get(item.Name) : recipe.ResultItemID.ToString();
 				row.state = getState(recipe, source);
 				row.costStart = _rowCosts.Count;
 				addRowCosts(recipe, source);
@@ -525,13 +525,13 @@ namespace ProjectOne.UI
 			_stage.resultItemId = recipe.ResultItemID;
 			_stage.resultGrade = getResultGrade(recipe, source, item);
 			_stage.resultCount = (kind == ForgeRecipeKind.Material) ? recipe.ResultCount * _craftCount : 1;
-			_stage.resultName = (item != null) ? item.Name : recipe.ResultItemID.ToString();
+			_stage.resultName = (item != null) ? Loc.Get(item.Name) : recipe.ResultItemID.ToString();
 
 			_stage.isUpgrade = kind == ForgeRecipeKind.Upgrade;
 			_stage.source = source;
 			_stage.sourceItemId = recipe.SourceItemID;
 			Table_Item.Row sourceItem = Table_Item.Get(recipe.SourceItemID);
-			_stage.sourceName = (sourceItem != null) ? sourceItem.Name : string.Empty;
+			_stage.sourceName = (sourceItem != null) ? Loc.Get(sourceItem.Name) : string.Empty;
 
 			ForgeService.GetItemCosts(recipe, _craftCount, _stage.items);
 			ForgeService.GetCurrencyCosts(recipe, _craftCount, _stage.currencies);
@@ -542,17 +542,17 @@ namespace ProjectOne.UI
 			switch (kind)
 			{
 				case ForgeRecipeKind.Upgrade:
-					_stage.rateText = RATE_PREFIX + formatRate(ForgeService.GetSuccessRate(recipe, source));
-					_stage.hint = HINT_UPGRADE;
+					_stage.rateText = Loc.Format(Localization.Craft_Rate, formatRate(ForgeService.GetSuccessRate(recipe, source)));
+					_stage.hint = Loc.Get(HINT_UPGRADE);
 					break;
 
 				case ForgeRecipeKind.Base:
-					_stage.rateText = RATE_PREFIX + formatRate(ForgeRules.RateMax);
-					_stage.hint = (block == ForgeBlock.InventoryFull) ? "가방이 가득 찼습니다" : HINT_BASE;
+					_stage.rateText = Loc.Format(Localization.Craft_Rate, formatRate(ForgeRules.RateMax));
+					_stage.hint = (block == ForgeBlock.InventoryFull) ? Loc.Get(Localization.Craft_BagFull) : Loc.Get(HINT_BASE);
 					break;
 
 				default:
-					_stage.rateText = RATE_PREFIX + formatRate(ForgeRules.RateMax);
+					_stage.rateText = Loc.Format(Localization.Craft_Rate, formatRate(ForgeRules.RateMax));
 					_stage.hint = string.Empty;
 					break;
 			}

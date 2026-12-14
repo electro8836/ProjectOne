@@ -11,7 +11,7 @@ namespace EDT {
             public Stat StatID { get; set; } = Stat.None;
             public StatDetailTypes StatDetailType { get; set; } = StatDetailTypes.None;
             public StatValueTypes StatValueType { get; set; } = StatValueTypes.None;
-            public string DisplayFormat { get; set; } = string.Empty;
+            public Localization DisplayFormat { get; set; } = Localization.None;
         }
 
         public const string Filename = "edt_statdetail.bytes";
@@ -38,7 +38,7 @@ namespace EDT {
                 row.StatID = (Stat)reader.ReadInt32();
                 row.StatDetailType = (StatDetailTypes)reader.ReadInt32();
                 row.StatValueType = (StatValueTypes)reader.ReadInt32();
-                row.DisplayFormat = reader.ReadString();
+                row.DisplayFormat = (Localization)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

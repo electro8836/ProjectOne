@@ -1,4 +1,5 @@
 using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -10,16 +11,16 @@ namespace ProjectOne.UI
 		{
 			switch (shape)
 			{
-				case WeaponShape.LongSword:		return "장검";
-				case WeaponShape.GreatSword:	return "대검";
-				case WeaponShape.Dagger:		return "단검";
-				case WeaponShape.Crossbow:		return "석궁";
-				case WeaponShape.Rifle:			return "소총";
-				case WeaponShape.Staff:			return "지팡이";
-				case WeaponShape.Shuriken:		return "수리검";
-				case WeaponShape.Blade:			return "도";
-				case WeaponShape.Shotgun:		return "산탄총";
-				case WeaponShape.MagicSword:	return "마검";
+				case WeaponShape.LongSword:		return Loc.Get(Localization.WeaponShape_LongSword);
+				case WeaponShape.GreatSword:	return Loc.Get(Localization.WeaponShape_GreatSword);
+				case WeaponShape.Dagger:		return Loc.Get(Localization.WeaponShape_Dagger);
+				case WeaponShape.Crossbow:		return Loc.Get(Localization.WeaponType_Crossbow);
+				case WeaponShape.Rifle:			return Loc.Get(Localization.WeaponShape_Rifle);
+				case WeaponShape.Staff:			return Loc.Get(Localization.WeaponType_Staff);
+				case WeaponShape.Shuriken:		return Loc.Get(Localization.WeaponShape_Shuriken);
+				case WeaponShape.Blade:			return Loc.Get(Localization.WeaponShape_Blade);
+				case WeaponShape.Shotgun:		return Loc.Get(Localization.WeaponShape_Shotgun);
+				case WeaponShape.MagicSword:	return Loc.Get(Localization.WeaponShape_MagicSword);
 			}
 
 			return string.Empty;

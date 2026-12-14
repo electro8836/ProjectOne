@@ -2,8 +2,10 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.Network;
 using ProjectOne.Ranking;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -14,7 +16,7 @@ namespace ProjectOne.UI
 	// 연동된 계정이 하나도 없으면 게스트로 보고 배지와 경고 줄을 띄운다.
 	public class AccountPopup : ToolkitScreen
 	{
-		private const string ComingSoon = "준비 중입니다";
+		private const Localization ComingSoon = Localization.Common_ComingSoon;
 
 		// 연동 줄 1개 — 연동 전엔 "연동" 버튼, 연동되면 연동 계정 + "연동됨" 칩.
 		private sealed class LinkRow
@@ -140,7 +142,7 @@ namespace ProjectOne.UI
 
 		private void onComingSoonClicked(ClickEvent evt)
 		{
-			UIManager.Instance.ShowTooltipAsync(ComingSoon, string.Empty, (VisualElement)evt.currentTarget, _ct).Forget();
+			UIManager.Instance.ShowTooltipAsync(Loc.Get(ComingSoon), string.Empty, (VisualElement)evt.currentTarget, _ct).Forget();
 		}
 
 		private void onDimClicked(ClickEvent evt)
@@ -181,7 +183,7 @@ namespace ProjectOne.UI
 			}
 
 			GUIUtility.systemCopyBuffer = _uuidValue;
-			UIManager.Instance.ShowTooltipAsync("복사 완료!", string.Empty, _copyButton, _ct).Forget();
+			UIManager.Instance.ShowTooltipAsync(Loc.Get(Localization.Account_Copied), string.Empty, _copyButton, _ct).Forget();
 		}
 	}
 }

@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Reward;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -19,8 +20,8 @@ namespace ProjectOne.UI
 		public static WorldBossResultData ForVictory(IReadOnlyList<GrantedReward> rewards, bool firstKill)
 		{
 			WorldBossResultData data = new WorldBossResultData();
-			data.title = "처치!";
-			data.desc = (firstKill == true) ? "첫 처치 보상을 함께 받았습니다." : string.Empty;
+			data.title = Loc.Get(Localization.WorldBoss_Victory);
+			data.desc = (firstKill == true) ? Loc.Get(Localization.WorldBoss_FirstKillDesc) : string.Empty;
 			data.rewards = rewards;
 			data.canResummon = true;
 			return data;
@@ -30,24 +31,24 @@ namespace ProjectOne.UI
 		public static WorldBossResultData ForRejected()
 		{
 			WorldBossResultData data = new WorldBossResultData();
-			data.title = "정산 실패";
-			data.desc = "처치 결과를 확인하지 못했습니다.\n사용한 입장은 돌아오지 않습니다.";
+			data.title = Loc.Get(Localization.WorldBoss_SettleFailed);
+			data.desc = Loc.Get(Localization.WorldBoss_SettleFailedDesc);
 			return data;
 		}
 
 		public static WorldBossResultData ForDefeat()
 		{
 			WorldBossResultData data = new WorldBossResultData();
-			data.title = "패배";
-			data.desc = "월드보스에게 패배했습니다.\n사용한 입장은 돌아오지 않습니다.";
+			data.title = Loc.Get(Localization.WorldBoss_Defeat);
+			data.desc = Loc.Get(Localization.WorldBoss_DefeatDesc);
 			return data;
 		}
 
 		public static WorldBossResultData ForTimeout()
 		{
 			WorldBossResultData data = new WorldBossResultData();
-			data.title = "시간 초과";
-			data.desc = "제한 시간 안에 쓰러뜨리지 못했습니다.\n사용한 입장은 돌아오지 않습니다.";
+			data.title = Loc.Get(Localization.Common_TimeOver);
+			data.desc = Loc.Get(Localization.WorldBoss_TimeoutDesc);
 			return data;
 		}
 	}

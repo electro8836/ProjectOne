@@ -7,6 +7,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Items;
 using ProjectOne.Resources;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -163,8 +164,8 @@ namespace ProjectOne.UI
 
 		public void SetInfo(Table_Item.Row row, ItemGradeType grade, int level, int maxLevel, int quality)
 		{
-			_name.text = row.Name;
-			float titleWidth = getTitleWidth(row.Name);
+			_name.text = Loc.Get(row.Name);
+			float titleWidth = getTitleWidth(Loc.Get(row.Name));
 			_name.EnableInClassList("item-head__name--medium", titleWidth > TITLE_WIDTH_LARGE && titleWidth <= TITLE_WIDTH_MEDIUM);
 			_name.EnableInClassList("item-head__name--small", titleWidth > TITLE_WIDTH_MEDIUM);
 			_grade.text = ItemGradeNames.Get(grade);
@@ -177,9 +178,9 @@ namespace ProjectOne.UI
 				_grade.style.backgroundColor = colors.border;
 			}
 
-			_level.text = "레벨: " + level + "/" + maxLevel;
-			_quality.text = "품질 : " + ProjectOne.Shared.EquipmentQuality.Format(quality) + "%";
-			_desc.text = row.Desc;
+			_level.text = Loc.Format(Localization.ItemInfo_Level, level, maxLevel);
+			_quality.text = Loc.Format(Localization.ItemInfo_Quality, ProjectOne.Shared.EquipmentQuality.Format(quality));
+			_desc.text = Loc.Get(row.Desc);
 
 			// 다른 장비를 열면 정보 덩어리를 맨 위부터 보인다
 			_scroll.scrollOffset = Vector2.zero;

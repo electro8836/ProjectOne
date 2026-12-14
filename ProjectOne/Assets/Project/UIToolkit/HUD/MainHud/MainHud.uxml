@@ -135,11 +135,11 @@
 				</ui:VisualElement>
 			</ui:VisualElement>
 			<ui:Button name="field-gate" class="field-gate">
-				<ui:Label text="수호자 도전" class="field-gate__text hud-text" picking-mode="Ignore" />
+				<ui:Label text="#Hud_ChallengeGuardian" class="field-gate__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
 			<ui:VisualElement name="field-mutation" class="field-mutation" picking-mode="Ignore">
 				<ui:VisualElement name="field-mutation-icons" class="field-mutation__icons" picking-mode="Ignore" />
-				<ui:Label name="field-mutation-note" text="클리어 후 적용" class="field-mutation__note" picking-mode="Ignore" />
+				<ui:Label name="field-mutation-note" text="#Hud_ApplyAfterClear" class="field-mutation__note" picking-mode="Ignore" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 
@@ -185,7 +185,7 @@
 			<!-- 칸(슬롯)째 숨긴다 — AUTO 칩이 원 밖으로 나오므로 버튼의 원형 클리핑 밖에 둔다 -->
 			<ui:VisualElement name="ultimate-slot" class="ultimate-slot" picking-mode="Ignore">
 				<!-- 임시 — 설정 화면이 생기면 그쪽으로 옮긴다 -->
-				<ui:Button name="ultimate-auto-toggle" text="자동 전환" class="ultimate-slot__toggle hud-text" />
+				<ui:Button name="ultimate-auto-toggle" text="#Hud_AutoSwitch" class="ultimate-slot__toggle hud-text" />
 				<ui:Button name="ultimate" class="ultimate">
 					<ui:VisualElement class="ultimate__face" picking-mode="Ignore">
 						<ui:VisualElement name="ultimate-icon" class="ultimate__icon" picking-mode="Ignore" />
@@ -197,7 +197,7 @@
 			</ui:VisualElement>
 			<!-- 자동전투 버튼 — 궁극기 바로 아래. 궁극기 칸 밖에 둬서 궁극기가 없어도 항상 보인다. 켜짐은 보라, 꺼짐은 어두운 회색 -->
 			<ui:Button name="auto-battle" class="auto-battle">
-				<ui:Label text="자동" class="auto-battle__text hud-text" picking-mode="Ignore" />
+				<ui:Label text="#Hud_Auto" class="auto-battle__text hud-text" picking-mode="Ignore" />
 			</ui:Button>
 		</ui:VisualElement>
 

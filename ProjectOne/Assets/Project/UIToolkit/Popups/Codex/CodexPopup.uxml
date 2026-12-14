@@ -9,12 +9,12 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="codex-window">
 			<ui:VisualElement class="tabs codex-tabs">
-				<ui:Button name="tab-0" text="몬스터" class="tab" />
-				<ui:Button name="tab-1" text="장비" class="tab" />
+				<ui:Button name="tab-0" text="#Codex_Monster" class="tab" />
+				<ui:Button name="tab-1" text="#Common_Equipment" class="tab" />
 			</ui:VisualElement>
 			<ui:VisualElement class="px-paper popup__window codex-frame">
 				<ui:VisualElement class="px-wood popup__head item-head">
-					<ui:Label text="도감" class="popup__name item-head__name" />
+					<ui:Label text="#Common_Codex" class="popup__name item-head__name" />
 					<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 				</ui:VisualElement>
 				<!-- 묶음 · 칸은 코드가 스크롤 내용 안에 만든다 -->
@@ -27,7 +27,7 @@
 					<ui:Label name="detail-body" text="" class="codex-detail__body" />
 				</ui:VisualElement>
 				<ui:VisualElement class="popup__buttons">
-					<ui:Button name="claim" text="모두 받기" class="btn btn--green popup__button" />
+					<ui:Button name="claim" text="#Common_ClaimAll" class="btn btn--green popup__button" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 		</ui:VisualElement>

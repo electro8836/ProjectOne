@@ -52,7 +52,7 @@ namespace ProjectOne.Map
 		private void OnDrawGizmos()
 		{
 			bool selected = UnityEditor.Selection.Contains(this.gameObject);
-			SpawnRadiusGizmo.Draw(this.transform, _radius, GizmoColor, selected, "슬롯 " + _slotIndex);
+			SpawnRadiusGizmo.Draw(this.transform, _radius, GizmoColor, selected, "슬롯 " + _slotIndex);	// 번역 제외
 		}
 #endif
 	}

@@ -92,16 +92,21 @@ validation.md 대로 새 행 전체를 표로 보여 준다. 이어서 오류·�
 1. spec JSON 을 Write 도구로 만든다(UTF-8). 저장 위치는 세션 스크래치패드이고, 없으면 `%TEMP%` 에 `skill-wizard-spec.json` 으로 만든다.
    ```json
    {"rows": [
-     {"file": "Skill.xlsx", "sheet": "#Skill", "values": {"ID": "Skill_X", "Name": "찌르기", "CastingParam": 3, "SkillVFXFacing": true}},
+     {"file": "Localization.xlsx", "sheet": "#Localization", "values": {"ID": "Skill_X_Name", "Ko": "찌르기", "Ja": "突き", "En": "Thrust"}},
+     {"file": "Skill.xlsx", "sheet": "#Skill", "values": {"ID": "Skill_X", "Name": "Skill_X_Name", "CastingParam": 3, "SkillVFXFacing": true}},
      {"file": "Skill.xlsx", "sheet": "#SkillEffect", "values": {"ID": "SE_X_Damage", "EffectParam_1": 2.5, "EffectParam_5": "Stat_Atk", "ChainEffectIDs": ["SE_Common_Stagger_Buff"]}},
      {"file": "Buff.xlsx", "sheet": "#Buff", "values": {"ID": "BUFF_X", "BlockFlags": ["Move", "Attack"]}}
    ]}
    ```
    - 빈칸은 키를 뺀다.
+   - **이름·설명(Skill·Buff 의 `Name` · `Desc`)은 글자를 그대로 넣지 않는다.** 이 칸은 `!Localization` 참조라 한글을 넣으면 검증에서 막힌다.
+     - 문구마다 `Localization.xlsx` `#Localization` 행을 하나씩 추가하고, 원래 칸에는 그 ID 를 적는다.
+     - ID 는 `{행 ID}_{컬럼}` 이다. 예: `Skill_X_Name`, `Skill_X_Desc`, `BUFF_X_Name`.
+     - 사용자에게는 한국어만 묻는다. `Ja` · `En` 은 기존 문구의 용어에 맞춰 직접 번역해 채우고, 3단계 요약에서 함께 보여 준다. 규칙은 `Shared/Design/다국어_설계.md` 4.5 다.
    - 숫자는 JSON 숫자로 쓴다. `EffectParam_*` 처럼 `!string` 칸이라도 숫자면 숫자로 쓴다.
    - bool 은 `true` 로 쓴다.
    - 배열 컬럼(`ChainEffectIDs`, `BlockFlags`)은 리스트로 쓴다.
-   - 시트: `Skill.xlsx` 는 `#Skill` / `#SkillEffect`, `Buff.xlsx` 는 `#Buff`, `Projectile.xlsx` 는 `#Projectile`, `Summon.xlsx` 는 `#Summon`.
+   - 시트: `Localization.xlsx` 는 `#Localization`, `Skill.xlsx` 는 `#Skill` / `#SkillEffect`, `Buff.xlsx` 는 `#Buff`, `Projectile.xlsx` 는 `#Projectile`, `Summon.xlsx` 는 `#Summon`.
 2. 드라이런으로 대상 행 번호를 보여 준다.
    ```bash
    python "<SKILL_DIR>/scripts/xlsx_tool.py" append "<spec 경로>" --dry-run
@@ -131,6 +136,7 @@ python "<SKILL_DIR>/scripts/xlsx_tool.py" build
 - 변환기는 **전체 xlsx 를 한 번에 변환**한다. 이번 스킬과 무관한 xlsx 변경이 있었다면 그것도 함께 반영된다.
 - `exit code` 가 0 이 아니면 로그에서 에러 줄을 보여 주고 멈춘다. 이때 xlsx 는 이미 추가된 상태다.
 - 성공하면 다음을 확인한다.
+  - `python Shared/Tools/Localization/localization.py check` 가 문제 0건인지 본다.
   - `ProjectOne/Assets/Project/Scripts/Core/ExcelData/edt_enums.cs` 를 Grep 해서 새 ID 가 전부 들어갔는지 확인한다.
   - `git status --short` 로 바뀐 파일을 보여 준다. 예상되는 파일은 xlsx, `edt_*.bytes`, `Table_*.cs`, `edt_enums.cs`, `edt_settings.json` 이다.
 

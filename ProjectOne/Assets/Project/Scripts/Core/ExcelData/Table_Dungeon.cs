@@ -8,7 +8,7 @@ namespace EDT {
     {
         public class Row {
             public Dungeon ID { get; set; } = Dungeon.None;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public string Desc { get; set; } = string.Empty;
             public string Icon { get; set; } = string.Empty;
             public string Thumbnail { get; set; } = string.Empty;
@@ -42,7 +42,7 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = (Dungeon)reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.Desc = reader.ReadString();
                 row.Icon = reader.ReadString();
                 row.Thumbnail = reader.ReadString();

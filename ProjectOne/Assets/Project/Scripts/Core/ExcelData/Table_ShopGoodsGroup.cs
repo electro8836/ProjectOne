@@ -9,7 +9,7 @@ namespace EDT {
         public class Row {
             public int ID { get; set; } = 0;
             public ShopCategory Category { get; set; } = ShopCategory.None;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
         }
 
         public const string Filename = "edt_shopgoodsgroup.bytes";
@@ -34,7 +34,7 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.Category = (ShopCategory)reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

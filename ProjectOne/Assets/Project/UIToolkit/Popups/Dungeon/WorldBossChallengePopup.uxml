@@ -16,16 +16,16 @@
 
 			<ui:VisualElement class="popup__body px-inset wb-challenge__status">
 				<ui:VisualElement class="dungeon-row">
-					<ui:Label text="오늘 무료 입장" class="dungeon-row__label" />
+					<ui:Label text="#WorldBoss_FreeEntryToday" class="dungeon-row__label" />
 					<ui:Label name="free" text="" class="dungeon-row__value wb-challenge__free" />
 				</ui:VisualElement>
 				<ui:VisualElement class="dungeon-row">
-					<ui:Label text="소환석 보유" class="dungeon-row__label" />
+					<ui:Label text="#WorldBoss_StoneOwned" class="dungeon-row__label" />
 					<ui:Label name="stones" text="" class="dungeon-row__value" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 
-			<ui:Label text="무료 입장은 소환석 1개 몫입니다. 배수만큼 보상이 늘고 보스가 강해집니다." class="popup__body wb-challenge__guide" />
+			<ui:Label text="#WorldBoss_FreeEntryGuide" class="popup__body wb-challenge__guide" />
 			<ui:VisualElement name="levels" class="popup__body wb-challenge__levels" />
 		</ui:VisualElement>
 	</ui:VisualElement>

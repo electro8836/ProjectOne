@@ -8,7 +8,7 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="px-paper popup__window">
 			<ui:VisualElement class="px-wood popup__head item-head">
-				<ui:Label text="히어로 패스" class="popup__name item-head__name" />
+				<ui:Label text="#HeroPass_Title" class="popup__name item-head__name" />
 				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 
@@ -32,14 +32,14 @@
 				<ui:VisualElement class="pass-columns__half">
 					<ui:VisualElement class="pass-plate pass-plate--normal">
 						<ui:VisualElement class="pass-plate__hi" />
-						<ui:Label text="일반" class="pass-plate__text" />
+						<ui:Label text="#Common_Normal" class="pass-plate__text" />
 					</ui:VisualElement>
 				</ui:VisualElement>
 				<ui:VisualElement class="pass-columns__middle" />
 				<ui:VisualElement class="pass-columns__half">
 					<ui:VisualElement class="pass-plate pass-plate--pass">
 						<ui:VisualElement class="pass-plate__hi" />
-						<ui:Label text="패스" class="pass-plate__text" />
+						<ui:Label text="#HeroPass_Pass" class="pass-plate__text" />
 					</ui:VisualElement>
 				</ui:VisualElement>
 			</ui:VisualElement>
@@ -49,12 +49,12 @@
 				<ui:ScrollView name="list" class="pass-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 				<ui:VisualElement name="scroll-thumb" class="pass-scroll-thumb" picking-mode="Ignore" />
 				<ui:VisualElement name="guide" class="pass-guide" picking-mode="Ignore">
-					<ui:Label text="구매하고 받기" class="pass-guide__text" />
+					<ui:Label text="#HeroPass_BuyAndClaim" class="pass-guide__text" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 
 			<ui:VisualElement class="popup__buttons">
-				<ui:Button name="all-receive" text="모두 받기" class="btn btn--green popup__button" />
+				<ui:Button name="all-receive" text="#Common_ClaimAll" class="btn btn--green popup__button" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>

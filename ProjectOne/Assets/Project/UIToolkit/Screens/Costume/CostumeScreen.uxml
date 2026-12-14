@@ -8,7 +8,7 @@
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label text="코스튬" class="header__title text-pop" />
+				<ui:Label text="#Common_Costume" class="header__title text-pop" />
 				<ui:Button name="return-button" text="" class="btn btn--icon costume-close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 		</ui:VisualElement>
@@ -22,8 +22,8 @@
 
 		<!-- 무기/의상 탭 — 제작 모드 탭과 같은 어두운 홈 + 선택 칸만 밝게 -->
 		<ui:VisualElement class="costume-seg">
-			<ui:Button name="tab-0" text="무기" class="costume-seg__item" />
-			<ui:Button name="tab-1" text="의상" class="costume-seg__item" />
+			<ui:Button name="tab-0" text="#Costume_Weapon" class="costume-seg__item" />
+			<ui:Button name="tab-1" text="#Costume_Body" class="costume-seg__item" />
 		</ui:VisualElement>
 
 		<ui:ScrollView name="list" class="costume-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />

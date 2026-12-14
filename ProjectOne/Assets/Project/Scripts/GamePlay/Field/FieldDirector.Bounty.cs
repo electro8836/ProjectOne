@@ -1,11 +1,13 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using EDT;
 using ProjectOne.Map;
 using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.UI;
 using ProjectOne.Unit;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
 {
@@ -18,7 +20,7 @@ namespace ProjectOne.Field
 	// 로그인하지 않은 상태에서는 의뢰가 없으므로 나오지 않는다.
 	public sealed partial class FieldDirector
 	{
-		private const string BountyAppeared = "수배 대상 출현";
+		private const Localization BountyAppeared = Localization.Contract_BountyAppeared;
 
 		// 수배 정산 재시도 간격(실제 시간 초)과 횟수 — 줍지 않은 바닥 드랍의 강제 정리(FieldKillLedger 90초) + 배치 전송을 넘길 만큼
 		private const float BountyRetrySeconds = 5f;
@@ -106,7 +108,7 @@ namespace ProjectOne.Field
 			}
 
 			_bountyMonster = monster;
-			UIManager.Instance.ShowAlertMessage(BountyAppeared);
+			UIManager.Instance.ShowAlertMessage(Loc.Get(BountyAppeared));
 		}
 
 		// 방을 옮기거나 몬스터가 정리되면(풀 반환) 끊는다.

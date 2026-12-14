@@ -21,7 +21,7 @@
 
 			<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
 			<ui:VisualElement class="field-map__progress">
-				<ui:Label text="층 진행도" class="field-map__progress-label" picking-mode="Ignore" />
+				<ui:Label text="#FieldMap_FloorProgress" class="field-map__progress-label" picking-mode="Ignore" />
 				<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
 					<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
 					<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
@@ -35,7 +35,7 @@
 			<!-- 격자 — 칸은 FieldMapPanel 이 만든다(위가 북쪽) -->
 			<ui:VisualElement name="grid" class="field-map__grid" />
 
-			<ui:Label text="방을 누르면 방 정보가 열립니다." class="field-map__hint" picking-mode="Ignore" />
+			<ui:Label text="#FieldMap_RoomGuide" class="field-map__hint" picking-mode="Ignore" />
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

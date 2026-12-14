@@ -381,6 +381,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - Localization
+            {
+                CurrentFile = Table_Localization.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_Localization._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Map
             {
                 CurrentFile = Table_Map.Filename;

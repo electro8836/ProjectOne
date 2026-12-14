@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using EDT;
 using ProjectOne.Event;
 using ProjectOne.Mail;
 using ProjectOne.Reward;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -97,10 +99,10 @@ namespace ProjectOne.UI
 		private async UniTaskVoid claimAllAsync(CancellationToken ct)
 		{
 			CommonPopupData data;
-			data.title = "모두 수령 및 삭제";
-			data.desc = "모든 보상을 수령하고 모든 우편을 삭제 합니다.\n계속하시겠습니까?";
-			data.button1Text = "아니오";
-			data.button2Text = "예";
+			data.title = Loc.Get(Localization.Mail_ClaimAllTitle);
+			data.desc = Loc.Get(Localization.Mail_ClaimAllDesc);
+			data.button1Text = Loc.Get(Localization.Common_No);
+			data.button2Text = Loc.Get(Localization.Common_Yes);
 			data.isDanger = true;
 
 			// 아니오·닫기·Dim 은 팝업만 닫는다.

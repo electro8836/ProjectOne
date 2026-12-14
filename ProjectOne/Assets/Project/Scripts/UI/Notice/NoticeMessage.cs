@@ -56,7 +56,7 @@ namespace ProjectOne.UI
 		// 새 글자의 레이아웃이 끝난 다음 프레임에 줄 수를 재서 유지 시간을 정한다.
 		private void startHold()
 		{
-			float lineHeight = _text.MeasureTextSize("가", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+			float lineHeight = _text.MeasureTextSize("가", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;	// 번역 제외
 			int lines = 1;
 			if (lineHeight > 0f)
 			{

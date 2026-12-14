@@ -7,6 +7,7 @@ using ProjectOne.Currency;
 using ProjectOne.Network;
 using ProjectOne.Ranking;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -96,7 +97,7 @@ namespace ProjectOne.UI
 			int cost = NicknameRules.GetCost(MyPlayerProfile.NicknameChangeCount);
 			if (cost <= 0)
 			{
-				_costText.text = "최초 무료";
+				_costText.text = Loc.Get(Localization.Nickname_FirstFree);
 				_costIcon.style.display = DisplayStyle.None;
 				_changeButton.SetEnabled(true);
 				return;
@@ -165,7 +166,7 @@ namespace ProjectOne.UI
 
 			if (nickname == MyPlayerProfile.PlayerName)
 			{
-				showError("현재 닉네임과 같습니다.");
+				showError(Loc.Get(Localization.Nickname_Same));
 				return;
 			}
 
@@ -211,22 +212,22 @@ namespace ProjectOne.UI
 			switch (error)
 			{
 				case NicknameError.TooShort:
-					return $"닉네임은 {NicknameRules.MinBytes}byte 이상이어야 합니다.";
+					return Loc.Format(Localization.Nickname_TooShort, NicknameRules.MinBytes);
 
 				case NicknameError.TooLong:
-					return $"닉네임은 {NicknameRules.MaxBytes}byte 이하여야 합니다.";
+					return Loc.Format(Localization.Nickname_TooLong, NicknameRules.MaxBytes);
 
 				case NicknameError.InvalidChar:
-					return "공백이나 특수문자는 사용할 수 없습니다.";
+					return Loc.Get(Localization.Nickname_InvalidChar);
 
 				case NicknameError.StartsWithDigit:
-					return "첫 글자에는 숫자를 사용할 수 없습니다.";
+					return Loc.Get(Localization.Nickname_StartsWithDigit);
 
 				case NicknameError.BanWord:
-					return "사용할 수 없는 단어가 포함되어 있습니다.";
+					return Loc.Get(Localization.Nickname_BanWord);
 
 				case NicknameError.BadWord:
-					return "욕설이나 비속어는 사용할 수 없습니다.";
+					return Loc.Get(Localization.Nickname_BadWord);
 
 				default:
 					return string.Empty;
@@ -237,25 +238,25 @@ namespace ProjectOne.UI
 		{
 			if (serverError == NicknameRules.ErrorDuplicated)
 			{
-				return "이미 사용 중인 닉네임입니다.";
+				return Loc.Get(Localization.Nickname_Duplicated);
 			}
 
 			if (serverError == NicknameRules.ErrorSame)
 			{
-				return "현재 닉네임과 같습니다.";
+				return Loc.Get(Localization.Nickname_Same);
 			}
 
 			if (serverError == NicknameRules.ErrorNotEnoughCurrency)
 			{
-				return "다이아가 부족합니다.";
+				return Loc.Get(Localization.Nickname_NoDia);
 			}
 
 			if (string.IsNullOrEmpty(serverError) == false && serverError.StartsWith(NicknameRules.ErrorInvalid) == true)
 			{
-				return "사용할 수 없는 닉네임입니다.";
+				return Loc.Get(Localization.Nickname_Invalid);
 			}
 
-			return "닉네임 변경에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+			return Loc.Get(Localization.Nickname_Failed);
 		}
 	}
 }

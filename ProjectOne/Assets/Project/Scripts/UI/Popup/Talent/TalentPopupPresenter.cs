@@ -6,6 +6,7 @@ using ProjectOne.Event;
 using ProjectOne.Shared;
 using ProjectOne.Talents;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -64,9 +65,9 @@ namespace ProjectOne.UI
 			}
 
 			_shownPoint = getPoint();
-			view.SetPoint((engrave == true) ? "각인 포인트" : "남은 포인트", _shownPoint);
+			view.SetPoint((engrave == true) ? Loc.Get(Localization.Talent_EngravePoint) : Loc.Get(Localization.Talent_RemainPoint), _shownPoint);
 			view.SetEngraveTabLocked(ContentLock.IsUnlocked(UnlockContent.Engrave) == false);
-			view.SetNotice((TalentBook.IsLocked == true) ? "도전 중에는 재능을 바꿀 수 없습니다" : string.Empty);
+			view.SetNotice((TalentBook.IsLocked == true) ? Loc.Get(Localization.Talent_LockedNotice) : string.Empty);
 
 			bool hasNodes = (engrave == true) ? book.Line != EngraveLine.None : book.Dto.nodes.Count > 0;
 			view.SetResetEnabled(hasNodes == true && TalentBook.IsLocked == false);
@@ -104,32 +105,32 @@ namespace ProjectOne.UI
 
 			bool editable = TalentBook.IsLocked == false;
 			TalentNodeState state = getShownState(row);
-			string cost = "필요 " + row.Cost;
+			string cost = Loc.Format(Localization.Talent_Cost, row.Cost);
 			string action;
 			bool enabled = false;
 			if (state == TalentNodeState.Active)
 			{
-				cost = "활성";
+				cost = Loc.Get(Localization.Talent_Active);
 				action = string.Empty;
 			}
 			else if (canSelectLine(row) == true)
 			{
 				cost = string.Empty;
-				action = "각인하기";
+				action = Loc.Get(Localization.Talent_DoEngrave);
 				enabled = editable;
 			}
 			else if (state == TalentNodeState.Available)
 			{
-				action = "활성화";
+				action = Loc.Get(Localization.Common_Activate);
 				enabled = editable;
 			}
 			else if (state == TalentNodeState.Excluded)
 			{
-				action = "선택 불가";
+				action = Loc.Get(Localization.Talent_Excluded);
 			}
 			else
 			{
-				action = (getPoint() < row.Cost) ? "포인트 부족" : "잠김";
+				action = (getPoint() < row.Cost) ? Loc.Get(Localization.Talent_NotEnoughPoint) : Loc.Get(Localization.Common_LockedState);
 			}
 
 			view.ShowCard(row, getSub(row), getDesc(row), cost);
@@ -141,20 +142,20 @@ namespace ProjectOne.UI
 		{
 			if (row.Board == TalentBoard.Engrave)
 			{
-				string step = (row.NodeType == TalentNodeType.EngraveMain) ? "액티브" : ((row.ExclusiveGroup != 0) ? "1단" : "2단");
+				string step = (row.NodeType == TalentNodeType.EngraveMain) ? Loc.Get(Localization.Talent_EngraveActive) : ((row.ExclusiveGroup != 0) ? Loc.Get(Localization.Talent_EngraveStep1) : Loc.Get(Localization.Talent_EngraveStep2));
 				return getLineName(row.Line) + " · " + step;
 			}
 
 			switch (row.Direction)
 			{
 				case TalentDirection.Destruction:
-					return "파괴";
+					return Loc.Get(Localization.Talent_Destruction);
 				case TalentDirection.Fortitude:
-					return "강인";
+					return Loc.Get(Localization.Talent_Fortitude);
 				case TalentDirection.Gale:
-					return "질풍";
+					return Loc.Get(Localization.Talent_Gale);
 				case TalentDirection.Harvest:
-					return "수확";
+					return Loc.Get(Localization.Talent_Harvest);
 				default:
 					return string.Empty;
 			}
@@ -165,13 +166,13 @@ namespace ProjectOne.UI
 			switch (line)
 			{
 				case EngraveLine.Champion:
-					return "투신";
+					return Loc.Get(Localization.Engrave_Champion);
 				case EngraveLine.Sage:
-					return "현자";
+					return Loc.Get(Localization.Engrave_Sage);
 				case EngraveLine.Shadow:
-					return "그림자";
+					return Loc.Get(Localization.Engrave_Shadow);
 				case EngraveLine.Overlord:
-					return "패왕";
+					return Loc.Get(Localization.Engrave_Overlord);
 				default:
 					return string.Empty;
 			}
@@ -181,19 +182,19 @@ namespace ProjectOne.UI
 		{
 			if (row.NodeType == TalentNodeType.Start)
 			{
-				return "여기서 네 방향으로 뻗어 나간다.";
+				return Loc.Get(Localization.Talent_StartDesc);
 			}
 
 			StatDetail detail;
 			if (row.NodeType != TalentNodeType.Stat || StatOptionText.TryGetStatDetail(row.Opt_ID, out detail) == false)
 			{
-				return row.Desc;
+				return Loc.Get(row.Desc);
 			}
 
 			// 이동 속도는 비율이 아니라 속도값에 그대로 더해진다.
 			if (detail == StatDetail.StatDetail_MoveSpeed_Add)
 			{
-				return "이동 속도 +" + row.Opt_Val.ToString("0.##");
+				return Loc.Format(Localization.Talent_MoveSpeed, row.Opt_Val.ToString("0.##"));
 			}
 
 			return StatOptionText.FormatStat(detail, row.Opt_Val, true);
@@ -260,12 +261,12 @@ namespace ProjectOne.UI
 		{
 			bool engrave = _board == TalentBoard.Engrave;
 			CommonPopupData data;
-			data.title = (engrave == true) ? "각인 초기화" : "재능 초기화";
+			data.title = (engrave == true) ? Loc.Get(Localization.Talent_ResetEngraveTitle) : Loc.Get(Localization.Talent_ResetTitle);
 			data.desc = (engrave == true)
-				? "각인을 모두 풀고 계열을 다시 고릅니다.\n비용은 들지 않습니다."
-				: "공용 보드의 노드를 모두 풀고\n포인트를 전부 돌려받습니다.\n비용은 들지 않습니다.";
-			data.button1Text = "취소";
-			data.button2Text = "초기화";
+				? Loc.Get(Localization.Talent_ResetEngraveDesc)
+				: Loc.Get(Localization.Talent_ResetDesc);
+			data.button1Text = Loc.Get(Localization.Common_Cancel);
+			data.button2Text = Loc.Get(Localization.Common_ResetAll);
 			data.isDanger = true;
 
 			(bool cancelled, CommonPopupResult result) = await UIManager.Instance.ShowCommonPopupAsync(data, ct).SuppressCancellationThrow();

@@ -6,6 +6,7 @@ using UnityEngine;
 using ProjectOne.Costumes;
 using ProjectOne.Network;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -214,17 +215,17 @@ namespace ProjectOne.UI
 			data.costumeId = row.ID;
 			data.owned = owned;
 			data.iconAddress = row.Icon;
-			data.name = row.Name;
+			data.name = Loc.Get(row.Name);
 			data.gradeText = buildGradeText(row);
 			ItemGradeColorTable.GradeColor gradeColor = view.GradeColors.Get(row.Grade);
 			data.frameColor = gradeColor.border;
 			data.bgColor = gradeColor.bg;
-			data.acquisitionText = row.Acquisition + "에서 획득";
+			data.acquisitionText = Loc.Format(Localization.Costume_Acquire, Loc.Get(row.Acquisition));
 
 			data.equipped = equipped;
 			data.previewing = previewing;
-			data.equipLabel = equipped ? "해제" : "장착";
-			data.stateText = previewing ? "입어보는 중" : (equipped ? "장착 중" : "");
+			data.equipLabel = equipped ? Loc.Get(Localization.Common_Unequip) : Loc.Get(Localization.Common_Equip);
+			data.stateText = previewing ? Loc.Get(Localization.Costume_Previewing) : (equipped ? Loc.Get(Localization.Common_Equipped) : "");
 
 			return data;
 		}

@@ -30,16 +30,17 @@ namespace ProjectOne.Network
 		{
 			if (pause == true)
 			{
-				flushAll();
+				FlushAll();
 			}
 		}
 
 		private void OnApplicationQuit()
 		{
-			flushAll();
+			FlushAll();
 		}
 
-		private static void flushAll()
+		// 타이틀로 돌아가기 직전(언어 변경)에도 부른다.
+		public static void FlushAll()
 		{
 			NetworkManager.Instance.FlushLoadoutIfDirty();
 			NetworkManager.Instance.FlushStashIfDirty();

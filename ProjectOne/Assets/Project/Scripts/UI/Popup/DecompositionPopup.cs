@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -109,7 +110,7 @@ namespace ProjectOne.UI
 		public void SetQuality(int quality)
 		{
 			_qualitySlider.SetValueWithoutNotify(quality);
-			_qualityTitle.text = "품질 <color=#7BE07A>" + EquipmentQuality.Format(quality) + "%</color> 이하 분해";
+			_qualityTitle.text = Loc.Format(Localization.Decomposition_QualityLimit, "<color=#7BE07A>" + EquipmentQuality.Format(quality) + "%</color>");
 		}
 
 		public void SetAutoChecked(bool value)

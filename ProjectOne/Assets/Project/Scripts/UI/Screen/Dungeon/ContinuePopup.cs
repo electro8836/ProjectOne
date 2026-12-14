@@ -1,7 +1,9 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.CameraSystem;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -29,8 +31,8 @@ namespace ProjectOne.UI
 		public static ContinuePopupData ForFieldDeath()
 		{
 			ContinuePopupData data = new ContinuePopupData();
-			data.title = "당신은 사망했습니다.";
-			data.desc = "방 게이지가 20% 줄어든 채로 다시 시작합니다.";
+			data.title = Loc.Get(Localization.Continue_Dead);
+			data.desc = Loc.Get(Localization.Continue_FieldDesc);
 			data.showRevive = true;
 			return data;
 		}
@@ -39,8 +41,8 @@ namespace ProjectOne.UI
 		public static ContinuePopupData ForEncounterDefeat()
 		{
 			ContinuePopupData data = new ContinuePopupData();
-			data.title = "수호자에게 패배했습니다.";
-			data.desc = "방 게이지가 50%로 돌아갑니다.\n게이지를 다시 채우면 도전할 수 있습니다.";
+			data.title = Loc.Get(Localization.Continue_EncounterTitle);
+			data.desc = Loc.Get(Localization.Continue_EncounterDesc);
 			data.showRevive = true;
 			return data;
 		}
@@ -49,8 +51,8 @@ namespace ProjectOne.UI
 		public static ContinuePopupData ForAltarDefeat()
 		{
 			ContinuePopupData data = new ContinuePopupData();
-			data.title = "당신은 사망했습니다.";
-			data.desc = "제단 도전에 실패했습니다.\n사용한 인장은 돌아오지 않습니다.";
+			data.title = Loc.Get(Localization.Continue_Dead);
+			data.desc = Loc.Get(Localization.Continue_AltarDesc);
 			data.showRevive = true;
 			return data;
 		}
@@ -59,8 +61,8 @@ namespace ProjectOne.UI
 		public static ContinuePopupData ForTrialDefeat()
 		{
 			ContinuePopupData data = new ContinuePopupData();
-			data.title = "시험 실패";
-			data.desc = "시험관에게 패배했습니다.\n성장한 뒤 다시 도전하세요.";
+			data.title = Loc.Get(Localization.Trial_Failed);
+			data.desc = Loc.Get(Localization.Continue_TrialDesc);
 			data.showExit = true;
 			return data;
 		}
@@ -69,8 +71,8 @@ namespace ProjectOne.UI
 		public static ContinuePopupData ForTimeout()
 		{
 			ContinuePopupData data = new ContinuePopupData();
-			data.title = "시간 초과";
-			data.desc = "제한 시간이 모두 소모되었습니다.\n정비를 위해 마을로 돌아갑니다.";
+			data.title = Loc.Get(Localization.Common_TimeOver);
+			data.desc = Loc.Get(Localization.Continue_TimeoutDesc);
 			data.showExit = true;
 			return data;
 		}

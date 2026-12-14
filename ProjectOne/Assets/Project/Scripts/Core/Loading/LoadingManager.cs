@@ -1,9 +1,11 @@
 ﻿using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using EDT;
 using ProjectOne.Resources;
 using ProjectOne.UI;
 using ProjectOne.Utils;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Loading
 {
@@ -20,9 +22,9 @@ namespace ProjectOne.Loading
 			public readonly LoadingPhase phase;
 			public readonly float start;
 			public readonly float end;
-			public readonly string label;
+			public readonly Localization label;
 
-			public PhaseRange(LoadingPhase phase, float start, float end, string label)
+			public PhaseRange(LoadingPhase phase, float start, float end, Localization label)
 			{
 				this.phase = phase;
 				this.start = start;
@@ -34,28 +36,28 @@ namespace ProjectOne.Loading
 		// ── 흐름별 단계 구성 (진행률/텍스트 단일 기준) ──────────────────
 		private static readonly PhaseRange[] ToTownPhases =
 		{
-			new PhaseRange(LoadingPhase.Patch,      0.00f, 0.30f, "리소스 다운로드중..."),
-			new PhaseRange(LoadingPhase.ServerData, 0.30f, 0.70f, "유저 데이터 로드중..."),
-			new PhaseRange(LoadingPhase.SceneLoad,  0.70f, 0.90f, "마을 화면 준비중..."),
-			new PhaseRange(LoadingPhase.SceneReady, 0.90f, 1.00f, "마을에 진입중..."),
+			new PhaseRange(LoadingPhase.Patch,      0.00f, 0.30f, Localization.Loading_Patch),
+			new PhaseRange(LoadingPhase.ServerData, 0.30f, 0.70f, Localization.Loading_UserData),
+			new PhaseRange(LoadingPhase.SceneLoad,  0.70f, 0.90f, Localization.Loading_TownScene),
+			new PhaseRange(LoadingPhase.SceneReady, 0.90f, 1.00f, Localization.Loading_TownReady),
 		};
 
 		private static readonly PhaseRange[] ReturnTownPhases =
 		{
-			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, "마을 화면 준비중..."),
-			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, "마을에 진입중..."),
+			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, Localization.Loading_TownScene),
+			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, Localization.Loading_TownReady),
 		};
 
 		private static readonly PhaseRange[] ToFieldPhases =
 		{
-			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, "지역 데이터 준비중..."),
-			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, "지역에 진입중..."),
+			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, Localization.Loading_FieldScene),
+			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, Localization.Loading_FieldReady),
 		};
 
 		private static readonly PhaseRange[] ToDungeonPhases =
 		{
-			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, "던전 데이터 준비중..."),
-			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, "던전에 진입중..."),
+			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, Localization.Loading_DungeonScene),
+			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, Localization.Loading_DungeonReady),
 		};
 
 		[SerializeField] private string _loadingAddress = "LoadingUI";
@@ -98,7 +100,7 @@ namespace ProjectOne.Loading
 			PhaseRange[] phases = phasesOf(_activeFlow);
 			if (phases.Length > 0)
 			{
-				_view.SetPhase(phases[0].label);
+				_view.SetPhase(Loc.Get(phases[0].label));
 			}
 
 			await _view.OnOpenAsync(ct);
@@ -124,7 +126,7 @@ namespace ProjectOne.Loading
 				float ratio = Mathf.Clamp01(localRatio01);
 				float abs = phases[i].start + ratio * (phases[i].end - phases[i].start);
 				_view.SetProgress(abs);
-				_view.SetPhase(phases[i].label);
+				_view.SetPhase(Loc.Get(phases[i].label));
 				return;
 			}
 		}

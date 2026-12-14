@@ -8,7 +8,7 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public int StoneCost { get; set; } = 0;
             public float HpRate { get; set; } = 0f;
             public float AtkRate { get; set; } = 0f;
@@ -36,7 +36,7 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.StoneCost = reader.ReadInt32();
                 row.HpRate = reader.ReadSingle();
                 row.AtkRate = reader.ReadSingle();

@@ -9,7 +9,7 @@
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label text="장비" class="header__title text-pop" />
+				<ui:Label text="#Common_Equipment" class="header__title text-pop" />
 				<!-- 재화 캡슐 최대 3칸 — 보일 재화는 EquipmentToolkitUI 의 _headerCurrencies 가 정하고, 남는 칸은 숨긴다 -->
 				<ui:VisualElement name="header-currencies" class="header__currencies">
 					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
@@ -49,15 +49,15 @@
 						</ui:VisualElement>
 						<ui:VisualElement class="stage__buttons">
 							<ui:Button name="stat-button" class="stage-btn stage-btn--stat">
-								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="능력치" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
+								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="#Common_Stats" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
 								<ui:VisualElement class="stage-btn__badge" picking-mode="Ignore"><ui:VisualElement class="stage-btn__icon" picking-mode="Ignore" /></ui:VisualElement>
 							</ui:Button>
 							<ui:Button name="talent-button" class="stage-btn stage-btn--talent">
-								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="재능" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
+								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="#Common_Talent" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
 								<ui:VisualElement class="stage-btn__badge" picking-mode="Ignore"><ui:VisualElement class="stage-btn__icon" picking-mode="Ignore" /></ui:VisualElement>
 							</ui:Button>
 							<ui:Button name="currency-button" class="stage-btn stage-btn--currency">
-								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="재화" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
+								<ui:VisualElement class="stage-btn__pill" picking-mode="Ignore"><ui:Label text="#Common_Currency" class="stage-btn__label" picking-mode="Ignore" /></ui:VisualElement>
 								<ui:VisualElement class="stage-btn__badge" picking-mode="Ignore"><ui:VisualElement class="stage-btn__icon" picking-mode="Ignore" /></ui:VisualElement>
 							</ui:Button>
 						</ui:VisualElement>
@@ -78,7 +78,7 @@
 			<ui:VisualElement name="stash-section" class="px-paper stash">
 				<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
 				<ui:VisualElement class="stash__head">
-					<ui:Label text="보관함" class="stash__title" />
+					<ui:Label text="#Common_Stash" class="stash__title" />
 					<ui:Label name="stash-capacity" text="" class="stash__capacity" />
 					<ui:Button name="stash-close-button" text="" class="btn btn--red btn--icon"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 				</ui:VisualElement>
@@ -88,7 +88,7 @@
 
 		<!-- ── 분류 탭 (전체는 글자, 나머지는 분류 아이콘) ── -->
 		<ui:VisualElement class="tabs">
-			<ui:Button name="tab-0" text="전체" class="tab" />
+			<ui:Button name="tab-0" text="#Common_All" class="tab" />
 			<ui:Button name="tab-1" text="" class="tab"><ui:VisualElement class="tab__icon type-weapon" picking-mode="Ignore" /></ui:Button>
 			<ui:Button name="tab-2" text="" class="tab"><ui:VisualElement class="tab__icon type-armor" picking-mode="Ignore" /></ui:Button>
 			<ui:Button name="tab-3" text="" class="tab"><ui:VisualElement class="tab__icon type-accessory" picking-mode="Ignore" /></ui:Button>
@@ -99,11 +99,11 @@
 		<!-- ── 가방 ── -->
 		<ui:VisualElement class="px-paper bag">
 			<ui:VisualElement class="bag__toolbar">
-				<ui:Label text="가방" class="bag__caption" />
+				<ui:Label text="#Common_Bag" class="bag__caption" />
 				<ui:Label name="capacity" text="" class="bag__capacity" />
-				<ui:Button name="sort-button" text="등급순" class="btn btn--small btn--gold bag__button" />
-				<ui:Button name="stash-button" text="보관함" class="btn btn--small btn--gold bag__button" />
-				<ui:Button name="decomposition-button" text="분해" class="btn btn--small btn--red bag__button" />
+				<ui:Button name="sort-button" text="#Common_SortGrade" class="btn btn--small btn--gold bag__button" />
+				<ui:Button name="stash-button" text="#Common_Stash" class="btn btn--small btn--gold bag__button" />
+				<ui:Button name="decomposition-button" text="#Common_Dismantle" class="btn btn--small btn--red bag__button" />
 			</ui:VisualElement>
 			<ui:ScrollView name="item-grid" class="item-grid" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 		</ui:VisualElement>

@@ -3,7 +3,10 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using ProjectOne.Loading;
+using ProjectOne.Localizing;
 using ProjectOne.Network;
+using ProjectOne.Quests;
+using ProjectOne.Settings;
 using ProjectOne.UI;
 
 namespace ProjectOne.Flow
@@ -29,6 +32,13 @@ namespace ProjectOne.Flow
 		{
 			// 뒤끝 초기화 1회 — 로그인 전에 수행.
 			NetworkManager.Instance.Init();
+
+			// 언어를 바꾸고 돌아왔으면 타이틀 화면을 만들기 전에 문구를 바꾼다.
+			// 대사는 QuestCatalog 가 가공해 들고 있으므로 다시 만든다 — 나머지는 테이블 행을 그때그때 읽는다.
+			if (Loc.Apply(SettingsManager.Instance.Language) == true)
+			{
+				QuestCatalog.Build();
+			}
 
 			await SceneManager.LoadSceneAsync(SceneName).ToUniTask(cancellationToken: ct);
 

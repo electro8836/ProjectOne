@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEngine;
+using ProjectOne.Localizing;
 using ProjectOne.Utils;
 
 namespace ProjectOne.Settings
@@ -156,6 +157,30 @@ namespace ProjectOne.Settings
 			{
 				AutoBattleChanged(enabled);
 			}
+		}
+
+		// 화면 언어. 고른 적이 없으면 기기 언어다.
+		public GameLanguage Language
+		{
+			get
+			{
+				EnsureLoaded();
+				return (_data.language == GameLanguage.None) ? Loc.GetDeviceLanguage() : _data.language;
+			}
+		}
+
+		// 저장만 한다 — 화면에는 타이틀에 다시 들어갈 때 반영된다.
+		// 설정 화면은 이것 대신 DataLoadState.ChangeLanguageAsync 를 부른다(저장 + 타이틀 이동).
+		public void SetLanguage(GameLanguage language)
+		{
+			EnsureLoaded();
+			if (_data.language == language)
+			{
+				return;
+			}
+
+			_data.language = language;
+			Save();
 		}
 
 		// 로드 전 접근 시 NRE 방지용 안전망 — 정상 경로는 BootState 의 명시적 Load

@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -258,13 +259,13 @@ namespace ProjectOne.UI
 			}
 			else
 			{
-				addText(node.root, "talent-node__start", row.Name);
+				addText(node.root, "talent-node__start", Loc.Get(row.Name));
 			}
 
 			// 각인 노드는 수가 적어 이름을 바로 보여준다.
 			if (row.Board == TalentBoard.Engrave)
 			{
-				node.name = addText(node.root, "talent-node__name", row.Name);
+				node.name = addText(node.root, "talent-node__name", Loc.Get(row.Name));
 			}
 
 			_content.Add(node.root);
@@ -281,26 +282,26 @@ namespace ProjectOne.UI
 			center.pickingMode = PickingMode.Ignore;
 			center.generateVisualContent += onDrawCenter;
 			place(center, Vector2.zero, 120f);
-			addText(center, "talent-node__start", "각인");
+			addText(center, "talent-node__start", Loc.Get(Localization.Common_Engrave));
 			_content.Add(center);
 		}
 
 		private void addDirectionLabels()
 		{
 			float glow = _extent.y * 1.3f;
-			addZone("파괴", new Vector2(2.3f, 3.5f), new Vector2(0f, 7f), glow, getDirectionColor(TalentDirection.Destruction));
-			addZone("강인", new Vector2(3.5f, -2.3f), new Vector2(7f, 0f), glow, getDirectionColor(TalentDirection.Fortitude));
-			addZone("질풍", new Vector2(-2.3f, -3.5f), new Vector2(0f, -7f), glow, getDirectionColor(TalentDirection.Gale));
-			addZone("수확", new Vector2(-3.5f, 2.3f), new Vector2(-7f, 0f), glow, getDirectionColor(TalentDirection.Harvest));
+			addZone(Loc.Get(Localization.Talent_Destruction), new Vector2(2.3f, 3.5f), new Vector2(0f, 7f), glow, getDirectionColor(TalentDirection.Destruction));
+			addZone(Loc.Get(Localization.Talent_Fortitude), new Vector2(3.5f, -2.3f), new Vector2(7f, 0f), glow, getDirectionColor(TalentDirection.Fortitude));
+			addZone(Loc.Get(Localization.Talent_Gale), new Vector2(-2.3f, -3.5f), new Vector2(0f, -7f), glow, getDirectionColor(TalentDirection.Gale));
+			addZone(Loc.Get(Localization.Talent_Harvest), new Vector2(-3.5f, 2.3f), new Vector2(-7f, 0f), glow, getDirectionColor(TalentDirection.Harvest));
 		}
 
 		private void addEngraveLabels()
 		{
 			float glow = _extent.y * 1.5f;
-			addZone("투신", new Vector2(0f, 3.2f), new Vector2(0f, 2.3f), glow, getLineColor(EngraveLine.Champion));
-			addZone("현자", new Vector2(3.1f, 0f), new Vector2(2.3f, 0f), glow, getLineColor(EngraveLine.Sage));
-			addZone("그림자", new Vector2(0f, -3.2f), new Vector2(0f, -2.3f), glow, getLineColor(EngraveLine.Shadow));
-			addZone("패왕", new Vector2(-3.1f, 0f), new Vector2(-2.3f, 0f), glow, getLineColor(EngraveLine.Overlord));
+			addZone(Loc.Get(Localization.Engrave_Champion), new Vector2(0f, 3.2f), new Vector2(0f, 2.3f), glow, getLineColor(EngraveLine.Champion));
+			addZone(Loc.Get(Localization.Engrave_Sage), new Vector2(3.1f, 0f), new Vector2(2.3f, 0f), glow, getLineColor(EngraveLine.Sage));
+			addZone(Loc.Get(Localization.Engrave_Shadow), new Vector2(0f, -3.2f), new Vector2(0f, -2.3f), glow, getLineColor(EngraveLine.Shadow));
+			addZone(Loc.Get(Localization.Engrave_Overlord), new Vector2(-3.1f, 0f), new Vector2(-2.3f, 0f), glow, getLineColor(EngraveLine.Overlord));
 		}
 
 		// 구역 이름과 그 뒤의 색 번짐. 좌표는 칸 단위.

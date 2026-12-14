@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -156,7 +157,7 @@ namespace ProjectOne.UI
 
 		public void SetInfo(Table_Item.Row row)
 		{
-			_name.text = row.Name;
+			_name.text = Loc.Get(row.Name);
 			_grade.text = ItemGradeNames.Get(row.Grade);
 			if (_gradeColors != null)
 			{
@@ -167,8 +168,8 @@ namespace ProjectOne.UI
 				_grade.style.backgroundColor = colors.border;
 			}
 
-			_desc.text = row.Desc;
-			_sideDesc.text = row.Desc;
+			_desc.text = Loc.Get(row.Desc);
+			_sideDesc.text = Loc.Get(row.Desc);
 		}
 
 		// 설명 판 제목 — 쓸 수 있는 소모품은 "사용 효과", 그 밖은 "설명".
@@ -198,7 +199,7 @@ namespace ProjectOne.UI
 
 		public UniTask BindItemSlotAsync(Table_Item.Row row, int ownedCount, CancellationToken ct)
 		{
-			_owned.text = "보유 " + ownedCount.ToString() + "개";
+			_owned.text = Loc.Format(Localization.ItemInfo_Owned, ownedCount);
 			return _cell.BindItemAsync(row, ownedCount, ct);
 		}
 
@@ -258,7 +259,7 @@ namespace ProjectOne.UI
 				Table_Item.Row item = Table_Item.Get(use.resultItemId);
 				row.root.style.display = DisplayStyle.Flex;
 				row.root.userData = use.recipeId;
-				row.name.text = (item != null) ? item.Name : use.resultItemId.ToString();
+				row.name.text = (item != null) ? Loc.Get(item.Name) : use.resultItemId.ToString();
 				row.count.text = "×" + use.count;
 				_bindTasks.Add(row.cell.BindItemAsync(item, 1, ct));
 			}
@@ -280,7 +281,7 @@ namespace ProjectOne.UI
 
 			int count = sources ? _sourceCount : _useCount;
 			_materialEmpty.style.display = (count == 0) ? DisplayStyle.Flex : DisplayStyle.None;
-			_materialEmpty.text = sources ? "획득처가 없습니다" : "사용처가 없습니다";
+			_materialEmpty.text = sources ? Loc.Get(Localization.ItemInfo_NoSource) : Loc.Get(Localization.ItemInfo_NoUsage);
 			_materialScroll.scrollOffset = Vector2.zero;
 		}
 
@@ -293,19 +294,19 @@ namespace ProjectOne.UI
 			switch (kind)
 			{
 				case MaterialSourceKind.Boss:
-					chip.text = "처치";
+					chip.text = Loc.Get(Localization.Common_Kill);
 					break;
 
 				case MaterialSourceKind.Room:
-					chip.text = "방";
+					chip.text = Loc.Get(Localization.ItemInfo_SourceRoom);
 					break;
 
 				case MaterialSourceKind.Combine:
-					chip.text = "조합";
+					chip.text = Loc.Get(Localization.ItemInfo_SourceCombine);
 					break;
 
 				default:
-					chip.text = "분해";
+					chip.text = Loc.Get(Localization.Common_Dismantle);
 					break;
 			}
 		}
@@ -331,7 +332,7 @@ namespace ProjectOne.UI
 			row.root.Add(row.text);
 
 			row.combine = new Button();
-			row.combine.text = "조합하기";
+			row.combine.text = Loc.Get(Localization.ItemInfo_Combine);
 			row.combine.AddToClassList("btn");
 			row.combine.AddToClassList("btn--small");
 			row.combine.AddToClassList("material-source__combine");

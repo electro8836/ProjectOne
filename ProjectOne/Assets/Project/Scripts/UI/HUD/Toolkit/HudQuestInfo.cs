@@ -7,6 +7,7 @@ using ProjectOne.Event;
 using ProjectOne.Quests;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -18,8 +19,8 @@ namespace ProjectOne.UI
 	public sealed class HudQuestInfo
 	{
 		private const long SlideMs = 350;
-		private const string FinishedTitle = "메인 퀘스트 완료";
-		private const string FinishedDesc = "다음 업데이트에서 이야기가 이어집니다.";
+		private const Localization FinishedTitle = Localization.Quest_FinishedTitle;
+		private const Localization FinishedDesc = Localization.Quest_FinishedDesc;
 
 		private readonly VisualElement _info;
 		private readonly VisualElement _frame;
@@ -100,17 +101,17 @@ namespace ProjectOne.UI
 			if (_lastQuestId != questId)
 			{
 				_lastQuestId = questId;
-				_title.text = baked.row.Name;
+				_title.text = Loc.Get(baked.row.Name);
 				_label.text = GetTargetLabel(baked.row.QuestTargetType);
 			}
 
 			int current = book.GetCurrentCount(baked);
 			int required = QuestBook.GetRequiredCount(baked);
 
-			if (_lastDesc != baked.row.Desc)
+			if (_lastDesc != Loc.Get(baked.row.Desc))
 			{
-				_lastDesc = baked.row.Desc;
-				_desc.text = baked.row.Desc;
+				_lastDesc = Loc.Get(baked.row.Desc);
+				_desc.text = Loc.Get(baked.row.Desc);
 			}
 
 			string count = $"{current}/{required}";
@@ -138,13 +139,13 @@ namespace ProjectOne.UI
 		private void showFinished()
 		{
 			_lastQuestId = 0;
-			_lastDesc = FinishedDesc;
+			_lastDesc = Loc.Get(FinishedDesc);
 			_lastCount = string.Empty;
 			_lastRatio = 1f;
 			_lastMet = 0;
 
-			_title.text = FinishedTitle;
-			_desc.text = FinishedDesc;
+			_title.text = Loc.Get(FinishedTitle);
+			_desc.text = Loc.Get(FinishedDesc);
 			_label.text = string.Empty;
 			_count.text = string.Empty;
 			_fill.style.width = Length.Percent(100f);
@@ -157,25 +158,25 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case QuestTargetType.RoomClear:
-					return "방 클리어";
+					return Loc.Get(Localization.Quest_RoomClear);
 				case QuestTargetType.FloorBossKill:
-					return "층 보스 처치";
+					return Loc.Get(Localization.Quest_FloorBossKill);
 				case QuestTargetType.ReachLevel:
-					return "레벨";
+					return Loc.Get(Localization.Common_Level);
 				case QuestTargetType.ReachBattlePower:
-					return "전투력";
+					return Loc.Get(Localization.Common_BattlePower);
 				case QuestTargetType.EquipWear:
-					return "장비 착용";
+					return Loc.Get(Localization.Quest_EquipWear);
 				case QuestTargetType.EquipEnhance:
-					return "장비 강화";
+					return Loc.Get(Localization.Unlock_EquipEnhance);
 				case QuestTargetType.EquipCraft:
-					return "장비 제작";
+					return Loc.Get(Localization.Quest_EquipCraft);
 				case QuestTargetType.RankUp:
-					return "용병 승급";
+					return Loc.Get(Localization.Quest_RankUp);
 				case QuestTargetType.AltarClear:
-					return "제단 시련";
+					return Loc.Get(Localization.Quest_AltarClear);
 				case QuestTargetType.WorldBossKill:
-					return "월드보스 처치";
+					return Loc.Get(Localization.Quest_WorldBossKill);
 				default:
 					return string.Empty;
 			}

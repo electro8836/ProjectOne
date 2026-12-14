@@ -8,8 +8,8 @@
 		<ui:Label name="title" text="" class="dungeon-continue__title" />
 		<ui:Label name="desc" text="" class="dungeon-continue__desc" />
 		<ui:VisualElement class="dungeon-continue__buttons">
-			<ui:Button name="exit" text="나가기" class="btn popup__button" />
-			<ui:Button name="revive" text="부활" class="btn btn--green popup__button" />
+			<ui:Button name="exit" text="#Common_Leave" class="btn popup__button" />
+			<ui:Button name="revive" text="#Continue_Revive" class="btn btn--green popup__button" />
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

@@ -2,6 +2,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
 using ProjectOne.Field;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -74,7 +75,7 @@ namespace ProjectOne.UI
 			_button.SetEnabled(locked == false);
 			_button.EnableInClassList("btn--purple", locked == false);
 			_button.EnableInClassList("btn--gray", locked == true);
-			_text.text = (locked == true) ? "잠긴 방" : moveText(e.TargetRoomId);
+			_text.text = (locked == true) ? Loc.Get(Localization.Hud_LockedRoom) : moveText(e.TargetRoomId);
 			_button.EnableInClassList("field-move--shown", true);
 		}
 
@@ -90,7 +91,7 @@ namespace ProjectOne.UI
 			_button.SetEnabled(true);
 			_button.EnableInClassList("btn--purple", true);
 			_button.EnableInClassList("btn--gray", false);
-			_text.text = "제단 활성화";
+			_text.text = Loc.Get(Localization.Hud_ActivateAltar);
 			_button.EnableInClassList("field-move--shown", true);
 		}
 
@@ -112,34 +113,40 @@ namespace ProjectOne.UI
 		{
 			if (targetRoomId < 0)
 			{
-				return "다음 층으로 이동";
+				return Loc.Get(Localization.Hud_MoveNextFloor);
 			}
 
 			Table_FieldRoom.Row room = Table_FieldRoom.Get(targetRoomId);
 			if (room == null || FieldProgress.IsVisited(targetRoomId) == false)
 			{
-				return "새로운 방으로 이동";
+				return Loc.Get(Localization.Hud_MoveNewRoom);
 			}
 
-			return room.Name + directionParticle(room.Name) + " 이동";
+			return Loc.Format(Localization.Hud_MoveRoom, Loc.Get(room.Name) + directionParticle(Loc.Get(room.Name)));
 		}
 
 		// 받침이 있으면 "으로", 없거나 ㄹ 받침이면 "로"
 		private static string directionParticle(string word)
 		{
+			// 조사는 한국어에만 있다.
+			if (Loc.Language != GameLanguage.Korean)
+			{
+				return string.Empty;
+			}
+
 			if (string.IsNullOrEmpty(word) == true)
 			{
-				return "로";
+				return "로";	// 번역 제외
 			}
 
 			char last = word[word.Length - 1];
-			if (last < '가' || last > '힣')
+			if (last < '가' || last > '힣')	// 번역 제외
 			{
-				return "로";
+				return "로";	// 번역 제외
 			}
 
-			int jong = (last - '가') % 28;
-			return (jong == 0 || jong == 8) ? "로" : "으로";
+			int jong = (last - '가') % 28;	// 번역 제외
+			return (jong == 0 || jong == 8) ? "로" : "으로";	// 번역 제외
 		}
 	}
 }

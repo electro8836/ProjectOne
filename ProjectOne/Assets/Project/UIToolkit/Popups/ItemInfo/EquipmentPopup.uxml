@@ -25,8 +25,8 @@
 					</ui:VisualElement>
 					<!-- 오른쪽 위: 잠금, 그 아래 분해(잠그면 숨는다) -->
 					<ui:VisualElement class="item-summary__actions">
-						<ui:Button name="lock" text="잠금" class="btn btn--small btn--gray" />
-						<ui:Button name="decompose" text="분해" class="btn btn--red btn--small" />
+						<ui:Button name="lock" text="#Common_Locked" class="btn btn--small btn--gray" />
+						<ui:Button name="decompose" text="#Common_Dismantle" class="btn btn--red btn--small" />
 					</ui:VisualElement>
 				</ui:VisualElement>
 			</ui:VisualElement>
@@ -36,10 +36,10 @@
 				<ui:Label name="desc" text="" class="popup-text equip-info-desc" />
 				<!-- 공격 — 무기일 때만. 평타 줄 + 장비 스킬(없으면 평타 줄만) -->
 				<ui:VisualElement name="attack">
-					<ui:Label text="공격" class="section-title" />
+					<ui:Label text="#ItemInfo_Attack" class="section-title" />
 					<ui:VisualElement class="px-inset option-box">
 						<ui:VisualElement class="attack-line">
-							<ui:Label text="평타" class="attack-line__kind" />
+							<ui:Label text="#ItemInfo_NormalAttack" class="attack-line__kind" />
 							<ui:Label name="attack-normal-name" text="" class="attack-line__name" />
 							<ui:Label name="attack-normal-form" text="" class="chip attack-tag" />
 							<ui:Label name="attack-normal-range" text="" class="chip chip--gray attack-tag" />
@@ -59,22 +59,22 @@
 						</ui:VisualElement>
 					</ui:VisualElement>
 				</ui:VisualElement>
-				<ui:Label text="기본 옵션" class="section-title" />
+				<ui:Label text="#ItemInfo_BaseOption" class="section-title" />
 				<ui:VisualElement name="basic-options" class="px-inset option-box" />
-				<ui:Label text="등급 옵션" class="section-title" />
+				<ui:Label text="#ItemInfo_GradeOption" class="section-title" />
 				<ui:VisualElement name="grade-options" class="px-inset option-box" />
 			</ui:ScrollView>
 
 			<ui:VisualElement name="buttons" class="equip-info-buttons">
 				<ui:VisualElement class="popup__buttons">
-					<ui:Button name="equip" text="장착" class="btn btn--green popup__button" />
-					<ui:Button name="enchant" text="강화" class="btn btn--gold popup__button" />
+					<ui:Button name="equip" text="#Common_Equip" class="btn btn--green popup__button" />
+					<ui:Button name="enchant" text="#Common_Enhance" class="btn btn--gold popup__button" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 
 			<!-- 보관함 모드에서만 — 창 프레임 밖 아래 가운데에 띄운 작은 버튼(보관함으로 이동 / 인벤토리로 이동).
 			     창의 자식이라 팝업 등장·퇴장 연출을 함께 탄다 -->
-			<ui:Button name="stash" text="보관" class="btn equip-info-stash" />
+			<ui:Button name="stash" text="#ItemInfo_Store" class="btn equip-info-stash" />
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

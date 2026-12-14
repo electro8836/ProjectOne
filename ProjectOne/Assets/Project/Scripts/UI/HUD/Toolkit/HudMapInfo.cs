@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -58,7 +59,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_text.text = town.Name;
+			_text.text = Loc.Get(town.Name);
 		}
 
 		private void onDungeonStageStarted(DungeonStageStartedEvent e)
@@ -75,7 +76,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_text.text = dungeon.Name + " - " + stage.ToString();
+			_text.text = Loc.Get(dungeon.Name) + " - " + stage.ToString();
 		}
 	}
 }

@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Network;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -166,7 +167,7 @@ namespace ProjectOne.UI
 		public void ShowCard(Table_TalentNode.Row row, string sub, string desc, string cost)
 		{
 			setShown(_card, true);
-			_cardName.text = row.Name;
+			_cardName.text = Loc.Get(row.Name);
 			_cardSub.text = sub;
 			_cardDesc.text = desc;
 			_cardCost.text = cost;

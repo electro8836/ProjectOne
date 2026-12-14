@@ -399,6 +399,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d32bd976509ce144ca755a4209f8d784
+    m_Address: edt_localization.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d518ac4143fd3f14382f15b3ca041599
     m_Address: edt_npcdialog.bytes
     m_ReadOnly: 0

@@ -3,6 +3,7 @@ using EDT;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Npcs
 {
@@ -112,13 +113,13 @@ namespace ProjectOne.Npcs
 				return;
 			}
 
-			if (string.IsNullOrEmpty(_row.Title) == true)
+			if (_row.Title == Localization.None)
 			{
-				_nameText.text = _row.Name;
+				_nameText.text = Loc.Get(_row.Name);
 				return;
 			}
 
-			_nameText.text = $"<size=70%><color=#FFD447>{_row.Title}</color></size>\n{_row.Name}";
+			_nameText.text = $"<size=70%><color=#FFD447>{Loc.Get(_row.Title)}</color></size>\n{Loc.Get(_row.Name)}";
 		}
 	}
 }

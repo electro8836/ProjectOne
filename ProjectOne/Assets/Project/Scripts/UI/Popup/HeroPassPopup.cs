@@ -4,7 +4,9 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.HeroPasses;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -113,7 +115,7 @@ namespace ProjectOne.UI
 		public void SetHeader(int level, bool isPurchased)
 		{
 			_level.text = level.ToString();
-			_state.text = isPurchased ? "활성화됨" : "비활성화";
+			_state.text = isPurchased ? Loc.Get(Localization.HeroPass_Active) : Loc.Get(Localization.HeroPass_Inactive);
 			_header.EnableInClassList("pass-header--active", isPurchased);
 
 			// 미구매 — 패스 머리판 회색 + 패스 영역 어둡게 + 목록 아래 '구매하고 받기' 안내

@@ -7,6 +7,7 @@ using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -170,7 +171,7 @@ namespace ProjectOne.UI
 			}
 
 			_fieldId = fieldId;
-			_floor.text = field.Name + " " + field.Order.ToString() + "층";
+			_floor.text = Loc.Format(Localization.Common_FieldFloor, Loc.Get(field.Name), field.Order);
 			_panel.EnableInClassList("field-info--shown", true);
 			_hud.EnableInClassList("hud--field", true);
 			_mapInfo.EnableInClassList("map-info--field", true);
@@ -207,7 +208,7 @@ namespace ProjectOne.UI
 			{
 				_shownRoom = data.ID;
 				_shownState = state;
-				_room.text = data.Name;
+				_room.text = Loc.Get(data.Name);
 			}
 
 			// 클리어한 방의 게이지는 한 바퀴마다 바인딩 보상이다.
@@ -220,7 +221,7 @@ namespace ProjectOne.UI
 				float ratio = (max > 0) ? (float)points / max : 0f;
 				_gaugeFill.style.width = Length.Percent(Mathf.Clamp01(ratio) * 100f);
 				string percent = Mathf.FloorToInt(ratio * 100f).ToString() + "%";
-				_gaugeText.text = (state == FieldRoomState.Cleared) ? "보상 " + percent : percent;
+				_gaugeText.text = (state == FieldRoomState.Cleared) ? Loc.Format(Localization.Hud_RewardGauge, percent) : percent;
 			}
 
 			_gate.EnableInClassList("field-gate--shown", director.CanChallenge == true);
@@ -244,24 +245,24 @@ namespace ProjectOne.UI
 			{
 				int open = FieldProgress.GetAltarOpenStage(altarId);
 				int max = FieldAltarRules.GetMaxStage(altarId);
-				_room.text = altar.Name;
-				setGauge((max > 0) ? (float)open / max : 0f, open.ToString() + " / " + max.ToString() + "단계");
+				_room.text = Loc.Get(altar.Name);
+				setGauge((max > 0) ? (float)open / max : 0f, Loc.Format(Localization.Hud_AltarStage, open, max));
 				return;
 			}
 
-			_room.text = _altarRun.Stage.ToString() + "단계 · 남은 " + _altarRun.RemainSeconds.ToString() + "초";
+			_room.text = Loc.Format(Localization.Hud_AltarRemain, _altarRun.Stage, _altarRun.RemainSeconds);
 			float goal = Mathf.Max(_altarRun.Goal, 1);
 			if (altar.AltarType == FieldAltarType.Slaughter)
 			{
-				setGauge(_altarRun.Progress / goal, "처치 " + _altarRun.Progress.ToString() + " / " + _altarRun.Goal.ToString());
+				setGauge(_altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarKill, _altarRun.Progress, _altarRun.Goal));
 			}
 			else if (altar.AltarType == FieldAltarType.Elite)
 			{
-				setGauge(1f - _altarRun.Progress / goal, "남은 정예 " + _altarRun.Progress.ToString());
+				setGauge(1f - _altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarElite, _altarRun.Progress));
 			}
 			else
 			{
-				setGauge(_altarRun.Progress / goal, "대상 체력 " + _altarRun.Progress.ToString() + "%");
+				setGauge(_altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarTargetHp, _altarRun.Progress));
 			}
 		}
 

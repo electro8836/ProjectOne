@@ -10,6 +10,7 @@ using ProjectOne.Field;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -177,7 +178,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_name.text = room.Name;
+			_name.text = Loc.Get(room.Name);
 			_type.text = formatRoomType(room.RoomType);
 			setDisplay(_elite, ContractRules.IsEliteRoom(room));
 
@@ -202,21 +203,21 @@ namespace ProjectOne.UI
 			if (FieldProgress.GetState(room.ID) == FieldRoomState.Cleared)
 			{
 				int gauge = (room.GaugeMax > 0) ? FieldProgress.GetGauge(room.ID) * 100 / room.GaugeMax : 0;
-				state = "클리어 · 게이지 " + gauge + "%";
+				state = Loc.Format(Localization.Room_Cleared, gauge);
 			}
 			else
 			{
-				state = "미클리어";
+				state = Loc.Get(Localization.Room_NotCleared);
 			}
 
-			_info.text = "Lv." + room.MonsterLevel + " · 권장 전투력 " + room.RecommendedPower.ToString("N0") + " · " + state;
+			_info.text = Loc.Format(Localization.Room_Info, room.MonsterLevel, room.RecommendedPower.ToString("N0"), state);
 		}
 
 		private void bindReward(Table_FieldRoom.Row room, bool isAltar)
 		{
 			if (isAltar == true)
 			{
-				_rewardCaption.text = "제단";
+				_rewardCaption.text = Loc.Get(Localization.Common_Altar);
 				hideRewards(0);
 				setDisplay(_rewardMult, false);
 				Table_FieldAltar.Row altar = FieldAltarRules.FindByRoom(room.ID);
@@ -224,14 +225,14 @@ namespace ProjectOne.UI
 				if (altar != null)
 				{
 					int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
-					_altarText.text = altar.Name + " · " + FieldProgress.GetAltarOpenStage(altar.ID) + "단계 열림 · 인장 " + seals.ToString("N0");
+					_altarText.text = Loc.Format(Localization.Room_AltarInfo, Loc.Get(altar.Name), FieldProgress.GetAltarOpenStage(altar.ID), seals.ToString("N0"));
 				}
 
 				return;
 			}
 
 			setDisplay(_altarText, false);
-			_rewardCaption.text = "바인딩 보상";
+			_rewardCaption.text = Loc.Get(Localization.Room_BindingReward);
 
 			// 변이 방이면 배율 — 클리어 전이면 흐리게(클리어 후 적용)
 			RoomMutation mutation = FieldProgress.GetMutation(room);
@@ -290,8 +291,8 @@ namespace ProjectOne.UI
 				}
 
 				_effectRows[i].EnableInClassList("room-info__pending", pending);
-				_effectNames[i].text = row.Name;
-				_effectDescs[i].text = row.Desc;
+				_effectNames[i].text = Loc.Get(row.Name);
+				_effectDescs[i].text = Loc.Get(row.Desc);
 				_icons.SetAsync(_effectIcons[i], row.Icon, _ct).Forget();
 			}
 		}
@@ -349,7 +350,7 @@ namespace ProjectOne.UI
 		{
 			if (FieldMapPanel.IsEnterable(room) == false)
 			{
-				return "아직 갈 수 없는 방입니다";
+				return Loc.Get(Localization.Room_NotEnterable);
 			}
 
 			if (FieldDirector.HasInstance == false)
@@ -360,17 +361,17 @@ namespace ProjectOne.UI
 			FieldDirector director = FieldDirector.Instance;
 			if (director.CurrentRoomId == room.ID)
 			{
-				return "지금 있는 방입니다";
+				return Loc.Get(Localization.Room_Current);
 			}
 
 			if (director.CanLeave == false)
 			{
-				return (director.InEncounter == true) ? "수호자 조우 중입니다" : "제단 진행 중입니다";
+				return (director.InEncounter == true) ? Loc.Get(Localization.Room_InEncounter) : Loc.Get(Localization.Room_InAltar);
 			}
 
 			if (director.CurrentFieldId == room.FieldID && director.CanTeleport(room.ID) == false)
 			{
-				return "지금은 이동할 수 없습니다";
+				return Loc.Get(Localization.Room_CannotMove);
 			}
 
 			return null;
@@ -381,15 +382,15 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case FieldRoomType.Start:
-					return "입구";
+					return Loc.Get(Localization.RoomType_Start);
 				case FieldRoomType.Side:
-					return "곁가지";
+					return Loc.Get(Localization.RoomType_Side);
 				case FieldRoomType.Final:
-					return "층 보스";
+					return Loc.Get(Localization.RoomType_Final);
 				case FieldRoomType.Altar:
-					return "제단";
+					return Loc.Get(Localization.Common_Altar);
 				default:
-					return "일반";
+					return Loc.Get(Localization.Common_Normal);
 			}
 		}
 

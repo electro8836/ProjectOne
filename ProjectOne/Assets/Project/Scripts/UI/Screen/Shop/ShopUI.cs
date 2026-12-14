@@ -7,6 +7,7 @@ using ProjectOne.Shared;
 using ProjectOne.Shop;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -108,7 +109,7 @@ namespace ProjectOne.UI
 			for (int i = 0; i < categories.Count; i++)
 			{
 				Button tab = getTab(i);
-				tab.text = categories[i].Name;
+				tab.text = Loc.Get(categories[i].Name);
 				tab.style.display = DisplayStyle.Flex;
 			}
 
@@ -149,7 +150,7 @@ namespace ProjectOne.UI
 				}
 
 				Label title = acquireTitle();
-				title.text = groups[g].Name;
+				title.text = Loc.Get(groups[g].Name);
 				place(title, content, order);
 				order++;
 

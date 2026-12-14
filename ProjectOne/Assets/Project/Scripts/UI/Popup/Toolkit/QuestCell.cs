@@ -7,6 +7,7 @@ using EDT;
 using ProjectOne.Reward;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -15,8 +16,8 @@ namespace ProjectOne.UI
 	// 스타일은 UIToolkit/Popups/Quest/Quest.uss.
 	public sealed class QuestCell
 	{
-		private const string CHIP_CLEARED = "완료";
-		private const string CHIP_CURRENT = "진행 중";
+		private const Localization CHIP_CLEARED = Localization.Common_Done;
+		private const Localization CHIP_CURRENT = Localization.Quest_InProgress;
 
 		private readonly VisualElement _root;
 		private readonly VisualElement _line;
@@ -114,7 +115,7 @@ namespace ProjectOne.UI
 			_check.pickingMode = PickingMode.Ignore;
 			_reward.Add(_check);
 
-			_claim = new Label("받기");
+			_claim = new Label(Loc.Get(Localization.Common_Claim));
 			_claim.AddToClassList("quest-row__claim");
 			_claim.pickingMode = PickingMode.Ignore;
 			_reward.Add(_claim);
@@ -141,12 +142,12 @@ namespace ProjectOne.UI
 
 			if (data.isCleared == true)
 			{
-				_chip.text = CHIP_CLEARED;
+				_chip.text = Loc.Get(CHIP_CLEARED);
 				_chip.style.display = DisplayStyle.Flex;
 			}
 			else if (data.isCurrent == true)
 			{
-				_chip.text = CHIP_CURRENT;
+				_chip.text = Loc.Get(CHIP_CURRENT);
 				_chip.style.display = DisplayStyle.Flex;
 			}
 			else

@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using EDT;
 using ProjectOne.Event;
 using ProjectOne.Quests;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -170,12 +172,12 @@ namespace ProjectOne.UI
 
 				QuestSlotData data;
 				data.questId = row.ID;
-				data.name = row.Name;
-				data.desc = row.Desc;
+				data.name = Loc.Get(row.Name);
+				data.desc = Loc.Get(row.Desc);
 				if (row.UnlockContent != EDT.UnlockContent.None)
 				{
 					// 해금 퀘스트는 무엇이 열리는지 함께 보인다 (퀘스트 설계 2.4).
-					data.desc = row.Desc + " (완료 시 " + ContentLock.GetName(row.UnlockContent) + " 해금)";
+					data.desc = Loc.Get(row.Desc) + " " + Loc.Format(Localization.Quest_UnlockNote, ContentLock.GetName(row.UnlockContent));
 				}
 				data.isCurrent = row.ID == currentId;
 				data.isCleared = row.ID <= clearedId;

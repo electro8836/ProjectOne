@@ -6,6 +6,7 @@ using ProjectOne.Items;
 using ProjectOne.Resources;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -79,7 +80,7 @@ namespace ProjectOne.UI
 			_lock = addChild("item-cell__lock");
 			// 장착 표시 — 판(테마가 칩·배지로 칠함) 안에 글자. 바이올렛 테마는 글자를 감추고 E 배지 그림만 쓴다
 			_equip = addChild("item-cell__equip");
-			Label equipText = new Label("장착");
+			Label equipText = new Label(Loc.Get(Localization.Common_Equip));
 			equipText.AddToClassList("item-cell__equip-text");
 			equipText.pickingMode = PickingMode.Ignore;
 			_equip.Add(equipText);
@@ -109,7 +110,7 @@ namespace ProjectOne.UI
 			SetLocked(instance.locked);
 
 			setShown(_level, true);
-			_level.text = "레벨 " + instance.level;
+			_level.text = Loc.Format(Localization.Common_LevelValue, instance.level);
 			setShown(_count, false);
 			applyTier(instance.itemId);
 

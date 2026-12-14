@@ -10,6 +10,7 @@ using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -329,7 +330,7 @@ namespace ProjectOne.UI
 			}
 
 			_renderedMinute = minute;
-			view.SetRemainTimeText("초기화까지 " + formatRemain(remaining));
+			view.SetRemainTimeText(Loc.Format(Localization.HeroPass_UntilReset, formatRemain(remaining)));
 		}
 
 		// "29일 23시간" — 하루 미만이면 "23시간 59분".
@@ -340,11 +341,11 @@ namespace ProjectOne.UI
 
 			if (day > 0)
 			{
-				return day + "일 " + hour + "시간";
+				return Loc.Format(Localization.Time_DayHour, day, hour);
 			}
 
 			int minute = (totalSeconds % 3600) / 60;
-			return hour + "시간 " + minute + "분";
+			return Loc.Format(Localization.Time_HourMinute, hour, minute);
 		}
 	}
 }

@@ -10,6 +10,7 @@ using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.Skill;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -113,7 +114,7 @@ namespace ProjectOne.UI
 
 				Table_World.Row world = Table_World.Get(worldId);
 				Table_CodexCompletion.Row completion = CodexRules.GetCompletion(CodexCategory.Monster, worldId);
-				addGroup((world != null) ? world.Name : ("월드 " + worldId), registered, _entries.Count, completion, codex.IsWorldComplete(worldId));
+				addGroup((world != null) ? Loc.Get(world.Name) : Loc.Format(Localization.World_Number, worldId), registered, _entries.Count, completion, codex.IsWorldComplete(worldId));
 
 				int field = -1;
 				for (int i = 0; i < _entries.Count; i++)
@@ -150,14 +151,14 @@ namespace ProjectOne.UI
 				}
 
 				Table_CodexCompletion.Row completion = CodexRules.GetCompletion(CodexCategory.Equipment, tier);
-				addGroup(tier + "티어", registered, _equipments.Count, completion, codex.IsTierComplete(tier));
+				addGroup(Loc.Format(Localization.Common_Tier, tier), registered, _equipments.Count, completion, codex.IsTierComplete(tier));
 
 				for (int i = 0; i < _equipments.Count; i++)
 				{
 					int itemId = _equipments[i];
 					bool isRegistered = codex.IsEquipmentRegistered(itemId);
 					Table_Item.Row row = Table_Item.Get(itemId);
-					string name = (isRegistered == true && row != null) ? row.Name : "?";
+					string name = (isRegistered == true && row != null) ? Loc.Get(row.Name) : "?";
 					view.AddEquipmentCell(itemId, row, name, isRegistered, codex.IsEquipmentClaimable(itemId), ct);
 					noteCell(itemId);
 				}
@@ -166,22 +167,22 @@ namespace ProjectOne.UI
 
 		private void addGroup(string name, int registered, int total, Table_CodexCompletion.Row completion, bool complete)
 		{
-			string bonus = "완성 보너스  " + formatBonus(completion);
+			string bonus = Loc.Format(Localization.Codex_CompleteBonus, formatBonus(completion));
 			string state;
 			string stateClass;
 			if (completion != null && Account.Instance.Codex.IsCompletionClaimed(completion.ID) == true)
 			{
-				state = "받음";
+				state = Loc.Get(Localization.Common_Claimed);
 				stateClass = "codex-group__state--claimed";
 			}
 			else if (complete == true)
 			{
-				state = "받기 가능";
+				state = Loc.Get(Localization.Codex_Claimable);
 				stateClass = "codex-group__state--ready";
 			}
 			else
 			{
-				state = "미완성";
+				state = Loc.Get(Localization.Codex_Incomplete);
 				stateClass = string.Empty;
 			}
 
@@ -192,9 +193,9 @@ namespace ProjectOne.UI
 		{
 			Table_Monster.Row monster = Table_Monster.Get(monsterId);
 			bool registered = codex.IsMonsterRegistered(monsterId);
-			string name = (registered == true && monster != null) ? monster.Name : "?";
-			string mark = (registered == true && monster != null && monster.Name.Length > 0) ? monster.Name.Substring(0, 1) : "?";
-			string count = (registered == true) ? (codex.GetKillCount(monsterId) + "마리") : string.Empty;
+			string name = (registered == true && monster != null) ? Loc.Get(monster.Name) : "?";
+			string mark = (registered == true && monster != null && Loc.Get(monster.Name).Length > 0) ? Loc.Get(monster.Name).Substring(0, 1) : "?";
+			string count = (registered == true) ? Loc.Format(Localization.Codex_KillCount, codex.GetKillCount(monsterId)) : string.Empty;
 			view.AddMonsterCell(monsterId, mark, name, count, registered, codex.IsMonsterClaimable(monsterId));
 			noteCell(monsterId);
 		}
@@ -216,11 +217,11 @@ namespace ProjectOne.UI
 		{
 			if (fieldId == 0)
 			{
-				return "월드보스";
+				return Loc.Get(Localization.Common_WorldBoss);
 			}
 
 			Table_Field.Row field = Table_Field.Get(fieldId);
-			return (field != null) ? (field.Order + "층 " + field.Name) : (fieldId + "층");
+			return (field != null) ? Loc.Format(Localization.Codex_Habitat, field.Order, Loc.Get(field.Name)) : Loc.Format(Localization.Common_Floor, fieldId);
 		}
 
 		private string formatBonus(Table_CodexCompletion.Row completion)
@@ -283,11 +284,11 @@ namespace ProjectOne.UI
 			}
 
 			bool worldBoss = CodexRules.IsWorldBoss(_selected);
-			string grade = worldBoss ? "월드보스" : gradeName(monster.MonsterType);
+			string grade = worldBoss ? Loc.Get(Localization.Common_WorldBoss) : gradeName(monster.MonsterType);
 			string habitat = formatHabitat(_selected, worldBoss);
 			if (codex.IsMonsterRegistered(_selected) == false)
 			{
-				view.SetDetail("?", grade + "  ·  " + habitat, "처치하면 등록된다.");
+				view.SetDetail("?", grade + "  ·  " + habitat, Loc.Get(Localization.Codex_MonsterHint));
 				return;
 			}
 
@@ -296,21 +297,21 @@ namespace ProjectOne.UI
 			int reached = CodexRules.GetReachedStep(_selected, count);
 
 			_sb.Clear();
-			_sb.Append("처치 ").Append(count).Append("마리  ·  받은 단계 ").Append(claimed).Append(" / ").Append(CodexRules.MaxStep);
+			_sb.Append(Loc.Format(Localization.Codex_KillStatus, count, claimed, CodexRules.MaxStep));
 			if (reached < CodexRules.MaxStep)
 			{
 				Table_CodexKillMilestone.Row next = CodexRules.GetMilestone(monster.MonsterType, reached + 1);
 				if (next != null)
 				{
-					_sb.Append("\n다음 단계 ").Append(next.Step).Append(" — ").Append(next.KillCount).Append("마리 처치");
+					_sb.Append('\n').Append(Loc.Format(Localization.Codex_NextStep, next.Step, next.KillCount));
 				}
 			}
 			else
 			{
-				_sb.Append("\n모든 단계 달성");
+				_sb.Append('\n').Append(Loc.Get(Localization.Codex_AllSteps));
 			}
 
-			view.SetDetail(monster.Name, grade + "  ·  " + habitat, _sb.ToString());
+			view.SetDetail(Loc.Get(monster.Name), grade + "  ·  " + habitat, _sb.ToString());
 		}
 
 		private void refreshEquipmentDetail()
@@ -318,22 +319,22 @@ namespace ProjectOne.UI
 			CodexBook codex = Account.Instance.Codex;
 			Table_Item.Row row = Table_Item.Get(_selected);
 			Table_Equipment.Row equipment = Table_Equipment.Get(_selected);
-			string tier = (equipment != null) ? (equipment.Tier + "티어") : string.Empty;
+			string tier = (equipment != null) ? Loc.Format(Localization.Common_Tier, equipment.Tier) : string.Empty;
 			if (codex.IsEquipmentRegistered(_selected) == false || row == null)
 			{
-				view.SetDetail("?", tier, "처음 얻으면 등록된다.");
+				view.SetDetail("?", tier, Loc.Get(Localization.Codex_EquipHint));
 				return;
 			}
 
-			string state = codex.IsEquipmentClaimable(_selected) ? "등록 보상을 받을 수 있다." : "등록 보상을 받았다.";
-			view.SetDetail(row.Name, tier, state);
+			string state = codex.IsEquipmentClaimable(_selected) ? Loc.Get(Localization.Codex_EquipClaimable) : Loc.Get(Localization.Codex_EquipClaimed);
+			view.SetDetail(Loc.Get(row.Name), tier, state);
 		}
 
 		private string formatHabitat(int monsterId, bool worldBoss)
 		{
 			if (worldBoss == true)
 			{
-				return "월드보스 도전";
+				return Loc.Get(Localization.Codex_WorldBossHabitat);
 			}
 
 			_habitat.Clear();
@@ -351,7 +352,7 @@ namespace ProjectOne.UI
 					_sb.Append(", ");
 				}
 
-				_sb.Append(_habitat[i].Order).Append("층 ").Append(_habitat[i].Name);
+				_sb.Append(Loc.Format(Localization.Codex_Habitat, _habitat[i].Order, Loc.Get(_habitat[i].Name)));
 			}
 
 			return _sb.ToString();
@@ -362,11 +363,11 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case MonsterType.Elite:
-					return "정예";
+					return Loc.Get(Localization.Common_Elite);
 				case MonsterType.Boss:
-					return "보스";
+					return Loc.Get(Localization.Common_BossGrade);
 				default:
-					return "일반";
+					return Loc.Get(Localization.Common_Normal);
 			}
 		}
 
@@ -427,7 +428,7 @@ namespace ProjectOne.UI
 			if (result != CodexClaimResult.Success)
 			{
 				view.SetClaimEnabled(Account.Instance.Codex.HasClaimable);
-				string message = (result == CodexClaimResult.Pending) ? "방금 얻은 기록을 정산하는 중입니다. 잠시 뒤에 받아 주세요." : "도감 보상을 받지 못했습니다.";
+				string message = (result == CodexClaimResult.Pending) ? Loc.Get(Localization.Codex_ClaimPending) : Loc.Get(Localization.Codex_ClaimFailed);
 				UIManager.Instance.ShowAlertMessage(message);
 				return;
 			}

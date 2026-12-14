@@ -3,6 +3,7 @@ using EDT;
 using ProjectOne.Monsters;
 using ProjectOne.Utils;
 using ProjectOne.Unit.AI;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Unit
 {
@@ -43,7 +44,7 @@ namespace ProjectOne.Unit
 			// 풀 생성 시점에는 스폰 레벨을 모르므로 1레벨로 구성한다.
 			// 실제 레벨은 Spawn(pos, level) 에서 스탯만 갈아끼운다.
 			UnitFactory.Instance.ComposeUnit(component, _monsterId, statGroupId, 1, Faction.Enemy);
-			val.name = string.Format("{0}_{1}", (row != null) ? row.Name : "Monster", component.GetID());
+			val.name = string.Format("{0}_{1}", (row != null) ? Loc.Get(row.Name) : "Monster", component.GetID());
 
 			MonsterType monsterType = row?.MonsterType ?? MonsterType.None;
 			component.SetMonsterType(monsterType);

@@ -7,6 +7,7 @@ using EDT;
 using ProjectOne.Currency;
 using ProjectOne.Field;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -45,7 +46,7 @@ namespace ProjectOne.UI
 				return UniTask.CompletedTask;
 			}
 
-			view.SetName(_altar.Name);
+			view.SetName(Loc.Get(_altar.Name));
 			Table_Currency.Row seal = Table_Currency.Get(_altar.ActivateCurrency);
 			if (seal != null)
 			{
@@ -55,7 +56,7 @@ namespace ProjectOne.UI
 			int open = FieldProgress.GetAltarOpenStage(_altar.ID);
 			int max = FieldAltarRules.GetMaxStage(_altar.ID);
 			view.RenderStatus(open.ToString() + " / " + max.ToString(), CurrencyManager.Instance.GetAmount(_altar.ActivateCurrency).ToString("N0"));
-			view.SetRefreshTime(Mathf.CeilToInt(_altar.TimeLimit).ToString() + "초");
+			view.SetRefreshTime(Loc.Format(Localization.Time_Second, Mathf.CeilToInt(_altar.TimeLimit)));
 
 			buildStages(open);
 			view.RenderStages(_slotData);
@@ -167,15 +168,15 @@ namespace ProjectOne.UI
 
 			if (_altar.AltarType == FieldAltarType.Slaughter)
 			{
-				return row.TargetCount.ToString() + "마리 처치";
+				return Loc.Format(Localization.Altar_GoalKill, row.TargetCount);
 			}
 
 			if (_altar.AltarType == FieldAltarType.Elite)
 			{
-				return "정예 " + row.TargetCount.ToString() + "마리 처치";
+				return Loc.Format(Localization.Altar_GoalElite, row.TargetCount);
 			}
 
-			return "대상 파괴";
+			return Loc.Get(Localization.Altar_GoalDestroy);
 		}
 
 		// 단계 보상 그룹의 재화 · 아이템을 한 줄로 — 확정 지급이 아닌 항목은 "확률" 을 붙인다.
@@ -212,13 +213,13 @@ namespace ProjectOne.UI
 				_text.Append(countText(entry.row));
 				if (entry.row.Chance < 1f)
 				{
-					_text.Append(" (확률)");
+					_text.Append(' ').Append(Loc.Get(Localization.Altar_ChanceMark));
 				}
 			}
 
 			if (_altar.AltarType == FieldAltarType.Slaughter && _text.Length > 0)
 			{
-				_text.Append("\n목표를 넘긴 처치 수만큼 재화가 늘어납니다.");
+				_text.Append('\n').Append(Loc.Get(Localization.Altar_OverKillNote));
 			}
 
 			return _text.ToString();
@@ -229,16 +230,16 @@ namespace ProjectOne.UI
 			if (entry.row.RewardType == RewardType.Currency)
 			{
 				Table_Currency.Row currency = Table_Currency.Get(entry.currency);
-				return (currency != null) ? currency.Name : string.Empty;
+				return (currency != null) ? Loc.Get(currency.Name) : string.Empty;
 			}
 
 			if (entry.row.RewardType == RewardType.Item)
 			{
 				Table_Item.Row item = Table_Item.Get(entry.itemId);
-				return (item != null) ? item.Name : string.Empty;
+				return (item != null) ? Loc.Get(item.Name) : string.Empty;
 			}
 
-			return "장비";
+			return Loc.Get(Localization.Common_Equipment);
 		}
 
 		private static string countText(Table_Reward.Row row)

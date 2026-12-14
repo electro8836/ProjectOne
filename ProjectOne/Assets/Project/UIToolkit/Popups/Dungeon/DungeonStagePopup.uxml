@@ -19,31 +19,31 @@
 				</ui:VisualElement>
 				<ui:VisualElement class="px-inset dungeon-status">
 					<ui:VisualElement class="dungeon-row">
-						<ui:Label text="최고 단계" class="dungeon-row__label" />
+						<ui:Label text="#DungeonStage_BestStage" class="dungeon-row__label" />
 						<ui:Label name="max-stage" text="" class="dungeon-row__value" />
 					</ui:VisualElement>
 					<ui:VisualElement class="dungeon-row">
-						<ui:Label text="입장 횟수" class="dungeon-row__label" />
+						<ui:Label text="#DungeonStage_EntryCount" class="dungeon-row__label" />
 						<ui:Label name="enter-count" text="" class="dungeon-row__value" />
 					</ui:VisualElement>
 					<ui:VisualElement class="dungeon-row">
-						<ui:Label text="초기화까지" class="dungeon-row__label" />
+						<ui:Label text="#DungeonStage_UntilReset" class="dungeon-row__label" />
 						<ui:Label name="refresh-time" text="" class="dungeon-row__value" />
 					</ui:VisualElement>
 					<ui:VisualElement name="reward-row" class="dungeon-row">
-						<ui:Label text="보상 상자" class="dungeon-row__label" />
+						<ui:Label text="#DungeonStage_RewardBox" class="dungeon-row__label" />
 						<ui:Label name="reward" text="" class="dungeon-row__value" />
 					</ui:VisualElement>
 				</ui:VisualElement>
 			</ui:VisualElement>
 
-			<ui:Label text="단계 선택" class="popup__body dungeon-section" />
+			<ui:Label text="#Common_SelectStage" class="popup__body dungeon-section" />
 			<ui:VisualElement class="popup__body px-inset dungeon-list-box">
 				<ui:ScrollView name="stages" mode="Horizontal" class="dungeon-list" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
 
 			<ui:VisualElement class="popup__buttons">
-				<ui:Button name="enter" text="입장" class="btn btn--green popup__button" />
+				<ui:Button name="enter" text="#DungeonStage_Enter" class="btn btn--green popup__button" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>

@@ -8,6 +8,7 @@ using ProjectOne.Map;
 using ProjectOne.Quests;
 using ProjectOne.Resources;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Npcs
 {
@@ -133,7 +134,7 @@ namespace ProjectOne.Npcs
 			}
 
 			go.transform.position = position;
-			go.name = $"Npc_{npc.ID}_{npc.Name}";
+			go.name = $"Npc_{npc.ID}_{Loc.Get(npc.Name)}";
 
 			NpcUnit unit = go.GetComponent<NpcUnit>();
 			if (unit == null)

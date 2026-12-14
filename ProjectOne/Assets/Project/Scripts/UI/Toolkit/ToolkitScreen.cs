@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -40,6 +41,7 @@ namespace ProjectOne.UI
 			if (_root == null)
 			{
 				_root = _layout.Instantiate();
+				Loc.LocalizeTree(_root);
 
 				// 템플릿 컨테이너는 크기가 없다 — 층 전체를 덮어야 안쪽의 .screen(absolute 0)이 화면을 채운다.
 				_root.style.position = Position.Absolute;

@@ -9,8 +9,8 @@ namespace EDT {
         public class Row {
             public int ID { get; set; } = 0;
             public int GroupID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
+            public Localization Desc { get; set; } = Localization.None;
             public string Bonus { get; set; } = string.Empty;
             public string Icon { get; set; } = string.Empty;
             public GoodsType GoodsType { get; set; } = GoodsType.None;
@@ -47,8 +47,8 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.GroupID = reader.ReadInt32();
-                row.Name = reader.ReadString();
-                row.Desc = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Desc = (Localization)reader.ReadInt32();
                 row.Bonus = reader.ReadString();
                 row.Icon = reader.ReadString();
                 row.GoodsType = (GoodsType)reader.ReadInt32();

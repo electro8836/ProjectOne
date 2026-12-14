@@ -7,6 +7,7 @@ using ProjectOne.Forge;
 using ProjectOne.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -143,13 +144,13 @@ namespace ProjectOne.UI
 		}
 
 		// 분류 탭 아래 세부 선택(분할 막대). labels 가 비면 막대를 감춘다.
-		public void SetRecipeSubs(IReadOnlyList<string> labels, int selected)
+		public void SetRecipeSubs(IReadOnlyList<Localization> labels, int selected)
 		{
 			setShown(_recipeSubs, labels.Count > 0);
 			for (int i = 0; i < labels.Count; i++)
 			{
 				Button button = getOrCreateSub(i);
-				button.text = labels[i];
+				button.text = Loc.Get(labels[i]);
 				setShown(button, true);
 			}
 
@@ -288,7 +289,7 @@ namespace ProjectOne.UI
 		private void bindMaterial(ForgeMatView view, int itemId, int owned, int need, CancellationToken ct)
 		{
 			Table_Item.Row row = Table_Item.Get(itemId);
-			view.name.text = (row != null) ? row.Name : itemId.ToString();
+			view.name.text = (row != null) ? Loc.Get(row.Name) : itemId.ToString();
 			view.count.text = owned + "/" + need;
 			view.root.EnableInClassList("forge-mat--short", owned < need);
 			view.root.EnableInClassList("forge-mat--owned", owned >= need);	// 다 갖추면 초록 체크(목록의 재료 그림과 같게)
@@ -299,7 +300,7 @@ namespace ProjectOne.UI
 		private void bindCurrency(ForgeMatView view, EDT.Currency currency, int owned, int need, CancellationToken ct)
 		{
 			Table_Currency.Row row = Table_Currency.Get(currency);
-			view.name.text = (row != null) ? row.Name : currency.ToString();
+			view.name.text = (row != null) ? Loc.Get(row.Name) : currency.ToString();
 			view.count.text = CurrencyFormat.Short(owned) + "/" + CurrencyFormat.Short(need);
 			view.root.EnableInClassList("forge-mat--short", owned < need);
 			view.root.EnableInClassList("forge-mat--owned", owned >= need);
@@ -316,7 +317,7 @@ namespace ProjectOne.UI
 			}
 
 			Table_Item.Row row = Table_Item.Get(cost.itemId);
-			view.name.text = (row != null) ? row.Name : cost.itemId.ToString();
+			view.name.text = (row != null) ? Loc.Get(row.Name) : cost.itemId.ToString();
 			view.count.text = cost.owned + "/" + cost.count;
 			view.root.EnableInClassList("forge-mat--short", cost.IsEnough == false);
 			view.root.EnableInClassList("reforge-stone--on", on);
@@ -391,15 +392,15 @@ namespace ProjectOne.UI
 			switch (state)
 			{
 				case RecipeState.Craftable:
-					pill.text = "제작 가능";
+					pill.text = Loc.Get(Localization.Craft_StateReady);
 					break;
 
 				case RecipeState.Short:
-					pill.text = "재료 부족";
+					pill.text = Loc.Get(Localization.Craft_StateShort);
 					break;
 
 				default:
-					pill.text = "잠김";
+					pill.text = Loc.Get(Localization.Common_LockedState);
 					break;
 			}
 		}

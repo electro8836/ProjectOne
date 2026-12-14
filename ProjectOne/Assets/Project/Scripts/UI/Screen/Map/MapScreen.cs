@@ -7,6 +7,7 @@ using EDT;
 using ProjectOne.Event;
 using ProjectOne.Map;
 using ProjectOne.Unit;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -193,7 +194,7 @@ namespace ProjectOne.UI
 		{
 			if (index < 0 || index >= _entries.Count)
 			{
-				_name.text = "지도";
+				_name.text = Loc.Get(Localization.Common_Map);
 				_prev.SetEnabled(false);
 				_next.SetEnabled(false);
 				return;
@@ -410,7 +411,7 @@ namespace ProjectOne.UI
 				Table_Dungeon.Row dungeon = Table_Dungeon.Get(ProjectOne.Dungeon.DungeonDirector.Instance.DungeonType);
 				if (dungeon != null)
 				{
-					return dungeon.Name;
+					return Loc.Get(dungeon.Name);
 				}
 			}
 
@@ -419,11 +420,11 @@ namespace ProjectOne.UI
 				Table_Map.Row town = Table_Map.Get(ProjectOne.Town.TownDirector.Instance.TownMapId);
 				if (town != null)
 				{
-					return town.Name;
+					return Loc.Get(town.Name);
 				}
 			}
 
-			return "지도";
+			return Loc.Get(Localization.Common_Map);
 		}
 
 		private static UnitBase findHero()

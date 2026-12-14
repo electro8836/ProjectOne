@@ -8,7 +8,7 @@ namespace EDT {
     {
         public class Row {
             public CodexCategory ID { get; set; } = CodexCategory.None;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public int RegisterRewardGroupID { get; set; } = 0;
         }
 
@@ -33,7 +33,7 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = (CodexCategory)reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.RegisterRewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {

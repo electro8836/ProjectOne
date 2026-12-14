@@ -22,7 +22,7 @@ namespace ProjectOne.Network
 			string idToken = await getGoogleIdTokenAsync();
 			if (string.IsNullOrEmpty(idToken) == true)
 			{
-				return (false, "구글 idToken 획득 실패");
+				return (false, "구글 idToken 획득 실패");	// 번역 제외
 			}
 
 			return federationLogin(idToken);

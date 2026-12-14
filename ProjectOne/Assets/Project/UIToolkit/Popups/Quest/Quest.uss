@@ -161,7 +161,7 @@
 	margin-top: 10px;
 	font-size: 28px;
 	color: #787A84;
-	white-space: nowrap;
+	white-space: normal;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EDT;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -151,9 +152,9 @@ namespace ProjectOne.UI
 			while (monsters.MoveNext() == true)
 			{
 				Table_Monster.Row monster = monsters.Current.Value;
-				if (monster.MonsterType == MonsterType.Boss && _groups.Contains(monster.RewardGroupID) == true && _bossNames.Contains(monster.Name) == false)
+				if (monster.MonsterType == MonsterType.Boss && _groups.Contains(monster.RewardGroupID) == true && _bossNames.Contains(Loc.Get(monster.Name)) == false)
 				{
-					_bossNames.Add(monster.Name);
+					_bossNames.Add(Loc.Get(monster.Name));
 				}
 			}
 
@@ -186,7 +187,7 @@ namespace ProjectOne.UI
 				Table_Field.Row field = Table_Field.Get(_fieldIds[i]);
 				MaterialSourceData source = new MaterialSourceData();
 				source.kind = MaterialSourceKind.Room;
-				source.text = ((field != null) ? field.Name : _fieldIds[i].ToString()) + " 바인딩 보상";
+				source.text = Loc.Format(Localization.ItemInfo_SourceBinding, (field != null) ? Loc.Get(field.Name) : _fieldIds[i].ToString());
 				buffer.Add(source);
 			}
 		}
@@ -212,7 +213,7 @@ namespace ProjectOne.UI
 					}
 
 					Table_Item.Row mat = Table_Item.Get(_costBuffer[i].itemId);
-					_text.Append((mat != null) ? mat.Name : _costBuffer[i].itemId.ToString());
+					_text.Append((mat != null) ? Loc.Get(mat.Name) : _costBuffer[i].itemId.ToString());
 					_text.Append(" x");
 					_text.Append(_costBuffer[i].count);
 				}
@@ -251,7 +252,7 @@ namespace ProjectOne.UI
 
 			MaterialSourceData source = new MaterialSourceData();
 			source.kind = MaterialSourceKind.Decompose;
-			source.text = minTier + "티어 이상 장비";
+			source.text = Loc.Format(Localization.ItemInfo_SourceTier, minTier);
 			buffer.Add(source);
 		}
 

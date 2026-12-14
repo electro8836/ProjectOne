@@ -8,8 +8,8 @@ namespace EDT {
     {
         public class Row {
             public Buff ID { get; set; } = Buff.None;
-            public string Name { get; set; } = string.Empty;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
+            public Localization Desc { get; set; } = Localization.None;
             public string Icon { get; set; } = string.Empty;
             public bool IsDebuff { get; set; } = false;
             public BuffStackPolicy StackPolicy { get; set; } = BuffStackPolicy.None;
@@ -42,8 +42,8 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = (Buff)reader.ReadInt32();
-                row.Name = reader.ReadString();
-                row.Desc = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Desc = (Localization)reader.ReadInt32();
                 row.Icon = reader.ReadString();
                 row.IsDebuff = reader.ReadBoolean();
                 row.StackPolicy = (BuffStackPolicy)reader.ReadInt32();

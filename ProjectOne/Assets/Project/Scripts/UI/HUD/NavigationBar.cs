@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Event;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -38,8 +39,8 @@ namespace ProjectOne.UI
 		};
 
 		private const string LockedClass = "nav-tab--locked";
-		private const string UnlockTitle = "콘텐츠 해금";
-		private const string UnlockConfirm = "확인";
+		private const Localization UnlockTitle = Localization.Unlock_Title;
+		private const Localization UnlockConfirm = Localization.Common_Confirm;
 
 		[SerializeField] private HudContext _visibleContexts = HudContext.Town | HudContext.Field;
 
@@ -243,9 +244,9 @@ namespace ProjectOne.UI
 		private void onContentUnlocked(ContentUnlockedEvent e)
 		{
 			CommonPopupData data;
-			data.title = UnlockTitle;
-			data.desc = "「" + ContentLock.GetName(e.Content) + "」 콘텐츠가 열렸습니다.";
-			data.button1Text = UnlockConfirm;
+			data.title = Loc.Get(UnlockTitle);
+			data.desc = Loc.Format(Localization.Unlock_Opened, ContentLock.GetName(e.Content));
+			data.button1Text = Loc.Get(UnlockConfirm);
 			data.button2Text = string.Empty;
 			data.isDanger = false;
 			UIManager.Instance.ShowCommonPopupAsync(data, this.GetCancellationTokenOnDestroy()).Forget();

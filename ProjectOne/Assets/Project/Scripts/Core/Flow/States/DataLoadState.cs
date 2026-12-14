@@ -4,11 +4,13 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using ProjectOne.Event;
 using ProjectOne.Loading;
+using ProjectOne.Localizing;
 using ProjectOne.Mail;
 using ProjectOne.Network;
 using ProjectOne.Field;
 using ProjectOne.Quests;
 using ProjectOne.Ranking;
+using ProjectOne.Settings;
 using ProjectOne.Shared;
 using ProjectOne.Shop;
 using ProjectOne.UI;
@@ -110,6 +112,24 @@ namespace ProjectOne.Flow
 			EventManager.Instance.Publish(new GameStateChangedEvent(typeof(TitleState)));
 
 			changeToTitleNextFrameAsync().Forget();
+		}
+
+		// 언어를 바꾼다 — 저장하고 타이틀부터 다시 들어간다. 설정 화면의 언어 선택이 부른다.
+		// 문구는 TitleState 가 바꾸므로 떠 있던 화면은 이전 언어인 채로 닫힌다.
+		public static async UniTask ChangeLanguageAsync(GameLanguage language)
+		{
+			if (SettingsManager.Instance.Language == language)
+			{
+				return;
+			}
+
+			SettingsManager.Instance.SetLanguage(language);
+
+			// 스스로 나가는 것이라 아직 보내지 않은 변경을 앱 종료 때처럼 먼저 보낸다.
+			LoadoutSyncFlusher.FlushAll();
+			FieldSettleTicker.FlushAll();
+
+			await GoToTitleAsync(null);
 		}
 
 		// 타이틀 전이는 다음 프레임에 건다.

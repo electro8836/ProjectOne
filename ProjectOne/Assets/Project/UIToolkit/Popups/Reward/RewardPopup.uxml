@@ -7,10 +7,10 @@
 	<ui:VisualElement name="popup" class="popup theme-violet reward">
 		<ui:VisualElement class="popup__dim" picking-mode="Ignore" />
 		<ui:VisualElement class="reward__body" picking-mode="Ignore">
-			<ui:Label text="보상" class="reward__title" picking-mode="Ignore" />
+			<ui:Label text="#Common_Reward" class="reward__title" picking-mode="Ignore" />
 			<ui:VisualElement class="reward__line" picking-mode="Ignore" />
 			<ui:ScrollView name="grid" class="reward__grid" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 		</ui:VisualElement>
-		<ui:Label text="화면을 터치하여 닫기" class="reward__hint" picking-mode="Ignore" />
+		<ui:Label text="#Reward_TouchToClose" class="reward__hint" picking-mode="Ignore" />
 	</ui:VisualElement>
 </ui:UXML>

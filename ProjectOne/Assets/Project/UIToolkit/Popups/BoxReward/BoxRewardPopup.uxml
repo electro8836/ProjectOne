@@ -9,7 +9,7 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="px-paper popup__window">
 			<ui:VisualElement class="px-wood popup__head item-head">
-				<ui:Label text="획득 확률" class="popup__name item-head__name" />
+				<ui:Label text="#BoxReward_Chance" class="popup__name item-head__name" />
 				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 			<ui:VisualElement class="px-inset box-grid-box popup__body">

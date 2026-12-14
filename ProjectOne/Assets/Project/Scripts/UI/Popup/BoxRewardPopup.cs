@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Reward;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -148,8 +149,8 @@ namespace ProjectOne.UI
 			group.bar.style.backgroundColor = colors.border;
 			group.name.text = ItemGradeNames.Get(grade);
 			group.name.style.color = colors.text;
-			group.count.text = count + "종";
-			group.total.text = "합계 " + toPercent(total);
+			group.count.text = Loc.Format(Localization.BoxReward_Kinds, count);
+			group.total.text = Loc.Format(Localization.BoxReward_Total, toPercent(total));
 		}
 
 		private static string toPercent(float chance)

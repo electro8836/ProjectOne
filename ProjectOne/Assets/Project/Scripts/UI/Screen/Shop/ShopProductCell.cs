@@ -10,6 +10,7 @@ using ProjectOne.Shop;
 using ProjectOne.UserData;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -36,7 +37,7 @@ namespace ProjectOne.UI
 	public sealed class ShopProductCell
 	{
 		// 더 살 수 없는 상품의 가격 자리에 대신 넣는 문구.
-		private const string SOLD_OUT_TEXT = "구매함";
+		private const Localization SOLD_OUT_TEXT = Localization.Shop_SoldOut;
 
 		// 패키지 구성품 — 한 줄에 보이는 칸 수.
 		private const int PACKAGE_MAX_DISPLAY = 6;
@@ -278,7 +279,7 @@ namespace ProjectOne.UI
 				_decomposeMark = new VisualElement();
 				_decomposeMark.AddToClassList("shop-card__check-box");
 				_decomposeMark.pickingMode = PickingMode.Ignore;
-				Label checkLabel = new Label("자동분해");
+				Label checkLabel = new Label(Loc.Get(Localization.Shop_AutoDismantle));
 				checkLabel.pickingMode = PickingMode.Ignore;
 				decompose.Add(_decomposeMark);
 				decompose.Add(checkLabel);
@@ -413,10 +414,10 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_title.text = row.Name;
+			_title.text = Loc.Get(row.Name);
 			if (_desc != null)
 			{
-				_desc.text = row.Desc;
+				_desc.text = Loc.Get(row.Desc);
 			}
 
 			applyRibbon();
@@ -487,15 +488,15 @@ namespace ProjectOne.UI
 			int hours = (minutes / 60) % 24;
 			if (days > 0)
 			{
-				_saleTimer.text = $"{days}일 {hours}시간 남음";
+				_saleTimer.text = Loc.Format(Localization.Shop_Remain, Loc.Format(Localization.Time_DayHour, days, hours));
 			}
 			else if (hours > 0)
 			{
-				_saleTimer.text = $"{hours}시간 {minutes % 60}분 남음";
+				_saleTimer.text = Loc.Format(Localization.Shop_Remain, Loc.Format(Localization.Time_HourMinute, hours, minutes % 60));
 			}
 			else
 			{
-				_saleTimer.text = $"{minutes}분 남음";
+				_saleTimer.text = Loc.Format(Localization.Shop_Remain, Loc.Format(Localization.Time_Minute, minutes));
 			}
 		}
 
@@ -512,15 +513,15 @@ namespace ProjectOne.UI
 
 			if (_kind == ShopCellKind.Pass)
 			{
-				text = "최고 인기";
+				text = Loc.Get(Localization.Shop_Popular);
 			}
 			else if (_kind == ShopCellKind.Package && _row.MaxPurchaseCount == 1 && _row.UseDailyReset == false)
 			{
-				text = "1회 한정";
+				text = Loc.Get(Localization.Shop_OnceOnly);
 			}
 			else if (_kind == ShopCellKind.Single && _row.UseDailyReset == true)
 			{
-				text = _row.MaxPurchaseCount > 0 ? $"매일 {_row.MaxPurchaseCount}회" : "매일";
+				text = _row.MaxPurchaseCount > 0 ? Loc.Format(Localization.Shop_DailyCount, _row.MaxPurchaseCount) : Loc.Get(Localization.Shop_Daily);
 				violet = true;
 			}
 
@@ -534,7 +535,7 @@ namespace ProjectOne.UI
 		{
 			bool hasBonus = string.IsNullOrEmpty(_row.Bonus) == false;
 			setShown(_bonus, hasBonus);
-			_bonusText.text = hasBonus ? "보너스 +" + _row.Bonus : string.Empty;
+			_bonusText.text = hasBonus ? Loc.Format(Localization.Shop_Bonus, _row.Bonus) : string.Empty;
 
 			_preview.Clear();
 			RewardPreview.Build(_row.RewardGroupID, _preview);
@@ -599,7 +600,7 @@ namespace ProjectOne.UI
 			_packageItems.Clear();
 			RewardPreview.Build(_row.RewardGroupID, _preview);
 
-			_desc.text = _preview.Count + "종 구성";
+			_desc.text = Loc.Format(Localization.Shop_PackageKinds, _preview.Count);
 
 			int count = _preview.Count < PACKAGE_MAX_DISPLAY ? _preview.Count : PACKAGE_MAX_DISPLAY;
 			List<UniTask> tasks = new List<UniTask>(count + 3);
@@ -737,10 +738,10 @@ namespace ProjectOne.UI
 					return $"₩{_row.Price.ToString("N0", CultureInfo.InvariantCulture)}";
 
 				case PriceType.Ad:
-					return "광고 보기";
+					return Loc.Get(Localization.Shop_WatchAd);
 
 				case PriceType.Free:
-					return "무료";
+					return Loc.Get(Localization.Common_Free);
 			}
 
 			return string.Empty;
@@ -768,14 +769,14 @@ namespace ProjectOne.UI
 			// 하루마다 되살아나지 않는 상품이 소진되면 가격 대신 구매 완료를 알린다.
 			if (remaining == 0 && _row.UseDailyReset == false)
 			{
-				_price.text = SOLD_OUT_TEXT;
+				_price.text = Loc.Get(SOLD_OUT_TEXT);
 				setShown(_priceIcon, false);
 			}
 
 			// 하루 여러 번 받는 무료 낱개는 알약이 없으니 버튼에 남은 횟수를 같이 적는다.
 			if (_row.PriceType == PriceType.Free && _row.MaxPurchaseCount > 1 && _kind == ShopCellKind.Single)
 			{
-				_price.text = $"무료 {remaining}/{_row.MaxPurchaseCount}";
+				_price.text = Loc.Format(Localization.Shop_FreeCount, remaining, _row.MaxPurchaseCount);
 			}
 
 			// 수집품(펫·코스튬)은 보유하면 끝이라 횟수 표시가 의미 없다. 낱개 칸은 리본 · 버튼 문구로 충분해 알약을 두지 않는다.
@@ -788,7 +789,7 @@ namespace ProjectOne.UI
 			else
 			{
 				setShown(_limit, true);
-				_limit.text = $"구매 {remaining}/{_row.MaxPurchaseCount}";
+				_limit.text = Loc.Format(Localization.Shop_BuyCount, remaining, _row.MaxPurchaseCount);
 				_limit.EnableInClassList("shop-count--lack", remaining <= 0);
 			}
 
@@ -808,11 +809,11 @@ namespace ProjectOne.UI
 		private void applySummon()
 		{
 			int owned = ShopSkillSummon.GetOwnedCount(_row);
-			_desc.text = "보유 소환권 " + owned.ToString("N0", CultureInfo.InvariantCulture);
+			_desc.text = Loc.Format(Localization.Shop_SummonTicket, owned.ToString("N0", CultureInfo.InvariantCulture));
 
 			for (int i = 0; i < ShopSkillSummon.ButtonCount; i++)
 			{
-				_summonLabels[i].text = ShopSkillSummon.GetButtonCount(i, owned) + "회";
+				_summonLabels[i].text = Loc.Format(Localization.Shop_SummonCount, ShopSkillSummon.GetButtonCount(i, owned));
 				_summonButtons[i].SetEnabled(ShopSkillSummon.IsButtonEnabled(i, owned));
 			}
 		}

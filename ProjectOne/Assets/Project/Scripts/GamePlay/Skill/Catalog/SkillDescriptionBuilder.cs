@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
 using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Skill
 {
@@ -49,7 +50,7 @@ namespace ProjectOne.Skill
 				float delay = row.AnimLength * effect.EffectTime;
 				if (effect.EffectOrigin == SkillEffectOrigin.Location && row.ScanType == SkillScanTypes.Line && delay > 0f)
 				{
-					sb.Append('\n').Append(delay.ToString("0.##")).Append("초 뒤 같은 자리에 ");
+					sb.Append('\n').Append(Loc.Format(Localization.SkillDesc_Delay, delay.ToString("0.##"))).Append(' ');
 				}
 
 				appendEffectRow(sb, effect, 0);
@@ -57,7 +58,7 @@ namespace ProjectOne.Skill
 
 			if (row.Cooldown > 0f)
 			{
-				sb.Append("\n재사용 대기시간 ").Append(row.Cooldown.ToString("0.##")).Append("초");
+				sb.Append('\n').Append(Loc.Format(Localization.SkillDesc_Cooldown, row.Cooldown.ToString("0.##")));
 			}
 
 			return sb.ToString();
@@ -121,8 +122,7 @@ namespace ProjectOne.Skill
 					StringBuilder sb = new StringBuilder(64);
 					if (p.ScaleStat != Stat.None && p.Ratio != 0f)
 					{
-						sb.Append(SkillTextNames.StatName(p.ScaleStat))
-						  .Append("의 ").Append((p.Ratio * 100f).ToString("0.##")).Append("%");
+						sb.Append(Loc.Format(Localization.SkillDesc_StatRatio, SkillTextNames.StatName(p.ScaleStat), (p.Ratio * 100f).ToString("0.##")));
 					}
 
 					if (p.FlatValue != 0f)
@@ -135,18 +135,13 @@ namespace ProjectOne.Skill
 						sb.Append(p.FlatValue.ToString("0.##"));
 					}
 
-					sb.Append(" 피해");
-					if (p.HitCount > 1)
-					{
-						sb.Append("를 ").Append(p.HitCount).Append("회 반복");
-					}
-
+					string text = (p.HitCount > 1) ? Loc.Format(Localization.SkillDesc_DamageRepeat, sb.ToString(), p.HitCount) : Loc.Format(Localization.SkillDesc_Damage, sb.ToString());
 					if (row.BleedBonus > 0f)
 					{
-						sb.Append(" (출혈 중인 적에게 ").Append((1f + row.BleedBonus).ToString("0.##")).Append("배)");
+						text += " " + Loc.Format(Localization.SkillDesc_BleedBonus, (1f + row.BleedBonus).ToString("0.##"));
 					}
 
-					return sb.ToString();
+					return text;
 				}
 
 				case SkillEffectTypes.Heal:
@@ -160,8 +155,7 @@ namespace ProjectOne.Skill
 					StringBuilder sb = new StringBuilder(64);
 					if (p.ScaleStat != Stat.None && p.Ratio != 0f)
 					{
-						sb.Append(SkillTextNames.StatName(p.ScaleStat))
-						  .Append("의 ").Append((p.Ratio * 100f).ToString("0.##")).Append("%");
+						sb.Append(Loc.Format(Localization.SkillDesc_StatRatio, SkillTextNames.StatName(p.ScaleStat), (p.Ratio * 100f).ToString("0.##")));
 					}
 
 					if (p.FlatValue != 0f)
@@ -174,14 +168,13 @@ namespace ProjectOne.Skill
 						sb.Append(p.FlatValue.ToString("0.##"));
 					}
 
-					sb.Append(" 회복");
+					string text = Loc.Format(Localization.SkillDesc_Heal, sb.ToString());
 					if (p.TickCount > 1)
 					{
-						sb.Append(" (").Append(p.TickInterval.ToString("0.##")).Append("초마다 ")
-						  .Append(p.TickCount).Append("회)");
+						text += " " + Loc.Format(Localization.SkillDesc_HealTick, p.TickInterval.ToString("0.##"), p.TickCount);
 					}
 
-					return sb.ToString();
+					return text;
 				}
 
 				case SkillEffectTypes.Buff:
@@ -193,22 +186,15 @@ namespace ProjectOne.Skill
 					}
 
 					Table_Buff.Row buff = Table_Buff.Get(p.RefID);
-					string name = (buff != null && string.IsNullOrEmpty(buff.Name) == false) ? buff.Name : p.RefID.ToString();
+					string name = (buff != null && buff.Name != Localization.None) ? Loc.Get(buff.Name) : p.RefID.ToString();
 
-					StringBuilder sb = new StringBuilder(64);
-					sb.Append(name);
-					if (p.Duration > 0f)
-					{
-						sb.Append(' ').Append(p.Duration.ToString("0.##")).Append("초");
-					}
-
-					sb.Append(" 부여");
+					string text = (p.Duration > 0f) ? Loc.Format(Localization.SkillDesc_GrantTime, name, p.Duration.ToString("0.##")) : Loc.Format(Localization.SkillDesc_Grant, name);
 					if (p.Chance < 1f)
 					{
-						sb.Append(" (").Append((p.Chance * 100f).ToString("0.##")).Append("% 확률)");
+						text += " " + Loc.Format(Localization.SkillDesc_GrantChance, (p.Chance * 100f).ToString("0.##"));
 					}
 
-					return sb.ToString();
+					return text;
 				}
 
 				case SkillEffectTypes.StatChange:
@@ -230,7 +216,7 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					string text = (p.Count > 1) ? ("투사체 " + p.Count + "발 발사") : "투사체 발사";
+					string text = (p.Count > 1) ? Loc.Format(Localization.SkillDesc_ProjectileCount, p.Count) : Loc.Get(Localization.SkillDesc_Projectile);
 
 					// 피해량은 투사체의 적중 효과에 있다 — 맞았을 때 무엇을 주는지까지 이어 적는다.
 					Table_Projectile.Row projectile = Table_Projectile.Get(p.RefID);
@@ -240,8 +226,18 @@ namespace ProjectOne.Skill
 						return text;
 					}
 
-					string explode = (projectile.ExplodeRadius > 0f) ? "반경 " + projectile.ExplodeRadius.ToString("0.##") + " 폭발로 " : string.Empty;
-					return text + ((p.Count > 1) ? ", 발당 " : ", ") + explode + describe(hit);
+					string damage = describe(hit);
+					if (projectile.ExplodeRadius > 0f)
+					{
+						damage = Loc.Format(Localization.SkillDesc_Explode, projectile.ExplodeRadius.ToString("0.##"), damage);
+					}
+
+					if (p.Count > 1)
+					{
+						damage = Loc.Format(Localization.SkillDesc_PerShot, damage);
+					}
+
+					return text + ", " + damage;
 				}
 
 				case SkillEffectTypes.Summon:
@@ -252,10 +248,10 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					string text = (p.Count > 1) ? ("소환물 " + p.Count + "체 소환") : "소환물 소환";
+					string text = (p.Count > 1) ? Loc.Format(Localization.SkillDesc_SummonCount, p.Count) : Loc.Get(Localization.SkillDesc_Summon);
 					if (p.Duration > 0f)
 					{
-						text += " (" + p.Duration.ToString("0.##") + "초)";
+						text += " " + Loc.Format(Localization.SkillDesc_SummonTime, p.Duration.ToString("0.##"));
 					}
 
 					// 피해량은 소환물의 공격에 있다 — 무엇을 하는 소환물인지까지 이어 적는다.
@@ -267,7 +263,7 @@ namespace ProjectOne.Skill
 						return text;
 					}
 
-					return text + "\n소환물 " + castingPrefix(attack) + rangePhrase(attack) + " " + describe(hit);
+					return text + "\n" + Loc.Format(Localization.SkillDesc_SummonAttack, castingPrefix(attack) + rangePhrase(attack) + " " + describe(hit));
 				}
 
 				case SkillEffectTypes.Force:
@@ -278,7 +274,7 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					return (p.ForceType == ForceType.Pull) ? "대상을 끌어당김" : "대상을 밀어냄";
+					return (p.ForceType == ForceType.Pull) ? Loc.Get(Localization.SkillDesc_Pull) : Loc.Get(Localization.SkillDesc_Push);
 				}
 
 				case SkillEffectTypes.CooldownReduce:
@@ -291,10 +287,10 @@ namespace ProjectOne.Skill
 
 					if (p.Ratio >= 1f)
 					{
-						return "재사용 대기시간 초기화";
+						return Loc.Get(Localization.SkillDesc_CooldownReset);
 					}
 
-					return "재사용 대기시간 감소";
+					return Loc.Get(Localization.SkillDesc_CooldownReduce);
 				}
 
 				case SkillEffectTypes.BuffConsume:
@@ -306,15 +302,14 @@ namespace ProjectOne.Skill
 					}
 
 					Table_Buff.Row buff = Table_Buff.Get(p.RefID);
-					string name = (buff != null && string.IsNullOrEmpty(buff.Name) == false) ? buff.Name : p.RefID.ToString();
-					string amount = (p.Count <= 0) ? "전부" : (p.Count + "중첩");
+					string name = (buff != null && buff.Name != Localization.None) ? Loc.Get(buff.Name) : p.RefID.ToString();
+					string amount = (p.Count <= 0) ? Loc.Get(Localization.SkillDesc_AllStacks) : Loc.Format(Localization.SkillDesc_Stacks, p.Count);
 					if (p.DamagePerStack > 0f && p.ScaleStat != Stat.None)
 					{
-						return name + " " + amount + " 소모, 1중첩당 " + SkillTextNames.StatName(p.ScaleStat) + "의 "
-							+ (p.DamagePerStack * 100f).ToString("0.##") + "% 피해";
+						return Loc.Format(Localization.SkillDesc_ConsumeDamage, name, amount, SkillTextNames.StatName(p.ScaleStat), (p.DamagePerStack * 100f).ToString("0.##"));
 					}
 
-					return name + " " + amount + " 소모 시";
+					return Loc.Format(Localization.SkillDesc_Consume, name, amount);
 				}
 
 				case SkillEffectTypes.Execute:
@@ -325,8 +320,7 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					return "체력 " + (p.HpThreshold * 100f).ToString("0.##") + "% 이하인 대상에게 "
-						+ SkillTextNames.StatName(p.ScaleStat) + "의 " + (p.Ratio * 100f).ToString("0.##") + "% 추가 피해";
+					return Loc.Format(Localization.SkillDesc_Execute, (p.HpThreshold * 100f).ToString("0.##"), SkillTextNames.StatName(p.ScaleStat), (p.Ratio * 100f).ToString("0.##"));
 				}
 
 				case SkillEffectTypes.BuffStack:
@@ -338,9 +332,9 @@ namespace ProjectOne.Skill
 					}
 
 					Table_Buff.Row buff = Table_Buff.Get(p.RefID);
-					string name = (buff != null && string.IsNullOrEmpty(buff.Name) == false) ? buff.Name : p.RefID.ToString();
-					string amount = (p.Count <= 0) ? "최대 중첩까지" : (p.Count + "중첩");
-					return name + " " + amount + " 부여";
+					string name = (buff != null && buff.Name != Localization.None) ? Loc.Get(buff.Name) : p.RefID.ToString();
+					string amount = (p.Count <= 0) ? Loc.Get(Localization.SkillDesc_MaxStacks) : Loc.Format(Localization.SkillDesc_Stacks, p.Count);
+					return Loc.Format(Localization.SkillDesc_GrantStacks, name, amount);
 				}
 
 				case SkillEffectTypes.NormalAttack:
@@ -351,8 +345,7 @@ namespace ProjectOne.Skill
 						return string.Empty;
 					}
 
-					string shape = (p.Circle == true) ? "주변 원형으로 " : string.Empty;
-					return shape + "평타 " + (p.Ratio * 100f).ToString("0.#") + "% 추가 타격";
+					return Loc.Format((p.Circle == true) ? Localization.SkillDesc_ExtraHitCircle : Localization.SkillDesc_ExtraHit, (p.Ratio * 100f).ToString("0.#"));
 				}
 
 				case SkillEffectTypes.SkillGrant:
@@ -364,8 +357,8 @@ namespace ProjectOne.Skill
 					}
 
 					Table_Skill.Row granted = Table_Skill.Get(p.RefID);
-					string name = (granted != null && string.IsNullOrEmpty(granted.Name) == false) ? granted.Name : p.RefID.ToString();
-					return (p.Duration > 0f) ? p.Duration.ToString("0.##") + "초간 " + name + " 부여" : name + " 부여";
+					string name = (granted != null && granted.Name != Localization.None) ? Loc.Get(granted.Name) : p.RefID.ToString();
+					return (p.Duration > 0f) ? Loc.Format(Localization.SkillDesc_GrantSkill, p.Duration.ToString("0.##"), name) : Loc.Format(Localization.SkillDesc_Grant, name);
 				}
 
 				default:
@@ -379,21 +372,21 @@ namespace ProjectOne.Skill
 		static string castingPrefix(Table_Skill.Row row)
 		{
 			float param = row.CastingParam;
-			string chance = (param > 0f && param < 1f) ? " " + (param * 100f).ToString("0.##") + "% 확률" : string.Empty;
+			string chance = (param > 0f && param < 1f) ? " " + Loc.Format(Localization.SkillDesc_Chance, (param * 100f).ToString("0.##")) : string.Empty;
 
 			switch (row.CastingType)
 			{
-				case SkillCastingTypes.Passive:   return "[상시] ";
-				case SkillCastingTypes.Aura:      return "[" + param.ToString("0.##") + "초마다] ";
-				case SkillCastingTypes.OnHit:     return "[평타 적중 시" + chance + "] ";
-				case SkillCastingTypes.OnCrit:    return "[치명타 시" + chance + "] ";
-				case SkillCastingTypes.OnCombo:   return "[평타 " + param.ToString("0") + "타마다] ";
-				case SkillCastingTypes.OnKill:    return "[처치 시" + chance + "] ";
-				case SkillCastingTypes.OnDamaged: return "[피격 시" + chance + "] ";
-				case SkillCastingTypes.OnLowHP:   return "[체력 부족 시] ";
-				case SkillCastingTypes.OnSwingHit: return "[스윙 시" + chance + "] ";
-				case SkillCastingTypes.OnBlock:   return "[막기 성공 시" + chance + "] ";
-				case SkillCastingTypes.OnEvade:   return "[회피 성공 시" + chance + "] ";
+				case SkillCastingTypes.Passive:   return Loc.Get(Localization.SkillDesc_Passive) + " ";
+				case SkillCastingTypes.Aura:      return Loc.Format(Localization.SkillDesc_Aura, param.ToString("0.##")) + " ";
+				case SkillCastingTypes.OnHit:     return Loc.Format(Localization.SkillDesc_OnHit, chance) + " ";
+				case SkillCastingTypes.OnCrit:    return Loc.Format(Localization.SkillDesc_OnCrit, chance) + " ";
+				case SkillCastingTypes.OnCombo:   return Loc.Format(Localization.SkillDesc_OnCombo, param.ToString("0")) + " ";
+				case SkillCastingTypes.OnKill:    return Loc.Format(Localization.SkillDesc_OnKill, chance) + " ";
+				case SkillCastingTypes.OnDamaged: return Loc.Format(Localization.SkillDesc_OnDamaged, chance) + " ";
+				case SkillCastingTypes.OnLowHP:   return Loc.Get(Localization.SkillDesc_OnLowHP) + " ";
+				case SkillCastingTypes.OnSwingHit: return Loc.Format(Localization.SkillDesc_OnSwingHit, chance) + " ";
+				case SkillCastingTypes.OnBlock:   return Loc.Format(Localization.SkillDesc_OnBlock, chance) + " ";
+				case SkillCastingTypes.OnEvade:   return Loc.Format(Localization.SkillDesc_OnEvade, chance) + " ";
 				default:                          return string.Empty;
 			}
 		}
@@ -403,17 +396,17 @@ namespace ProjectOne.Skill
 			switch (row.ScanType)
 			{
 				case SkillScanTypes.Circle:
-					return "반경 " + row.ScanRange.ToString("0.##") + " 내 대상에게";
+					return Loc.Format(Localization.SkillDesc_RangeCircle, row.ScanRange.ToString("0.##"));
 				case SkillScanTypes.Sector:
-					return "전방 " + row.ScanParam.ToString("0.##") + "도 범위의 대상에게";
+					return Loc.Format(Localization.SkillDesc_RangeSector, row.ScanParam.ToString("0.##"));
 				case SkillScanTypes.Line:
-					return "전방 " + row.ScanRange.ToString("0.##") + " 직선상의 대상에게";
+					return Loc.Format(Localization.SkillDesc_RangeLine, row.ScanRange.ToString("0.##"));
 				case SkillScanTypes.Target:
-					return "사거리 " + row.ScanRange.ToString("0.##") + " 내 대상에게";
+					return Loc.Format(Localization.SkillDesc_RangeTarget, row.ScanRange.ToString("0.##"));
 				case SkillScanTypes.RandomTarget:
-					return "사거리 " + row.ScanRange.ToString("0.##") + " 내 무작위 대상에게";
+					return Loc.Format(Localization.SkillDesc_RangeRandom, row.ScanRange.ToString("0.##"));
 				case SkillScanTypes.Jump:
-					return "맞은 적 주변 " + row.ScanRange.ToString("0.##") + " 안의 다른 적 " + row.ScanParam.ToString("0.##") + "명에게";
+					return Loc.Format(Localization.SkillDesc_RangeJump, row.ScanRange.ToString("0.##"), row.ScanParam.ToString("0.##"));
 				default:
 					return string.Empty;
 			}

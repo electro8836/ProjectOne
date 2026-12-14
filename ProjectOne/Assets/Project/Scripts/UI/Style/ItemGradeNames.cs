@@ -1,4 +1,5 @@
 using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -14,12 +15,12 @@ namespace ProjectOne.UI
 		{
 			switch (grade)
 			{
-				case ItemGradeType.Normal:		return "일반";
-				case ItemGradeType.Magic:		return "고급";
-				case ItemGradeType.Rare:		return "희귀";
-				case ItemGradeType.Epic:		return "영웅";
-				case ItemGradeType.Legendary:	return "전설";
-				case ItemGradeType.Mythic:		return "신화";
+				case ItemGradeType.Normal:		return Loc.Get(Localization.Grade_Normal);
+				case ItemGradeType.Magic:		return Loc.Get(Localization.Grade_Magic);
+				case ItemGradeType.Rare:		return Loc.Get(Localization.Grade_Rare);
+				case ItemGradeType.Epic:		return Loc.Get(Localization.Grade_Epic);
+				case ItemGradeType.Legendary:	return Loc.Get(Localization.Grade_Legendary);
+				case ItemGradeType.Mythic:		return Loc.Get(Localization.Grade_Mythic);
 			}
 
 			return grade.ToString();

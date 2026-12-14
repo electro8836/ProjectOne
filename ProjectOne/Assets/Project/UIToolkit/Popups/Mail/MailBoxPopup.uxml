@@ -8,15 +8,15 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="px-paper popup__window">
 			<ui:VisualElement class="px-wood popup__head item-head">
-				<ui:Label text="우편함" class="popup__name item-head__name" />
+				<ui:Label text="#Mail_BoxTitle" class="popup__name item-head__name" />
 				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 			<ui:VisualElement class="px-inset mail-list-box popup__body">
 				<ui:ScrollView name="list" class="mail-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
-				<ui:Label name="empty" text="받은 우편이 없습니다" class="mail-empty" />
+				<ui:Label name="empty" text="#Mail_Empty" class="mail-empty" />
 			</ui:VisualElement>
 			<ui:VisualElement class="popup__buttons">
-				<ui:Button name="all-claim" text="모두 받기" class="btn btn--green popup__button" />
+				<ui:Button name="all-claim" text="#Common_ClaimAll" class="btn btn--green popup__button" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>

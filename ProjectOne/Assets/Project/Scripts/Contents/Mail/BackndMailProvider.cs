@@ -9,6 +9,7 @@ using ProjectOne.Event;
 using ProjectOne.Network;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Mail
 {
@@ -22,8 +23,8 @@ namespace ProjectOne.Mail
 		// 서버 목록 캐시 유효 시간 — 콘솔에서 새로 보낸 우편은 이 시간이 지나야 보인다.
 		private const float CacheSeconds = 60f;
 
-		private const string AdminSender = "운영팀";
-		private const string RankSender = "랭킹 보상";
+		private const Localization AdminSender = Localization.Mail_SenderAdmin;
+		private const Localization RankSender = Localization.Mail_SenderRank;
 
 		// 서버 미수령 우편 — 마지막 목록 응답
 		private readonly List<MailDto> _serverMails = new List<MailDto>();
@@ -232,7 +233,7 @@ namespace ProjectOne.Mail
 			mail.title = dto.title;
 			mail.body = dto.content;
 			mail.sender = string.IsNullOrEmpty(dto.author) == false ? dto.author
-				: (dto.postType == MailPostType.Rank ? RankSender : AdminSender);
+				: (dto.postType == MailPostType.Rank ? Loc.Get(RankSender) : Loc.Get(AdminSender));
 			mail.sentAt = parseDate(dto.sentDate);
 
 			if (dto.items != null)

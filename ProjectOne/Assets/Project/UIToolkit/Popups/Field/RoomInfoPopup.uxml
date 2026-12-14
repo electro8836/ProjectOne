@@ -17,7 +17,7 @@
 			<ui:VisualElement class="popup__body">
 				<ui:VisualElement class="room-info__chips">
 					<ui:Label name="type" text="" class="room-info__chip" />
-					<ui:Label name="elite" text="정예 방" class="room-info__chip room-info__chip--elite" />
+					<ui:Label name="elite" text="#Room_EliteRoom" class="room-info__chip room-info__chip--elite" />
 				</ui:VisualElement>
 				<ui:Label name="info" text="" class="room-info__info" />
 
@@ -32,10 +32,10 @@
 
 				<ui:VisualElement name="mutation" class="room-info__box room-info__mutation">
 					<ui:VisualElement class="room-info__mutation-head">
-						<ui:Label text="변이" class="room-info__caption room-info__mutation-caption" />
-						<ui:Label text="위험도" class="room-info__mutation-risk" />
+						<ui:Label text="#Room_Mutation" class="room-info__caption room-info__mutation-caption" />
+						<ui:Label text="#Room_Danger" class="room-info__mutation-risk" />
 						<ui:VisualElement name="mutation-pips" class="room-info__mutation-pips" />
-						<ui:Label name="mutation-note" text="클리어 후 적용" class="room-info__mutation-note" />
+						<ui:Label name="mutation-note" text="#Hud_ApplyAfterClear" class="room-info__mutation-note" />
 					</ui:VisualElement>
 					<ui:VisualElement name="mutation-effect-0" class="room-info__effect"><ui:VisualElement class="room-info__effect-icon" /><ui:Label class="room-info__effect-name" /><ui:Label class="room-info__effect-desc" /></ui:VisualElement>
 					<ui:VisualElement name="mutation-effect-1" class="room-info__effect"><ui:VisualElement class="room-info__effect-icon" /><ui:Label class="room-info__effect-name" /><ui:Label class="room-info__effect-desc" /></ui:VisualElement>
@@ -58,7 +58,7 @@
 
 			<ui:VisualElement class="room-info__foot">
 				<ui:Label name="reason" text="" class="room-info__reason" />
-				<ui:Button name="move" text="이동" class="btn popup__button room-info__move" />
+				<ui:Button name="move" text="#Common_Move" class="btn popup__button room-info__move" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>

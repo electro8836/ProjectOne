@@ -8,7 +8,7 @@ namespace EDT {
     {
         public class Row {
             public ShopCategory ID { get; set; } = ShopCategory.None;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public int Order { get; set; } = 0;
             public bool IsEnable { get; set; } = false;
         }
@@ -34,7 +34,7 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = (ShopCategory)reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.Order = reader.ReadInt32();
                 row.IsEnable = reader.ReadBoolean();
                 _all.Add( row.ID, row );

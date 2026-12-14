@@ -19,23 +19,6 @@ namespace ProjectOne.Shared
 		// 뽑을 수 있는 특성 — 순서가 곧 뽑기 후보 순서다.
 		public static readonly MonsterTrait[] All = { MonsterTrait.Frenzy, MonsterTrait.IronSkin, MonsterTrait.Fury, MonsterTrait.Gale };
 
-		public static string GetName(MonsterTrait trait)
-		{
-			switch (trait)
-			{
-				case MonsterTrait.Frenzy:
-					return "광분";
-				case MonsterTrait.IronSkin:
-					return "강철 피부";
-				case MonsterTrait.Fury:
-					return "맹공";
-				case MonsterTrait.Gale:
-					return "질풍";
-				default:
-					return string.Empty;
-			}
-		}
-
 		// 특성이 거는 스탯 — 값은 StatDetail 단위(0.3 = 30%).
 		public static bool TryGetStat(MonsterTrait trait, out StatDetail detail, out float value)
 		{

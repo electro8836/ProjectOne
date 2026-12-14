@@ -1,5 +1,6 @@
 ﻿using EDT;
 using ProjectOne.Items;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -50,12 +51,12 @@ namespace ProjectOne.UI
 		private static string applyFormat(StatDetail detail, string body, bool unitAbsorbed)
 		{
 			Table_StatDetail.Row row = Table_StatDetail.Get(detail);
-			if (row == null || string.IsNullOrEmpty(row.DisplayFormat) == true)
+			if (row == null || row.DisplayFormat == Localization.None)
 			{
 				return detail + " " + body;
 			}
 
-			string format = row.DisplayFormat;
+			string format = Loc.Get(row.DisplayFormat);
 			if (unitAbsorbed == true)
 			{
 				format = format.Remove(format.IndexOf("{0}") + 3, 1);
@@ -69,13 +70,14 @@ namespace ProjectOne.UI
 		private static bool hasPercentSuffix(StatDetail detail)
 		{
 			Table_StatDetail.Row row = Table_StatDetail.Get(detail);
-			if (row == null || string.IsNullOrEmpty(row.DisplayFormat) == true)
+			if (row == null || row.DisplayFormat == Localization.None)
 			{
 				return false;
 			}
 
-			int index = row.DisplayFormat.IndexOf("{0}");
-			return index >= 0 && index + 3 < row.DisplayFormat.Length && row.DisplayFormat[index + 3] == '%';
+			string format = Loc.Get(row.DisplayFormat);
+			int index = format.IndexOf("{0}");
+			return index >= 0 && index + 3 < format.Length && format[index + 3] == '%';
 		}
 
 		private static bool isPercent(StatDetail detail)
@@ -128,25 +130,26 @@ namespace ProjectOne.UI
 			}
 
 			Table_Stat.Row statRow = Table_Stat.Get(row.StatID);
-			if (statRow != null && string.IsNullOrEmpty(statRow.Name) == false)
+			if (statRow != null && statRow.Name != Localization.None)
 			{
-				return statRow.Name;
+				return Loc.Get(statRow.Name);
 			}
 
 			// 이름 컬럼이 비었으면 포맷의 앞부분으로 물러선다 — enum 이름이 마지막 보루다.
-			if (string.IsNullOrEmpty(row.DisplayFormat) == true)
+			if (row.DisplayFormat == Localization.None)
 			{
 				return detail.ToString();
 			}
 
-			int index = row.DisplayFormat.IndexOf("{0}");
-			return (index > 0) ? row.DisplayFormat.Substring(0, index).TrimEnd() : row.DisplayFormat;
+			string format = Loc.Get(row.DisplayFormat);
+			int index = format.IndexOf("{0}");
+			return (index > 0) ? format.Substring(0, index).TrimEnd() : format;
 		}
 
 		// 수치를 감춘 요약 문구 — 잠긴 항목이 "무엇이 오르는지"만 알리는 자리에 쓴다.
 		public static string FormatIncrease(StatDetail detail)
 		{
-			return GetStatName(detail) + " 증가";
+			return Loc.Format(Localization.Common_StatIncrease, GetStatName(detail));
 		}
 
 		// 아이콘은 세부 스탯이 아니라 부모 스탯이 소유한다 (공격력 Add/Ratio/Amp 가 같은 아이콘을 쓴다).

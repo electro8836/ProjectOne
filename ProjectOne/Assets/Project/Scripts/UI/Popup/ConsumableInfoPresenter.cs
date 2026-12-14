@@ -6,6 +6,7 @@ using ProjectOne.Consumables;
 using ProjectOne.Network;
 using ProjectOne.UserData;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -81,7 +82,7 @@ namespace ProjectOne.UI
 			_count = (_owned > 0) ? 1 : 0;
 
 			view.SetInfo(row);
-			view.SetDescTitle(_canUse ? "사용 효과" : "설명");
+			view.SetDescTitle(_canUse ? Loc.Get(Localization.ItemInfo_UseEffect) : Loc.Get(Localization.ItemInfo_Desc));
 
 			// 아이콘 로드가 끝난 뒤 한 번에 표시
 			await view.BindItemSlotAsync(row, _owned, ct);
@@ -143,13 +144,13 @@ namespace ProjectOne.UI
 
 			if (result == ConsumableUseResult.NoBoss)
 			{
-				UIManager.Instance.ShowAlertMessage("보스 구역에서만 사용할 수 있습니다");
+				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.ItemInfo_BossAreaOnly));
 				return;
 			}
 
 			if (result == ConsumableUseResult.BossAlive)
 			{
-				UIManager.Instance.ShowAlertMessage("보스가 이미 있습니다");
+				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.ItemInfo_BossAlive));
 				return;
 			}
 

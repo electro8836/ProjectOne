@@ -9,6 +9,7 @@ using ProjectOne.Shared;
 using ProjectOne.Shop;
 using ProjectOne.UserData;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -28,7 +29,7 @@ namespace ProjectOne.UI
 		private int _pendingCount;	// 그 요청으로 산 개수 — 응답 후 가격·구매 횟수를 같은 수만큼 반영한다
 		private bool _isDisposed;
 
-		private const string INVENTORY_FULL_MESSAGE = "인벤토리가 가득 차서 상자를 열 수 없습니다.";
+		private const Localization INVENTORY_FULL_MESSAGE = Localization.Shop_InventoryFull;
 
 		protected override void OnInitialize()
 		{
@@ -95,7 +96,7 @@ namespace ProjectOne.UI
 
 			if (ShopPurchaseCounter.CanPurchase(row) == false)
 			{
-				Debug.Log($"[Shop] 구매 한도 도달 goodsId={row.ID} name={row.Name}");
+				Debug.Log($"[Shop] 구매 한도 도달 goodsId={row.ID} name={Loc.Get(row.Name)}");
 				return;
 			}
 
@@ -130,7 +131,7 @@ namespace ProjectOne.UI
 			bool decomposeAll = ShopBoxOpen.IsDecomposeChecked(row.ID);
 			if (decomposeAll == false && ShopBoxOpen.GetFreeInventorySlots() <= 0)
 			{
-				UIManager.Instance.ShowAlertMessage(INVENTORY_FULL_MESSAGE);
+				UIManager.Instance.ShowAlertMessage(Loc.Get(INVENTORY_FULL_MESSAGE));
 				return;
 			}
 

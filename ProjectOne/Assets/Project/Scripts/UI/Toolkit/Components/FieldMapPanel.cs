@@ -10,6 +10,7 @@ using ProjectOne.Network;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -198,7 +199,7 @@ namespace ProjectOne.UI
 				root.EnableInClassList("sfx-click", room.ID != currentRoomId);
 				root.EnableInClassList("field-map-cell--selected", room.ID == _selectedRoomId);
 
-				addLabel(root, "field-map-cell__name", room.Name);
+				addLabel(root, "field-map-cell__name", Loc.Get(room.Name));
 				addLabel(root, "field-map-cell__level", "Lv." + room.MonsterLevel.ToString());
 				addElement(root, "field-map-cell__reward");
 				if (state == FieldRoomState.Cleared)
@@ -229,7 +230,7 @@ namespace ProjectOne.UI
 		{
 			if (ContractRules.IsEliteRoom(room) == true)
 			{
-				addLabel(root, "field-map-cell__elite", "정예");
+				addLabel(root, "field-map-cell__elite", Loc.Get(Localization.Common_Elite));
 			}
 
 			// 오늘의 변이 + 위험도 점. 클리어 전 방은 흐리게(클리어 후 적용, 설계 4.7)
@@ -238,7 +239,7 @@ namespace ProjectOne.UI
 			{
 				VisualElement badge = addElement(root, "field-map-cell__mutation");
 				badge.EnableInClassList("field-map-cell__mutation--pending", FieldProgress.GetState(room.ID) != FieldRoomState.Cleared);
-				addLabel(badge, "field-map-cell__mutation-text", "변이");
+				addLabel(badge, "field-map-cell__mutation-text", Loc.Get(Localization.Room_Mutation));
 				RoomMutationView.BuildPips(addElement(badge, "field-map-cell__mutation-pips"), mutation.risk);
 			}
 
@@ -320,7 +321,7 @@ namespace ProjectOne.UI
 			bool claimable = complete == true && rewarded == false && _rewardRequesting == false;
 			_floorReward.SetEnabled(claimable);
 			_floorReward.EnableInClassList("btn--on", claimable);
-			_floorRewardText.text = (rewarded == true) ? "완료" : (complete == true ? "받기" : "보상");
+			_floorRewardText.text = (rewarded == true) ? Loc.Get(Localization.Common_Done) : (complete == true ? Loc.Get(Localization.Common_Claim) : Loc.Get(Localization.Common_Reward));
 		}
 
 		private void onFloorRewardClicked()

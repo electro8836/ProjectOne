@@ -13,6 +13,7 @@ using ProjectOne.Costumes;
 using ProjectOne.DailyBonuses;
 using ProjectOne.HeroPasses;
 using ProjectOne.Items;
+using ProjectOne.Localizing;
 using ProjectOne.Pets;
 using ProjectOne.Monsters;
 using ProjectOne.Quests;
@@ -44,6 +45,9 @@ namespace ProjectOne.Flow
 			{
 				return;
 			}
+
+			// 1-0) 문구를 설정된 언어로 바꾼다 — 카탈로그가 테이블 문구를 들고 가기 전이어야 한다
+			Loc.Apply(SettingsManager.Instance.Language);
 
 			// 1-1) 정적 조회 인덱스 구축 — 반드시 테이블 로드 이후여야 한다(둘 다 테이블에서 만든다).
 			StatCatalog.Build();

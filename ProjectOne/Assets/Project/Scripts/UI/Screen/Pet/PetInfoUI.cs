@@ -4,7 +4,9 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.Resources;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -192,7 +194,7 @@ namespace ProjectOne.UI
 				_stageGlow.style.unityBackgroundImageTintColor = StyleKeyword.Null;
 			}
 
-			_equip.text = data.equipped ? "해제" : "장착";
+			_equip.text = data.equipped ? Loc.Get(Localization.Common_Unequip) : Loc.Get(Localization.Common_Equip);
 			_equip.EnableInClassList("pet-action--unequip", data.equipped);
 
 			return _icons.SetAsync(_stageImage, data.imageAddress, ct);

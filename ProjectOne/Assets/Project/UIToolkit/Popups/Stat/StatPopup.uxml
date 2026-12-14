@@ -9,28 +9,28 @@
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="px-paper popup__window">
 			<ui:VisualElement class="px-wood popup__head item-head">
-				<ui:Label text="능력치" class="popup__name item-head__name" />
+				<ui:Label text="#Common_Stats" class="popup__name item-head__name" />
 				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 			</ui:VisualElement>
 			<ui:ScrollView name="scroll" class="stat-scroll popup__body" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
 				<ui:VisualElement class="stat-group stat-group--offensive">
 					<ui:VisualElement class="stat-group__head">
 						<ui:VisualElement class="stat-group__icon" />
-						<ui:Label text="공격" class="stat-group__title" />
+						<ui:Label text="#Stat_Attack" class="stat-group__title" />
 					</ui:VisualElement>
 					<ui:VisualElement name="offensive" class="stat-grid" />
 				</ui:VisualElement>
 				<ui:VisualElement class="stat-group stat-group--defensive">
 					<ui:VisualElement class="stat-group__head">
 						<ui:VisualElement class="stat-group__icon" />
-						<ui:Label text="방어" class="stat-group__title" />
+						<ui:Label text="#Stat_Defense" class="stat-group__title" />
 					</ui:VisualElement>
 					<ui:VisualElement name="defensive" class="stat-grid" />
 				</ui:VisualElement>
 				<ui:VisualElement class="stat-group stat-group--utility">
 					<ui:VisualElement class="stat-group__head">
 						<ui:VisualElement class="stat-group__icon" />
-						<ui:Label text="기타" class="stat-group__title" />
+						<ui:Label text="#Stat_Etc" class="stat-group__title" />
 					</ui:VisualElement>
 					<ui:VisualElement name="utility" class="stat-grid" />
 				</ui:VisualElement>

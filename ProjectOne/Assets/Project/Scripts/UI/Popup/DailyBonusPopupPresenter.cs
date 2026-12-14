@@ -10,6 +10,7 @@ using ProjectOne.Shared;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -253,7 +254,7 @@ namespace ProjectOne.UI
 			}
 
 			_renderedMinute = minute;
-			view.SetTimeText("다음 보상까지 : " + formatRemain(remaining));
+			view.SetTimeText(Loc.Format(Localization.DailyBonus_NextReward, formatRemain(remaining)));
 		}
 
 		// "18시간 42분" — 두 단위 고정. BuffSlot.formatRemain(큰 단위 하나)과 축이 달라 공용화하지 않는다.
@@ -264,10 +265,10 @@ namespace ProjectOne.UI
 
 			if (hour <= 0)
 			{
-				return minute + "분";
+				return Loc.Format(Localization.Time_Minute, minute);
 			}
 
-			return hour + "시간 " + minute + "분";
+			return Loc.Format(Localization.Time_HourMinute, hour, minute);
 		}
 	}
 }

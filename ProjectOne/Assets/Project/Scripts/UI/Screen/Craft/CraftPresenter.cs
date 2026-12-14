@@ -10,6 +10,7 @@ using ProjectOne.Shared;
 using ProjectOne.Upgrade;
 using ProjectOne.UserData;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -55,12 +56,11 @@ namespace ProjectOne.UI
 		private const int TAB_ACCESSORY = 3;
 		private const int TAB_RELIC = 4;
 
-		private const string MSG_MAX_LEVEL = "최대 강화 레벨입니다.";
-		private const string MSG_MAX_GRADE = "최대 등급입니다.";
-		private const string MSG_NOT_MAX_LEVEL = "강화 레벨을 최대로 올려야 승급할 수 있습니다.";
-		private const string MSG_MAX_QUALITY = "품질이 이미 최대입니다.";
-		private const string MSG_NO_REFORGE = "재련할 수 없는 장비입니다.";
-		private const string MSG_NO_STONE = " 개수가 부족합니다.";
+		private const Localization MSG_MAX_LEVEL = Localization.Craft_MaxLevel;
+		private const Localization MSG_MAX_GRADE = Localization.Craft_MaxGrade;
+		private const Localization MSG_NOT_MAX_LEVEL = Localization.Craft_NotMaxLevel;
+		private const Localization MSG_MAX_QUALITY = Localization.Craft_MaxQuality;
+		private const Localization MSG_NO_REFORGE = Localization.Craft_NoReforge;
 
 		// 그리드 정렬 기준 — Button_Sorting 클릭 시 선언 순서대로 순환한다 (EquipmentPresenter 와 같은 규칙).
 		private enum SortModes
@@ -417,7 +417,7 @@ namespace ProjectOne.UI
 				if (cost.IsEnough == false)
 				{
 					Table_Item.Row row = Table_Item.Get(cost.itemId);
-					UIManager.Instance.ShowAlertMessage(((row != null) ? row.Name : string.Empty) + MSG_NO_STONE);
+					UIManager.Instance.ShowAlertMessage(Loc.Format(Localization.Craft_NotEnoughItem, (row != null) ? Loc.Get(row.Name) : string.Empty));
 					return;
 				}
 			}
@@ -638,7 +638,7 @@ namespace ProjectOne.UI
 			await view.RenderRegisteredAsync(CraftSlotRoot.Reforge, instance, ct);
 
 			string disableMessage = null;
-			string info = "품질을 다시 굴릴 장비를 고르세요";
+			string info = Loc.Get(Localization.Craft_ReforgeGuide);
 			bool canRun = false;
 			ForgeItemCost protect = new ForgeItemCost();
 			ForgeItemCost stone = new ForgeItemCost();
@@ -646,16 +646,16 @@ namespace ProjectOne.UI
 			_costs.Clear();
 			if (instance != null)
 			{
-				info = "지금 품질 " + EquipmentQuality.Format(instance.quality) + "% · 새 품질은 무작위";
+				info = Loc.Format(Localization.Craft_ReforgeInfo, EquipmentQuality.Format(instance.quality));
 
 				ReforgeBlock block = ForgeService.GetReforgeBlock(instance);
 				if (block == ReforgeBlock.MaxQuality)
 				{
-					disableMessage = MSG_MAX_QUALITY;
+					disableMessage = Loc.Get(MSG_MAX_QUALITY);
 				}
 				else if (block == ReforgeBlock.Invalid)
 				{
-					disableMessage = MSG_NO_REFORGE;
+					disableMessage = Loc.Get(MSG_NO_REFORGE);
 				}
 				else
 				{
@@ -683,10 +683,10 @@ namespace ProjectOne.UI
 		{
 			if (now != rolled)
 			{
-				return "보호석 발동 — " + EquipmentQuality.Format(rolled) + "% 대신 " + EquipmentQuality.Format(now) + "% 유지";
+				return Loc.Format(Localization.Craft_ReforgeProtected, EquipmentQuality.Format(rolled), EquipmentQuality.Format(now));
 			}
 
-			return "품질 " + EquipmentQuality.Format(from) + "% → " + EquipmentQuality.Format(now) + "%";
+			return Loc.Format(Localization.Craft_ReforgeResult, EquipmentQuality.Format(from), EquipmentQuality.Format(now));
 		}
 
 		private async UniTask renderEnhanceAsync(CancellationToken ct)
@@ -700,7 +700,7 @@ namespace ProjectOne.UI
 			{
 				if (EquipmentUpgrade.CanEnhance(instance) == false)
 				{
-					disableMessage = MSG_MAX_LEVEL;
+					disableMessage = Loc.Get(MSG_MAX_LEVEL);
 				}
 				else
 				{
@@ -973,13 +973,13 @@ namespace ProjectOne.UI
 			switch (mode)
 			{
 			case SortModes.Enhance:
-				return "강화도순";
+				return Loc.Get(Localization.Common_SortEnhance);
 
 			case SortModes.Quality:
-				return "품질순";
+				return Loc.Get(Localization.Common_SortQuality);
 			}
 
-			return "등급순";
+			return Loc.Get(Localization.Common_SortGrade);
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────────
@@ -1000,10 +1000,10 @@ namespace ProjectOne.UI
 			switch (block)
 			{
 			case PromoteBlock.MaxGrade:
-				return MSG_MAX_GRADE;
+				return Loc.Get(MSG_MAX_GRADE);
 
 			case PromoteBlock.NotMaxLevel:
-				return MSG_NOT_MAX_LEVEL;
+				return Loc.Get(MSG_NOT_MAX_LEVEL);
 			}
 
 			return null;

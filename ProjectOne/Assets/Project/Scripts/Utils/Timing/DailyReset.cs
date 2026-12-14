@@ -1,4 +1,6 @@
 using System;
+using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Utils
 {
@@ -35,15 +37,15 @@ namespace ProjectOne.Utils
 
 			if (hour > 0)
 			{
-				return $"{hour}시간 {minute}분 {second}초";
+				return Loc.Format(Localization.Time_HourMinuteSecond, hour, minute, second);
 			}
 
 			if (minute > 0)
 			{
-				return $"{minute}분 {second}초";
+				return Loc.Format(Localization.Time_MinuteSecond, minute, second);
 			}
 
-			return $"{second}초";
+			return Loc.Format(Localization.Time_Second, second);
 		}
 
 		// 오늘이 몇 번째 갱신일인지 — 경계로 자른 날짜의 일련번호.

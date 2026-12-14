@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Reward;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -58,7 +59,7 @@ namespace ProjectOne.UI
 		{
 			_isClaimable = data.isClaimable;
 
-			_day.text = data.dayCount.ToString() + "일";
+			_day.text = Loc.Format(Localization.DailyBonus_Day, data.dayCount);
 			_root.EnableInClassList("daily-cell--claimed", data.isClaimed);	// 칸 어둡게 + 체크(USS)
 			_root.EnableInClassList("daily-cell--focus", data.isFocused);
 			_root.EnableInClassList("daily-cell--claimable", data.isClaimable);
@@ -77,13 +78,13 @@ namespace ProjectOne.UI
 			{
 				Table_Currency.Row currency = Table_Currency.Get(reward.currency);
 				applyCount(reward.count);
-				_name.text = (currency != null) ? currency.Name : string.Empty;
+				_name.text = (currency != null) ? Loc.Get(currency.Name) : string.Empty;
 				return _icons.SetAsync(_icon, (currency != null) ? currency.Icon : string.Empty, ct);
 			}
 
 			Table_Item.Row item = Table_Item.Get(reward.itemId);
 			applyCount((reward.equipment != null) ? 1 : reward.count);
-			_name.text = (item != null) ? item.Name : string.Empty;
+			_name.text = (item != null) ? Loc.Get(item.Name) : string.Empty;
 			return _icons.SetAsync(_icon, (item != null) ? item.Icon : string.Empty, ct);
 		}
 

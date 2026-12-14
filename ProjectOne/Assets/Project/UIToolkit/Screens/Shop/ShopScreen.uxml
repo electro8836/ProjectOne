@@ -8,7 +8,7 @@
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label text="상점" class="header__title" />
+				<ui:Label text="#Nav_Shop" class="header__title" />
 				<ui:VisualElement name="header-currencies" class="header__currencies">
 					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
 					<ui:VisualElement name="currency-1" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>

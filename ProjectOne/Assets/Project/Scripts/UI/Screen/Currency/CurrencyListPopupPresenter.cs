@@ -4,6 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using ProjectOne.Event;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -95,7 +96,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			UIManager.Instance.ShowTooltipAsync(row.Name, row.Desc, anchor, view.GetDestroyToken()).Forget();
+			UIManager.Instance.ShowTooltipAsync(Loc.Get(row.Name), Loc.Get(row.Desc), anchor, view.GetDestroyToken()).Forget();
 		}
 
 		private void onResourceChanged(ResourceChangeEvent evt)

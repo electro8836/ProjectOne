@@ -1,10 +1,12 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using EDT;
 using ProjectOne.Currency;
 using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.UI;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
 {
@@ -13,7 +15,7 @@ namespace ProjectOne.Field
 	// 배수 선택 창을 띄우고, 고르면 서버에서 판을 받는다(무료 입장 또는 소환석 차감). 로그인하지 않았으면 로컬 판(runId 0)이다.
 	public static class WorldBossEntry
 	{
-		private const string StartFailedMessage = "월드보스에 입장하지 못했습니다.";
+		private const Localization StartFailedMessage = Localization.WorldBoss_EnterFailed;
 
 		private static UniTaskCompletionSource<WorldBossStartResponse> _startTcs;
 
@@ -51,7 +53,7 @@ namespace ProjectOne.Field
 
 			if (response == null || response.run == null)
 			{
-				UIManager.Instance.ShowAlertMessage(StartFailedMessage);
+				UIManager.Instance.ShowAlertMessage(Loc.Get(StartFailedMessage));
 				return null;
 			}
 

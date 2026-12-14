@@ -13,6 +13,7 @@ using ProjectOne.Network;
 using ProjectOne.Reward;
 using ProjectOne.UserData;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -33,16 +34,16 @@ namespace ProjectOne.UI
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
 	{
-		private const string ComingSoon = "준비 중입니다";
-		private const string BossLocked = "마지막 층 보스를 처치하면 열립니다";
+		private const Localization ComingSoon = Localization.Common_ComingSoon;
+		private const Localization BossLocked = Localization.World_BossLocked;
 		private const string ModePrefKey = "AdventureTab.Mode";	// 마지막 토글 — Mode* 값
-		private const string TitleAdventure = "모험";
-		private const string TitleMercenary = "용병단";
-		private const string ReportPending = "아직 집계 중인 처치가 있습니다. 잠시 후 다시 보고하세요";
-		private const string NotEnoughDia = "다이아가 부족합니다";
-		private const string TrialUnavailable = "지금은 시험에 들어갈 수 없습니다";
-		private const string BossUnavailable = "지금은 월드보스에 도전할 수 없습니다";
-		private const string AcceptFull = "동시에 받을 수 있는 의뢰를 모두 받았습니다";
+		private const Localization TitleAdventure = Localization.Nav_Adventure;
+		private const Localization TitleMercenary = Localization.Unlock_Mercenary;
+		private const Localization ReportPending = Localization.World_ReportPending;
+		private const Localization NotEnoughDia = Localization.World_NotEnoughDia;
+		private const Localization TrialUnavailable = Localization.World_TrialUnavailable;
+		private const Localization BossUnavailable = Localization.World_BossUnavailable;
+		private const Localization AcceptFull = Localization.World_AcceptFull;
 
 		private const int ModeField = 0;
 		private const int ModeBoss = 1;
@@ -210,7 +211,7 @@ namespace ProjectOne.UI
 			_bossTip = root.Q<Label>("boss-tip");
 			_stoneCount = root.Q<Label>("boss-stone-count");
 			Table_Currency.Row stone = Table_Currency.Get(EDT.Currency.WorldBossStone);
-			root.Q<Label>("boss-stone-name").text = (stone != null) ? stone.Name : string.Empty;
+			root.Q<Label>("boss-stone-name").text = (stone != null) ? Loc.Get(stone.Name) : string.Empty;
 			_icons.SetAsync(root.Q("boss-stone-icon"), (stone != null) ? stone.Icon : string.Empty, _ct).Forget();
 			_bossFree = root.Q<Label>("boss-free");
 			_rewardNormal = root.Q<Label>("boss-reward-normal");
@@ -306,8 +307,8 @@ namespace ProjectOne.UI
 			_worldId = worldId;
 
 			Table_World.Row world = Table_World.Get(worldId);
-			_worldNumber.text = "월드 " + worldId.ToString();
-			_worldName.text = (world != null) ? world.Name : string.Empty;
+			_worldNumber.text = Loc.Format(Localization.World_Number, worldId);
+			_worldName.text = (world != null) ? Loc.Get(world.Name) : string.Empty;
 			_icons.SetAsync(_banner, (world != null) ? world.Icon : string.Empty, _ct).Forget();
 
 			buildFloors();
@@ -383,7 +384,7 @@ namespace ProjectOne.UI
 			_bossView.EnableInClassList("world__view--hidden", mode != ModeBoss);
 			_mercenaryView.EnableInClassList("world__view--hidden", mode != ModeMercenary);
 			setVisible(_banner, mode != ModeMercenary);
-			_headerTitle.text = (mode == ModeMercenary) ? TitleMercenary : TitleAdventure;
+			_headerTitle.text = (mode == ModeMercenary) ? Loc.Get(TitleMercenary) : Loc.Get(TitleAdventure);
 		}
 
 		private void onModeFieldClicked()
@@ -418,7 +419,7 @@ namespace ProjectOne.UI
 
 			if (isBossOpen() == false)
 			{
-				string message = (_bossCards.Count == 0) ? ComingSoon : BossLocked;
+				string message = (_bossCards.Count == 0) ? Loc.Get(ComingSoon) : Loc.Get(BossLocked);
 				if (_bossCards.Count > 0 && ContentLock.IsUnlocked(UnlockContent.WorldBoss) == false)
 				{
 					message = ContentLock.GetGuide(UnlockContent.WorldBoss);
@@ -448,7 +449,7 @@ namespace ProjectOne.UI
 			MercenaryBook book = Account.Instance.Mercenary;
 			Table_MercenaryRank.Row row = book.Row;
 			_mercBadge.text = (row != null) ? row.Name : string.Empty;
-			_mercRankName.text = (row != null) ? row.Name + " 계급" : string.Empty;
+			_mercRankName.text = (row != null) ? Loc.Format(Localization.Common_RankName, row.Name) : string.Empty;
 			_mercRankStats.text = formatRankStats(row);
 
 			// 공적 바 — 누적 / 다음 시험 필요. 마지막 계급이면 누적만.
@@ -461,17 +462,17 @@ namespace ProjectOne.UI
 			setVisible(_mercTrialButton, next != null);
 			if (next == null)
 			{
-				_mercTrialTitle.text = "최고 계급입니다";
+				_mercTrialTitle.text = Loc.Get(Localization.World_TopRank);
 				_mercTrialSub.text = string.Empty;
 				return;
 			}
 
 			bool enough = book.HasEnoughMerit;
 			_mercTrialButton.SetEnabled(enough);
-			_mercTrialTitle.text = $"다음 승급 시험 · {next.Name} 계급";
+			_mercTrialTitle.text = Loc.Format(Localization.World_NextTrial, next.Name);
 			_mercTrialSub.text = (enough == true)
-				? "승급하면 " + formatRankStats(next) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank))
-				: "공적 " + required.ToString("N0") + " 필요 · 의뢰를 보고해 공적을 쌓으세요";
+				? Loc.Format(Localization.World_TrialBonus, formatRankStats(next)) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank))
+				: Loc.Format(Localization.World_NeedMerit, required.ToString("N0"));
 		}
 
 		private static string formatTimeLimit(Table_MercenaryTrial.Row trial)
@@ -483,8 +484,17 @@ namespace ProjectOne.UI
 
 			int minutes = trial.TimeLimit / 60;
 			int seconds = trial.TimeLimit % 60;
-			string time = (seconds == 0) ? minutes + "분" : (minutes > 0 ? minutes + "분 " : string.Empty) + seconds + "초";
-			return " · 제한 시간 " + time;
+			string time;
+			if (seconds == 0)
+			{
+				time = Loc.Format(Localization.Time_Minute, minutes);
+			}
+			else
+			{
+				time = (minutes > 0) ? Loc.Format(Localization.Time_MinuteSecond, minutes, seconds) : Loc.Format(Localization.Time_Second, seconds);
+			}
+
+			return " · " + Loc.Format(Localization.World_TimeLimit, time);
 		}
 
 		// [승급 시험] — 서버에서 런을 받은 뒤 시험 전투장으로 간다. 조우·제단 판 중이면 들어가지 않는다.
@@ -497,7 +507,7 @@ namespace ProjectOne.UI
 
 			if (FieldDirector.HasInstance == true && FieldDirector.Instance.CanLeave == false)
 			{
-				UIManager.Instance.ShowTooltipAsync(TrialUnavailable, string.Empty, _mercTrialButton, _ct).Forget();
+				UIManager.Instance.ShowTooltipAsync(Loc.Get(TrialUnavailable), string.Empty, _mercTrialButton, _ct).Forget();
 				return;
 			}
 
@@ -513,7 +523,7 @@ namespace ProjectOne.UI
 				Debug.LogWarning($"[WorldScreen] 승급 시험 입장 실패: {error}");
 				if (this != null)
 				{
-					UIManager.Instance.ShowTooltipAsync(TrialUnavailable, string.Empty, _mercTrialButton, _ct).Forget();
+					UIManager.Instance.ShowTooltipAsync(Loc.Get(TrialUnavailable), string.Empty, _mercTrialButton, _ct).Forget();
 				}
 
 				return;
@@ -544,7 +554,7 @@ namespace ProjectOne.UI
 				_contractRows[i].SetInteractable(_contractPending == false);
 			}
 
-			_contractTitle.text = "의뢰    수락 " + book.AcceptedCount + " / " + book.AcceptLimit;
+			_contractTitle.text = Loc.Format(Localization.World_ContractTitle, book.AcceptedCount, book.AcceptLimit);
 
 			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable == true && ContentLock.IsUnlocked(UnlockContent.Mercenary) == true);
 		}
@@ -575,7 +585,7 @@ namespace ProjectOne.UI
 				case ContractRowView.ContractAction.Accept:
 					if (Account.Instance.Mercenary.CanAccept(row.Slot) == false)
 					{
-						UIManager.Instance.ShowTooltipAsync(AcceptFull, string.Empty, row.Button, _ct).Forget();
+						UIManager.Instance.ShowTooltipAsync(Loc.Get(AcceptFull), string.Empty, row.Button, _ct).Forget();
 						return;
 					}
 
@@ -599,7 +609,7 @@ namespace ProjectOne.UI
 					int cost = Account.Instance.Mercenary.SwapCost;
 					if (cost > 0 && CurrencyManager.Instance.GetAmount(EDT.Currency.Dia) < cost)
 					{
-						UIManager.Instance.ShowTooltipAsync(NotEnoughDia, string.Empty, row.Button, _ct).Forget();
+						UIManager.Instance.ShowTooltipAsync(Loc.Get(NotEnoughDia), string.Empty, row.Button, _ct).Forget();
 						return;
 					}
 
@@ -635,12 +645,12 @@ namespace ProjectOne.UI
 
 		private void onContractAccepted(bool success, ContractAcceptResponse data, string error)
 		{
-			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "수락");
+			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "수락");	// 번역 제외
 		}
 
 		private void onContractAbandoned(bool success, ContractAbandonResponse data, string error)
 		{
-			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "포기");
+			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "포기");	// 번역 제외
 		}
 
 		private void applyContractResponse(bool success, MercenaryDto mercenary, string error, string label)
@@ -667,7 +677,7 @@ namespace ProjectOne.UI
 				setContractPending(false);
 				if (this != null && _contractRows.Count > 0)
 				{
-					UIManager.Instance.ShowTooltipAsync(ReportPending, string.Empty, _contractList, _ct).Forget();
+					UIManager.Instance.ShowTooltipAsync(Loc.Get(ReportPending), string.Empty, _contractList, _ct).Forget();
 				}
 
 				return;
@@ -771,7 +781,7 @@ namespace ProjectOne.UI
 				chip.root.AddToClassList("world-floor");
 				chip.root.userData = i;
 				chip.root.RegisterCallback<ClickEvent>(onFloorClicked);
-				addLabel(chip.root, "world-floor__order", _fields[i].Order.ToString() + "층");
+				addLabel(chip.root, "world-floor__order", Loc.Format(Localization.Common_Floor, _fields[i].Order));
 				VisualElement info = addElement(chip.root, "world-floor__info");
 				chip.name = addLabel(info, "world-floor__name", string.Empty);
 				chip.state = addLabel(info, "world-floor__state", string.Empty);
@@ -790,7 +800,7 @@ namespace ProjectOne.UI
 				bool open = FieldProgress.IsOpen(field);
 				chip.root.SetEnabled(open);
 				chip.root.EnableInClassList("world-floor--selected", field.ID == _fieldId);
-				chip.name.text = (open == true) ? field.Name : string.Empty;
+				chip.name.text = (open == true) ? Loc.Get(field.Name) : string.Empty;
 
 				FieldProgress.GetFloorProgress(field.ID, out int cleared, out int total);
 				bool done = total > 0 && cleared >= total;
@@ -905,13 +915,13 @@ namespace ProjectOne.UI
 				setVisible(card.bottom, found);
 				if (found == false)
 				{
-					card.name.text = "미발견";
+					card.name.text = Loc.Get(Localization.World_AltarUnknown);
 					continue;
 				}
 
 				int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
-				card.name.text = altar.Name;
-				card.stage.text = FieldProgress.GetAltarOpenStage(altar.ID).ToString() + "단계";
+				card.name.text = Loc.Get(altar.Name);
+				card.stage.text = Loc.Format(Localization.Common_Stage, FieldProgress.GetAltarOpenStage(altar.ID));
 				card.sealText.text = "x" + seals.ToString("N0");
 				card.sealText.EnableInClassList("world-altar__seal-text--empty", seals <= 0);
 			}
@@ -969,7 +979,7 @@ namespace ProjectOne.UI
 				_bosses.Add(card.root);
 
 				VisualElement portrait = addElement(card.root, "boss-card__portrait");
-				addLabel(card.root, "boss-card__name", card.boss.Name);
+				addLabel(card.root, "boss-card__name", Loc.Get(card.boss.Name));
 				_icons.SetAsync(portrait, card.boss.Portrait, _ct).Forget();
 			}
 
@@ -990,17 +1000,17 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_bossName.text = boss.Name;
+			_bossName.text = Loc.Get(boss.Name);
 			_bossPower.text = boss.RecommendedPower.ToString("N0");
-			_bossDesc.text = boss.Desc;
-			_bossPattern.text = boss.Pattern;
-			_bossTip.text = boss.Tip;
+			_bossDesc.text = Loc.Get(boss.Desc);
+			_bossPattern.text = Loc.Get(boss.Pattern);
+			_bossTip.text = Loc.Get(boss.Tip);
 			_icons.SetAsync(_bossPortrait, boss.Portrait, _ct).Forget();
 
 			// 일반 = 확정 보상, 고유 = 대량 · 완제품 확률 보상, 첫 처치 = 1회 보상 (설계 6.4)
 			_rewardNormal.text = buildRewardText(boss.FixedRewardGroupID, 0);
 			_rewardUnique.text = buildRewardText(boss.BulkRewardGroupID, boss.ProductRewardGroupID);
-			_rewardFirst.text = (FieldProgress.IsWorldBossFirstKilled(bossId) == true) ? "받음" : buildRewardText(boss.FirstKillRewardGroupID, 0);
+			_rewardFirst.text = (FieldProgress.IsWorldBossFirstKilled(bossId) == true) ? Loc.Get(Localization.Common_Claimed) : buildRewardText(boss.FirstKillRewardGroupID, 0);
 			refreshBossFree();
 		}
 
@@ -1022,7 +1032,7 @@ namespace ProjectOne.UI
 				_rewardText.Append(getRewardName(_rewardBuffer[i])).Append(" ×").Append(_rewardBuffer[i].count);
 			}
 
-			return (_rewardText.Length > 0) ? _rewardText.ToString() : "없음";
+			return (_rewardText.Length > 0) ? _rewardText.ToString() : Loc.Get(Localization.Common_None);
 		}
 
 		private static string getRewardName(RewardPreviewItem item)
@@ -1030,18 +1040,18 @@ namespace ProjectOne.UI
 			if (item.type == RewardType.Currency)
 			{
 				Table_Currency.Row currency = Table_Currency.Get(item.currency);
-				return (currency != null) ? currency.Name : string.Empty;
+				return (currency != null) ? Loc.Get(currency.Name) : string.Empty;
 			}
 
 			Table_Item.Row row = Table_Item.Get(item.itemId);
-			return (row != null) ? row.Name : string.Empty;
+			return (row != null) ? Loc.Get(row.Name) : string.Empty;
 		}
 
 		// 오늘 무료 입장 — 하루 1회, 소환석 1개 몫 (설계 6.1).
 		private void refreshBossFree()
 		{
 			bool free = _bossId > 0 && FieldProgress.IsWorldBossFree(_bossId) == true;
-			_bossFree.text = (free == true) ? "오늘 무료 입장 1회 남음" : "오늘 무료 입장 사용함";
+			_bossFree.text = (free == true) ? Loc.Get(Localization.World_BossFreeLeft) : Loc.Get(Localization.World_BossFreeUsed);
 			_bossFree.EnableInClassList("boss-stone__sub--free", free);
 		}
 
@@ -1055,7 +1065,7 @@ namespace ProjectOne.UI
 			}
 
 			_stoneShown = count;
-			_stoneCount.text = $"보유 {count.ToString("N0")}";
+			_stoneCount.text = Loc.Format(Localization.Common_OwnedCount, count.ToString("N0"));
 			_stoneCount.EnableInClassList("boss-stone__count--empty", count <= 0);
 		}
 
@@ -1086,7 +1096,7 @@ namespace ProjectOne.UI
 
 			if (FieldDirector.HasInstance == true && FieldDirector.Instance.CanLeave == false)
 			{
-				UIManager.Instance.ShowTooltipAsync(BossUnavailable, string.Empty, _bossChallenge, _ct).Forget();
+				UIManager.Instance.ShowTooltipAsync(Loc.Get(BossUnavailable), string.Empty, _bossChallenge, _ct).Forget();
 				return;
 			}
 

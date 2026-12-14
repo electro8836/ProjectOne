@@ -9,7 +9,7 @@ namespace EDT {
         public class Row {
             public int ID { get; set; } = 0;
             public FieldAltarType AltarType { get; set; } = FieldAltarType.None;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public int RoomID { get; set; } = 0;
             public Currency ActivateCurrency { get; set; } = Currency.None;
             public float TimeLimit { get; set; } = 0f;
@@ -42,7 +42,7 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.AltarType = (FieldAltarType)reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.RoomID = reader.ReadInt32();
                 row.ActivateCurrency = (Currency)reader.ReadInt32();
                 row.TimeLimit = reader.ReadSingle();

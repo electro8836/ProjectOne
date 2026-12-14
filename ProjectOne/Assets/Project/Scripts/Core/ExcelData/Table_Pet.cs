@@ -8,14 +8,14 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public string Model { get; set; } = string.Empty;
             public string Image { get; set; } = string.Empty;
             public ItemGradeType Grade { get; set; } = ItemGradeType.None;
             public Option Opt_ID { get; set; } = Option.None;
             public float Opt_Val { get; set; } = 0f;
             public float Opt_Step { get; set; } = 0f;
-            public string EquipText { get; set; } = string.Empty;
+            public Localization EquipText { get; set; } = Localization.None;
         }
 
         public const string Filename = "edt_pet.bytes";
@@ -39,14 +39,14 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.Model = reader.ReadString();
                 row.Image = reader.ReadString();
                 row.Grade = (ItemGradeType)reader.ReadInt32();
                 row.Opt_ID = (Option)reader.ReadInt32();
                 row.Opt_Val = reader.ReadSingle();
                 row.Opt_Step = reader.ReadSingle();
-                row.EquipText = reader.ReadString();
+                row.EquipText = (Localization)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

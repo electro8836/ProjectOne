@@ -78,7 +78,7 @@ namespace ProjectOne.Network
 			if (Init() == false)
 			{
 				LoginAttempted = true;
-				callback?.Invoke(false, "초기화 실패");
+				callback?.Invoke(false, "초기화 실패");	// 번역 제외
 				return;
 			}
 
@@ -86,7 +86,7 @@ namespace ProjectOne.Network
 			if (handler == null)
 			{
 				LoginAttempted = true;
-				callback?.Invoke(false, $"미지원 로그인 타입: {type}");
+				callback?.Invoke(false, $"미지원 로그인 타입: {type}");	// 번역 제외
 				return;
 			}
 

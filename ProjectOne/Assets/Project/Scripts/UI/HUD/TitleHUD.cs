@@ -1,7 +1,9 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.Network;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -13,7 +15,7 @@ namespace ProjectOne.UI
 	// 애플·디스코드는 로그인 핸들러가 붙기 전까지 누르면 "준비 중" 알림만 띄운다. 애플은 iOS 에서만 보인다.
 	public class TitleHUD : ToolkitScreen
 	{
-		private const string ComingSoon = "준비 중입니다";
+		private const Localization ComingSoon = Localization.Common_ComingSoon;
 
 		private Button _buttonGuest;
 		private Button _buttonApple;
@@ -79,7 +81,7 @@ namespace ProjectOne.UI
 		private async UniTaskVoid showComingSoonAsync(CancellationToken ct)
 		{
 			await UIManager.Instance.EnsureNoticeMessagesAsync(ct);
-			UIManager.Instance.ShowAlertMessage(ComingSoon);
+			UIManager.Instance.ShowAlertMessage(Loc.Get(ComingSoon));
 		}
 
 		// 로그인 결과 — 실패 시 버튼 재활성화. 성공 시 TitleState 가 IsLoggedIn 을 감지해 전이.

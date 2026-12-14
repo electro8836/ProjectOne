@@ -148,7 +148,7 @@ namespace ProjectOne.Network
 			TResponse resp = JsonUtility.FromJson<TResponse>(respJson);
 			if (resp == null)
 			{
-				onTransportFailed(pending, null, "응답 역직렬화 실패");
+				onTransportFailed(pending, null, "응답 역직렬화 실패");	// 번역 제외
 				return;
 			}
 

@@ -5795,6 +5795,22 @@
     "SkillEffect.BleedBonus": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Localization.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Localization.Ko": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Localization.Ja": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Localization.En": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

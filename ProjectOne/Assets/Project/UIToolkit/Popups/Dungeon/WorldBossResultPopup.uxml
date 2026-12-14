@@ -14,8 +14,8 @@
 			<ui:ScrollView name="grid" class="reward__grid" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 		</ui:VisualElement>
 		<ui:VisualElement class="wb-result__buttons">
-			<ui:Button name="exit" text="나가기" class="btn popup__button" />
-			<ui:Button name="resummon" text="재소환" class="btn btn--green popup__button" />
+			<ui:Button name="exit" text="#Common_Leave" class="btn popup__button" />
+			<ui:Button name="resummon" text="#WorldBoss_Resummon" class="btn btn--green popup__button" />
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

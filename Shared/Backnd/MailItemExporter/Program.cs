@@ -54,7 +54,7 @@ namespace MailItemExporter
 					continue;
 				}
 
-				if (addRow(csv, ids, (int)currencies[i], RewardType.Currency, Table_Currency.Get(currencies[i]).Name) == false)
+				if (addRow(csv, ids, (int)currencies[i], RewardType.Currency, getKorean(Table_Currency.Get(currencies[i]).Name)) == false)
 				{
 					return 1;
 				}
@@ -72,7 +72,7 @@ namespace MailItemExporter
 					continue;
 				}
 
-				if (addRow(csv, ids, row.ID, RewardType.Item, row.Name) == false)
+				if (addRow(csv, ids, row.ID, RewardType.Item, getKorean(row.Name)) == false)
 				{
 					return 1;
 				}
@@ -97,6 +97,13 @@ namespace MailItemExporter
 
 			csv.Append(id).Append(',').Append(rewardType).Append(',').Append(id).Append(',').Append(escape(name)).Append('\n');
 			return true;
+		}
+
+		// 콘솔에서 고를 때 보는 이름이라 한국어로 적는다.
+		private static string getKorean(Localization key)
+		{
+			Table_Localization.Row row = Table_Localization.Get(key);
+			return (row != null) ? row.Ko : key.ToString();
 		}
 
 		private static string escape(string value)

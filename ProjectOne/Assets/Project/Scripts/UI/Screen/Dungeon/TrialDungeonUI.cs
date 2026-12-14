@@ -1,8 +1,10 @@
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.Dungeon;
 using ProjectOne.Event;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -64,14 +66,14 @@ namespace ProjectOne.UI
 		private static string trialTitle(int rank)
 		{
 			EDT.Table_MercenaryRank.Row next = EDT.Table_MercenaryRank.Get(rank + 1);
-			return (next != null) ? next.Name + " 계급" : string.Empty;
+			return (next != null) ? Loc.Format(Localization.Common_RankName, next.Name) : string.Empty;
 		}
 
 		// 월드보스 — 이번 판의 배수. 재소환하면 새 판의 시작 이벤트로 다시 쓴다.
 		private static string worldBossTitle()
 		{
 			int multiplier = DungeonDirector.HasInstance ? DungeonDirector.Instance.WorldBossMultiplier : 0;
-			return (multiplier > 0) ? multiplier.ToString() + "배" : string.Empty;
+			return (multiplier > 0) ? Loc.Format(Localization.WorldBoss_Multiplier, multiplier) : string.Empty;
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────
@@ -90,7 +92,7 @@ namespace ProjectOne.UI
 				if (_lastRemainSecond != BerserkMarker)
 				{
 					_lastRemainSecond = BerserkMarker;
-					_timeText.text = "광폭화";
+					_timeText.text = Loc.Get(Localization.Dungeon_Berserk);
 				}
 
 				return;

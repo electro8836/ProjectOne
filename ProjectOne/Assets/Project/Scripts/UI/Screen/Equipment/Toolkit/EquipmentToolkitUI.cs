@@ -6,6 +6,7 @@ using EDT;
 using ProjectOne.Items;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -235,7 +236,7 @@ namespace ProjectOne.UI
 
 		public void RenderBattlePower(int power)
 		{
-			_battlePower.text = "전투력 " + power.ToString("N0");
+			_battlePower.text = Loc.Format(Localization.Common_BattlePowerValue, power.ToString("N0"));
 		}
 
 		public void SetNickname(string nickname)

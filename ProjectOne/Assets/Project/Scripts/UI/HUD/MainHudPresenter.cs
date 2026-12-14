@@ -1,9 +1,11 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using EDT;
 using ProjectOne.Event;
 using ProjectOne.Mail;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -150,10 +152,10 @@ namespace ProjectOne.UI
 		private async UniTask confirmQuitAsync(CancellationToken ct)
 		{
 			CommonPopupData data;
-			data.title = "게임 종료";
-			data.desc = "게임을 종료하시겠습니까?";
-			data.button1Text = "아니오";
-			data.button2Text = "예";
+			data.title = Loc.Get(Localization.Menu_Quit);
+			data.desc = Loc.Get(Localization.Menu_QuitConfirm);
+			data.button1Text = Loc.Get(Localization.Common_No);
+			data.button2Text = Loc.Get(Localization.Common_Yes);
 			data.isDanger = false;
 
 			// 아니오·닫기·Dim 은 팝업만 닫는다.

@@ -5,6 +5,7 @@ using EDT;
 using UnityEngine;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -101,7 +102,7 @@ namespace ProjectOne.UI
 
 				StatSlotData data;
 				data.iconAddress = row.Icon;
-				data.name = row.Name;
+				data.name = Loc.Get(row.Name);
 				data.value = buildValue(row, shown);
 				data.isZero = Mathf.Approximately(shown, 0f);
 

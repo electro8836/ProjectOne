@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.Event;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -10,8 +12,8 @@ namespace ProjectOne.UI
 	// 같은 프레임에 여러 번 오면(한 번에 여러 레벨) 마지막 것만 남겨 이어서 보여 준다.
 	public class LevelUpMessage : ToolkitScreen
 	{
-		private const string LevelUpTitle = "레벨업!";
-		private const string LevelUpDesc = "기본 능력치가 강화되었습니다!";
+		private const Localization LevelUpTitle = Localization.LevelUp_Title;
+		private const Localization LevelUpDesc = Localization.LevelUp_Desc;
 
 		private const long PopMs = 250;
 		private const long HoldMs = 2000;
@@ -58,9 +60,9 @@ namespace ProjectOne.UI
 		private void onCharacterLevelUp(CharacterLevelUpEvent evt)
 		{
 			Entry entry = new Entry();
-			entry.levelUp = LevelUpTitle;
+			entry.levelUp = Loc.Get(LevelUpTitle);
 			entry.level = evt.Level;
-			entry.desc = LevelUpDesc;
+			entry.desc = Loc.Get(LevelUpDesc);
 			request(entry);
 		}
 
@@ -86,7 +88,7 @@ namespace ProjectOne.UI
 			}
 
 			_levelUp.text = entry.levelUp;
-			_level.text = "레벨 " + entry.level.ToString();
+			_level.text = Loc.Format(Localization.Common_LevelValue, entry.level);
 			_desc.text = entry.desc;
 
 			_playing = true;

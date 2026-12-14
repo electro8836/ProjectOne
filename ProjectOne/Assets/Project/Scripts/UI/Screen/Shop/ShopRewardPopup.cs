@@ -4,6 +4,7 @@ using EDT;
 using ProjectOne.Reward;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -49,16 +50,16 @@ namespace ProjectOne.UI
 					return false;
 				}
 
-				name = currency.Name;
-				desc = currency.Desc;
+				name = Loc.Get(currency.Name);
+				desc = Loc.Get(currency.Desc);
 				return true;
 			}
 
 			Table_Item.Row itemRow = Table_Item.Get(item.itemId);
 			if (itemRow != null && (itemRow.MainCategory == ItemMainCategory.Material || itemRow.MainCategory == ItemMainCategory.Collection))
 			{
-				name = itemRow.Name;
-				desc = itemRow.Desc;
+				name = Loc.Get(itemRow.Name);
+				desc = Loc.Get(itemRow.Desc);
 				return true;
 			}
 

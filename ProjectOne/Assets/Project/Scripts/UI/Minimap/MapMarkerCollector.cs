@@ -4,6 +4,7 @@ using EDT;
 using ProjectOne.Map;
 using ProjectOne.Quests;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -86,7 +87,7 @@ namespace ProjectOne.UI
 				marker.Kind = MapMarkerKind.Npc;
 				marker.Position = point.Position;
 				marker.Icon = npcIcon(npc.NpcType);
-				marker.Label = string.IsNullOrEmpty(npc.Title) == false ? npc.Title : npc.Name;
+				marker.Label = npc.Title != Localization.None ? Loc.Get(npc.Title) : Loc.Get(npc.Name);
 				buffer.Add(marker);
 			}
 		}

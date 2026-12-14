@@ -11,7 +11,7 @@
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label name="header-title" text="모험" class="header__title text-pop" />
+				<ui:Label name="header-title" text="#Nav_Adventure" class="header__title text-pop" />
 				<ui:VisualElement name="header-currencies" class="header__currencies">
 					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
 					<ui:VisualElement name="currency-1" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
@@ -26,15 +26,15 @@
 			<!-- 필드 · 월드보스 · 용병 전환 — 월드보스는 월드를 완료하기 전엔 잠김. 용병은 월드에 묶이지 않아 월드 판을 숨긴다 -->
 			<ui:VisualElement class="world-toggle">
 				<ui:Button name="mode-field" class="world-toggle__item">
-					<ui:Label text="필드" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:Label text="#Common_Field" class="world-toggle__text" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:Button name="mode-boss" class="world-toggle__item">
 					<ui:VisualElement class="world-toggle__crown" picking-mode="Ignore" />
-					<ui:Label text="월드보스" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:Label text="#Common_WorldBoss" class="world-toggle__text" picking-mode="Ignore" />
 					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:Button name="mode-mercenary" class="world-toggle__item">
-					<ui:Label text="용병" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:Label text="#World_Mercenary" class="world-toggle__text" picking-mode="Ignore" />
 					<ui:VisualElement name="merc-lock" class="world-toggle__lock" picking-mode="Ignore" />
 					<ui:VisualElement name="merc-toggle-badge" class="world-toggle__badge" picking-mode="Ignore" />
 				</ui:Button>
@@ -64,7 +64,7 @@
 
 				<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
 				<ui:VisualElement class="field-map__progress">
-					<ui:Label text="층 진행도" class="field-map__progress-label" picking-mode="Ignore" />
+					<ui:Label text="#FieldMap_FloorProgress" class="field-map__progress-label" picking-mode="Ignore" />
 					<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
 						<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
 						<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
@@ -79,12 +79,12 @@
 				<ui:VisualElement name="grid-area" class="world__grid-area">
 					<ui:VisualElement name="grid" class="field-map__grid" />
 				</ui:VisualElement>
-				<ui:Label text="방을 누르면 방 정보가 열립니다." class="field-map__hint" picking-mode="Ignore" />
+				<ui:Label text="#FieldMap_RoomGuide" class="field-map__hint" picking-mode="Ignore" />
 
 				<!-- 제단 도크 — 모든 월드의 제단. 칸은 WorldScreen 이 만든다 -->
 				<ui:VisualElement class="world__altar-head">
-					<ui:Label text="제단" class="world__altar-title" picking-mode="Ignore" />
-					<ui:Label text="모든 월드 공통 · 누르면 제단 방으로 이동" class="world__altar-guide" picking-mode="Ignore" />
+					<ui:Label text="#Common_Altar" class="world__altar-title" picking-mode="Ignore" />
+					<ui:Label text="#World_AltarGuide" class="world__altar-guide" picking-mode="Ignore" />
 				</ui:VisualElement>
 				<ui:ScrollView name="altars" class="world__altars" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
@@ -101,7 +101,7 @@
 					<ui:VisualElement class="boss-hero__plate" picking-mode="Ignore">
 						<ui:Label name="boss-name" class="boss-hero__name" picking-mode="Ignore" />
 						<ui:VisualElement class="boss-hero__power" picking-mode="Ignore">
-							<ui:Label text="권장 전투력" class="boss-hero__power-label" picking-mode="Ignore" />
+							<ui:Label text="#World_RecommendPower" class="boss-hero__power-label" picking-mode="Ignore" />
 							<ui:Label name="boss-power" class="boss-hero__power-value" picking-mode="Ignore" />
 						</ui:VisualElement>
 					</ui:VisualElement>
@@ -115,18 +115,18 @@
 				<!-- 보상 — 일반(확정, 배수만큼) · 고유(낮은 확률, 배수만큼 굴림) · 첫 처치(1회). 구성품은 WorldScreen 이 적는다 -->
 				<ui:VisualElement class="boss-rewards" picking-mode="Ignore">
 					<ui:VisualElement class="boss-reward" picking-mode="Ignore">
-						<ui:Label text="일반 보상" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="배수만큼" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label text="#World_NormalReward" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="#World_ByMultiplier" class="boss-reward__sub" picking-mode="Ignore" />
 						<ui:Label name="boss-reward-normal" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="boss-reward boss-reward--unique" picking-mode="Ignore">
-						<ui:Label text="고유 보상" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="낮은 확률 · 배수만큼 굴림" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label text="#World_UniqueReward" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="#World_UniqueGuide" class="boss-reward__sub" picking-mode="Ignore" />
 						<ui:Label name="boss-reward-unique" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="boss-reward boss-reward--first" picking-mode="Ignore">
-						<ui:Label text="첫 처치" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="1회" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label text="#World_FirstKill" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="#World_Once" class="boss-reward__sub" picking-mode="Ignore" />
 						<ui:Label name="boss-reward-first" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 				</ui:VisualElement>
@@ -143,7 +143,7 @@
 
 				<!-- 도전 — 배수 선택 창을 연다 -->
 				<ui:VisualElement class="boss-actions">
-					<ui:Button name="boss-challenge" text="도전" class="btn boss-action boss-action--challenge" />
+					<ui:Button name="boss-challenge" text="#World_Challenge" class="btn boss-action boss-action--challenge" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 
@@ -155,7 +155,7 @@
 						<ui:Label name="merc-badge" class="merc-rank__badge-text" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="merc-rank__info" picking-mode="Ignore">
-						<ui:Label text="용병 계급" class="merc-rank__caption" picking-mode="Ignore" />
+						<ui:Label text="#World_MercenaryRank" class="merc-rank__caption" picking-mode="Ignore" />
 						<ui:Label name="merc-rank-name" class="merc-rank__name" picking-mode="Ignore" />
 						<ui:Label name="merc-rank-stats" class="merc-rank__stats" picking-mode="Ignore" />
 					</ui:VisualElement>
@@ -163,7 +163,7 @@
 
 				<!-- 공적 — 의뢰 보고로 쌓는 누적 공적 / 다음 승급 시험에 필요한 공적 -->
 				<ui:VisualElement class="merc-merit" picking-mode="Ignore">
-					<ui:Label text="공적" class="merc-merit__label" picking-mode="Ignore" />
+					<ui:Label text="#World_Merit" class="merc-merit__label" picking-mode="Ignore" />
 					<ui:VisualElement class="merc-merit__gauge" picking-mode="Ignore">
 						<ui:VisualElement name="merc-merit-fill" class="merc-merit__fill" picking-mode="Ignore" />
 						<ui:Label name="merc-merit-text" class="merc-merit__text" picking-mode="Ignore" />
@@ -176,11 +176,11 @@
 						<ui:Label name="merc-trial-title" class="merc-trial__title" picking-mode="Ignore" />
 						<ui:Label name="merc-trial-sub" class="merc-trial__sub" picking-mode="Ignore" />
 					</ui:VisualElement>
-					<ui:Button name="merc-trial-button" text="승급 시험" class="btn merc-trial__button" />
+					<ui:Button name="merc-trial-button" text="#World_PromotionTrial" class="btn merc-trial__button" />
 				</ui:VisualElement>
 
 				<!-- 의뢰 게시판 — 칸마다 등급 · 종류 · 방 · 목표 · 진행 · 보상 · 공적 · 상태 버튼. 행은 코드(ContractRowView)가 만든다 -->
-				<ui:Label name="merc-contracts-title" text="의뢰" class="merc-contracts__title" picking-mode="Ignore" />
+				<ui:Label name="merc-contracts-title" text="#World_Contract" class="merc-contracts__title" picking-mode="Ignore" />
 				<ui:ScrollView name="merc-contracts" class="merc-contracts" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
 		</ui:VisualElement>

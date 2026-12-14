@@ -10,7 +10,7 @@
 		<ui:VisualElement class="header">
 			<ui:VisualElement class="header__frame">
 				<ui:VisualElement class="header__wash" picking-mode="Ignore" />
-				<ui:Label text="제작" class="header__title text-pop" />
+				<ui:Label text="#Common_Craft" class="header__title text-pop" />
 				<!-- 재화 캡슐 최대 3칸 — 보일 재화는 CraftUI 의 _headerCurrencies 가 정하고, 남는 칸은 숨긴다 -->
 				<ui:VisualElement name="header-currencies" class="header__currencies">
 					<ui:VisualElement name="currency-0" class="currency-capsule"><ui:VisualElement class="currency-capsule__icon" picking-mode="Ignore" /><ui:Label text="" class="currency-capsule__text" picking-mode="Ignore" /></ui:VisualElement>
@@ -27,11 +27,11 @@
 
 			<!-- 모드 탭 — 어두운 홈 하나에 선택 칸만 밝게(색은 실행 버튼에만). 순서는 CraftMode 와 같다 -->
 			<ui:VisualElement class="craft-seg">
-				<ui:Button name="mode-0" text="제작" class="craft-seg__item" />
-				<ui:Button name="mode-1" text="재련" class="craft-seg__item" />
-				<ui:Button name="mode-2" text="강화" class="craft-seg__item" />
-				<ui:Button name="mode-3" text="승급" class="craft-seg__item" />
-				<ui:Button name="mode-4" text="전이" class="craft-seg__item" />
+				<ui:Button name="mode-0" text="#Common_Craft" class="craft-seg__item" />
+				<ui:Button name="mode-1" text="#Craft_Reforge" class="craft-seg__item" />
+				<ui:Button name="mode-2" text="#Common_Enhance" class="craft-seg__item" />
+				<ui:Button name="mode-3" text="#Common_Promote" class="craft-seg__item" />
+				<ui:Button name="mode-4" text="#Craft_Transfer" class="craft-seg__item" />
 			</ui:VisualElement>
 
 			<!-- 제작: 고른 조합법의 트리 — 결과 → 재료 줄 → 제작 버튼. 재료를 누르면 조합하기·획득처를 본다 -->
@@ -40,7 +40,7 @@
 				<!-- 보유 재료 팝업 — 결과 칸 오른쪽 위 둥근 버튼. 조합법을 안 골라도 보인다 -->
 				<ui:Button name="forge-material-button" text="" class="btn forge-material-button">
 					<ui:VisualElement class="forge-material-button__icon" picking-mode="Ignore" />
-					<ui:Label text="재료" class="forge-material-button__text" picking-mode="Ignore" />
+					<ui:Label text="#Common_Material" class="forge-material-button__text" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:Label name="forge-result-name" text="" class="forge-name forge-name--result" />
 				<ui:VisualElement class="forge-trunk" picking-mode="Ignore" />
@@ -58,41 +58,41 @@
 						<ui:Button name="forge-count-plus" text="" class="count-step">
 							<ui:VisualElement class="count-step__face" picking-mode="Ignore"><ui:VisualElement class="count-step__icon count-step__icon--plus" picking-mode="Ignore" /></ui:VisualElement>
 						</ui:Button>
-						<ui:Button name="forge-count-max" text="최대" class="btn btn--small btn--gold forge-qty__max" />
+						<ui:Button name="forge-count-max" text="#Craft_Max" class="btn btn--small btn--gold forge-qty__max" />
 					</ui:VisualElement>
 					<ui:Button name="forge-action" class="btn forge-action">
-						<ui:Label name="forge-action-title" text="제작하기" class="forge-action__title" picking-mode="Ignore" />
+						<ui:Label name="forge-action-title" text="#Craft_DoCraft" class="forge-action__title" picking-mode="Ignore" />
 						<ui:Label name="forge-action-rate" text="" class="forge-action__rate" picking-mode="Ignore" />
 					</ui:Button>
 				</ui:VisualElement>
 				<ui:Label name="forge-hint" text="" class="forge-hint" />
-				<ui:Label name="forge-empty" text="아래에서 조합법을 고르세요" class="forge-empty" />
+				<ui:Label name="forge-empty" text="#Craft_PickRecipe" class="forge-empty" />
 			</ui:VisualElement>
 
 			<!-- 재련: 보호석 · 칸 · 재련석. 돌 칸(칸 + 개수 + 이름)은 CraftUI 가 만들고, 누르면 넣기/빼기 -->
 			<ui:VisualElement name="panel-1" class="craft-panel">
 				<ui:VisualElement name="reforge-protect" class="forge-mat reforge-stone" />
-				<ui:VisualElement name="slot-reforge" class="craft-slot"><ui:Label text="장비 선택" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="slot-reforge" class="craft-slot"><ui:Label text="#Common_EquipSelect" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 				<ui:VisualElement name="reforge-stone" class="forge-mat reforge-stone" />
 			</ui:VisualElement>
 
 			<!-- 강화: 칸 하나 -->
 			<ui:VisualElement name="panel-2" class="craft-panel">
-				<ui:VisualElement name="slot-enhance" class="craft-slot"><ui:Label text="장비 선택" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="slot-enhance" class="craft-slot"><ui:Label text="#Common_EquipSelect" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 			</ui:VisualElement>
 
 			<!-- 승급: 현재 → 승급 후 -->
 			<ui:VisualElement name="panel-3" class="craft-panel">
-				<ui:VisualElement name="slot-promote-prev" class="craft-slot"><ui:Label text="장비 선택" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="slot-promote-prev" class="craft-slot"><ui:Label text="#Common_EquipSelect" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 				<ui:VisualElement class="craft-arrow" picking-mode="Ignore" />
-				<ui:VisualElement name="slot-promote-next" class="craft-slot craft-slot--preview"><ui:Label text="승급 후" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="slot-promote-next" class="craft-slot craft-slot--preview"><ui:Label text="#Craft_AfterPromote" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 			</ui:VisualElement>
 
 			<!-- 전이: 재료 → 대상 -->
 			<ui:VisualElement name="panel-4" class="craft-panel">
-				<ui:VisualElement name="slot-transfer-source" class="craft-slot"><ui:Label text="재료 장비" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="slot-transfer-source" class="craft-slot"><ui:Label text="#Craft_SourceGear" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 				<ui:VisualElement class="craft-arrow" picking-mode="Ignore" />
-				<ui:VisualElement name="slot-transfer-target" class="craft-slot"><ui:Label text="대상 장비" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
+				<ui:VisualElement name="slot-transfer-target" class="craft-slot"><ui:Label text="#Craft_TargetGear" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
 			</ui:VisualElement>
 
 			<!-- 재련 안내 — 지금 품질 (재련 모드만) -->
@@ -105,14 +105,14 @@
 			</ui:VisualElement>
 
 			<ui:VisualElement class="craft-buttons equip-only">
-				<ui:Button name="cancel-button" text="취소" class="btn btn--red craft-button" />
-				<ui:Button name="action-button" text="강화하기" class="btn craft-button craft-action" />
+				<ui:Button name="cancel-button" text="#Common_Cancel" class="btn btn--red craft-button" />
+				<ui:Button name="action-button" text="#Craft_DoEnhance" class="btn craft-button craft-action" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 
 		<!-- 분류 탭 (전체는 글자, 나머지는 분류 아이콘) — 제작 외 모드 -->
 		<ui:VisualElement class="tabs equip-only">
-			<ui:Button name="filter-0" text="전체" class="tab" />
+			<ui:Button name="filter-0" text="#Common_All" class="tab" />
 			<ui:Button name="filter-1" text="" class="tab"><ui:VisualElement class="tab__icon type-weapon" picking-mode="Ignore" /></ui:Button>
 			<ui:Button name="filter-2" text="" class="tab"><ui:VisualElement class="tab__icon type-armor" picking-mode="Ignore" /></ui:Button>
 			<ui:Button name="filter-3" text="" class="tab"><ui:VisualElement class="tab__icon type-accessory" picking-mode="Ignore" /></ui:Button>
@@ -122,7 +122,7 @@
 		<!-- 장비 목록 — 제작 외 모드 -->
 		<ui:VisualElement class="px-paper bag equip-only">
 			<ui:VisualElement class="bag__toolbar">
-				<ui:Label text="장비" class="bag__caption" />
+				<ui:Label text="#Common_Equipment" class="bag__caption" />
 				<ui:Label name="count" text="" class="bag__capacity" />
 				<ui:Button name="sort-button" text="" class="btn btn--small btn--gold bag__button" />
 			</ui:VisualElement>
@@ -131,17 +131,17 @@
 
 		<!-- 조합법 분류 탭 — 제작 모드. 순서는 CraftPresenter 의 RECIPE_TAB_* 와 같다 -->
 		<ui:VisualElement class="tabs forge-only recipe-tabs">
-			<ui:Button name="recipe-tab-0" text="재료" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-1" text="무기" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-2" text="방어구" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-3" text="장신구" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-4" text="유물" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-0" text="#Common_Material" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-1" text="#Costume_Weapon" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-2" text="#Craft_Armor" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-3" text="#Craft_Accessory" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-4" text="#Craft_Relic" class="tab recipe-tab" />
 		</ui:VisualElement>
 
 		<!-- 조합법 목록 — 제작 모드. 위 세부 선택(분할 막대, 무기 종류 · 부위)과 행은 CraftUI 가 만든다 -->
 		<ui:VisualElement class="px-paper bag forge-only recipe-bag">
 			<ui:VisualElement name="recipe-subs" class="recipe-subs" />
-			<ui:Label name="recipe-empty" text="아직 제작할 수 있는 장비가 없습니다" class="recipe-empty" />
+			<ui:Label name="recipe-empty" text="#Craft_NoRecipe" class="recipe-empty" />
 			<ui:ScrollView name="recipe-list" class="recipe-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 		</ui:VisualElement>
 	</ui:VisualElement>

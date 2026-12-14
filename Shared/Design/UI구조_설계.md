@@ -89,6 +89,7 @@ public abstract class ToolkitScreen : UIScreen
 
 ### 3.2 View 규칙
 
+- 화면 문구는 직접 적지 않고 키로 적는다 — UXML 은 `text="#키"`, 코드는 `Loc.Get(Localization.키)` (`다국어_설계.md` 4장).
 - View 는 표시 메서드와 입력 이벤트(`event Action<...>`)만 노출한다. 판단은 Presenter 가 한다.
 - 콜백은 메서드 그룹으로 연결한다(람다 금지). 요소별 식별값은 `userData` 에 붙인다.
 - 상태 표시는 USS 클래스 켜고 끄기(`EnableInClassList`)로 한다. 인라인 스타일은 너비 비율·배경 이미지처럼 값이 데이터인 경우에만 쓴다.
@@ -164,7 +165,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 
 ### 6.2 글꼴
 
-- **Pretendard** 하나만 쓴다. 본문은 SemiBold(`:root` 기본), 제목·버튼·중요 정보는 ExtraBold.
+- **Pretendard** 하나만 쓴다(없는 한자·가나는 대체 글꼴이 그린다 — `다국어_설계.md` 6장). 본문은 SemiBold(`:root` 기본), 제목·버튼·중요 정보는 ExtraBold.
 - 외곽선은 `:root` 공통 2px(#0A0814) 한 곳에서 정한다. 외곽선을 켠 글자에는 `-unity-font-style: bold` 를 같이 건다.
 - 외곽선 없이 그릴 글자 클래스는 `-unity-text-outline-width: 0` 을 명시한다(넣지 않으면 2px 가 상속된다).
 - 30px 보다 작은 글자는 ExtraBold. 그림자는 아래로 글자 크기의 약 1/12.

@@ -8,7 +8,7 @@ namespace EDT {
     {
         public class Row {
             public Stat ID { get; set; } = Stat.None;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public string Icon { get; set; } = string.Empty;
             public StatCategory Category { get; set; } = StatCategory.None;
             public StatValueTypes ValueType { get; set; } = StatValueTypes.None;
@@ -38,7 +38,7 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = (Stat)reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.Icon = reader.ReadString();
                 row.Category = (StatCategory)reader.ReadInt32();
                 row.ValueType = (StatValueTypes)reader.ReadInt32();

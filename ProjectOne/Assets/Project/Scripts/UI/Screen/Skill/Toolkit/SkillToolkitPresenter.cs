@@ -9,6 +9,7 @@ using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.SkillBooks;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -287,7 +288,7 @@ namespace ProjectOne.UI
 				data.isSealed = i >= unlocked;
 				if (data.isSealed == true)
 				{
-					data.label = getUnlockRankName(i) + " 계급";
+					data.label = Loc.Format(Localization.Common_RankName, getUnlockRankName(i));
 				}
 
 				_slotData.Add(data);
@@ -321,7 +322,7 @@ namespace ProjectOne.UI
 			SkillRowViewData data;
 			data.iconAddress = skillRow != null ? skillRow.Icon : string.Empty;
 			data.grade = grade;
-			data.name = skillRow != null ? skillRow.Name : row.SkillID.ToString();
+			data.name = skillRow != null ? Loc.Get(skillRow.Name) : row.SkillID.ToString();
 			data.categoryLabel = getCategoryLabel(row.Category);
 			data.isOwned = owned != null;
 			data.isEquipped = owned != null && book.IndexOfSlot(row.ID) >= 0;
@@ -331,12 +332,12 @@ namespace ProjectOne.UI
 			if (owned == null)
 			{
 				data.infoText = gradeText(grade);
-				data.stateText = "미보유";
+				data.stateText = Loc.Get(Localization.Common_Unowned);
 			}
 			else
 			{
-				data.infoText = gradeText(grade) + " · Lv." + owned.level.ToString() + " · 보유 " + owned.count.ToString();
-				data.stateText = data.isInapplicable ? "적용 대상 없음" : (data.isEquipped ? "장착 중" : string.Empty);
+				data.infoText = gradeText(grade) + " · Lv." + owned.level.ToString() + " · " + Loc.Format(Localization.Common_OwnedCount, owned.count);
+				data.stateText = data.isInapplicable ? Loc.Get(Localization.Skill_NoTarget) : (data.isEquipped ? Loc.Get(Localization.Common_Equipped) : string.Empty);
 			}
 
 			return data;
@@ -386,10 +387,10 @@ namespace ProjectOne.UI
 			data.isOpen = true;
 			data.iconAddress = skillRow != null ? skillRow.Icon : string.Empty;
 			data.grade = grade;
-			data.name = skillRow != null ? skillRow.Name : row.SkillID.ToString();
+			data.name = skillRow != null ? Loc.Get(skillRow.Name) : row.SkillID.ToString();
 			data.categoryLabel = getCategoryLabel(row.Category) + " · " + getPathLabel(row.Path);
 			data.gradeText = gradeText(grade);
-			data.description = (skillRow != null) ? skillRow.Desc : string.Empty;		// 모듈은 효과 행이 없다 — 설명문 + 아래 모듈 수치 줄
+			data.description = (skillRow != null) ? Loc.Get(skillRow.Desc) : string.Empty;		// 모듈은 효과 행이 없다 — 설명문 + 아래 모듈 수치 줄
 			data.isOwned = owned != null;
 			data.isEquipped = slotIndex >= 0;
 			data.canEquip = locked == false;
@@ -397,20 +398,20 @@ namespace ProjectOne.UI
 			if (owned == null)
 			{
 				data.levelText = string.Empty;
-				data.stateText = "미보유 · 최대 " + ItemGradeNames.Get(row.MaxGrade) + "까지 승급";
+				data.stateText = Loc.Format(Localization.Skill_UnownedMax, ItemGradeNames.Get(row.MaxGrade));
 				data.growthText = string.Empty;
-				data.hint = "아직 얻지 못한 스킬입니다";
+				data.hint = Loc.Get(Localization.Skill_UnownedHint);
 				return data;
 			}
 
 			int maxLevel = SkillRules.GetMaxLevel(grade);
 			data.levelText = "Lv." + owned.level.ToString() + " / " + maxLevel.ToString();
-			data.stateText = (slotIndex >= 0 ? "장착 중 · " + (slotIndex + 1).ToString() + "번 칸 · " : string.Empty) + "보유 " + owned.count.ToString();
+			data.stateText = (slotIndex >= 0 ? Loc.Format(Localization.Skill_EquippedSlot, slotIndex + 1) + " · " : string.Empty) + Loc.Format(Localization.Common_OwnedCount, owned.count);
 			data.growthText = buildGrowthText(row, owned, maxLevel);
-			data.hint = locked == true ? "던전·보스전 안에서는 스킬을 바꿀 수 없습니다" : string.Empty;
+			data.hint = locked == true ? Loc.Get(Localization.Skill_LockedHint) : string.Empty;
 			if (locked == false && appliesToWeapon(row) == false)
 			{
-				data.hint = "지금 무기의 평타·장비 스킬에는 적용 대상이 없습니다";
+				data.hint = Loc.Get(Localization.Skill_NoTargetHint);
 			}
 
 			data.levelUp = buildLevelUpCost(book, owned);
@@ -462,8 +463,8 @@ namespace ProjectOne.UI
 				{
 					if (modules[i].Grade == next)
 					{
-						appendLine(ItemGradeNames.Get(next) + " 승급 시: " + getModuleLabel(modules[i].Form, modules[i].EffectType) + " "
-							+ formatModule(modules[i].EffectType, modules[i].Value));
+						appendLine(Loc.Format(Localization.Skill_OnPromote, ItemGradeNames.Get(next), getModuleLabel(modules[i].Form, modules[i].EffectType) + " "
+							+ formatModule(modules[i].EffectType, modules[i].Value)));
 					}
 				}
 			}
@@ -497,7 +498,7 @@ namespace ProjectOne.UI
 			{
 				if (grades[i].Grade == next)
 				{
-					appendLine(ItemGradeNames.Get(next) + " 승급 시: " + grades[i].Desc);
+					appendLine(Loc.Format(Localization.Skill_OnPromote, ItemGradeNames.Get(next), Loc.Get(grades[i].Desc)));
 				}
 			}
 		}
@@ -512,8 +513,8 @@ namespace ProjectOne.UI
 
 			switch (modifier.ParamKey)
 			{
-				case "Ratio":			return "피해 계수";
-				case "TriggerChance":	return "발동 확률";
+				case "Ratio":			return Loc.Get(Localization.Skill_ParamRatio);
+				case "TriggerChance":	return Loc.Get(Localization.Skill_ParamChance);
 			}
 
 			return modifier.ParamKey;
@@ -618,7 +619,7 @@ namespace ProjectOne.UI
 			SkillCostViewData cost;
 			cost.available = block == SkillLevelUpBlock.None;
 			cost.notEnough = block == SkillLevelUpBlock.NotEnough;
-			cost.limitText = "최대레벨";
+			cost.limitText = Loc.Get(Localization.Common_MaxLevel);
 			cost.iconAddress = getCurrencyIcon(SkillRules.LevelUpCurrency);
 			cost.amountText = string.Empty;
 
@@ -642,7 +643,7 @@ namespace ProjectOne.UI
 			SkillCostViewData cost;
 			cost.available = block == SkillPromoteBlock.None;
 			cost.notEnough = block == SkillPromoteBlock.NotEnoughStone || block == SkillPromoteBlock.NotEnoughCount;
-			cost.limitText = "최대등급";
+			cost.limitText = Loc.Get(Localization.Common_MaxGrade);
 			cost.iconAddress = getCurrencyIcon(SkillRules.PromoteCurrency);
 			cost.amountText = string.Empty;
 			cost.hasCost = block != SkillPromoteBlock.MaxGrade && gradeRow != null;
@@ -735,7 +736,7 @@ namespace ProjectOne.UI
 
 		private static string getSortLabel(SortModes mode)
 		{
-			return mode == SortModes.Level ? "레벨순" : "등급순";
+			return mode == SortModes.Level ? Loc.Get(Localization.Common_SortLevel) : Loc.Get(Localization.Common_SortGrade);
 		}
 
 		// ── 표기 ──────────────────────────────────────────────────────────
@@ -744,10 +745,10 @@ namespace ProjectOne.UI
 		{
 			switch (category)
 			{
-				case ModuleCategory.Size:		return "크기";
-				case ModuleCategory.Count:		return "개수";
-				case ModuleCategory.Chain:		return "연쇄";
-				case ModuleCategory.Transform:	return "변형";
+				case ModuleCategory.Size:		return Loc.Get(Localization.Skill_CategorySize);
+				case ModuleCategory.Count:		return Loc.Get(Localization.Skill_CategoryCount);
+				case ModuleCategory.Chain:		return Loc.Get(Localization.Skill_CategoryChain);
+				case ModuleCategory.Transform:	return Loc.Get(Localization.Skill_CategoryTransform);
 			}
 
 			return string.Empty;
@@ -757,9 +758,9 @@ namespace ProjectOne.UI
 		{
 			switch (path)
 			{
-				case ModulePath.Normal:	return "평타";
-				case ModulePath.Weapon:	return "무기스킬";
-				case ModulePath.Both:	return "평타·무기스킬";
+				case ModulePath.Normal:	return Loc.Get(Localization.ItemInfo_NormalAttack);
+				case ModulePath.Weapon:	return Loc.Get(Localization.Skill_PathWeapon);
+				case ModulePath.Both:	return Loc.Get(Localization.Skill_PathBoth);
 			}
 
 			return string.Empty;
@@ -783,41 +784,41 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case ModuleEffectType.SizeRate:
-					return form == AttackForm.Beam ? "광선 굵기" : (form == AttackForm.Strike ? "휘두르는 범위" : "탄 크기");
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamSize) : (form == AttackForm.Strike ? Loc.Get(Localization.Module_StrikeSize) : Loc.Get(Localization.Module_ShotSize));
 				case ModuleEffectType.Count:
-					return form == AttackForm.Beam ? "광선 갈래" : (form == AttackForm.Strike ? "잔상 타격" : "탄 수");
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamCount) : (form == AttackForm.Strike ? Loc.Get(Localization.Module_StrikeCount) : Loc.Get(Localization.Module_ShotCount));
 				case ModuleEffectType.Pierce:
-					return "관통";
+					return Loc.Get(Localization.Module_Pierce);
 				case ModuleEffectType.Bounce:
-					return form == AttackForm.Beam ? "꺾임" : "튕김";
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamBounce) : Loc.Get(Localization.Module_Bounce);
 				case ModuleEffectType.RangeRate:
-					return form == AttackForm.Beam ? "광선 사거리" : "사거리";
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamRange) : Loc.Get(Localization.Module_Range);
 				case ModuleEffectType.DamageRate:
-					return form == AttackForm.Beam ? "광선 피해" : (form == AttackForm.Strike ? "타격 피해" : "탄 피해");
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamDamage) : (form == AttackForm.Strike ? Loc.Get(Localization.Module_StrikeDamage) : Loc.Get(Localization.Module_ShotDamage));
 				case ModuleEffectType.SpeedRate:
-					return "탄속";
+					return Loc.Get(Localization.Module_Speed);
 				case ModuleEffectType.SplashRadius:
-					return "충격 반경";
+					return Loc.Get(Localization.Module_Splash);
 				case ModuleEffectType.Repeat:
-					return form == AttackForm.Beam ? "광선 연사" : "연사";
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamRepeat) : Loc.Get(Localization.Module_Repeat);
 				case ModuleEffectType.Echo:
-					return "메아리";
+					return Loc.Get(Localization.Module_Echo);
 				case ModuleEffectType.ExtraHit:
-					return "추가 타격";
+					return Loc.Get(Localization.Module_ExtraHit);
 				case ModuleEffectType.BackShot:
-					return "추가 방향";
+					return Loc.Get(Localization.Module_BackShot);
 				case ModuleEffectType.Split:
-					return form == AttackForm.Beam ? "광선 분기" : "분열 탄";
+					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamSplit) : Loc.Get(Localization.Module_Split);
 				case ModuleEffectType.Homing:
-					return "유도 선회(°/초)";
+					return Loc.Get(Localization.Module_Homing);
 				case ModuleEffectType.Return:
-					return "돌아오기";
+					return Loc.Get(Localization.Module_Return);
 				case ModuleEffectType.Pull:
-					return "끌어당김";
+					return Loc.Get(Localization.Module_Pull);
 				case ModuleEffectType.Chill:
-					return "냉각 확률";
+					return Loc.Get(Localization.Module_Chill);
 				case ModuleEffectType.Wave:
-					return "검기 피해(공격력)";
+					return Loc.Get(Localization.Module_Wave);
 			}
 
 			return type.ToString();

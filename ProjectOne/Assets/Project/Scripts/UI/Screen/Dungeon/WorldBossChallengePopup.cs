@@ -6,6 +6,7 @@ using EDT;
 using ProjectOne.Currency;
 using ProjectOne.Field;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -47,11 +48,11 @@ namespace ProjectOne.UI
 		private void bind(int bossId)
 		{
 			Table_WorldBoss.Row boss = Table_WorldBoss.Get(bossId);
-			_name.text = (boss != null) ? boss.Name : string.Empty;
+			_name.text = (boss != null) ? Loc.Get(boss.Name) : string.Empty;
 
 			bool free = FieldProgress.IsWorldBossFree(bossId);
 			int stones = CurrencyManager.Instance.GetAmount(EDT.Currency.WorldBossStone);
-			_free.text = (free == true) ? "남음" : "사용함";
+			_free.text = (free == true) ? Loc.Get(Localization.WorldBoss_FreeLeft) : Loc.Get(Localization.WorldBoss_FreeUsed);
 			_free.EnableInClassList("wb-challenge__free--used", free == false);
 			_stones.text = stones.ToString("N0");
 
@@ -85,10 +86,10 @@ namespace ProjectOne.UI
 			level.RegisterCallback<ClickEvent>(onLevelClicked);
 			_levels.Add(level);
 
-			addLabel(level, "wb-level__name", row.Name);
-			addLabel(level, "wb-level__multiplier", row.ID.ToString() + "배");
-			addLabel(level, "wb-level__cost", (cost > 0) ? "소환석 " + cost.ToString() : "무료");
-			addLabel(level, "wb-level__rate", "체력 ×" + formatRate(row.HpRate) + "\n공격 ×" + formatRate(row.AtkRate));
+			addLabel(level, "wb-level__name", Loc.Get(row.Name));
+			addLabel(level, "wb-level__multiplier", Loc.Format(Localization.WorldBoss_Multiplier, row.ID));
+			addLabel(level, "wb-level__cost", (cost > 0) ? Loc.Format(Localization.WorldBoss_StoneCost, cost) : Loc.Get(Localization.Common_Free));
+			addLabel(level, "wb-level__rate", Loc.Format(Localization.WorldBoss_Rate, formatRate(row.HpRate), formatRate(row.AtkRate)));
 
 			bool affordable = stones >= cost;
 			level.SetEnabled(affordable);

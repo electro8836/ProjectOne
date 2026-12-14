@@ -1,6 +1,7 @@
 using EDT;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -33,10 +34,10 @@ namespace ProjectOne.UI
 			Table_Quest.Row quest = Table_Quest.Get(QuestRules.GetUnlockQuestId(content));
 			if (quest == null)
 			{
-				return GetName(content) + " 준비 중";
+				return Loc.Format(Localization.Unlock_NotReady, GetName(content));
 			}
 
-			return "「" + quest.Name + "」 완료 시 해금";
+			return Loc.Format(Localization.Unlock_Guide, Loc.Get(quest.Name));
 		}
 
 		public static string GetName(UnlockContent content)
@@ -44,21 +45,21 @@ namespace ProjectOne.UI
 			switch (content)
 			{
 				case UnlockContent.EquipEnhance:
-					return "장비 강화";
+					return Loc.Get(Localization.Unlock_EquipEnhance);
 				case UnlockContent.CommonSkill:
-					return "공용 스킬";
+					return Loc.Get(Localization.Unlock_CommonSkill);
 				case UnlockContent.Mercenary:
-					return "용병단";
+					return Loc.Get(Localization.Unlock_Mercenary);
 				case UnlockContent.Altar:
-					return "제단";
+					return Loc.Get(Localization.Common_Altar);
 				case UnlockContent.Craft:
-					return "제작";
+					return Loc.Get(Localization.Common_Craft);
 				case UnlockContent.WorldBoss:
-					return "월드보스";
+					return Loc.Get(Localization.Common_WorldBoss);
 				case UnlockContent.Codex:
-					return "도감";
+					return Loc.Get(Localization.Common_Codex);
 				case UnlockContent.Engrave:
-					return "각인";
+					return Loc.Get(Localization.Common_Engrave);
 				default:
 					return string.Empty;
 			}

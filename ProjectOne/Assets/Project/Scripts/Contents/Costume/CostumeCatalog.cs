@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using EDT;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Costumes
 {
@@ -110,25 +111,25 @@ namespace ProjectOne.Costumes
 
 				if (row.CostumeType == CostumeType.None)
 				{
-					Debug.LogWarning($"[CostumeCatalog] 코스튬 {row.ID}({row.Name}) 의 CostumeType 이 없습니다.");
+					Debug.LogWarning($"[CostumeCatalog] 코스튬 {row.ID}({Loc.Get(row.Name)}) 의 CostumeType 이 없습니다.");
 					issues++;
 				}
 
 				if (string.IsNullOrEmpty(row.SetAddress) == true)
 				{
-					Debug.LogWarning($"[CostumeCatalog] 코스튬 {row.ID}({row.Name}) 에 SetAddress 가 없습니다 — 외형이 바뀌지 않습니다.");
+					Debug.LogWarning($"[CostumeCatalog] 코스튬 {row.ID}({Loc.Get(row.Name)}) 에 SetAddress 가 없습니다 — 외형이 바뀌지 않습니다.");
 					issues++;
 				}
 
 				if (row.CostumeType == CostumeType.Weapon && row.WeaponShape == WeaponShape.None)
 				{
-					Debug.LogWarning($"[CostumeCatalog] 무기 코스튬 {row.ID}({row.Name}) 에 WeaponShape 이 없습니다 — 어떤 무기에도 표시되지 않습니다.");
+					Debug.LogWarning($"[CostumeCatalog] 무기 코스튬 {row.ID}({Loc.Get(row.Name)}) 에 WeaponShape 이 없습니다 — 어떤 무기에도 표시되지 않습니다.");
 					issues++;
 				}
 
 				if (row.CostumeType == CostumeType.Body && row.WeaponShape != WeaponShape.None)
 				{
-					Debug.LogWarning($"[CostumeCatalog] 바디 코스튬 {row.ID}({row.Name}) 에 WeaponShape 이 있습니다 — 쓰이지 않는 값입니다.");
+					Debug.LogWarning($"[CostumeCatalog] 바디 코스튬 {row.ID}({Loc.Get(row.Name)}) 에 WeaponShape 이 있습니다 — 쓰이지 않는 값입니다.");
 					issues++;
 				}
 
@@ -136,7 +137,7 @@ namespace ProjectOne.Costumes
 				{
 					if (row.CostumeType != CostumeType.Body)
 					{
-						Debug.LogWarning($"[CostumeCatalog] IsDefault 인 코스튬 {row.ID}({row.Name}) 이 Body 가 아닙니다.");
+						Debug.LogWarning($"[CostumeCatalog] IsDefault 인 코스튬 {row.ID}({Loc.Get(row.Name)}) 이 Body 가 아닙니다.");
 						issues++;
 					}
 					else

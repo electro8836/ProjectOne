@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using EDT;
 using ProjectOne.Forge;
 using ProjectOne.Items;
 using ProjectOne.Upgrade;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -27,7 +29,7 @@ namespace ProjectOne.UI
 		private const string FILTER_TAB_ON = "tab--selected";
 		private const string MODE_CLASS = "craft--mode-";	// + 모드 번호 — 모드 색(빛·화살표·실행 버튼)을 고른다
 
-		private static readonly string[] ActionLabels = { "제작하기", "재련하기", "강화하기", "승급하기", "전이하기" };
+		private static readonly Localization[] ActionLabels = { Localization.Craft_DoCraft, Localization.Craft_DoReforge, Localization.Craft_DoEnhance, Localization.Craft_DoPromote, Localization.Craft_DoTransfer };
 
 		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO
 		[SerializeField] private EDT.Currency[] _headerCurrencies = { EDT.Currency.Gold, EDT.Currency.Dia };	// 제목 줄 재화 캡슐(최대 3)
@@ -213,7 +215,7 @@ namespace ProjectOne.UI
 				_screen.EnableInClassList(MODE_CLASS + i, i == (int)mode);
 			}
 
-			_actionButton.text = ActionLabels[(int)mode];
+			_actionButton.text = Loc.Get(ActionLabels[(int)mode]);
 			applyModeState(GetDestroyToken()).Forget();
 		}
 

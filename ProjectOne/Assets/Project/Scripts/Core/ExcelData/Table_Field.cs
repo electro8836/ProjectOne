@@ -10,7 +10,7 @@ namespace EDT {
             public int ID { get; set; } = 0;
             public int WorldID { get; set; } = 0;
             public int Order { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public int RoomSpacing { get; set; } = 0;
             public int CompleteRewardGroupID { get; set; } = 0;
             public int ContractRewardGroup { get; set; } = 0;
@@ -40,7 +40,7 @@ namespace EDT {
                 row.ID = reader.ReadInt32();
                 row.WorldID = reader.ReadInt32();
                 row.Order = reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.RoomSpacing = reader.ReadInt32();
                 row.CompleteRewardGroupID = reader.ReadInt32();
                 row.ContractRewardGroup = reader.ReadInt32();

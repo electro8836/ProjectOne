@@ -8,6 +8,7 @@ using ProjectOne.Network;
 using ProjectOne.Pets;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -29,7 +30,7 @@ namespace ProjectOne.UI
 		private const string SORT_MODE_PREF_KEY = "PetSortMode";
 
 		// 미보유 펫의 획득처 — 펫 테이블에 획득처 열이 없어 공통 문구 하나를 쓴다(펫은 상점·필드 보스 보상으로만 들어온다).
-		private const string ACQUIRE_TEXT = "상점·필드 보스에서 획득";
+		private const Localization ACQUIRE_TEXT = Localization.Pet_Acquire;
 
 		// 미보유 카드의 색. 등급색을 쓰지 않으므로 여기서만 산다.
 		private static readonly Color LockedBg = new Color32(0x2A, 0x24, 0x47, 0xFF);
@@ -246,10 +247,10 @@ namespace ProjectOne.UI
 			data.owned = owned;
 			data.equipped = book.IsEquipped(_selectedId);
 			data.imageAddress = row.Image;
-			data.name = row.Name;
+			data.name = Loc.Get(row.Name);
 			data.bonusText = buildBonusText(row, owned ? entry.Level : 0, owned);
-			data.equipText = row.EquipText;
-			data.acquireText = ACQUIRE_TEXT;
+			data.equipText = Loc.Get(row.EquipText);
+			data.acquireText = Loc.Get(ACQUIRE_TEXT);
 
 			if (owned == true)
 			{
@@ -326,7 +327,7 @@ namespace ProjectOne.UI
 			data.pet = row.ID;
 			data.owned = owned;
 			data.imageAddress = row.Image;
-			data.name = row.Name;
+			data.name = Loc.Get(row.Name);
 			data.level = book.GetLevel(row.ID);
 			data.equipped = book.IsEquipped(row.ID);
 			data.selected = row.ID == _selectedId;
@@ -371,7 +372,7 @@ namespace ProjectOne.UI
 			PetCostData cost;
 			cost.available = block == PetEnhanceBlock.None;
 			cost.notEnough = block == PetEnhanceBlock.NotEnough;
-			cost.limitText = "최대레벨";
+			cost.limitText = Loc.Get(Localization.Common_MaxLevel);
 			cost.iconAddress = string.Empty;
 			cost.amountText = string.Empty;
 
@@ -397,7 +398,7 @@ namespace ProjectOne.UI
 			PetCostData cost;
 			cost.available = block == PetPromoteBlock.None;
 			cost.notEnough = block == PetPromoteBlock.NotEnough;
-			cost.limitText = "최대등급";
+			cost.limitText = Loc.Get(Localization.Common_MaxGrade);
 			cost.iconAddress = string.Empty;
 			cost.amountText = string.Empty;
 
@@ -499,13 +500,13 @@ namespace ProjectOne.UI
 			switch (mode)
 			{
 				case SortModes.Grade:
-					return "등급순";
+					return Loc.Get(Localization.Common_SortGrade);
 
 				case SortModes.Level:
-					return "강화도순";
+					return Loc.Get(Localization.Common_SortEnhance);
 
 				default:
-					return "보유순";
+					return Loc.Get(Localization.Pet_SortOwned);
 			}
 		}
 	}

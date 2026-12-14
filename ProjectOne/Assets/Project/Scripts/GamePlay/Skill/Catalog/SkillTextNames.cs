@@ -1,4 +1,5 @@
 using EDT;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Skill
 {
@@ -10,12 +11,12 @@ namespace ProjectOne.Skill
 		public static string StatName(Stat stat)
 		{
 			Table_Stat.Row row = Table_Stat.Get(stat);
-			if (row == null || string.IsNullOrEmpty(row.Name) == true)
+			if (row == null || row.Name == Localization.None)
 			{
 				return stat.ToString();
 			}
 
-			return row.Name;
+			return Loc.Get(row.Name);
 		}
 
 		// 내부값이 0~1 배율인 스탯인가 — 표시할 때만 ×100 한다 (설계 3.5).
@@ -30,13 +31,13 @@ namespace ProjectOne.Skill
 		public static string FormatStatDetail(StatDetail detail, float value)
 		{
 			Table_StatDetail.Row row = Table_StatDetail.Get(detail);
-			if (row == null || string.IsNullOrEmpty(row.DisplayFormat) == true)
+			if (row == null || row.DisplayFormat == Localization.None)
 			{
 				return detail + " " + value.ToString("0.##");
 			}
 
 			float shown = (row.StatValueType == StatValueTypes.Percent) ? value * 100f : value;
-			return string.Format(row.DisplayFormat, shown.ToString("0.##"));
+			return string.Format(Loc.Get(row.DisplayFormat), shown.ToString("0.##"));
 		}
 	}
 }

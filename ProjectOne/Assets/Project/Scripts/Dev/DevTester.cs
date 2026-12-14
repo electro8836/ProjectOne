@@ -10,6 +10,7 @@ using ProjectOne.Mail;
 using ProjectOne.Quests;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Boot
 {
@@ -631,7 +632,7 @@ namespace ProjectOne.Boot
 
 				ItemView view = new ItemView();
 				view.itemId = owned.itemId;
-				view.name = (row != null) ? row.Name : string.Empty;
+				view.name = (row != null) ? Loc.Get(row.Name) : string.Empty;
 				view.count = owned.count;
 				_viewItems.Add(view);
 			}
@@ -645,7 +646,7 @@ namespace ProjectOne.Boot
 
 				EquipmentView view = new EquipmentView();
 				view.uid = instance.uid;
-				view.name = (row != null) ? row.Name : string.Empty;
+				view.name = (row != null) ? Loc.Get(row.Name) : string.Empty;
 				view.grade = instance.grade;
 				view.level = instance.level;
 				view.equippedSlot = instance.equippedSlot;

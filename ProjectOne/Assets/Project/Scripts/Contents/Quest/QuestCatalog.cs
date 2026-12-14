@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using EDT;
 using UnityEngine;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Quests
 {
@@ -229,7 +230,7 @@ namespace ProjectOne.Quests
 					continue;
 				}
 
-				_dialogs[key] = toLines(row.Text);
+				_dialogs[key] = toLines(Loc.Get(row.Text));
 			}
 		}
 
@@ -431,7 +432,7 @@ namespace ProjectOne.Quests
 					issues++;
 				}
 
-				if (string.IsNullOrEmpty(row.Text) == true)
+				if (row.Text == Localization.None)
 				{
 					Debug.LogWarning($"[QuestCatalog] NpcDialog {row.ID} 의 Text 가 비었습니다.");
 					issues++;

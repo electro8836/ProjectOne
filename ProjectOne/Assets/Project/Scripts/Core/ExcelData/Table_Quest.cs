@@ -8,8 +8,8 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
+            public Localization Desc { get; set; } = Localization.None;
             public QuestCompleteType CompleteType { get; set; } = QuestCompleteType.None;
             public QuestTargetType QuestTargetType { get; set; } = QuestTargetType.None;
             public string QuestParam_1 { get; set; } = string.Empty;
@@ -39,8 +39,8 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Name = reader.ReadString();
-                row.Desc = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Desc = (Localization)reader.ReadInt32();
                 row.CompleteType = (QuestCompleteType)reader.ReadInt32();
                 row.QuestTargetType = (QuestTargetType)reader.ReadInt32();
                 row.QuestParam_1 = reader.ReadString();

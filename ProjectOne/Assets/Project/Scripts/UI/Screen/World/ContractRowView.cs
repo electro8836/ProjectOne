@@ -7,6 +7,7 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -100,7 +101,7 @@ namespace ProjectOne.UI
 
 			VisualElement meritChip = addElement(_rewards, "merc-contract__reward");
 			meritChip.AddToClassList("merc-contract__reward--merit");
-			addLabel(meritChip, "merc-contract__merit-caption").text = "공적";
+			addLabel(meritChip, "merc-contract__merit-caption").text = Loc.Get(Localization.World_Merit);
 			_merit = addLabel(meritChip, "merc-contract__merit");
 
 			_buttons = addElement(_root, "merc-contract__buttons");
@@ -131,7 +132,7 @@ namespace ProjectOne.UI
 				_grade.text = "?";
 				_kind.text = string.Empty;
 				_room.text = string.Empty;
-				_goal.text = "방을 클리어하면\n의뢰가 걸립니다";
+				_goal.text = Loc.Get(Localization.Contract_Empty);
 				SetBorderColor(_badge, StyleKeyword.Null);
 				SetBorderColor(_root, StyleKeyword.Null);
 				setDisplay(_bar, false);
@@ -173,7 +174,7 @@ namespace ProjectOne.UI
 
 			if (complete == true)
 			{
-				setButton(_primary, _primaryText, _primarySub, "보고", string.Empty);
+				setButton(_primary, _primaryText, _primarySub, Loc.Get(Localization.Contract_Report), string.Empty);
 				_primaryAction = ContractAction.Report;
 				setDisplay(_secondary, false);
 				_canAccept = true;
@@ -183,17 +184,17 @@ namespace ProjectOne.UI
 			setDisplay(_secondary, true);
 			if (slot.accepted == true)
 			{
-				setButton(_primary, _primaryText, _primarySub, "이동", string.Empty);
+				setButton(_primary, _primaryText, _primarySub, Loc.Get(Localization.Common_Move), string.Empty);
 				_primaryAction = ContractAction.Move;
-				setButton(_secondary, _secondaryText, _secondarySub, "포기", string.Empty);
+				setButton(_secondary, _secondaryText, _secondarySub, Loc.Get(Localization.Contract_Abandon), string.Empty);
 				_secondaryAction = ContractAction.Abandon;
 				_canAccept = true;
 				return;
 			}
 
-			setButton(_primary, _primaryText, _primarySub, "수락", string.Empty);
+			setButton(_primary, _primaryText, _primarySub, Loc.Get(Localization.Contract_Accept), string.Empty);
 			_primaryAction = ContractAction.Accept;
-			setButton(_secondary, _secondaryText, _secondarySub, "교체", (swapCost > 0) ? "다이아 " + swapCost : "무료 " + freeLeft);
+			setButton(_secondary, _secondaryText, _secondarySub, Loc.Get(Localization.Contract_Swap), (swapCost > 0) ? Loc.Format(Localization.Contract_SwapDia, swapCost) : Loc.Format(Localization.Contract_SwapFree, freeLeft));
 			_secondaryAction = ContractAction.Swap;
 			_canAccept = canAccept;
 		}
@@ -211,13 +212,13 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case ContractTargetType.MonsterKill:
-					return "처치";
+					return Loc.Get(Localization.Common_Kill);
 				case ContractTargetType.EliteKill:
-					return "정예 처치";
+					return Loc.Get(Localization.Contract_KindElite);
 				case ContractTargetType.AltarClear:
-					return "제단";
+					return Loc.Get(Localization.Common_Altar);
 				case ContractTargetType.Bounty:
-					return "수배";
+					return Loc.Get(Localization.Contract_KindBounty);
 				default:
 					return string.Empty;
 			}
@@ -233,7 +234,7 @@ namespace ProjectOne.UI
 				return string.Empty;
 			}
 
-			return field.Name + " " + field.Order + "층 · " + room.Name;
+			return Loc.Format(Localization.Common_FieldFloor, Loc.Get(field.Name), field.Order) + " · " + Loc.Get(room.Name);
 		}
 
 		// 목표 문장 — 수배면 수배 몬스터 이름과 특성.
@@ -248,20 +249,20 @@ namespace ProjectOne.UI
 			switch (row.TargetType)
 			{
 				case ContractTargetType.MonsterKill:
-					return $"몬스터 {row.TargetCount}마리 처치";
+					return Loc.Format(Localization.Contract_GoalKill, row.TargetCount);
 
 				case ContractTargetType.EliteKill:
-					return $"정예 몬스터 {row.TargetCount}마리 처치";
+					return Loc.Format(Localization.Contract_GoalElite, row.TargetCount);
 
 				case ContractTargetType.AltarClear:
-					return $"제단 {row.TargetCount}회 완료";
+					return Loc.Format(Localization.Contract_GoalAltar, row.TargetCount);
 
 				case ContractTargetType.Bounty:
 				{
 					Table_Monster.Row monster = Table_Monster.Get(slot.bountyMonsterId);
-					string name = (monster != null) ? monster.Name : "수배 대상";
+					string name = (monster != null) ? Loc.Get(monster.Name) : Loc.Get(Localization.Contract_BountyTarget);
 					string traits = FormatTraits(slot.bountyTraits);
-					return (traits.Length > 0) ? name + " 처치\n" + traits : name + " 처치";
+					return (traits.Length > 0) ? Loc.Format(Localization.Contract_GoalBounty, name) + "\n" + traits : Loc.Format(Localization.Contract_GoalBounty, name);
 				}
 
 				default:
@@ -279,10 +280,27 @@ namespace ProjectOne.UI
 			string text = string.Empty;
 			for (int i = 0; i < traits.Count; i++)
 			{
-				text += (i > 0 ? " · " : string.Empty) + MonsterTraitRules.GetName((MonsterTrait)traits[i]);
+				text += (i > 0 ? " · " : string.Empty) + getTraitName((MonsterTrait)traits[i]);
 			}
 
 			return text;
+		}
+
+		private static string getTraitName(MonsterTrait trait)
+		{
+			switch (trait)
+			{
+				case MonsterTrait.Frenzy:
+					return Loc.Get(Localization.MonsterTrait_Frenzy);
+				case MonsterTrait.IronSkin:
+					return Loc.Get(Localization.MonsterTrait_IronSkin);
+				case MonsterTrait.Fury:
+					return Loc.Get(Localization.MonsterTrait_Fury);
+				case MonsterTrait.Gale:
+					return Loc.Get(Localization.MonsterTrait_Gale);
+				default:
+					return string.Empty;
+			}
 		}
 
 		// 진행도 — 수배는 출현 전 처치 수 → 출현 → 처치 완료.
@@ -298,12 +316,12 @@ namespace ProjectOne.UI
 			{
 				if (slot.bountyKilled == true)
 				{
-					return "처치 완료";
+					return Loc.Get(Localization.Contract_Killed);
 				}
 
 				if (ContractRules.IsBountyReady(slot) == true)
 				{
-					return "수배 대상 출현";
+					return Loc.Get(Localization.Contract_BountyAppeared);
 				}
 			}
 

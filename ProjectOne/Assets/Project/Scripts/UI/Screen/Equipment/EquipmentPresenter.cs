@@ -10,6 +10,7 @@ using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
 using ProjectOne.UserData;
 using UnityEngine;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
@@ -682,13 +683,13 @@ namespace ProjectOne.UI
 			switch (mode)
 			{
 			case SortModes.Enhance:
-				return "강화도순";
+				return Loc.Get(Localization.Common_SortEnhance);
 
 			case SortModes.Quality:
-				return "품질순";
+				return Loc.Get(Localization.Common_SortQuality);
 			}
 
-			return "등급순";
+			return Loc.Get(Localization.Common_SortGrade);
 		}
 
 		// 등급 내림차순 → 동급은 아이템 ID 오름차순.

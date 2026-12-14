@@ -8,8 +8,8 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
-            public string Desc { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
+            public Localization Desc { get; set; } = Localization.None;
             public string Icon { get; set; } = string.Empty;
             public RoomMutationEffect EffectType { get; set; } = RoomMutationEffect.None;
             public StatDetail StatDetailID { get; set; } = StatDetail.None;
@@ -37,8 +37,8 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Name = reader.ReadString();
-                row.Desc = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Desc = (Localization)reader.ReadInt32();
                 row.Icon = reader.ReadString();
                 row.EffectType = (RoomMutationEffect)reader.ReadInt32();
                 row.StatDetailID = (StatDetail)reader.ReadInt32();
