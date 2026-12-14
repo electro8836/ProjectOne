@@ -13,13 +13,48 @@ namespace BackendFunction
 		// 최초 지급 보상 그룹 — Reward 테이블에서 목록(기본 장비·시작 재화)을 관리한다.
 		private const int StarterRewardGroupId = 100;
 
+		private const string InfoTable = "USER_INFO";
+
+		// 로그인 때 읽는 행 — 한꺼번에 읽는다. USER_INFO 가 맨 앞이라 신규 계정은 묶어 읽기를 시도하지 않고 하나씩 읽는다.
+		private static readonly List<string> _loginTables = new List<string>
+		{
+			InfoTable, "USER_CURRENCY", "USER_INVENTORY", "USER_LOADOUT", "USER_COSTUME",
+			"USER_CHARACTER", "USER_SKILL", "USER_QUEST", "USER_PET", "USER_DAILYBONUS",
+			"USER_SHOP", "USER_MERCENARY", CodexOps.Table, TalentOps.Table, "USER_HEROPASS",
+			"USER_FIELD", RankOps.RankTable, RankOps.ProfileTable
+		};
+
+		// Warmup — 쉬던 펑션을 깨운다. 첫 호출은 준비에만 7초 넘게 걸려 GetUserData 까지 하면 10초 제한을 넘긴다.
+		// 무거운 준비(코드 · 테이블 · DB 연결)만 하고 끝낸다. 유저 데이터는 바꾸지 않는다.
+		public Stream Warmup()
+		{
+			try
+			{
+				if (GameData.EnsureLoaded(out string loadErr) == false)
+				{
+					return FuncResult.Error(loadErr);
+				}
+
+				if (MyData.GetRow(InfoTable, out JsonData row, out string err) == false)
+				{
+					return FuncResult.Error(err);
+				}
+
+				WarmupResponse response = new WarmupResponse();
+				response.success = true;
+				return FuncResult.Json(response);
+			}
+			catch (Exception ex)
+			{
+				return FuncResult.Error("Server Error: " + ex.ToString());
+			}
+		}
+
 		// GetUserData — 로그인 스냅샷 번들. 서버가 USER_* 도메인 테이블을 읽어 한 응답으로 조립한다.
 		// 신규/기존 무관하게 도메인 행을 ensure(없으면 생성)해 개발 중 추가된 테이블을 기존 유저에게 자동 마이그레이션한다.
 		// 신규 계정이면 최초 지급 후 USER_INFO 를 생성한다(아래 4번).
 		public Stream GetUserData()
 		{
-			string tableName = "USER_INFO";
-
 			try
 			{
 				if (GameData.EnsureLoaded(out string loadErr) == false)
@@ -28,19 +63,17 @@ namespace BackendFunction
 				}
 
 				// 1. 현재 로그인한 유저의 행이 이미 존재하는지 조회
-				var getResult = Backend.GameData.GetMyData(tableName, new Where());
-
-				if (!getResult.IsSuccess())
+				MyData.Preload(_loginTables);
+				if (MyData.GetRow(InfoTable, out JsonData infoRow, out string infoErr) == false)
 				{
-					return FuncResult.Error("Data Get Failed: " + getResult.GetErrorCode());
+					return FuncResult.Error(infoErr);
 				}
 
-				JsonData rows = getResult.FlattenRows();
 				GetUserDataResponse response = new GetUserDataResponse();
 				response.success = true;
 
 				// 2. USER_INFO — 유저 존재 앵커. 생성은 최초 지급과 같은 트랜잭션에서 한다(4번).
-				bool isNewAccount = rows.Count == 0;
+				bool isNewAccount = infoRow == null;
 
 				// 3. 도메인 행 ensure(없으면 생성) + 그 데이터를 응답 번들에 실어 보낸다.
 				//    새 도메인 테이블이 추가되면 여기 ensure + 응답 세팅 한 쌍만 더하면 된다.
@@ -200,7 +233,7 @@ namespace BackendFunction
 					// [임시] 테스트용 재화 충전 — 정식 전환 시 삭제. 저장은 grantStarter 트랜잭션에 함께 실린다.
 					devTopUpCurrency(response.currency);
 
-					if (grantStarter(tableName, response, out string starterErr) == false)
+					if (grantStarter(InfoTable, response, out string starterErr) == false)
 					{
 						return FuncResult.Error(starterErr);
 					}
@@ -210,7 +243,7 @@ namespace BackendFunction
 				// 신규 계정은 가입 경로를 늘리지 않도록 건너뛴다 — 첫 장착·강화나 랭킹 조회 때 올라간다.
 				if (isNewAccount == false)
 				{
-					RankOps.Refresh(response.loadout, response.inventory, response.character, response.skill, response.pet, response.costume, talent: response.talent);
+					RankOps.Refresh(response.loadout, response.inventory, response.character, response.skill, response.pet, response.costume, response.mercenary, response.codex, response.talent);
 				}
 
 				// 5. 닉네임 — 없으면 Player + 8자리 숫자로 부여. 실패해도 로그인은 막지 않고 원인만 error 로 알린다(다음 로그인에 재시도).
@@ -220,7 +253,7 @@ namespace BackendFunction
 				}
 
 				response.nickname = nickname;
-				response.nicknameChangeCount = (isNewAccount == false) ? NicknameOps.ReadChangeCount(rows[0]) : 0;
+				response.nicknameChangeCount = (isNewAccount == false) ? NicknameOps.ReadChangeCount(infoRow) : 0;
 
 				return FuncResult.Json(response);
 			}
@@ -233,19 +266,16 @@ namespace BackendFunction
 		// 도메인 행이 없으면 기본 데이터로 생성(있으면 그대로 둔다). 최종 Data(JSON)를 dataJson 으로 돌려준다.
 		private bool ensureDomainRow(string tableName, string defaultDataJson, out string dataJson, out string err)
 		{
-			var getResult = Backend.GameData.GetMyData(tableName, new Where());
-			if (!getResult.IsSuccess())
+			if (MyData.GetRow(tableName, out JsonData row, out err) == false)
 			{
 				dataJson = null;
-				err = tableName + " Get Failed: " + getResult.GetErrorCode();
 				return false;
 			}
 
-			JsonData rows = getResult.FlattenRows();
-			if (rows.Count > 0)
+			if (row != null)
 			{
 				// 이미 존재 — 기존 데이터 보존(덮지 않음)
-				dataJson = rows[0]["Data"].ToString();
+				dataJson = row["Data"].ToString();
 				err = null;
 				return true;
 			}

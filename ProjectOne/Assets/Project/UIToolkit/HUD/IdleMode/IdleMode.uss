@@ -119,6 +119,16 @@
 	color: #8A8896;
 }
 
+/* 대박 보상 — 최근 3개, 새것이 위. 없으면 빈 채로 둔다 */
+.idle__jackpot {
+	margin: 44px 0 0 0;
+	padding: 0;
+	font-size: 42px;
+	color: #FFCF4A;
+	-unity-text-align: upper-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
 /* ── 밀어서 해제 — 손잡이를 오른쪽 끝까지 끌면 풀린다 ── */
 .idle-slide {
 	position: absolute;

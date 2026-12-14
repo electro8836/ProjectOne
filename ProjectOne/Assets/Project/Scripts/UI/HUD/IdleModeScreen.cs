@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -22,6 +23,7 @@ namespace ProjectOne.UI
 		private const int IdleRenderInterval = 3;		// 화면은 3프레임에 한 번만 그린다
 		private const float ReleaseRatio = 0.9f;		// 손잡이를 이만큼 밀면 풀린다
 		private const int NoPointer = -1;
+		private const int MaxJackpotLines = 3;
 
 		public event System.Action OnReleased;
 
@@ -34,6 +36,7 @@ namespace ProjectOne.UI
 		private Label _killText;
 		private Label _equipmentText;
 		private Label _bag;
+		private Label _jackpot;
 		private VisualElement _slide;
 		private VisualElement _knob;
 
@@ -43,6 +46,7 @@ namespace ProjectOne.UI
 		private int _exp;
 		private int _kill;
 		private int _equipment;
+		private readonly List<string> _jackpots = new List<string>(MaxJackpotLines);	// 최근 대박 보상, 새것이 위
 
 		// 마지막으로 쓴 값 — 같은 값이면 다시 쓰지 않는다.
 		private int _shownClock = -1;
@@ -72,6 +76,7 @@ namespace ProjectOne.UI
 			_killText = root.Q<Label>("kill");
 			_equipmentText = root.Q<Label>("equipment");
 			_bag = root.Q<Label>("bag");
+			_jackpot = root.Q<Label>("jackpot");
 			_slide = root.Q("slide");
 			_knob = root.Q("knob");
 
@@ -86,6 +91,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<RewardAcquiredEvent>(onRewardAcquired);
 			EventManager.Instance.Subscribe<EquipmentAutoDecomposedEvent>(onEquipmentAutoDecomposed);
 			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
+			EventManager.Instance.Subscribe<JackpotDropEvent>(onJackpotDrop);
 
 			stopRendering();
 			refresh();
@@ -99,6 +105,7 @@ namespace ProjectOne.UI
 				EventManager.Instance.Unsubscribe<RewardAcquiredEvent>(onRewardAcquired);
 				EventManager.Instance.Unsubscribe<EquipmentAutoDecomposedEvent>(onEquipmentAutoDecomposed);
 				EventManager.Instance.Unsubscribe<MonsterKillEvent>(onMonsterKill);
+				EventManager.Instance.Unsubscribe<JackpotDropEvent>(onJackpotDrop);
 				resumeRendering();
 			}
 
@@ -158,6 +165,17 @@ namespace ProjectOne.UI
 		private void onMonsterKill(MonsterKillEvent e)
 		{
 			_kill++;
+		}
+
+		private void onJackpotDrop(JackpotDropEvent e)
+		{
+			if (_jackpots.Count >= MaxJackpotLines)
+			{
+				_jackpots.RemoveAt(_jackpots.Count - 1);
+			}
+
+			_jackpots.Insert(0, JackpotText.Format(e.Reward));
+			_jackpot.text = string.Join("\n", _jackpots);
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────

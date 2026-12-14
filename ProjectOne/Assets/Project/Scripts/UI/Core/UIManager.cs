@@ -144,6 +144,7 @@ namespace ProjectOne.UI
 			validateCanvases();
 			validateToolkitLayers();
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
+			EventManager.Instance.Subscribe<JackpotDropEvent>(onJackpotDrop);
 		}
 
 		private void Update()
@@ -460,6 +461,7 @@ namespace ProjectOne.UI
 		protected override void OnDestroy()
 		{
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
+			EventManager.Instance.Unsubscribe<JackpotDropEvent>(onJackpotDrop);
 			base.OnDestroy();
 		}
 
@@ -1103,6 +1105,11 @@ namespace ProjectOne.UI
 			}
 
 			_alertMessage.Show(message);
+		}
+
+		private void onJackpotDrop(JackpotDropEvent e)
+		{
+			ShowSystemMessage(JackpotText.Format(e.Reward));
 		}
 
 		// 시스템 메시지(공지 등) — 1줄 4초·2줄 6초 유지 후 사라진다. 여러 개면 차례로 뜬다.

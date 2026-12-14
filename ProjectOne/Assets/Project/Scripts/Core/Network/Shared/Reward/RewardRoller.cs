@@ -70,6 +70,8 @@ namespace ProjectOne.Shared
 				return;
 			}
 
+			int start = buffer.Count;
+
 			// [3] 타입 분기
 			switch (row.RewardType)
 			{
@@ -94,6 +96,21 @@ namespace ProjectOne.Shared
 
 					break;
 			}
+
+			if (row.IsJackpot == true)
+			{
+				markJackpot(buffer, start);
+			}
+		}
+
+		private static void markJackpot(List<RolledReward> buffer, int start)
+		{
+			for (int i = start; i < buffer.Count; i++)
+			{
+				RolledReward rolled = buffer[i];
+				rolled.isJackpot = true;
+				buffer[i] = rolled;
+			}
 		}
 
 		private static int rollCount(Table_Reward.Row row, IRandomSource rng)
@@ -114,7 +131,8 @@ namespace ProjectOne.Shared
 
 		private static void rollCurrency(RewardTable.RewardEntry entry, int currencyBonusPermille, int count, List<RolledReward> buffer)
 		{
-			if (currencyBonusPermille != 0)
+			// 골드 획득 보너스다 — 다른 재화에는 곱하지 않는다(기반테이블_설계.md 8.1).
+			if (currencyBonusPermille != 0 && entry.currency == EDT.Currency.Gold)
 			{
 				count = Permille.Apply(count, currencyBonusPermille);
 			}

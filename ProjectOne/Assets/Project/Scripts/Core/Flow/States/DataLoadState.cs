@@ -31,6 +31,9 @@ namespace ProjectOne.Flow
 		private const int MaxLoadAttempts = 3;
 		private const float RetryDelaySeconds = 2f;
 
+		// 지난 접속의 처치를 나눠 보내는 최대 횟수.
+		private const int MaxSavedKillRounds = 5;
+
 		public async UniTask EnterAsync(CancellationToken ct)
 		{
 			// 서버 데이터 구간 0.15~0.70 — fetch 마다 균등 분할.
@@ -80,7 +83,14 @@ namespace ProjectOne.Flow
 			for (int attempt = 1; attempt <= MaxLoadAttempts; attempt++)
 			{
 				_loadSucceeded = false;
-				await requestGetUserDataAsync();
+
+				await warmUpAsync();
+
+				// 계정을 불러오면 서버가 새 필드 세션을 발급해 옛 처치를 더는 받지 않는다 — 남은 처치부터 정산한다.
+				if (await settleSavedKillsAsync(attempt == MaxLoadAttempts) == true)
+				{
+					await requestGetUserDataAsync();
+				}
 
 				if (_loadSucceeded == true || NetworkManager.Instance.IsLoggedIn == false)
 				{
@@ -94,6 +104,108 @@ namespace ProjectOne.Flow
 			}
 
 			return false;
+		}
+
+		// 쉬던 펑션을 깨운다. 실패해도 이어지는 요청이 다시 판단하므로 결과는 보지 않는다.
+		private static UniTask warmUpAsync()
+		{
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				return UniTask.CompletedTask;
+			}
+
+			WarmupHandler handler = new WarmupHandler();
+			NetworkManager.Instance.RequestWarmup(handler.OnResponse);
+			return handler.Task;
+		}
+
+		// 지난 접속에서 정산하지 못한 처치(기기 기록)를 서버에 보낸다. 실패하면 false — 기록은 그대로 남는다.
+		// 서버에 닿는데도 마지막 시도까지 처리하지 못하면 기록을 버린다 — 이것 때문에 로그인이 막히면 안 된다.
+		private static async UniTask<bool> settleSavedKillsAsync(bool isLastAttempt)
+		{
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				return true;
+			}
+
+			// 타이틀로 돌아오기 전에 보낸 정산이 아직 응답을 기다리는 중일 수 있다.
+			await UniTask.WaitWhile(NetworkManager.Instance.IsFieldSettling);
+
+			// 마지막 주기 저장 뒤의 처치까지 적는다(앱을 켠 채 타이틀로 돌아온 경우).
+			FieldKillLedger.Instance.SaveIfDirty();
+
+			// 서버가 한 번에 받는 처치 수에는 상한이 있다 — 남은 몫이 줄어드는 동안 이어 보낸다.
+			for (int round = 0; round < MaxSavedKillRounds; round++)
+			{
+				if (FieldKillStore.TryLoad(NetworkManager.Instance.UserKey, out long sessionSeed, out FieldKillBatchDto kills) == false)
+				{
+					return true;
+				}
+
+				SavedKillHandler handler = new SavedKillHandler();
+				NetworkManager.Instance.RequestFieldSettleSaved(sessionSeed, kills, handler.OnSettled);
+				FieldSettleResponse response = await handler.Task;
+				if (response == null)
+				{
+					return false;
+				}
+
+				// 실패해도 서버 기준 번호가 오면 그때까지는 처리된 것이다. 번호 없는 실패는 다시 보낸다.
+				if (response.success == false)
+				{
+					Debug.LogWarning($"[DataLoadState] 지난 처치 정산 실패: {response.error}");
+					if (response.nextKillIndex <= 0)
+					{
+						if (isLastAttempt == false)
+						{
+							return false;
+						}
+
+						Debug.LogError("[DataLoadState] 지난 처치를 정산하지 못해 기록을 버린다.");
+						break;
+					}
+				}
+
+				if (response.nextKillIndex >= kills.startIndex + kills.groupIndexes.Length)
+				{
+					break;
+				}
+			}
+
+			FieldKillStore.Delete();
+			return true;
+		}
+
+		// 펑션 깨우기 응답(콜백 → UniTask).
+		private sealed class WarmupHandler
+		{
+			private readonly UniTaskCompletionSource _tcs = new UniTaskCompletionSource();
+
+			public UniTask Task
+			{
+				get { return _tcs.Task; }
+			}
+
+			public void OnResponse(bool success, WarmupResponse data, string error)
+			{
+				_tcs.TrySetResult();
+			}
+		}
+
+		// 지난 처치 정산 응답(콜백 → UniTask). 서버에 닿지 않으면 null 을 돌려준다.
+		private sealed class SavedKillHandler
+		{
+			private readonly UniTaskCompletionSource<FieldSettleResponse> _tcs = new UniTaskCompletionSource<FieldSettleResponse>();
+
+			public UniTask<FieldSettleResponse> Task
+			{
+				get { return _tcs.Task; }
+			}
+
+			public void OnSettled(bool success, FieldSettleResponse data, string error)
+			{
+				_tcs.TrySetResult(data);
+			}
 		}
 
 		// 서버에 닿지 않는다 — 로딩 화면을 띄운 채 타이틀로 돌려보낸다(계정 데이터 로드 실패·게임 중 재전송 포기 공용).
@@ -256,7 +368,7 @@ namespace ProjectOne.Flow
 				MailNotifier.Connect();
 
 				// 필드 처치 배치 정산 세션 — 서버가 로그인마다 새 시드를 발급한다. 없으면 원장이 비활성(로컬 지급).
-				FieldKillLedger.Instance.Begin(data.field);
+				FieldKillLedger.Instance.Begin(data.field, NetworkManager.Instance.UserKey);
 
 				// 지역·단계 진행과 단계 게이지 — 서버 USER_FIELD 가 정본이다.
 				FieldProgress.Load(data.field);

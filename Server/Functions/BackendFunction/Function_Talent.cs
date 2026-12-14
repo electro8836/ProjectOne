@@ -89,7 +89,7 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate(TalentOps.Table, new Where(), MyData.ToParam(req.talent)));
 
 				// 미정산 처치의 방 게이지는 바꾸기 전 재능으로 쌓는다.
-				if (req.kills != null && req.kills.Length > 0)
+				if (req.kills != null && req.kills.groupIndexes != null && req.kills.groupIndexes.Length > 0)
 				{
 					if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
 					{

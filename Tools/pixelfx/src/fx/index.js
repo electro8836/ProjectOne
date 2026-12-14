@@ -229,6 +229,7 @@ import * as pickups_crystal_shard from "./pickups/crystal-shard.js";
 import * as pickups_gem_spin from "./pickups/gem-spin.js";
 import * as pickups_heart_pickup from "./pickups/heart-pickup.js";
 import * as pickups_key_glint from "./pickups/key-glint.js";
+import * as pickups_jackpot_beam from "./pickups/jackpot-beam.js";
 import * as pickups_loot_beam from "./pickups/loot-beam.js";
 import * as pickups_potion from "./pickups/potion.js";
 import * as pickups_power_star from "./pickups/power-star.js";
@@ -488,6 +489,7 @@ export const effects = {
   "pickups/gem-spin": pickups_gem_spin,
   "pickups/heart-pickup": pickups_heart_pickup,
   "pickups/key-glint": pickups_key_glint,
+  "pickups/jackpot-beam": pickups_jackpot_beam,
   "pickups/loot-beam": pickups_loot_beam,
   "pickups/potion": pickups_potion,
   "pickups/power-star": pickups_power_star,

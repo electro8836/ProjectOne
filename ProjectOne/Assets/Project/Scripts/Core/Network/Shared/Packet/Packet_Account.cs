@@ -2,6 +2,17 @@ namespace ProjectOne.Shared
 {
 	// 계정 관련 패킷 — 로그인 후 전체 계정 데이터 로드 등.
 
+	// 펑션 깨우기 — 로그인 직후, 계정 데이터를 요청하기 전에 보낸다. 유저 데이터는 바꾸지 않는다.
+	[System.Serializable]
+	public class WarmupRequest
+	{
+	}
+
+	[System.Serializable]
+	public class WarmupResponse : ServerResponse
+	{
+	}
+
 	// 계정 데이터 요청 — 입력 없음(내 계정은 서버가 세션으로 식별). 파라미터가 없어도 클래스로 정의한다.
 	[System.Serializable]
 	public class GetUserDataRequest

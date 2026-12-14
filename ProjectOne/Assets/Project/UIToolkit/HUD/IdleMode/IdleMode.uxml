@@ -38,6 +38,7 @@
 		</ui:VisualElement>
 
 		<ui:Label name="bag" class="idle__bag" picking-mode="Ignore" />
+		<ui:Label name="jackpot" class="idle__jackpot" picking-mode="Ignore" />
 
 		<ui:VisualElement name="slide" class="idle-slide">
 			<ui:Label text="#Idle_Release" class="idle-slide__text" picking-mode="Ignore" />

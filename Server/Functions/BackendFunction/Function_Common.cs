@@ -209,10 +209,94 @@ namespace BackendFunction
 	// 내 도메인 행(유저당 1행) 조회 공용 헬퍼 — Data 컬럼의 DTO JSON 을 읽는다.
 	public static class MyData
 	{
-		// 행이 없으면 실패 — GetUserData 가 로그인 시 먼저 ensure 한다.
-		public static bool Load<T>(string tableName, out T data, out string err) where T : class, new()
+		// 트랜잭션 읽기 한 번에 담을 수 있는 테이블 수(뒤끝 제한).
+		private const int MaxPreloadTables = 10;
+
+		// 한 번에 읽어 둔 행. GetRow 가 꺼내 쓰면 지운다 — 저장한 뒤 다시 읽을 때 옛 값을 받지 않게 한다.
+		private static readonly Dictionary<string, JsonData> _preloaded = new Dictionary<string, JsonData>();
+
+		// 내 계정의 owner_inDate — 이 호출에서 처음 읽은 내 행에서 얻는다. 펑션 안에서는 Backend.UserInDate 가 쓸 수 없는 값이다.
+		private static string _ownerInDate;
+
+		// 펑션 호출마다 처음에 비운다 — 워밍 컨테이너는 앞 호출(다른 유저일 수 있다)의 정적 상태를 물려받는다.
+		public static void ClearPreloaded()
 		{
-			data = null;
+			_preloaded.Clear();
+			_ownerInDate = null;
+		}
+
+		public static bool IsPreloaded(string tableName)
+		{
+			return _preloaded.ContainsKey(tableName);
+		}
+
+		// 여러 테이블의 내 행을 한 번의 요청으로 읽어 둔다. 하나씩 읽으면 테이블마다 왕복 시간이 들고, 그 시간도 요금이다.
+		// 행이 없는 테이블이 하나라도 있으면 요청 전체가 실패한다. 그때는 false — GetRow 가 평소처럼 하나씩 읽는다.
+		// 이 호출에서 아직 아무것도 읽지 않았으면 첫 테이블만 따로 읽어 계정을 알아낸다.
+		public static bool Preload(List<string> tables)
+		{
+			int first = 0;
+			if (_ownerInDate == null)
+			{
+				if (GetRow(tables[0], out JsonData firstRow, out string err) == false || firstRow == null)
+				{
+					return false;
+				}
+
+				_preloaded[tables[0]] = firstRow;
+				first = 1;
+				if (_ownerInDate == null)
+				{
+					return false;
+				}
+			}
+
+			for (int start = first; start < tables.Count; start += MaxPreloadTables)
+			{
+				int count = System.Math.Min(tables.Count - start, MaxPreloadTables);
+				PlayerDataTransactionRead read = new PlayerDataTransactionRead();
+				for (int i = 0; i < count; i++)
+				{
+					read.AddGetOtherLatestData(tables[start + i], _ownerInDate);
+				}
+
+				var readResult = Backend.PlayerData.TransactionRead(read);
+				if (!readResult.IsSuccess())
+				{
+					return false;
+				}
+
+				// 결과는 담은 순서대로 온다.
+				JsonData json = readResult.GetFlattenJSON();
+				JsonData rows = (json.ContainsKey("Responses") == true) ? json["Responses"] : null;
+				if (rows == null || rows.Count != count)
+				{
+					return false;
+				}
+
+				for (int i = 0; i < count; i++)
+				{
+					if (rows[i].ContainsKey("owner_inDate") == false || rows[i]["owner_inDate"].ToString() != _ownerInDate)
+					{
+						return false;
+					}
+
+					_preloaded[tables[start + i]] = rows[i];
+				}
+			}
+
+			return true;
+		}
+
+		// 내 행 하나. 행이 없으면 row 가 null 이고, 조회 자체가 실패하면 false.
+		public static bool GetRow(string tableName, out JsonData row, out string err)
+		{
+			err = null;
+			if (_preloaded.Remove(tableName, out row) == true)
+			{
+				return true;
+			}
+
 			var getResult = Backend.GameData.GetMyData(tableName, new Where());
 			if (!getResult.IsSuccess())
 			{
@@ -221,13 +305,31 @@ namespace BackendFunction
 			}
 
 			JsonData rows = getResult.FlattenRows();
-			if (rows.Count == 0)
+			row = (rows.Count > 0) ? rows[0] : null;
+			if (row != null && row.ContainsKey("owner_inDate") == true)
+			{
+				_ownerInDate = row["owner_inDate"].ToString();
+			}
+
+			return true;
+		}
+
+		// 행이 없으면 실패 — GetUserData 가 로그인 시 먼저 ensure 한다.
+		public static bool Load<T>(string tableName, out T data, out string err) where T : class, new()
+		{
+			data = null;
+			if (GetRow(tableName, out JsonData row, out err) == false)
+			{
+				return false;
+			}
+
+			if (row == null)
 			{
 				err = tableName + " row not found";
 				return false;
 			}
 
-			data = JsonConvert.DeserializeObject<T>(rows[0]["Data"].ToString());
+			data = JsonConvert.DeserializeObject<T>(row["Data"].ToString());
 			if (data == null)
 			{
 				data = new T();

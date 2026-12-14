@@ -13,9 +13,9 @@ namespace BackendFunction
 		private readonly InventoryDto _inventory;
 		private readonly CurrencyDto _currency;
 
-		// 수집품(펫·코스튬) 지급 대상 — null 이면 그 경로에서는 수집품을 지급하지 않는다(상점·필드보스만 넘긴다).
-		private readonly PetDto _pet;
-		private readonly CostumeDto _costume;
+		// 수집품(펫·코스튬) 지급 대상 — null 이면 수집품을 지급하지 않는다. 생성자로 넘기거나, 나왔을 때만 읽어 SetCollections 로 넘긴다.
+		private PetDto _pet;
+		private CostumeDto _costume;
 
 		private readonly List<GrantedRewardDto> _granted = new List<GrantedRewardDto>();
 		private readonly List<EquipmentInstanceDto> _equipments = new List<EquipmentInstanceDto>();
@@ -35,6 +35,22 @@ namespace BackendFunction
 			_pet = pet;
 			_costume = costume;
 		}
+
+		// 수집품 지급 대상을 나중에 붙인다 — 드물게 나오는 경로가 필요할 때만 읽는다(필드 정산).
+		public void SetCollections(PetDto pet, CostumeDto costume)
+		{
+			_pet = pet;
+			_costume = costume;
+		}
+
+		public bool HasCollections
+		{
+			get { return _pet != null && _costume != null; }
+		}
+
+		// USER_INVENTORY / USER_CURRENCY 를 저장해야 하는지.
+		public bool InventoryChanged { get; private set; }
+		public bool CurrencyChanged { get; private set; }
 
 		// 수집품이 새로 들어가 USER_PET / USER_COSTUME 을 저장해야 하는지.
 		public bool PetChanged { get; private set; }
@@ -95,6 +111,7 @@ namespace BackendFunction
 			{
 				// 도감 등록 — 자동 분해로 인벤토리를 거치지 않아도 얻은 것이다(도감 설계 4장).
 				CodexRules.RegisterEquipment(_inventory.codexEquipments, rolled.itemId);
+				InventoryChanged = true;
 
 				// 전부 분해 — 인벤토리를 거치지 않는다. 환급은 재화 지급으로 내려가 클라가 그대로 반영한다.
 				if (DecomposeAllEquipment == true)
@@ -234,6 +251,7 @@ namespace BackendFunction
 
 		private void addItem(int itemId, int count)
 		{
+			InventoryChanged = true;
 			for (int i = 0; i < _inventory.items.Count; i++)
 			{
 				if (_inventory.items[i].itemId == itemId)
@@ -252,6 +270,7 @@ namespace BackendFunction
 		// 보유 상한을 넘친 만큼은 버린다 — 지급 목록(_granted)에는 굴린 수량 그대로 남는다.
 		private void addCurrency(int currencyId, int amount)
 		{
+			CurrencyChanged = true;
 			for (int i = 0; i < _currency.amounts.Count; i++)
 			{
 				if (_currency.amounts[i].currencyId == currencyId)

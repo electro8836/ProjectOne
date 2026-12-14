@@ -95,6 +95,12 @@ namespace ProjectOne.Network
 			send(pending);
 		}
 
+		// 같은 요청의 응답을 기다리는 중인가.
+		public bool IsInFlight(string action)
+		{
+			return _inFlight.ContainsKey(action);
+		}
+
 		// 요청을 한 번 보낸다. 재전송도 같은 번호(rid)로 여기를 다시 탄다.
 		private void send<TResponse>(Pending<TResponse> pending) where TResponse : ServerResponse
 		{

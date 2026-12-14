@@ -17,6 +17,7 @@ namespace EDT {
             public float Chance { get; set; } = 0f;
             public ItemGradeType FixedGrade { get; set; } = ItemGradeType.None;
             public int FixedQuality { get; set; } = 0;
+            public bool IsJackpot { get; set; } = false;
         }
 
         public const string Filename = "edt_reward.bytes";
@@ -49,6 +50,7 @@ namespace EDT {
                 row.Chance = reader.ReadSingle();
                 row.FixedGrade = (ItemGradeType)reader.ReadInt32();
                 row.FixedQuality = reader.ReadInt32();
+                row.IsJackpot = reader.ReadBoolean();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

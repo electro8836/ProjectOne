@@ -25,7 +25,7 @@ namespace BackendFunction
 	public static class RankOps
 	{
 		public const string ProfileTable = "USER_PROFILE";
-		private const string RankTable = "USER_RANKDATA";
+		public const string RankTable = "USER_RANKDATA";
 
 		// 전투력 랭킹 — 리더보드 제목과 점수 컬럼.
 		public const string BattlePowerBoard = "BattlePower";
@@ -46,6 +46,8 @@ namespace BackendFunction
 				{
 					return "rank: " + err;
 				}
+
+				preloadMissing(loadout, inventory, character, skill, pet, costume, mercenary, codex, talent);
 
 				if (loadout == null && MyData.Load("USER_LOADOUT", out loadout, out err) == false)
 				{
@@ -204,29 +206,54 @@ namespace BackendFunction
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
+		// 넘겨받지 않은 DTO 와 랭킹 · 프로필 행을 한 번에 읽어 둔다.
+		private static void preloadMissing(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, CostumeDto costume, MercenaryDto mercenary, CodexDto codex, TalentDto talent)
+		{
+			List<string> tables = new List<string>();
+			addMissing(tables, loadout, "USER_LOADOUT");
+			addMissing(tables, inventory, "USER_INVENTORY");
+			addMissing(tables, character, "USER_CHARACTER");
+			addMissing(tables, skill, "USER_SKILL");
+			addMissing(tables, pet, "USER_PET");
+			addMissing(tables, costume, "USER_COSTUME");
+			addMissing(tables, mercenary, "USER_MERCENARY");
+			addMissing(tables, codex, CodexOps.Table);
+			addMissing(tables, talent, TalentOps.Table);
+			addMissing(tables, null, RankTable);
+			addMissing(tables, null, ProfileTable);
+			MyData.Preload(tables);
+		}
+
+		private static void addMissing(List<string> tables, object loaded, string tableName)
+		{
+			if (loaded == null && MyData.IsPreloaded(tableName) == false)
+			{
+				tables.Add(tableName);
+			}
+		}
+
 		// 랭킹 점수 저장 — 최고 기록일 때만 올리고 리더보드에 반영한다. best 는 저장된 최고 점수(실패해도 아는 만큼 채운다).
 		// 행이 없으면 만든다. 유저당 한 행이고 랭킹마다 컬럼이 하나씩이다.
 		private static string submitScore(string board, string column, int score, out int best)
 		{
 			best = score;
 
-			var getResult = Backend.GameData.GetMyData(RankTable, new Where());
-			if (!getResult.IsSuccess())
+			string err;
+			if (MyData.GetRow(RankTable, out JsonData row, out err) == false)
 			{
-				return RankTable + " Get Failed: " + getResult.GetErrorCode();
+				return err;
 			}
 
-			JsonData rows = getResult.FlattenRows();
 			string rowInDate = null;
 			int stored = 0;
-			if (rows.Count > 0)
+			if (row != null)
 			{
-				rowInDate = rows[0]["inDate"].ToString();
+				rowInDate = row["inDate"].ToString();
 
 				// 나중에 추가된 컬럼은 예전 행에 없을 수 있다.
-				if (rows[0].ContainsKey(column) == true)
+				if (row.ContainsKey(column) == true)
 				{
-					stored = ParseInt(rows[0][column].ToString());
+					stored = ParseInt(row[column].ToString());
 				}
 			}
 
@@ -242,7 +269,6 @@ namespace BackendFunction
 			}
 
 			string uuid;
-			string err;
 			if (ResolveLeaderboardUuid(board, out uuid, out err) == false)
 			{
 				return err;
@@ -275,24 +301,22 @@ namespace BackendFunction
 		// 정보 스냅샷 저장 — 달라졌을 때만 쓴다.
 		private static string saveProfile(PlayerProfileDto profile)
 		{
-			var getResult = Backend.GameData.GetMyData(ProfileTable, new Where());
-			if (!getResult.IsSuccess())
+			if (MyData.GetRow(ProfileTable, out JsonData row, out string err) == false)
 			{
-				return ProfileTable + " Get Failed: " + getResult.GetErrorCode();
+				return err;
 			}
 
 			string data = JsonConvert.SerializeObject(profile);
 			Param param = new Param();
 			param.Add("Data", data);
 
-			JsonData rows = getResult.FlattenRows();
-			if (rows.Count == 0)
+			if (row == null)
 			{
 				var insertResult = Backend.GameData.Insert(ProfileTable, param);
 				return insertResult.IsSuccess() ? null : ProfileTable + " Insert Failed: " + insertResult.GetErrorCode();
 			}
 
-			if (rows[0].ContainsKey("Data") == true && rows[0]["Data"].ToString() == data)
+			if (row.ContainsKey("Data") == true && row["Data"].ToString() == data)
 			{
 				return null;
 			}

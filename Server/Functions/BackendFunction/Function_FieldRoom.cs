@@ -8,10 +8,10 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 필드 방 진행 (월드진행 설계 4·5장) — 방 입장, 바인딩 보상, 수호자 조우 승리(최초 클리어), 실패, 층 완주 보상.
+	// 필드 방 진행 (월드진행 설계 4·5장) — 방 입장, 수호자 조우 승리(최초 클리어), 실패, 층 완주 보상.
 	//
-	// 방 게이지는 배치 정산(FieldSettle)이 검증된 처치로만 쌓는다. 보상·클리어 요청은 아직 정산되지 않은 처치를 실어
-	// 게이지 몫만 먼저 쌓은 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
+	// 방 게이지와 게이지 상자(바인딩 보상)는 배치 정산(FieldSettle)이 검증된 처치로만 처리한다. 클리어·실패 요청은
+	// 아직 정산되지 않은 처치를 실어 게이지 몫만 먼저 쌓은 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
 	public class FieldRoomFunctions
 	{
 		public Stream FieldRoomEnter()
@@ -49,72 +49,6 @@ namespace BackendFunction
 
 				FieldRoomEnterResponse response = new FieldRoomEnterResponse();
 				response.success = true;
-				response.room = FieldRoomRules.GetRoom(field, room.ID, false);
-				return FuncResult.Json(response);
-			}
-			catch (Exception ex)
-			{
-				return FuncResult.Error("Server Error: " + ex.ToString());
-			}
-		}
-
-		public Stream FieldRoomBox()
-		{
-			try
-			{
-				if (GameData.EnsureLoaded(out string loadErr) == false)
-				{
-					return FuncResult.Error(loadErr);
-				}
-
-				FieldRoomBoxRequest req = parse<FieldRoomBoxRequest>();
-				Table_FieldRoom.Row room = (req != null) ? Table_FieldRoom.Get(req.roomId) : null;
-				if (room == null)
-				{
-					return FuncResult.Error("invalid room");
-				}
-
-				if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
-				{
-					return FuncResult.Error(fieldErr);
-				}
-
-				if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
-				{
-					return FuncResult.Error(talentErr);
-				}
-
-				FieldRoomRules.EnsureDefaults(field);
-				bool credited = FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
-				if (FieldRoomRules.TryClaimBound(field, room) == false)
-				{
-					// 선반영한 게이지는 보상을 못 받아도 남겨 둔다 — 다음 배치 정산이 같은 처치를 다시 쌓지 않는다.
-					if (credited == true)
-					{
-						string saveErr = saveField(field);
-						if (saveErr != null)
-						{
-							return FuncResult.Error(saveErr);
-						}
-					}
-
-					return FuncResult.Error("gauge not full: room " + req.roomId + " points " + FieldRoomRules.GetGauge(field, req.roomId));
-				}
-
-				// 방 변이 — 정산 시점의 날짜로 계산하고, 클리어한 변이 방이면 수량에 배율을 건다(월드진행 설계 4.7).
-				RoomMutation mutation = RoomMutationRules.GetActive(field, ResetDay.FromUtc(DateTime.UtcNow), room);
-				List<RolledReward> rolled = new List<RolledReward>();
-				RewardRoller.Roll(room.BoundRewardGroupID, 0, TalentRules.ApplyBoxReward(talent, RoomMutationRules.GetRewardPermille(mutation)), new ServerRandomSource(), rolled, null);
-				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, field, null, out string grantErr);
-				if (granted == null)
-				{
-					return FuncResult.Error(grantErr);
-				}
-
-				FieldRoomBoxResponse response = new FieldRoomBoxResponse();
-				response.success = true;
-				response.rewards = granted.rewards;
-				response.equipments = granted.equipments;
 				response.room = FieldRoomRules.GetRoom(field, room.ID, false);
 				return FuncResult.Json(response);
 			}
@@ -199,7 +133,15 @@ namespace BackendFunction
 					return FuncResult.Error(fieldErr);
 				}
 
+				if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
+				{
+					return FuncResult.Error(talentErr);
+				}
+
 				FieldRoomRules.EnsureDefaults(field);
+
+				// 비율로 깎는다 — 그 전에 잡은 처치의 게이지가 쌓여 있어야 화면과 같은 값이 나온다.
+				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
 				FieldRoomDto state = FieldRoomRules.ApplyFail(field, room, req.encounter);
 				if (state == null)
 				{

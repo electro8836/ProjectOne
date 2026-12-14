@@ -2,6 +2,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using ProjectOne.Audio;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Resources;
@@ -31,6 +32,10 @@ namespace ProjectOne.Dungeon
 		private const string BuffRuneAddress = "Prefab_BuffRune";
 		private const string DropItemAddress = "Prefab_DropItem";
 		private const string BossGimmickAddress = "Prefab_BossGimmickCore";
+
+		// 대박 보상 연출 — 빛기둥과 전용 효과음(FMOD event:/SFX/jackpot_drop).
+		private const string JackpotVfxAddress = "PixelFx_jackpot-beam";
+		private const string JackpotSfxName = "jackpot_drop";
 
 		// 몬스터 처치 시 회복 오브가 등장할 확률
 		private const float HealOrbChance = 0.15f;
@@ -69,11 +74,13 @@ namespace ProjectOne.Dungeon
 		{
 			base.Awake();
 			EventManager.Instance.Subscribe<UnitDiedEvent>(onUnitDied);
+			EventManager.Instance.Subscribe<JackpotDropEvent>(onJackpotDrop);
 		}
 
 		protected override void OnDestroy()
 		{
 			EventManager.Instance.Unsubscribe<UnitDiedEvent>(onUnitDied);
+			EventManager.Instance.Unsubscribe<JackpotDropEvent>(onJackpotDrop);
 
 			// 씬 언로드로 드랍이 통째로 사라지는 경로 — Clear 를 거치지 않아도 원장을 정리한다.
 			FieldKillLedger.Instance.ResolveAll();
@@ -102,6 +109,12 @@ namespace ProjectOne.Dungeon
 
 			// 풀째 파괴된 드랍은 반환 콜백을 거치지 않는다 — 남은 처치 보상을 미획득으로 확정한다.
 			FieldKillLedger.Instance.ResolveAll();
+		}
+
+		private void onJackpotDrop(JackpotDropEvent evt)
+		{
+			VFXManager.Instance.PlayOneShot(JackpotVfxAddress, evt.Position);
+			AudioManager.Instance.PlaySFX(JackpotSfxName);
 		}
 
 		private void onUnitDied(UnitDiedEvent evt)
@@ -171,6 +184,34 @@ namespace ProjectOne.Dungeon
 			for (int i = 0; i < _rewardDrops.Count; i++)
 			{
 				_rewardDrops[i].CollectNow();
+			}
+
+			_rewardDrops.Clear();
+		}
+
+		// 지금 주울 수 있는 보상 드랍을 모두 획득한다. 인벤토리가 가득 차 못 줍는 장비는 바닥에 둔다.
+		public void CollectPickableRewardDrops()
+		{
+			for (int i = 0; i < _rewardDrops.Count; i++)
+			{
+				if (_rewardDrops[i] != null && _rewardDrops[i].IsPickupBlocked == false)
+				{
+					_rewardDrops[i].CollectNow();
+				}
+			}
+
+			pruneReleasedDrops();
+		}
+
+		// 바닥에 남은 보상 드랍을 줍지 않은 채 거둔다 — 원장에 미획득으로 남아 그 뒤 처치를 보낼 수 있게 된다.
+		public void DiscardRewardDrops()
+		{
+			for (int i = 0; i < _rewardDrops.Count; i++)
+			{
+				if (_rewardDrops[i] != null)
+				{
+					_rewardDrops[i].DespawnNow();
+				}
 			}
 
 			_rewardDrops.Clear();
@@ -266,6 +307,12 @@ namespace ProjectOne.Dungeon
 
 			for (int i = 0; i < rewards.Count; i++)
 			{
+				// 대박 보상은 이미 지급됐다(MonsterKillReward) — 빛기둥만 띄운다.
+				if (rewards[i].isJackpot == true)
+				{
+					continue;
+				}
+
 				RewardDrop drop = pool.Spawn(randomAround(center)) as RewardDrop;
 				if (drop == null)
 				{

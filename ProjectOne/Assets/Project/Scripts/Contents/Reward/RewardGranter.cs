@@ -38,6 +38,8 @@ namespace ProjectOne.Reward
 
 		// 장비면 만들어진 인스턴스. 등급·순도·품질이 여기 들어 있다.
 		public EquipmentInstance equipment;
+
+		public bool isJackpot;			// 대박 보상(Reward.IsJackpot) — 필드에서 떨어지는 즉시 획득하고 크게 알린다
 	}
 
 	// Reward 그룹을 굴려 지급한다 (설계 6장).
@@ -107,6 +109,7 @@ namespace ProjectOne.Reward
 				granted.itemId = rolled.itemId;
 				granted.currency = rolled.currency;
 				granted.count = rolled.count;
+				granted.isJackpot = rolled.isJackpot;
 
 				// 등급·품질은 공유 코어가 이미 정했다 — 같은 값으로 인스턴스만 만든다.
 				if (rolled.isEquipment == true)

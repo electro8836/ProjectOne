@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using BackEnd;
 using EDT;
+using ProjectOne.Dungeon;
 using ProjectOne.Field;
 using ProjectOne.Shared;
 using ProjectOne.SkillBooks;
@@ -32,6 +33,11 @@ namespace ProjectOne.Network
 		// 스킬트리 저장 전송 중인 트리 — 실패하면 다시 dirty 로 되돌린다. null 이면 전송 중이 아니다.
 		private bool _skillSlotsInFlight;
 		private bool _talentInFlight;
+
+		// 응답을 기다리는 필드 정산의 세션 시드와 첫 처치 번호 · 처치 수
+		private long _settleSeed;
+		private int _settleStart;
+		private int _settleCount;
 
 		// 현재 로그인 성공 상태 — 실패해도 게임은 로컬 데이터로 진행 가능.
 		public bool IsLoggedIn { get; private set; }
@@ -146,6 +152,12 @@ namespace ProjectOne.Network
 			return _gamerId;
 		}
 
+		// 기기 기록의 주인을 가리는 계정 키. SDK 가 로그인 때 받아 둔 값이라 조회가 없다.
+		public string UserKey
+		{
+			get { return (IsLoggedIn == true) ? Backend.UserInDate : string.Empty; }
+		}
+
 		// 로그인 타입 → 핸들러. (Apple/Discord 는 핸들러 추가 시 case 만 늘린다.)
 		private ILoginHandler createLoginHandler(LoginType type)
 		{
@@ -161,6 +173,17 @@ namespace ProjectOne.Network
 		}
 
 		// ── 백엔드 함수 래퍼 ──────────────────────────────────────────────
+
+		// 쉬던 펑션 깨우기 — 첫 호출은 준비 시간만으로 펑션 제한(10초)에 가까워, 무거운 계정 데이터 요청 앞에 보낸다.
+		public void RequestWarmup(ResponseCallback<WarmupResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			_caller.Invoke<WarmupRequest, WarmupResponse>(FunctionName.Warmup, new WarmupRequest(), callback, false);
+		}
 
 		// 계정 데이터 요청 — 로그인 후 전체 계정 로드.
 		public void RequestGetUserData(ResponseCallback<GetUserDataResponse> callback)
@@ -183,7 +206,7 @@ namespace ProjectOne.Network
 			}
 
 			// 필드에서 주운 장비를 장착했을 수 있다 — 배치를 먼저 보내 서버 인벤토리에 넣어 둔다.
-			FlushFieldBatch();
+			flushFieldForSpend();
 
 			// 장착 저장은 화면 닫기·일시정지 시점의 백그라운드 flush — 딤으로 입력을 막지 않는다.
 			_caller.Invoke<SaveLoadoutRequest, SaveLoadoutResponse>(FunctionName.SaveLoadout, request, callback, false);
@@ -252,7 +275,7 @@ namespace ProjectOne.Network
 			}
 
 			// 필드에서 주운 장비를 보관했을 수 있다 — 배치를 먼저 보내 서버 인벤토리에 넣어 둔다.
-			FlushFieldBatch();
+			flushFieldForSpend();
 
 			inventory.CollectStashUids(_stashUidBuffer);
 
@@ -294,7 +317,7 @@ namespace ProjectOne.Network
 			}
 
 			// 필드에서 주운 장비를 잠갔을 수 있다 — 배치를 먼저 보내 서버 인벤토리에 넣어 둔다.
-			FlushFieldBatch();
+			flushFieldForSpend();
 
 			inventory.CollectLockedUids(_lockUidBuffer);
 
@@ -336,7 +359,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 
 			SaveSkillSlotsRequest request = new SaveSkillSlotsRequest();
 			request.slots = book.TakeDirtySlots();
@@ -364,7 +387,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<SkillLevelUpRequest, SkillGrowthResponse>(FunctionName.SkillLevelUp, request, callback, false);
 		}
 
@@ -376,7 +399,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<SkillPromoteRequest, SkillGrowthResponse>(FunctionName.SkillPromote, request, callback);
 		}
 
@@ -389,7 +412,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<ItemSpendRequest, ItemSpendResponse>(FunctionName.ItemSpend, request, callback, false);
 		}
 
@@ -403,6 +426,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			flushFieldForSpend();
 			_caller.Invoke<ShopBuyRequest, ShopBuyResponse>(FunctionName.ShopBuy, request, callback);
 		}
 
@@ -442,7 +466,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<EquipmentEnhanceRequest, EquipmentGrowthResponse>(FunctionName.EquipmentEnhance, request, callback, false);
 		}
 
@@ -453,7 +477,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<EquipmentPromoteRequest, EquipmentGrowthResponse>(FunctionName.EquipmentPromote, request, callback);
 		}
 
@@ -464,7 +488,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<EquipmentTransferRequest, EquipmentGrowthResponse>(FunctionName.EquipmentTransfer, request, callback);
 		}
 
@@ -476,7 +500,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<ForgeCraftRequest, ForgeCraftResponse>(FunctionName.ForgeCraft, request, callback);
 		}
 
@@ -488,7 +512,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<ForgeReforgeRequest, ForgeReforgeResponse>(FunctionName.ForgeReforge, request, callback);
 		}
 
@@ -501,7 +525,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			FlushLoadoutIfDirty();
 			FlushStashIfDirty();
 			FlushLockIfDirty();
@@ -516,7 +540,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			FlushLoadoutIfDirty();
 			FlushStashIfDirty();
 			FlushLockIfDirty();
@@ -547,7 +571,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<PetEnhanceRequest, PetGrowthResponse>(FunctionName.PetEnhance, request, callback, false);
 		}
 
@@ -559,7 +583,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			FlushFieldBatch();
+			flushFieldForSpend();
 			_caller.Invoke<PetPromoteRequest, PetGrowthResponse>(FunctionName.PetPromote, request, callback);
 		}
 
@@ -703,6 +727,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			flushFieldForSpend();
 			ContractSwapRequest request = new ContractSwapRequest();
 			request.slot = slot;
 			_caller.Invoke<ContractSwapRequest, ContractSwapResponse>(FunctionName.ContractSwap, request, callback);
@@ -716,6 +741,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			FlushFieldBatch();
 			ContractAcceptRequest request = new ContractAcceptRequest();
 			request.slot = slot;
 			_caller.Invoke<ContractAcceptRequest, ContractAcceptResponse>(FunctionName.ContractAccept, request, callback);
@@ -798,6 +824,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			flushFieldForSpend();
 			WorldBossStartRequest request = new WorldBossStartRequest();
 			request.bossId = bossId;
 			request.multiplier = multiplier;
@@ -908,6 +935,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			flushFieldForSpend();
 			// 거절 사유(중복 등)는 닉네임 팝업이 직접 안내한다.
 			_caller.Invoke<ChangeNicknameRequest, ChangeNicknameResponse>(FunctionName.ChangeNickname, request, callback, true, false);
 		}
@@ -923,21 +951,70 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			// 앞 정산의 응답을 기다리는 중이면 겹쳐 보낼 수 없다 — 다음 기회에 보낸다.
+			if (IsFieldSettling() == true)
+			{
+				return;
+			}
+
 			FieldKillLedger ledger = FieldKillLedger.Instance;
-			FieldKillDto[] kills = ledger.BuildBatch();
+			FieldKillBatchDto kills = ledger.BuildBatch();
 			if (kills == null)
 			{
 				return;
 			}
 
+			_settleSeed = ledger.Seed;
+			_settleStart = kills.startIndex;
+			_settleCount = kills.groupIndexes.Length;
+			requestFieldSettle(ledger.Seed, kills, onFieldSettled);
+		}
+
+		// 지난 접속에서 정산하지 못한 처치(기기 기록)를 보낸다 — 로그인 직후, 서버가 새 세션을 발급하기 전에만 쓴다.
+		public void RequestFieldSettleSaved(long sessionSeed, FieldKillBatchDto kills, ResponseCallback<FieldSettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			requestFieldSettle(sessionSeed, kills, callback);
+		}
+
+		// 필드 정산 응답을 기다리는 중인가 — 같은 요청을 겹쳐 보내면 무시되므로 먼저 확인한다.
+		public bool IsFieldSettling()
+		{
+			return _caller.IsInFlight(FunctionName.FieldSettle);
+		}
+
+		private void requestFieldSettle(long sessionSeed, FieldKillBatchDto kills, ResponseCallback<FieldSettleResponse> callback)
+		{
 			FieldSettleRequest request = new FieldSettleRequest();
-			request.sessionSeed = ledger.Seed;
+			request.sessionSeed = sessionSeed;
 			request.kills = kills;
-			_caller.Invoke<FieldSettleRequest, FieldSettleResponse>(FunctionName.FieldSettle, request, onFieldSettled, false);
+			_caller.Invoke<FieldSettleRequest, FieldSettleResponse>(FunctionName.FieldSettle, request, callback, false);
+		}
+
+		// 주운 장비·재화를 쓰는 요청 직전 — 서버가 아직 모르는 것을 쓰면 거절된다.
+		// 처치는 순서대로만 보낼 수 있어 바닥에 남은 드랍 하나가 뒤를 모두 막는다. 지금 주울 수 있는 것은 줍고 보낸다.
+		private void flushFieldForSpend()
+		{
+			if (IsLoggedIn == true && DropManager.HasInstance == true)
+			{
+				DropManager.Instance.CollectPickableRewardDrops();
+
+				// 가방이 가득 차 못 줍는 장비가 방금 연 상자를 막고 있으면 그 장비는 포기한다.
+				if (FieldKillLedger.Instance.HasBlockedBox() == true)
+				{
+					DropManager.Instance.DiscardRewardDrops();
+				}
+			}
+
+			FlushFieldBatch();
 		}
 
 		// 로딩 시점 세션 교체 — 남은 처치 정산 + 새 시드. 주기 배치(FieldSettle)와 action 이 달라 중복 차단에 걸리지 않는다.
-		public void RequestFieldRotate(long sessionSeed, FieldKillDto[] kills, ResponseCallback<FieldRotateResponse> callback)
+		public void RequestFieldRotate(long sessionSeed, FieldKillBatchDto kills, ResponseCallback<FieldRotateResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
@@ -961,21 +1038,6 @@ namespace ProjectOne.Network
 			FieldRoomEnterRequest request = new FieldRoomEnterRequest();
 			request.roomId = roomId;
 			_caller.Invoke<FieldRoomEnterRequest, FieldRoomEnterResponse>(FunctionName.FieldRoomEnter, request, callback, false);
-		}
-
-		// 바인딩 보상 — 클리어한 방의 게이지 한 바퀴.
-		public void RequestFieldRoomBox(int roomId, ResponseCallback<FieldRoomBoxResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			FlushFieldBatch();
-			FieldRoomBoxRequest request = new FieldRoomBoxRequest();
-			request.roomId = roomId;
-			fillUnsettledKills(out request.sessionSeed, out request.kills);
-			_caller.Invoke<FieldRoomBoxRequest, FieldRoomBoxResponse>(FunctionName.FieldRoomBox, request, callback, false);
 		}
 
 		// 수호자 조우 승리 — 최초 클리어 보상 + 연결된 방 개방.
@@ -1014,9 +1076,11 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			FlushFieldBatch();
 			FieldRoomFailRequest request = new FieldRoomFailRequest();
 			request.roomId = roomId;
 			request.encounter = encounter;
+			fillUnsettledKills(out request.sessionSeed, out request.kills);
 			_caller.Invoke<FieldRoomFailRequest, FieldRoomFailResponse>(FunctionName.FieldRoomFail, request, callback, false);
 		}
 
@@ -1028,6 +1092,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			flushFieldForSpend();
 			FieldAltarStartRequest request = new FieldAltarStartRequest();
 			request.altarId = altarId;
 			request.stage = stage;
@@ -1050,7 +1115,7 @@ namespace ProjectOne.Network
 		}
 
 		// 드랍이 정리되지 않아 배치에 못 실린 처치도 게이지 몫은 먼저 반영하게 한다.
-		private static void fillUnsettledKills(out long sessionSeed, out FieldKillDto[] kills)
+		private static void fillUnsettledKills(out long sessionSeed, out FieldKillBatchDto kills)
 		{
 			sessionSeed = 0;
 			kills = null;
@@ -1066,6 +1131,12 @@ namespace ProjectOne.Network
 		// 통신 자체가 실패했으면(응답 없음) 원장을 그대로 두고 다음 트리거에 다시 보낸다.
 		private void onFieldSettled(bool success, FieldSettleResponse data, string error)
 		{
+			// 기다리는 사이 세션이 바뀌었다 — 옛 세션의 처치 번호로 새 세션의 원장을 지우면 안 된다.
+			if (FieldKillLedger.Instance.Seed != _settleSeed)
+			{
+				return;
+			}
+
 			if (data == null)
 			{
 				Debug.LogWarning($"[NetworkManager] 필드 정산 통신 실패 — 다음에 재전송: {error}");
@@ -1078,6 +1149,11 @@ namespace ProjectOne.Network
 				Debug.LogError($"[NetworkManager] 필드 정산 거절 — 서버 기준으로 정리(nextKillIndex {data.nextKillIndex}): {error}");
 			}
 
+			if (data.deniedBoxes > 0)
+			{
+				Debug.LogError($"[NetworkManager] 게이지 상자 {data.deniedBoxes}개를 서버가 인정하지 않았다 — 클라와 서버의 게이지가 어긋났다.");
+			}
+
 			// 서버가 nextKillIndex 를 모르는 실패(파싱 오류 등)는 0 으로 온다 — 이때는 지우지 않고 재전송한다.
 			if (data.nextKillIndex <= 0)
 			{
@@ -1086,6 +1162,12 @@ namespace ProjectOne.Network
 			}
 
 			FieldKillLedger.Instance.OnSettled(data.nextKillIndex);
+
+			// 한 번에 보낼 수 있는 만큼을 채워 보냈고 모두 정산됐다 — 남은 몫을 이어 보낸다.
+			if (success == true && _settleCount >= FieldKillBatch.MaxPerSettle && data.nextKillIndex >= _settleStart + _settleCount)
+			{
+				FlushFieldBatch();
+			}
 		}
 
 		// 미로그인 상태면 즉시 실패 콜백 — 오프라인/Dev 경로(DevTester 는 Account 직접 설정이라 무관).

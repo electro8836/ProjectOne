@@ -92,9 +92,7 @@ namespace ProjectOne.Field
 		private bool _transitioning;
 		private bool _handlingDeath;
 
-		private bool _boxRequesting;
 		private bool _clearRequesting;
-		private float _retryAt;
 
 		private readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
 
@@ -533,7 +531,7 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			FieldProgress.SetRoom(data.room);
+			FieldProgress.SetRoomEntered(data.room);
 		}
 
 		// 페이드 → 방을 바꾸고 히어로를 세운다 → 페이드 해제.
@@ -832,7 +830,8 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			if (_current == null || _encounterRunning == true)
+			// 로딩 화면 뒤의 처치는 서버에 정산되지 않는다(MonsterKillReward 와 같은 규칙).
+			if (_current == null || _encounterRunning == true || FieldSessionRotation.IsWaiting == true)
 			{
 				return;
 			}
@@ -846,58 +845,62 @@ namespace ProjectOne.Field
 			FieldProgress.AddGauge(_current.Data, FieldRoomRules.GaugeFor(_current.Data, monster.MonsterType));
 		}
 
-		// 클리어한 방의 게이지가 차면 바인딩 보상을 받는다.
+		// 클리어한 방의 게이지가 차면 바인딩 보상 상자를 연다.
+		// 서버 정산 중이면 상자를 마지막 처치에 실어 시드로 굴린다 — 서버가 그 처치를 정산할 때 같은 보상을 준다.
 		private void tryClaimBox()
 		{
 			Table_FieldRoom.Row room = _current.Data;
-			if (_boxRequesting == true || Time.time < _retryAt || FieldProgress.GetState(room.ID) != FieldRoomState.Cleared)
+			if (FieldProgress.GetState(room.ID) != FieldRoomState.Cleared || FieldProgress.IsGaugeFull(room) == false)
 			{
 				return;
 			}
 
-			if (FieldProgress.IsGaugeFull(room) == false)
+			FieldKillLedger ledger = FieldKillLedger.Instance;
+			IRandomSource rng = ProjectOne.Utils.UnityRandomSource.Instance;
+			int killIndex = -1;
+			int firstRewardIndex = 0;
+			if (ledger.IsActive == true)
 			{
-				return;
-			}
-
-			if (NetworkManager.Instance.IsLoggedIn == false)
-			{
-				if (FieldProgress.TryClaimBoundLocal(room) == false)
+				// 실을 처치가 없으면(방금 전송했거나 막 들어온 방) 다음 처치까지 기다린다.
+				if (ledger.TryOpenBox(room.ID, ProjectOne.Utils.DailyReset.GetResetDay(), out killIndex, out int ordinal, out firstRewardIndex) == false)
 				{
-					_retryAt = Time.time + RetrySeconds;
 					return;
 				}
 
-				_granted.Clear();
-				int permille = TalentRules.ApplyBoxReward(Account.Instance.Talent.Settled, RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room)));
-				RewardGranter.RollWith(room.BoundRewardGroupID, 0, permille, ProjectOne.Utils.UnityRandomSource.Instance, _granted);
-				RewardGranter.ApplyAll(_granted, true);
-				return;
+				rng = FieldBoxRules.CreateRandom(ledger.Seed, killIndex, room.ID, ordinal);
 			}
 
-			_boxRequesting = true;
-			NetworkManager.Instance.RequestFieldRoomBox(room.ID, onBoxResponse);
-		}
-
-		private void onBoxResponse(bool success, FieldRoomBoxResponse data, string error)
-		{
-			_boxRequesting = false;
-			if (this == null)
-			{
-				return;
-			}
-
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[FieldDirector] 바인딩 보상 거절 — {RetrySeconds}초 뒤 재시도: {error}");
-				_retryAt = Time.time + RetrySeconds;
-				return;
-			}
+			// 배율은 저장된 재능과 오늘의 방 변이로 정한다 — 게이지와 무관하다.
+			int permille = TalentRules.ApplyBoxReward(Account.Instance.Talent.Settled, RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room)));
+			FieldProgress.TryClaimBound(room);
 
 			_granted.Clear();
-			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
+			RewardGranter.RollWith(room.BoundRewardGroupID, 0, permille, rng, _granted);
+			if (killIndex >= 0)
+			{
+				for (int i = 0; i < _granted.Count; i++)
+				{
+					if (_granted[i].equipment != null)
+					{
+						_granted[i].equipment.uid = EquipmentUid.ForFieldDrop(ledger.Epoch, killIndex, firstRewardIndex + i);
+					}
+				}
+
+				ledger.AddBoxRewards(killIndex, _granted.Count);
+			}
+
+			for (int i = 0; i < _granted.Count; i++)
+			{
+				if (_granted[i].isJackpot == true)
+				{
+					EventManager.Instance.Publish(new JackpotDropEvent(_granted[i], _hero.CachedPos));
+					ledger.MarkUrgent(killIndex);
+				}
+			}
+
+			// 저장은 지급한 뒤에 한다 — 저장 공간이 없어 실패해도 보상은 받는다.
 			RewardGranter.ApplyAll(_granted, true);
-			FieldProgress.SetRoom(data.room);
+			ledger.SaveIfDirty();
 		}
 
 		// ── 수호자 조우 (설계 5장) ─────────────────────────────────────

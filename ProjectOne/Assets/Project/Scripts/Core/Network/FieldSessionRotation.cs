@@ -10,13 +10,22 @@ namespace ProjectOne.Network
 	// 로딩(맵 이동) 시점의 필드 세션 교체 — 남은 처치를 정산하고 새 시드를 받는다(FieldSessionRotate).
 	//
 	// 시드는 클라가 알아야 드랍을 바로 보여줄 수 있어 숨길 수 없다. 대신 맵마다 바꿔 예측할 수 있는 범위를 줄인다.
-	// 로딩 중에는 처치가 없고 바닥 드랍도 모두 정리되므로, 여기서 끊으면 옛 시드와 새 시드가 섞이지 않는다.
+	// 로딩 중에는 처치를 기록하지 않고(IsWaiting) 바닥 드랍도 모두 정리하므로, 여기서 끊으면 옛 시드와 새 시드가 섞이지 않는다.
 	public static class FieldSessionRotation
 	{
 		// 로딩이 응답을 기다리는 최대 시간. 넘기면 옛 시드로 진행하고, 늦은 응답이 와도 콜백이 교체를 마친다.
 		private const float TimeoutSeconds = 3f;
 
 		private static UniTaskCompletionSource _pending;
+
+		// 로딩이 응답을 기다리다 그만두는 시각(실제 시간)
+		private static float _waitUntil;
+
+		// 로딩 화면 뒤에서 응답을 기다리는 중인가. 이때 잡은 처치는 옛 세션에도 새 세션에도 실을 수 없어 보상을 주지 않는다(MonsterKillReward).
+		public static bool IsWaiting
+		{
+			get { return _pending != null && Time.realtimeSinceStartup < _waitUntil; }
+		}
 
 		// 로딩을 띄운 직후, 씬·맵을 바꾸기 전에 호출한다.
 		public static async UniTask RotateAsync(CancellationToken ct)
@@ -36,9 +45,10 @@ namespace ProjectOne.Network
 
 			// 이 맵의 바닥 드랍은 더는 주울 수 없다 — 미획득으로 확정하고 전부 보낸다.
 			ledger.ResolveAll();
-			FieldKillDto[] kills = ledger.TakeRemaining();
+			FieldKillBatchDto kills = ledger.TakeRemaining();
 
 			_pending = new UniTaskCompletionSource();
+			_waitUntil = Time.realtimeSinceStartup + TimeoutSeconds;
 			UniTask task = _pending.Task;
 			NetworkManager.Instance.RequestFieldRotate(ledger.Seed, kills, onRotated);
 
@@ -57,7 +67,7 @@ namespace ProjectOne.Network
 					Debug.LogError($"[FieldSessionRotation] 남은 처치 정산이 거절됐다 — 세션은 교체: {data.error}");
 				}
 
-				ledger.Begin(data.field);
+				ledger.Begin(data.field, NetworkManager.Instance.UserKey);
 
 				// 남은 처치까지 정산된 서버 게이지로 맞춘다.
 				FieldProgress.Load(data.field);

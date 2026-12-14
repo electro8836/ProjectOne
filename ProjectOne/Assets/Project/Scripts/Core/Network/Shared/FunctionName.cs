@@ -8,6 +8,7 @@ namespace ProjectOne.Shared
 		public const string Deployed = "ProjectOneFunction";
 
 		// 진입점 내부 분기용 action 식별자. 클라가 body 의 "action" 에 담아 보내면 서버가 분기한다.
+		public const string Warmup = "Warmup";
 		public const string GetUserData = "GetUserData";
 		public const string SaveLoadout = "SaveLoadout";
 		public const string SaveStash = "SaveStash";
@@ -20,7 +21,6 @@ namespace ProjectOne.Shared
 		public const string FieldBossKill = "FieldBossKill";
 		public const string BossSummon = "BossSummon";
 		public const string FieldRoomEnter = "FieldRoomEnter";
-		public const string FieldRoomBox = "FieldRoomBox";
 		public const string FieldRoomClear = "FieldRoomClear";
 		public const string FieldRoomFail = "FieldRoomFail";
 		public const string FieldFloorReward = "FieldFloorReward";

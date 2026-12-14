@@ -14,5 +14,7 @@ namespace ProjectOne.Shared
 		public bool isEquipment;
 		public ItemGradeType grade;
 		public int quality;
+
+		public bool isJackpot;			// 대박 보상(Reward.IsJackpot) — 클라 연출과 즉시 정산이 본다
 	}
 }

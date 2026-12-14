@@ -1,5 +1,6 @@
 using EDT;
 using ProjectOne.Event;
+using ProjectOne.Network;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
 
@@ -36,6 +37,12 @@ namespace ProjectOne.HeroPasses
 		// 이벤트에는 등급이 실리지 않는다 — 몬스터 테이블로 역조회한다.
 		private void onMonsterKill(MonsterKillEvent e)
 		{
+			// 로딩 화면 뒤의 처치는 서버에 정산되지 않는다(MonsterKillReward 와 같은 규칙).
+			if (FieldSessionRotation.IsWaiting == true)
+			{
+				return;
+			}
+
 			Table_Monster.Row monster = Table_Monster.Get(e.MonsterID);
 			if (monster == null)
 			{

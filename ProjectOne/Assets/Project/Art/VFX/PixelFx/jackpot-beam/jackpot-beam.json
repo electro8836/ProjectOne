@@ -1,0 +1,1238 @@
+{
+ "frames": [
+  {
+   "filename": "jackpot-beam 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 1",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 2",
+   "frame": {
+    "x": 192,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 3",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 4",
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 5",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 6",
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 7",
+   "frame": {
+    "x": 672,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 8",
+   "frame": {
+    "x": 768,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 9",
+   "frame": {
+    "x": 864,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 10",
+   "frame": {
+    "x": 0,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 11",
+   "frame": {
+    "x": 96,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 12",
+   "frame": {
+    "x": 192,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 13",
+   "frame": {
+    "x": 288,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 14",
+   "frame": {
+    "x": 384,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 15",
+   "frame": {
+    "x": 480,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 16",
+   "frame": {
+    "x": 576,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 17",
+   "frame": {
+    "x": 672,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 18",
+   "frame": {
+    "x": 768,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 19",
+   "frame": {
+    "x": 864,
+    "y": 176,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 20",
+   "frame": {
+    "x": 0,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 21",
+   "frame": {
+    "x": 96,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 22",
+   "frame": {
+    "x": 192,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 23",
+   "frame": {
+    "x": 288,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 24",
+   "frame": {
+    "x": 384,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 25",
+   "frame": {
+    "x": 480,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 26",
+   "frame": {
+    "x": 576,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 27",
+   "frame": {
+    "x": 672,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 28",
+   "frame": {
+    "x": 768,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 29",
+   "frame": {
+    "x": 864,
+    "y": 352,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 30",
+   "frame": {
+    "x": 0,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 31",
+   "frame": {
+    "x": 96,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 32",
+   "frame": {
+    "x": 192,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 33",
+   "frame": {
+    "x": 288,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 34",
+   "frame": {
+    "x": 384,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 35",
+   "frame": {
+    "x": 480,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 36",
+   "frame": {
+    "x": 576,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 37",
+   "frame": {
+    "x": 672,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 38",
+   "frame": {
+    "x": 768,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 39",
+   "frame": {
+    "x": 864,
+    "y": 528,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 40",
+   "frame": {
+    "x": 0,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 41",
+   "frame": {
+    "x": 96,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 42",
+   "frame": {
+    "x": 192,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 43",
+   "frame": {
+    "x": 288,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 44",
+   "frame": {
+    "x": 384,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 45",
+   "frame": {
+    "x": 480,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 46",
+   "frame": {
+    "x": 576,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 47",
+   "frame": {
+    "x": 672,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 48",
+   "frame": {
+    "x": 768,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 49",
+   "frame": {
+    "x": 864,
+    "y": 704,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 50",
+   "frame": {
+    "x": 0,
+    "y": 880,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 51",
+   "frame": {
+    "x": 96,
+    "y": 880,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 52",
+   "frame": {
+    "x": 192,
+    "y": 880,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  },
+  {
+   "filename": "jackpot-beam 53",
+   "frame": {
+    "x": 288,
+    "y": 880,
+    "w": 96,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 176
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "jackpot-beam.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 960,
+   "h": 1056
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "jackpot-beam",
+    "from": 0,
+    "to": 53,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "pickups/jackpot-beam",
+   "name": "Jackpot beam",
+   "fps": 24,
+   "loop": false,
+   "frames": 54,
+   "frameSize": [
+    96,
+    176
+   ],
+   "pivot": [
+    48,
+    162
+   ],
+   "columns": 10,
+   "randomRotation": false,
+   "source": {
+    "id": "pickups/jackpot-beam",
+    "version": "0.3.0",
+    "fps": 24,
+    "seed": null,
+    "opts": null,
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 0
+   }
+  }
+ }
+}

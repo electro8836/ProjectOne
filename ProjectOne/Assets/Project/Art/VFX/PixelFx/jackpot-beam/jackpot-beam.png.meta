@@ -1,0 +1,1546 @@
+fileFormatVersion: 2
+guid: 052af3849f28cb84f8940b2bcb70d927
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4299547411187539793
+    second: jackpot-beam_0
+  - first:
+      213: -8819100784365945147
+    second: jackpot-beam_1
+  - first:
+      213: -8789918368298920891
+    second: jackpot-beam_2
+  - first:
+      213: 8218168869715012503
+    second: jackpot-beam_3
+  - first:
+      213: -1753662687474668892
+    second: jackpot-beam_4
+  - first:
+      213: -504755399926421529
+    second: jackpot-beam_5
+  - first:
+      213: 5261088958325594605
+    second: jackpot-beam_6
+  - first:
+      213: -380164580405610845
+    second: jackpot-beam_7
+  - first:
+      213: -1278576212018441771
+    second: jackpot-beam_8
+  - first:
+      213: 8978067189045803547
+    second: jackpot-beam_9
+  - first:
+      213: 467216158284085483
+    second: jackpot-beam_10
+  - first:
+      213: -3040099179842638717
+    second: jackpot-beam_11
+  - first:
+      213: -4459736224447448628
+    second: jackpot-beam_12
+  - first:
+      213: -9211788130062178612
+    second: jackpot-beam_13
+  - first:
+      213: -1764433837359804611
+    second: jackpot-beam_14
+  - first:
+      213: 7365726947003380861
+    second: jackpot-beam_15
+  - first:
+      213: -1284638477685480328
+    second: jackpot-beam_16
+  - first:
+      213: 8714016966624295577
+    second: jackpot-beam_17
+  - first:
+      213: -5202149352634946883
+    second: jackpot-beam_18
+  - first:
+      213: -3071715735691867971
+    second: jackpot-beam_19
+  - first:
+      213: -3184454416653199726
+    second: jackpot-beam_20
+  - first:
+      213: -3871110785673732014
+    second: jackpot-beam_21
+  - first:
+      213: -602647545820203778
+    second: jackpot-beam_22
+  - first:
+      213: -7780655988086170890
+    second: jackpot-beam_23
+  - first:
+      213: -2616779712194559799
+    second: jackpot-beam_24
+  - first:
+      213: 2079441631863211927
+    second: jackpot-beam_25
+  - first:
+      213: 4803345407349805262
+    second: jackpot-beam_26
+  - first:
+      213: -6644792223956760917
+    second: jackpot-beam_27
+  - first:
+      213: -8595071880603704007
+    second: jackpot-beam_28
+  - first:
+      213: 7995976404017542652
+    second: jackpot-beam_29
+  - first:
+      213: 1438660547258825309
+    second: jackpot-beam_30
+  - first:
+      213: -1654692250234191802
+    second: jackpot-beam_31
+  - first:
+      213: -7863704372859533822
+    second: jackpot-beam_32
+  - first:
+      213: -2681502106143301464
+    second: jackpot-beam_33
+  - first:
+      213: -5558411306102160949
+    second: jackpot-beam_34
+  - first:
+      213: 216944778051566261
+    second: jackpot-beam_35
+  - first:
+      213: 309431456173371643
+    second: jackpot-beam_36
+  - first:
+      213: 2460647782694986838
+    second: jackpot-beam_37
+  - first:
+      213: 7703328836496257
+    second: jackpot-beam_38
+  - first:
+      213: 5246632555487123887
+    second: jackpot-beam_39
+  - first:
+      213: -533413607245734728
+    second: jackpot-beam_40
+  - first:
+      213: -6002743952931200626
+    second: jackpot-beam_41
+  - first:
+      213: -2827657105075342153
+    second: jackpot-beam_42
+  - first:
+      213: 6690213992718043157
+    second: jackpot-beam_43
+  - first:
+      213: -2101801639424334286
+    second: jackpot-beam_44
+  - first:
+      213: 5054980176569592389
+    second: jackpot-beam_45
+  - first:
+      213: -8981192277200212711
+    second: jackpot-beam_46
+  - first:
+      213: 3826973990168289637
+    second: jackpot-beam_47
+  - first:
+      213: 642589974061223228
+    second: jackpot-beam_48
+  - first:
+      213: 5226392484990191104
+    second: jackpot-beam_49
+  - first:
+      213: 1121985887788497006
+    second: jackpot-beam_50
+  - first:
+      213: 4912679368966277982
+    second: jackpot-beam_51
+  - first:
+      213: -1423690672858194718
+    second: jackpot-beam_52
+  - first:
+      213: -53480235807499515
+    second: jackpot-beam_53
+  - first:
+      213: -1806234776202981162
+    second: jackpot-beam_54
+  - first:
+      213: -3675489353659008143
+    second: jackpot-beam_55
+  - first:
+      213: -3162980865827615654
+    second: jackpot-beam_56
+  - first:
+      213: -8923132931859133835
+    second: jackpot-beam_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: jackpot-beam_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15f98ca279f0bab30800000000000000
+      internalID: 4299547411187539793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cebf7def824c9580800000000000000
+      internalID: -8819100784365945147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_2
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5449cd4a0dfe30680800000000000000
+      internalID: -8789918368298920891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_3
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79b69879b0dcc0270800000000000000
+      internalID: 8218168869715012503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa2739b31db9a7e0800000000000000
+      internalID: -1753662687474668892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e7ece853afbef8f0800000000000000
+      internalID: -504755399926421529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_6
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de91abc7884230940800000000000000
+      internalID: 5261088958325594605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_7
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a6fcbc045269baf0800000000000000
+      internalID: -380164580405610845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_8
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d1506895b5914ee0800000000000000
+      internalID: -1278576212018441771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_9
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 880
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1a3aa46a80889c70800000000000000
+      internalID: 8978067189045803547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be878dbde92eb7600800000000000000
+      internalID: 467216158284085483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_11
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ce58f27e56fc5d0800000000000000
+      internalID: -3040099179842638717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_12
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc93ed55885db12c0800000000000000
+      internalID: -4459736224447448628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_13
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc6eb797087292080800000000000000
+      internalID: -9211788130062178612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_14
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3f4d76f5c87387e0800000000000000
+      internalID: -1764433837359804611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_15
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d74b8ac02a1583660800000000000000
+      internalID: 7365726947003380861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_16
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87422c06c1c0c2ee0800000000000000
+      internalID: -1284638477685480328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_17
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99a3e5623486ee870800000000000000
+      internalID: 8714016966624295577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_18
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dba6aa7d9b04ec7b0800000000000000
+      internalID: -5202149352634946883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_19
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 704
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db8cb1320d21f55d0800000000000000
+      internalID: -3071715735691867971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29656fb749b8ec3d0800000000000000
+      internalID: -3184454416653199726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_21
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 250ebbd104d074ac0800000000000000
+      internalID: -3871110785673732014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_22
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef430a20047f2a7f0800000000000000
+      internalID: -602647545820203778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_23
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fa9b9e3a9e850490800000000000000
+      internalID: -7780655988086170890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_24
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c0c13f47b45fabd0800000000000000
+      internalID: -2616779712194559799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_25
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7978d569529abdc10800000000000000
+      internalID: 2079441631863211927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_26
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0d692e239e8a240800000000000000
+      internalID: 4803345407349805262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_27
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba687cc8da4f8c3a0800000000000000
+      internalID: -6644792223956760917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_28
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 935eaa9c9ab28b880800000000000000
+      internalID: -8595071880603704007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_29
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 528
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5fed9cc2a67fe60800000000000000
+      internalID: 7995976404017542652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5a3bb7352627f310800000000000000
+      internalID: 1438660547258825309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_31
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64003345a2a5909e0800000000000000
+      internalID: -1654692250234191802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_32
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 206850d59828ed290800000000000000
+      internalID: -7863704372859533822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_33
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a0eddaaa0469cad0800000000000000
+      internalID: -2681502106143301464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_34
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc10448ed5e8cd2b0800000000000000
+      internalID: -5558411306102160949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_35
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bab3af402eb20300800000000000000
+      internalID: 216944778051566261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_36
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf0bb8b15425b4400800000000000000
+      internalID: 309431456173371643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_37
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65423ec0f1af52220800000000000000
+      internalID: 2460647782694986838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_38
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18b23e2032e5b1000800000000000000
+      internalID: 7703328836496257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_39
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 352
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa95fc8e288cfc840800000000000000
+      internalID: 5246632555487123887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bc12cd762fe898f0800000000000000
+      internalID: -533413607245734728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_41
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8169efbd28f1bca0800000000000000
+      internalID: -6002743952931200626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_42
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b4ff5138d422c8d0800000000000000
+      internalID: -2827657105075342153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_43
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5188e4b1e2a68dc50800000000000000
+      internalID: 6690213992718043157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_44
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23667c57b86e4d2e0800000000000000
+      internalID: -2101801639424334286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_45
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54a621b20b5e62640800000000000000
+      internalID: 5054980176569592389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_46
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91deff155356c5380800000000000000
+      internalID: -8981192277200212711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_47
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 561e3a061942c1530800000000000000
+      internalID: 3826973990168289637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3d85244d20fae800800000000000000
+      internalID: 642589974061223228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_49
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 176
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0068c944640e78840800000000000000
+      internalID: 5226392484990191104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_50
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6872ac6838129f00800000000000000
+      internalID: 1121985887788497006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_51
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5b00aa8bd75d2440800000000000000
+      internalID: 4912679368966277982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_52
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ec104640e80e3ce0800000000000000
+      internalID: -1423690672858194718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jackpot-beam_53
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 96
+        height: 176
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07954545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50b90364200024ff0800000000000000
+      internalID: -53480235807499515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 15be00eacf09c0e4d824155e86646df8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      jackpot-beam_0: 4299547411187539793
+      jackpot-beam_1: -8819100784365945147
+      jackpot-beam_10: 467216158284085483
+      jackpot-beam_11: -3040099179842638717
+      jackpot-beam_12: -4459736224447448628
+      jackpot-beam_13: -9211788130062178612
+      jackpot-beam_14: -1764433837359804611
+      jackpot-beam_15: 7365726947003380861
+      jackpot-beam_16: -1284638477685480328
+      jackpot-beam_17: 8714016966624295577
+      jackpot-beam_18: -5202149352634946883
+      jackpot-beam_19: -3071715735691867971
+      jackpot-beam_2: -8789918368298920891
+      jackpot-beam_20: -3184454416653199726
+      jackpot-beam_21: -3871110785673732014
+      jackpot-beam_22: -602647545820203778
+      jackpot-beam_23: -7780655988086170890
+      jackpot-beam_24: -2616779712194559799
+      jackpot-beam_25: 2079441631863211927
+      jackpot-beam_26: 4803345407349805262
+      jackpot-beam_27: -6644792223956760917
+      jackpot-beam_28: -8595071880603704007
+      jackpot-beam_29: 7995976404017542652
+      jackpot-beam_3: 8218168869715012503
+      jackpot-beam_30: 1438660547258825309
+      jackpot-beam_31: -1654692250234191802
+      jackpot-beam_32: -7863704372859533822
+      jackpot-beam_33: -2681502106143301464
+      jackpot-beam_34: -5558411306102160949
+      jackpot-beam_35: 216944778051566261
+      jackpot-beam_36: 309431456173371643
+      jackpot-beam_37: 2460647782694986838
+      jackpot-beam_38: 7703328836496257
+      jackpot-beam_39: 5246632555487123887
+      jackpot-beam_4: -1753662687474668892
+      jackpot-beam_40: -533413607245734728
+      jackpot-beam_41: -6002743952931200626
+      jackpot-beam_42: -2827657105075342153
+      jackpot-beam_43: 6690213992718043157
+      jackpot-beam_44: -2101801639424334286
+      jackpot-beam_45: 5054980176569592389
+      jackpot-beam_46: -8981192277200212711
+      jackpot-beam_47: 3826973990168289637
+      jackpot-beam_48: 642589974061223228
+      jackpot-beam_49: 5226392484990191104
+      jackpot-beam_5: -504755399926421529
+      jackpot-beam_50: 1121985887788497006
+      jackpot-beam_51: 4912679368966277982
+      jackpot-beam_52: -1423690672858194718
+      jackpot-beam_53: -53480235807499515
+      jackpot-beam_6: 5261088958325594605
+      jackpot-beam_7: -380164580405610845
+      jackpot-beam_8: -1278576212018441771
+      jackpot-beam_9: 8978067189045803547
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

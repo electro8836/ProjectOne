@@ -13,14 +13,17 @@ namespace ProjectOne.Shared
 		public int epoch;
 		public int nextKillIndex;
 
-		// 마지막 정산 시각(UTC, ms) — 처치 수 상한 검증용. 서버만 쓴다.
+		// 처치 수 상한 검증에서 이미 쓴 시간의 끝(UTC, ms) — 정산한 처치 수만큼 앞으로 간다. 서버만 쓴다.
 		public long lastSettleUnixMs;
 
 		// 필드보스(DailyReset 스폰) 처치 기록 — 같은 (fieldId, spawnId) 는 resetDay 가 바뀌기 전까지 다시 잡을 수 없다.
 		public List<FieldBossKillDto> bossKills = new List<FieldBossKillDto>();
 
-		// 이 번호 미만 처치는 게이지가 이미 쌓였다 — 방 보상·클리어 요청이 드랍 정리 전 처치의 게이지를 먼저 반영한다. 서버만 쓴다.
+		// 이 번호 미만 처치는 게이지가 이미 쌓였다 — 방 클리어·실패 요청이 드랍 정리 전 처치의 게이지를 먼저 반영한다. 서버만 쓴다.
 		public int gaugeKillIndex;
+
+		// 게이지를 먼저 쌓으면서 연 것으로 확인된 상자 — 보상은 그 처치를 정산할 때 준다. 서버만 쓴다.
+		public List<FieldAheadBoxDto> aheadBoxes = new List<FieldAheadBoxDto>();
 
 		// 방 진행 — 열렸거나 방문한 방만 담는다. 없는 방은 잠김이다 (월드진행 설계 4장)
 		public List<FieldRoomDto> rooms = new List<FieldRoomDto>();
@@ -39,6 +42,14 @@ namespace ProjectOne.Shared
 		public List<WorldBossDto> worldBosses = new List<WorldBossDto>();
 		public int worldBossRunCounter;
 		public WorldBossRunDto worldBossRun;
+	}
+
+	[System.Serializable]
+	public class FieldAheadBoxDto
+	{
+		public int killIndex;
+		public int count;
+		public int countPermille;		// 확인 당시의 수량 배율(방 변이·재능)
 	}
 
 	[System.Serializable]

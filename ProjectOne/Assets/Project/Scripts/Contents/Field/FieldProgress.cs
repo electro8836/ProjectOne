@@ -13,7 +13,7 @@ namespace ProjectOne.Field
 	// 규칙은 공유 FieldRoomRules 가 정한다. 로그인 상태면 서버 USER_FIELD 의 진행을 받아 들고,
 	// 아니면 기기(PlayerPrefs)에 저장한다.
 	//
-	// 게이지·입장·실패는 여기서 먼저 반영한다(화면 반응). 로그인 상태에서 보상·클리어를 정하는 것은 서버다 —
+	// 게이지·상자·입장·실패는 여기서 먼저 반영한다(화면 반응). 로그인 상태에서 저장되는 값을 정하는 것은 서버다 —
 	// 응답이 오면 서버의 방 상태로 맞춘다.
 	public static class FieldProgress
 	{
@@ -129,7 +129,21 @@ namespace ProjectOne.Field
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 
-		// 서버가 돌려준 방 상태로 맞춘다.
+		// 방 입장 응답 — 상태와 방문 기록만 맞춘다. 서버 게이지는 마지막 정산 때 값이라, 덮으면 그 뒤로 쌓거나 쓴 몫이 되돌아간다.
+		public static void SetRoomEntered(FieldRoomDto room)
+		{
+			if (room == null)
+			{
+				return;
+			}
+
+			FieldRoomDto local = FieldRoomRules.GetRoom(getState(), room.roomId, true);
+			local.state = room.state;
+			local.visited = room.visited;
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 서버가 돌려준 방 상태로 맞춘다 — 미정산 처치의 게이지까지 쌓은 응답(클리어 · 실패 · 월드보스 정산)에만 쓴다.
 		public static void SetRoom(FieldRoomDto room)
 		{
 			if (room == null)
@@ -145,8 +159,8 @@ namespace ProjectOne.Field
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 
-		// 로그인하지 않은 상태의 바인딩 보상 1회.
-		public static bool TryClaimBoundLocal(Table_FieldRoom.Row room)
+		// 바인딩 보상 1회만큼 게이지를 쓴다. 로그인 상태에서는 서버가 처치를 정산할 때 같은 계산을 한다.
+		public static bool TryClaimBound(Table_FieldRoom.Row room)
 		{
 			if (FieldRoomRules.TryClaimBound(getState(), room) == false)
 			{

@@ -4,6 +4,7 @@ using UnityEngine;
 using ProjectOne.Dungeon;
 using ProjectOne.Event;
 using ProjectOne.Field;
+using ProjectOne.Network;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.Unit;
@@ -29,6 +30,9 @@ namespace ProjectOne.Monsters
 
 		// 처치 1회의 드랍 결과 버퍼 — 지급은 메인 스레드 단일 경로라 재사용해도 안전하다.
 		private readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
+
+		// 대박 보상 1건을 지급할 때 쓰는 버퍼
+		private readonly List<GrantedReward> _jackpot = new List<GrantedReward>(1);
 
 		protected override void Awake()
 		{
@@ -57,6 +61,12 @@ namespace ProjectOne.Monsters
 
 			// 수배 몬스터는 경험치 · 드랍이 없다 — 처치는 수배 정산(FieldDirector)이 따로 보낸다(계급 설계 4.6).
 			if (e.IsBounty == true)
+			{
+				return;
+			}
+
+			// 로딩 화면 뒤에서 이어진 사냥이다 — 서버가 세션을 바꾸는 중이라 정산할 수 없으니 화면에도 더하지 않는다.
+			if (FieldSessionRotation.IsWaiting == true)
 			{
 				return;
 			}
@@ -99,7 +109,43 @@ namespace ProjectOne.Monsters
 				}
 			}
 
+			bool jackpotGranted = grantJackpots(e, killIndex);
 			spawnDrops(e, killIndex);
+
+			// 서버에는 주기를 기다리지 않고 보내고, 그 전에 앱이 꺼져도 남도록 기기에 바로 적는다.
+			// 저장은 드랍까지 끝낸 뒤에 한다 — 저장 공간이 없어 실패해도 보상은 받는다.
+			if (jackpotGranted == true && killIndex >= 0)
+			{
+				ledger.MarkUrgent(killIndex);
+				ledger.SaveIfDirty();
+			}
+		}
+
+		// 대박 보상은 바닥에 두지 않고 바로 지급한다 — 수명이 다하거나 가방이 가득 차 놓치는 일이 없게 한다(보상시스템_설계.md 7.1).
+		// 지급한 것이 있으면 true.
+		private bool grantJackpots(MonsterKillEvent e, int killIndex)
+		{
+			bool granted = false;
+			for (int i = 0; i < _granted.Count; i++)
+			{
+				if (_granted[i].isJackpot == false)
+				{
+					continue;
+				}
+
+				if (killIndex >= 0 && FieldKillLedger.Instance.TryResolve(killIndex, i, true) == false)
+				{
+					continue;
+				}
+
+				EventManager.Instance.Publish(new JackpotDropEvent(_granted[i], e.Position));
+				_jackpot.Clear();
+				_jackpot.Add(_granted[i]);
+				RewardGranter.ApplyAll(_jackpot, true);
+				granted = true;
+			}
+
+			return granted;
 		}
 
 		// 지급한 경험치를 돌려준다(원장이 미정산 경험치로 들고 있는다).

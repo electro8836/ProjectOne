@@ -27,6 +27,8 @@ namespace BackendFunction
 				return FuncResult.Error("Initialize Failed: " + e.ToString());
 			}
 
+			MyData.ClearPreloaded();
+
 			// 분기 키(action) 확인 — 클라 BackndFunctionCaller 가 body 의 "action" 에 담아 보낸다.
 			if (Backend.HasKey("action") == false)
 			{
@@ -81,6 +83,8 @@ namespace BackendFunction
 		{
 			switch (action)
 			{
+				case FunctionName.Warmup:
+					return new Auth().Warmup();
 				case FunctionName.GetUserData:
 					return new Auth().GetUserData();
 				case FunctionName.SaveLoadout:
@@ -117,8 +121,6 @@ namespace BackendFunction
 					return new FieldBoss().BossSummon();
 				case FunctionName.FieldRoomEnter:
 					return new FieldRoomFunctions().FieldRoomEnter();
-				case FunctionName.FieldRoomBox:
-					return new FieldRoomFunctions().FieldRoomBox();
 				case FunctionName.FieldRoomClear:
 					return new FieldRoomFunctions().FieldRoomClear();
 				case FunctionName.FieldRoomFail:

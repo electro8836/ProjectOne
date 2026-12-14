@@ -424,6 +424,19 @@ namespace ProjectOne.Event
 				}
 		}
 
+		// 필드에서 대박 보상(Reward.IsJackpot)이 나왔다. 지급(RewardAcquiredEvent)보다 먼저 발행된다.
+		public readonly struct JackpotDropEvent
+		{
+				public readonly ProjectOne.Reward.GrantedReward Reward;
+				public readonly Vector2 Position;
+
+				public JackpotDropEvent(ProjectOne.Reward.GrantedReward reward, Vector2 position)
+				{
+						this.Reward = reward;
+						this.Position = position;
+				}
+		}
+
 		// 갓 얻은 장비가 자동 분해됨 (인벤토리에 들어가지 않는다). 환급 재화의 RewardAcquiredEvent 보다 먼저 발행된다.
 		public readonly struct EquipmentAutoDecomposedEvent
 		{

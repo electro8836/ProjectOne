@@ -5811,6 +5811,10 @@
     "Localization.En": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Reward.IsJackpot": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

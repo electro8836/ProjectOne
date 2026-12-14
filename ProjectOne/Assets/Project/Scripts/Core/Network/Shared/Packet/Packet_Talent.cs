@@ -9,7 +9,7 @@ namespace ProjectOne.Shared
 	{
 		public TalentDto talent;
 		public long sessionSeed;
-		public FieldKillDto[] kills;
+		public FieldKillBatchDto kills;
 	}
 
 	[System.Serializable]

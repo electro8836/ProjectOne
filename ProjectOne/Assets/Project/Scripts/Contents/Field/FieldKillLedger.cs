@@ -11,18 +11,15 @@ namespace ProjectOne.Field
 	// 처치마다 killIndex 를 발급하고, 그 처치에서 떨어진 드랍이 **모두 정리될 때까지**(주움·소멸·씬 이탈) 붙잡아 둔다.
 	// 정리된 처치는 killIndex 순서대로 앞에서부터 묶어 서버로 보낸다 — 서버는 nextKillIndex 부터 연속된 배치만 받는다.
 	// 서버는 같은 시드로 추첨을 재현해 pickedMask 의 보상만 지급하므로, 클라가 결과를 위조할 수 없다.
+	// 게이지 상자도 처치에 실어 같은 방식으로 정산한다(TryOpenBox).
+	//
+	// 정산되지 않은 처치는 기기에도 남긴다(SaveIfDirty) — 앱이 튕기면 다음 로그인에서 이어 정산한다.
 	//
 	// 로그인 세션(서버 발급 seed)이 없으면 비활성이다 — 그때는 처치 보상이 예전처럼 로컬로만 지급된다.
 	public sealed class FieldKillLedger : Singleton<FieldKillLedger>
 	{
 		// pickedMask(long) 의 비트 수 — 처치 1건에서 추적할 수 있는 보상 수 상한.
 		public const int MaxTrackedRewards = 64;
-
-		// 한 배치에 싣는 최대 처치 수 — 페이로드와 서버 처리 시간을 묶어 둔다.
-		private const int MaxBatchKills = 200;
-
-		// 세션 교체 때 한 번에 싣는 최대 처치 수 — 넘치는 분은 교체 후 버려진다(로딩 직전 대량 미전송은 사실상 없다).
-		private const int MaxRotateKills = 500;
 
 		// 드랍 수명(60초) 뒤에도 정리 신호가 오지 않은 처치는 미획득으로 확정한다(신호 누락 대비 안전망).
 		private const float ForceResolveSeconds = 90f;
@@ -35,9 +32,24 @@ namespace ProjectOne.Field
 			public int exp;
 			public float createdAt;
 			public bool sending;
+
+			// 한 번이라도 서버에 보냈다 — 응답이 유실됐어도 이미 반영됐을 수 있어 상자를 더 실으면 안 된다.
+			public bool sent;
+
+			// 상자에서 나온 보상 수 — 장비 UID 번호를 이어 붙인다.
+			public int boxRewardCount;
 		}
 
 		private readonly List<KillRecord> _kills = new List<KillRecord>();
+
+		// 기기 기록의 주인 — 다른 계정으로 로그인하면 쓰지 않는다.
+		private string _userKey = string.Empty;
+
+		// 마지막 저장 뒤로 바뀐 것이 있다.
+		private bool _dirty;
+
+		// 바로 정산할 처치(대박 드랍)의 번호. 없으면 -1.
+		private int _urgentKillIndex = -1;
 
 		private long _seed;
 		private int _epoch;
@@ -78,10 +90,15 @@ namespace ProjectOne.Field
 			return sum;
 		}
 
-		// 로그인 직후 서버 세션으로 시작한다. 이전 세션의 미전송 처치는 버린다(서버도 새 세션이다).
-		public void Begin(FieldSessionDto session)
+		// 로그인 직후·맵 이동 때 서버 세션으로 시작한다. 이전 세션의 미전송 처치는 버린다(서버도 새 세션이다).
+		public void Begin(FieldSessionDto session, string userKey)
 		{
 			_kills.Clear();
+			_userKey = userKey;
+			_dirty = false;
+			_urgentKillIndex = -1;
+			FieldKillStore.Delete();
+
 			_active = session != null && session.seed != 0;
 			if (_active == false)
 			{
@@ -104,6 +121,7 @@ namespace ProjectOne.Field
 			_kills.Add(record);
 
 			_nextKillIndex = dto.killIndex + 1;
+			_dirty = true;
 		}
 
 		// 드랍 하나의 결과를 기록한다. 이미 정리된 보상이면 false — 호출자는 지급하지 않는다
@@ -126,9 +144,109 @@ namespace ProjectOne.Field
 			if (picked == true)
 			{
 				record.dto.pickedMask |= bit;
+				_dirty = true;
 			}
 
 			return true;
+		}
+
+		// 게이지 상자를 연다 — 그 방의 마지막 처치에 싣는다. 실을 처치가 없으면(모두 보냄) false, 다음 처치 때 다시 부른다.
+		// killIndex·ordinal 은 추첨 시드, firstRewardIndex 는 장비 UID 번호의 시작이다(FieldBoxRules).
+		public bool TryOpenBox(int roomId, int day, out int killIndex, out int ordinal, out int firstRewardIndex)
+		{
+			killIndex = -1;
+			ordinal = 0;
+			firstRewardIndex = 0;
+			if (_kills.Count == 0)
+			{
+				return false;
+			}
+
+			KillRecord record = _kills[_kills.Count - 1];
+			if (record.sent == true || record.dto.roomId != roomId || record.dto.boxCount >= FieldBoxRules.MaxBoxesPerKill)
+			{
+				return false;
+			}
+
+			// 한 처치의 상자는 같은 날 것으로 센다.
+			if (record.dto.boxCount > 0 && record.dto.boxDay != day)
+			{
+				return false;
+			}
+
+			killIndex = record.dto.killIndex;
+			ordinal = record.dto.boxCount;
+			firstRewardIndex = FieldBoxRules.FirstRewardIndex + record.boxRewardCount;
+			record.dto.boxCount++;
+			record.dto.boxDay = day;
+			_dirty = true;
+			return true;
+		}
+
+		// 방금 연 상자에서 나온 보상 수를 적는다.
+		public void AddBoxRewards(int killIndex, int count)
+		{
+			KillRecord record = find(killIndex);
+			if (record != null)
+			{
+				record.boxRewardCount += count;
+			}
+		}
+
+		// 드랍이 정리되지 않아 아직 보낼 수 없는 처치 가운데 상자를 연 것이 있는가.
+		// 상자 보상은 이미 가방에 있어, 서버가 모르는 채로 쓰면(강화·분해 등) 거절된다.
+		public bool HasBlockedBox()
+		{
+			for (int i = countResolved(); i < _kills.Count; i++)
+			{
+				if (_kills[i].dto.boxCount > 0)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// 이 처치를 주기를 기다리지 않고 정산한다 — 대박 드랍.
+		public void MarkUrgent(int killIndex)
+		{
+			if (killIndex > _urgentKillIndex)
+			{
+				_urgentKillIndex = killIndex;
+			}
+		}
+
+		// 바로 정산할 처치를 지금 보낼 수 있는가 — 그 앞의 드랍이 모두 정리돼야 순서대로 보낼 수 있다.
+		public bool IsUrgentReady()
+		{
+			if (_urgentKillIndex < 0 || _kills.Count == 0 || _kills[0].sending == true)
+			{
+				return false;
+			}
+
+			return countResolved() > _urgentKillIndex - _kills[0].dto.killIndex;
+		}
+
+		// 바뀐 것이 있으면 기기에 남긴다.
+		public void SaveIfDirty()
+		{
+			if (_dirty == false || _active == false)
+			{
+				return;
+			}
+
+			if (_kills.Count == 0)
+			{
+				FieldKillStore.Delete();
+			}
+			else
+			{
+				FieldKillStore.Save(_userKey, _seed, pack(_kills.Count));
+			}
+
+			// 저장에 실패하면 여기까지 오지 않는다 — 다음 주기에 다시 저장한다.
+			_dirty = false;
 		}
 
 		// 남은 드랍을 전부 미획득으로 확정한다 — 씬 이탈(드랍 풀 파괴)·앱 종료 시점.
@@ -141,16 +259,104 @@ namespace ProjectOne.Field
 		}
 
 		// 앞에서부터 연속으로 정리된 처치를 묶는다. 전송 중인 배치가 있거나 보낼 것이 없으면 null.
-		public FieldKillDto[] BuildBatch()
+		public FieldKillBatchDto BuildBatch()
 		{
 			if (_active == false || _kills.Count == 0 || _kills[0].sending == true)
 			{
 				return null;
 			}
 
+			int count = Mathf.Min(countResolved(), FieldKillBatch.MaxPerSettle);
+			if (count == 0)
+			{
+				return null;
+			}
+
+			for (int i = 0; i < count; i++)
+			{
+				_kills[i].sending = true;
+				_kills[i].sent = true;
+			}
+
+			// 즉시 전송은 한 번만 한다 — 실패하면 다음 주기가 다시 보낸다.
+			if (_urgentKillIndex < _kills[0].dto.killIndex + count)
+			{
+				_urgentKillIndex = -1;
+			}
+
+			return pack(count);
+		}
+
+		// 로딩(세션 교체) 시점 — 남은 처치를 전부 꺼낸다. ResolveAll 직후라 모두 정리된 상태다.
+		// 전송 중인 주기 배치도 함께 보낸다(서버가 번호로 거른다). 그 배치가 일부만 정산되거나 실패했을 때 번호가 비면 서버가 받지 않는다.
+		public FieldKillBatchDto TakeRemaining()
+		{
+			List<FieldKillDto> batch = new List<FieldKillDto>();
+			for (int i = 0; i < _kills.Count; i++)
+			{
+				KillRecord record = _kills[i];
+				record.sending = true;
+				record.sent = true;
+				batch.Add(record.dto);
+			}
+
+			return FieldKillBatch.Pack(batch);
+		}
+
+		// 방 클리어·실패 요청에 실을 미정산 처치 — 드랍 정리 여부와 상관없이 전부(전송 중 포함, 서버가 번호로 거른다).
+		public FieldKillBatchDto PeekUnsettled()
+		{
+			for (int i = 0; i < _kills.Count; i++)
+			{
+				_kills[i].sent = true;
+			}
+
+			return pack(_kills.Count);
+		}
+
+		// 서버 응답 — serverNextKillIndex 미만은 서버에 반영(또는 거절로 폐기)됐으므로 지운다.
+		public void OnSettled(int serverNextKillIndex)
+		{
+			int removeCount = 0;
+			while (removeCount < _kills.Count && _kills[removeCount].dto.killIndex < serverNextKillIndex)
+			{
+				removeCount++;
+			}
+
+			if (removeCount > 0)
+			{
+				_kills.RemoveRange(0, removeCount);
+				_dirty = true;
+			}
+
+			clearSending();
+		}
+
+		// 통신 실패 — 아무것도 반영되지 않았으므로 다음 기회에 같은 배치를 다시 보낸다.
+		public void OnSendFailed()
+		{
+			clearSending();
+		}
+
+		// ── 내부 ──────────────────────────────────────────────────────
+
+		private FieldKillBatchDto pack(int count)
+		{
+			List<FieldKillDto> batch = new List<FieldKillDto>(count);
+			for (int i = 0; i < count; i++)
+			{
+				batch.Add(_kills[i].dto);
+			}
+
+			return FieldKillBatch.Pack(batch);
+		}
+
+		// 앞에서부터 드랍이 모두 정리된 처치 수. 정리 신호가 너무 오래 오지 않은 처치는 여기서 미획득으로 확정한다.
+		private int countResolved()
+		{
 			float now = Time.realtimeSinceStartup;
 			int count = 0;
-			for (int i = 0; i < _kills.Count && count < MaxBatchKills; i++)
+			for (int i = 0; i < _kills.Count; i++)
 			{
 				KillRecord record = _kills[i];
 				if (now - record.createdAt >= ForceResolveSeconds)
@@ -166,78 +372,8 @@ namespace ProjectOne.Field
 				count++;
 			}
 
-			if (count == 0)
-			{
-				return null;
-			}
-
-			FieldKillDto[] batch = new FieldKillDto[count];
-			for (int i = 0; i < count; i++)
-			{
-				_kills[i].sending = true;
-				batch[i] = _kills[i].dto;
-			}
-
-			return batch;
+			return count;
 		}
-
-		// 로딩(세션 교체) 시점 — 전송 중이 아닌 처치를 전부 꺼낸다. ResolveAll 직후라 모두 정리된 상태다.
-		// 주기 배치가 전송 중이면 그 처치는 SendQueue 순서상 서버가 먼저 처리하므로 여기서 빼고 보낸다.
-		public FieldKillDto[] TakeRemaining()
-		{
-			List<FieldKillDto> batch = new List<FieldKillDto>();
-			for (int i = 0; i < _kills.Count && batch.Count < MaxRotateKills; i++)
-			{
-				KillRecord record = _kills[i];
-				if (record.sending == true)
-				{
-					continue;
-				}
-
-				record.sending = true;
-				batch.Add(record.dto);
-			}
-
-			return batch.ToArray();
-		}
-
-		// 단계 상자 요청에 실을 미정산 처치 — 드랍 정리 여부와 상관없이 전부(전송 중 포함, 서버가 번호로 거른다). 원장은 바꾸지 않는다.
-		public FieldKillDto[] PeekUnsettled()
-		{
-			int count = (_kills.Count < MaxRotateKills) ? _kills.Count : MaxRotateKills;
-			FieldKillDto[] kills = new FieldKillDto[count];
-			for (int i = 0; i < count; i++)
-			{
-				kills[i] = _kills[i].dto;
-			}
-
-			return kills;
-		}
-
-		// 서버 응답 — serverNextKillIndex 미만은 서버에 반영(또는 거절로 폐기)됐으므로 지운다.
-		public void OnSettled(int serverNextKillIndex)
-		{
-			int removeCount = 0;
-			while (removeCount < _kills.Count && _kills[removeCount].dto.killIndex < serverNextKillIndex)
-			{
-				removeCount++;
-			}
-
-			if (removeCount > 0)
-			{
-				_kills.RemoveRange(0, removeCount);
-			}
-
-			clearSending();
-		}
-
-		// 통신 실패 — 아무것도 반영되지 않았으므로 다음 기회에 같은 배치를 다시 보낸다.
-		public void OnSendFailed()
-		{
-			clearSending();
-		}
-
-		// ── 내부 ──────────────────────────────────────────────────────
 
 		private KillRecord find(int killIndex)
 		{
