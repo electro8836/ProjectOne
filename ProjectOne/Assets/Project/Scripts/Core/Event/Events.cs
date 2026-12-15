@@ -497,20 +497,6 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 히어로가 문 구역에 들어가거나 나옴. TargetRoomId 0 이면 문 구역 밖, -1 이면 다음 층 출구.
-		// Locked 면 이동 버튼 대신 잠김 안내를 띄운다.
-		public readonly struct FieldDoorZoneEvent
-		{
-				public readonly int TargetRoomId;
-				public readonly bool Locked;
-
-				public FieldDoorZoneEvent(int targetRoomId, bool locked)
-				{
-						this.TargetRoomId = targetRoomId;
-						this.Locked = locked;
-				}
-		}
-
 		// 히어로가 제단 앞에 서거나 떠남. AltarId 0 이면 제단 앞이 아니다. 판 진행 중에는 0 이다.
 		public readonly struct FieldAltarZoneEvent
 		{
@@ -544,14 +530,16 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 방 이동 페이드. Dark 가 true 면 어두워지고 false 면 밝아진다.
+		// 방 이동 페이드. Dark 가 true 면 Seconds 동안 어두워지고 false 면 밝아진다.
 		public readonly struct FieldFadeEvent
 		{
 				public readonly bool Dark;
+				public readonly float Seconds;
 
-				public FieldFadeEvent(bool dark)
+				public FieldFadeEvent(bool dark, float seconds)
 				{
 						this.Dark = dark;
+						this.Seconds = seconds;
 				}
 		}
 }

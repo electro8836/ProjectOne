@@ -692,6 +692,11 @@ namespace ProjectOne.UI
 		// 이동 조이스틱 — HUD 층(90)에 MainHUD 보다 먼저 붙여 그 아래에 깐다. HUD 의 빈 곳 터치만 받는다.
 		private JoystickController _joystick;
 
+		public JoystickController Joystick
+		{
+			get { return _joystick; }
+		}
+
 		// MainHUD 안의 보스 배너. 던전 전용 HUD 가 자리를 양보할 대상을 찾는 유일한 경로다.
 		public HudBossBanner BossUI
 		{

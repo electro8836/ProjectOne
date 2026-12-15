@@ -57,6 +57,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78f8f214935b5744195ef38a5d20b9f3
+    m_Address: MapPrefab_FieldRoom_10101
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7f45cdd437567664a9aea2ef188cbcd3
     m_Address: shake_01
     m_ReadOnly: 0
@@ -65,6 +71,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b62a5bce0bf3aa745b489f3c153722b1
     m_Address: MapPrefab_FieldRoom_Grass_Small
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc2068f3ba8a5cd4796bfdeaef381e69
+    m_Address: MapPrefab_FieldRoom_10102
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

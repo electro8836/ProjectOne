@@ -24,7 +24,8 @@ namespace ProjectOne.Field
 	//   층       : 들어갈 때 그 층의 방을 모두 격자 자리에 띄운다. 지금 방과 문으로 이어진 방만 켜 둔다.
 	//   방       : 머무는 동안 몬스터가 계속 보충된다. 처치로 방 게이지가 찬다.
 	//              클리어 전 — 100% 에서 멈추고 [도전] 을 기다린다. 클리어 후 — 한 바퀴마다 바인딩 보상.
-	//   이동     : 유저만 한다. 문 구역에 서면 이동 버튼(HUD) → MoveThroughDoor, 지도 → TeleportTo(방문한 방만).
+	//   이동     : 유저만 한다. 문에 닿은 채 문 쪽으로 밀면 넘어간다(updateDoorPush), 통로 있는 문은 통로 끝까지 가면 넘어간다(updateCorridor),
+	//              화살표(HUD) → WalkToDoor, 지도 → TeleportTo(방문한 방만).
 	//   조우     : [도전] → StartChallenge. 이기면 클리어 + 연결된 방 열림, 지면 게이지 50%. 조우 중에는 문·순간이동이 잠긴다.
 	//   사망     : 그 방 입구에서 부활, 방 게이지 -20%.
 	//   제단     : 제단 방에서 [활성화] → 판 진행 → 정산 (FieldDirector.Altar.cs, 설계 10장).
@@ -51,8 +52,8 @@ namespace ProjectOne.Field
 		// 서버 요청이 실패하면 이만큼 뒤에 다시 시도한다
 		private const float RetrySeconds = 3f;
 
-		// 방 이동 페이드 시간(초) — MainHud.uss 의 .field-fade 전환 시간과 같아야 한다.
-		private const float FadeSeconds = 0.25f;
+		// 방 이동 조작감 값 — 플레이 중 인스펙터에서 바꿔 볼 수 있다.
+		[SerializeField] private FieldMoveTuning _moveTuning = new FieldMoveTuning();
 
 		private static FieldDirector _instance;
 
@@ -66,8 +67,16 @@ namespace ProjectOne.Field
 		// 다음 층으로 가는 출구 문 — 최종 방에서 데이터에 없는 변 하나를 쓴다
 		private FieldDoor _exitDoor;
 
-		// 히어로가 서 있는 문 구역
-		private FieldDoor _zoneDoor;
+		// 유저가 밀고 있는 문과 민 시간(초)
+		private FieldDoor _pushDoor;
+		private float _pushTime;
+
+		// 히어로가 들어가 있는 문 통로 — 들어가면 끝까지 간다
+		private FieldDoor _corridorDoor;
+
+		// 화살표로 걸어가는 중인 문
+		private FieldDoor _walkDoor;
+		private HeroController _heroController;
 
 		// 히어로가 이 방에 들어선 자리 — 사망하면 여기서 부활한다
 		private Vector2 _arrivalPos;
@@ -118,6 +127,8 @@ namespace ProjectOne.Field
 
 		public bool InAltar => _altarRunning;
 
+		public FieldMoveTuning MoveTuning => _moveTuning;
+
 		// 아직 스폰 전이면 null
 		public Hero Hero => _hero;
 
@@ -162,6 +173,9 @@ namespace ProjectOne.Field
 			{
 				UIManager.Instance.ReleaseWorldGauge();
 			}
+
+			// 방 전환 도중 씬이 바뀌면 유닛이 멈춘 채로 남는다.
+			setUnitsRunning(true);
 
 			releaseRooms();
 			releaseAltarObject();
@@ -214,6 +228,7 @@ namespace ProjectOne.Field
 
 			// 첫 몬스터는 히어로가 등록된 뒤 Update 에서 나온다 — 위 준비가 끝난 뒤에 등록한다.
 			_hero = hero;
+			_heroController = hero.GetComponent<HeroController>();
 			enterRoom(room);
 		}
 
@@ -224,7 +239,7 @@ namespace ProjectOne.Field
 		{
 			get
 			{
-				if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true)
+				if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true || _corridorDoor != null)
 				{
 					return false;
 				}
@@ -259,11 +274,30 @@ namespace ProjectOne.Field
 			EventManager.Instance.Publish(new FieldEncounterChangedEvent(true));
 		}
 
-		// 문 구역의 이동 버튼 (설계 7.1)
-		public void MoveThroughDoor()
+		// 화살표 — 그 문까지 걸어가서 민다. 넘어가는 규칙은 직접 걷는 것과 같다 (설계 7.1·8장).
+		public void WalkToDoor(FieldDoor door)
 		{
-			FieldDoor door = _zoneDoor;
-			if (door == null || door.State != FieldDoorState.Open || isLockedDown() == true || _transitioning == true || _handlingDeath == true)
+			if (CanLeave == false || _heroController == null || door == null || door.State != FieldDoorState.Open)
+			{
+				return;
+			}
+
+			_walkDoor = door;
+			_heroController.WalkTo(door.Position + door.Inward * _hero.Radius, -door.Inward);
+		}
+
+		private void cancelWalk()
+		{
+			_walkDoor = null;
+			if (_heroController != null)
+			{
+				_heroController.CancelWalk();
+			}
+		}
+
+		private void passDoor(FieldDoor door)
+		{
+			if (door.State != FieldDoorState.Open)
 			{
 				return;
 			}
@@ -273,6 +307,8 @@ namespace ProjectOne.Field
 				Table_Field.Row next = FieldRoomRules.FindNextField(_field);
 				if (next != null && FieldProgress.IsOpen(next) == true)
 				{
+					// 씬이 내려갈 때까지 문을 다시 밀어도 반복하지 않는다.
+					_transitioning = true;
 					MapNavigator.EnterField(next.ID);
 				}
 
@@ -322,26 +358,6 @@ namespace ProjectOne.Field
 		public bool IsExitDoor(FieldDoor door)
 		{
 			return door != null && door == _exitDoor;
-		}
-
-		// 문 구역의 목적지 — 0 이면 문 구역 밖, -1 이면 다음 층 출구
-		public int ZoneTargetRoomId
-		{
-			get
-			{
-				if (_zoneDoor == null)
-				{
-					return 0;
-				}
-
-				if (_zoneDoor == _exitDoor)
-				{
-					return -1;
-				}
-
-				Table_FieldRoom.Row target = FieldRoomRules.GetNeighbor(_current.Data, _zoneDoor.Bit);
-				return (target != null) ? target.ID : 0;
-			}
 		}
 
 		// ── 층 · 방 배치 ──────────────────────────────────────────────
@@ -431,12 +447,9 @@ namespace ProjectOne.Field
 			MapManager.Instance.AddGrid(room.Grid);
 			_exitDoor = findExitDoor(room);
 
-			// 문 구역에서 넘어왔으면 이동 버튼을 내린다.
-			if (_zoneDoor != null)
-			{
-				_zoneDoor = null;
-				publishZone();
-			}
+			// 들어온 문은 다시 그쪽으로 밀기 전까지 반응하지 않는다.
+			_pushDoor = null;
+			cancelWalk();
 
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
 			resetBounty();
@@ -503,10 +516,10 @@ namespace ProjectOne.Field
 				}
 			}
 
-			// 문 상태가 바뀌면 같은 문 구역이어도 버튼(이동/잠김)을 다시 그린다.
-			if (_zoneDoor != null)
+			// 걸어가던 문이 잠기면(조우 · 제단 시작) 그만 걷는다.
+			if (_walkDoor != null && _walkDoor.State != FieldDoorState.Open)
 			{
-				publishZone();
+				cancelWalk();
 			}
 		}
 
@@ -534,12 +547,14 @@ namespace ProjectOne.Field
 			FieldProgress.SetRoomEntered(data.room);
 		}
 
-		// 페이드 → 방을 바꾸고 히어로를 세운다 → 페이드 해제.
+		// 페이드(그동안 유닛 정지) → 방을 바꾸고 히어로를 세운다 → 페이드 해제.
 		private async UniTaskVoid changeRoomAsync(FieldRoom room, Vector2 arrival, CancellationToken ct)
 		{
 			_transitioning = true;
-			EventManager.Instance.Publish(new FieldFadeEvent(true));
-			await UniTask.Delay(TimeSpan.FromSeconds(FadeSeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+			float fade = _moveTuning.fadeSeconds * 0.5f;
+			setUnitsRunning(false);
+			EventManager.Instance.Publish(new FieldFadeEvent(true, fade));
+			await UniTask.Delay(TimeSpan.FromSeconds(fade), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
 
 			DropManager.Instance.CollectAllRewardDrops();
 			MonsterSpawnManager.Instance.ClearAlive();
@@ -548,8 +563,18 @@ namespace ProjectOne.Field
 			moveHero(arrival);
 			enterRoom(room);
 
-			EventManager.Instance.Publish(new FieldFadeEvent(false));
+			setUnitsRunning(true);
+			EventManager.Instance.Publish(new FieldFadeEvent(false, fade));
 			_transitioning = false;
+		}
+
+		// 유닛 이동·AI 를 멈추거나 다시 돌린다 — timeScale 은 팝업·재연결 처리와 겹치므로 쓰지 않는다.
+		private static void setUnitsRunning(bool running)
+		{
+			if (UnitManager.HasInstance == true)
+			{
+				UnitManager.Instance.enabled = running;
+			}
 		}
 
 		private void moveHero(Vector2 pos)
@@ -582,7 +607,12 @@ namespace ProjectOne.Field
 
 			Vector2 pos = _hero.transform.position;
 			bakeHeroCell(_current.Grid, pos);
-			updateDoorZone(pos);
+			updateDoorPush();
+			updateCorridor();
+			if (_transitioning == true)
+			{
+				return;
+			}
 
 			if (_encounterRunning == true)
 			{
@@ -602,32 +632,110 @@ namespace ProjectOne.Field
 			tryClaimBox();
 		}
 
-		private void updateDoorZone(Vector2 pos)
+		// 열린 문에 닿은 채 유저가 그쪽으로 계속 밀면 넘어간다 (설계 7.1).
+		private void updateDoorPush()
 		{
-			FieldDoor found = null;
-			FieldDoor[] doors = _current.Doors;
-			for (int i = 0; i < doors.Length; i++)
+			FieldDoor door = findPushedDoor();
+			if (door != _pushDoor)
 			{
-				if (doors[i].ZoneContains(pos) == true)
-				{
-					found = doors[i];
-					break;
-				}
+				_pushDoor = door;
+				_pushTime = 0f;
 			}
 
-			if (found == _zoneDoor)
+			// 움직일 수 없는 동안(기절 · 돌진)은 시간을 세지 않는다.
+			if (door == null || _hero.Mover.MoveEnabled == false)
 			{
 				return;
 			}
 
-			_zoneDoor = found;
-			publishZone();
+			_pushTime += Time.deltaTime;
+			if (_pushTime >= _moveTuning.doorPushSeconds)
+			{
+				_pushTime = 0f;
+				passDoor(door);
+			}
 		}
 
-		private void publishZone()
+		private FieldDoor findPushedDoor()
 		{
-			bool locked = _zoneDoor != null && _zoneDoor.State != FieldDoorState.Open;
-			EventManager.Instance.Publish(new FieldDoorZoneEvent(ZoneTargetRoomId, locked));
+			if (_hero.IsManualMoving == false)
+			{
+				return null;
+			}
+
+			Vector2 pos = _hero.HitCenter;
+			float depth = _hero.Radius + _moveTuning.doorTouchGap;
+			FieldDoor[] doors = _current.Doors;
+			for (int i = 0; i < doors.Length; i++)
+			{
+				FieldDoor door = doors[i];
+				if (door.HasCorridor == false && isPushing(door, pos, depth) == true)
+				{
+					return door;
+				}
+			}
+
+			return null;
+		}
+
+		private bool isPushing(FieldDoor door, Vector2 pos, float depth)
+		{
+			return door.State == FieldDoorState.Open && door.IsTouching(pos, depth) == true && Vector2.Angle(_hero.ManualMove, -door.Inward) <= _moveTuning.doorPushAngle;
+		}
+
+		// 문 통로 — 유저가 열린 문 쪽으로 밀 때만 통로 셀에 들어갈 수 있다. 들어가면 손을 떼도 끝까지 걸어가 넘어간다.
+		private void updateCorridor()
+		{
+			if (_transitioning == true)
+			{
+				return;
+			}
+
+			Vector2 pos = _hero.HitCenter;
+			float outward = 0f;
+			FieldDoor inside = null;
+			FieldDoor[] doors = _current.Doors;
+			for (int i = 0; i < doors.Length; i++)
+			{
+				if (doors[i].InCorridor(pos, out outward) == true)
+				{
+					inside = doors[i];
+					break;
+				}
+			}
+
+			_corridorDoor = inside;
+			bool pass = inside != null;
+			if (pass == false && _hero.IsManualMoving == true)
+			{
+				float depth = _hero.Radius + _moveTuning.doorTouchGap;
+				for (int i = 0; i < doors.Length; i++)
+				{
+					if (doors[i].HasCorridor == true && isPushing(doors[i], pos, depth) == true)
+					{
+						pass = true;
+						break;
+					}
+				}
+			}
+
+			_hero.Mover.SetPassGate(pass);
+			if (inside == null)
+			{
+				return;
+			}
+
+			if (outward >= inside.CorridorLength - _hero.Radius - FieldRoom.CellSize * 0.25f)
+			{
+				passDoor(inside);
+				return;
+			}
+
+			// 손을 뗐으면 끝까지 대신 걷는다. 반대쪽으로 밀면 직접 조작이 이겨 되돌아 나온다.
+			if (_hero.IsManualMoving == false && _heroController != null)
+			{
+				_heroController.WalkTo(inside.Position - inside.Inward * inside.CorridorLength, -inside.Inward);
+			}
 		}
 
 		// ── 몬스터 보충 (설계 9장) ────────────────────────────────────

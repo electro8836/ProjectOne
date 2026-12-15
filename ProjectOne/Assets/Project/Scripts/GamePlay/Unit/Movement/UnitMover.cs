@@ -17,6 +17,7 @@ public class UnitMover : MonoBehaviour
 	private bool _facingLocked;   // 캐스팅 중 조준 고정 — SetFacing/자동 갱신 무시
 	private bool _overridePierce;   // override 이동 중 유닛 충돌 무시(벽만 차단) — 대시 공격 관통용
 	private bool _overrideBlocked;  // override 이동이 다음 위치로 갈 수 없어 막힌 상태(latch) — 코드 버프가 종료 판정에 사용
+	private bool _passGate;         // 문 통로 셀을 지나갈 수 있는가 — 유저가 조작하는 히어로만 FieldDirector 가 켠다
 
 	// 거리 넉백 — 정해진 거리를 정해진 시간 동안 등속으로 밀린다(질량 무관). 벽에 닿으면 그 자리에서 멈춘다.
 	private Vector2 _knockbackVelocity;
@@ -219,7 +220,7 @@ public class UnitMover : MonoBehaviour
 			return pos;
 		}
 
-		return MapManager.Instance.ResolveWallCollision(pos, _unitRadius);
+		return MapManager.Instance.ResolveWallCollision(pos, _unitRadius, _passGate);
 	}
 
 	// 원래 velocity로 이동 시 새로 겹치는 유닛들의 충돌 법선을 기준으로 슬라이딩 속도를 계산한다.
@@ -357,6 +358,11 @@ public class UnitMover : MonoBehaviour
 	public void SetFacingLocked(bool locked)
 	{
 		_facingLocked = locked;
+	}
+
+	public void SetPassGate(bool pass)
+	{
+		_passGate = pass;
 	}
 
 	public void SetMoveEnabled(bool enabled)

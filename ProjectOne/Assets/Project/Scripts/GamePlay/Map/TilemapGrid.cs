@@ -13,6 +13,8 @@ namespace ProjectOne.Map
 		// 발사체 차단 전용 타일맵 — 이 타일이 칠해진 셀은 발사체(직선/유도/포물선)도 막힌다.
 		// obstacleMap(물 등)은 유닛만 막고 발사체는 통과. blockMap 은 유닛+발사체 모두 차단.
 		[SerializeField] private Tilemap _blockMap;
+		// 문 통로 — 이 타일이 칠해진 셀은 경로탐색·몬스터·자동 이동에는 벽이고, 통로 통과를 허락받은 이동(유저 조작 히어로)만 지나간다.
+		[SerializeField] private Tilemap _gateMap;
 
 		private FlowField _flowField = new FlowField();
 		private Vector3Int _boundsMin;
@@ -25,6 +27,7 @@ namespace ProjectOne.Map
 		// 충돌 핫 루프(ResolveWallCollision)용 캐시 — 네이티브 Grid/Tilemap 호출을 산술/배열 조회로 대체.
 		private bool[]  _walkable;       // 셀 통행 가능 여부(InitializeFlowField 에서 1회 구축)
 		private bool[]  _blocked;        // 셀 발사체 차단 여부(blockMap 타일 유무, 1회 구축)
+		private bool[]  _gate;           // 문 통로 셀 여부(gateMap 타일 유무, 1회 구축) — _walkable 에서는 false
 		private int     _fieldWidth;
 		private int     _fieldHeight;
 		private Vector2 _cellSize;       // 셀 크기
@@ -114,13 +117,15 @@ namespace ProjectOne.Map
 			int height = bounds.size.y;
 			bool[] walkable = new bool[width * height];
 			bool[] blocked  = new bool[width * height];
+			bool[] gate     = new bool[width * height];
 
 			for (int y = 0; y < height; y++)
 			{
 				for (int x = 0; x < width; x++)
 				{
 					Vector3Int cell = new Vector3Int(_boundsMin.x + x, _boundsMin.y + y, 0);
-					walkable[y * width + x] = IsCellWalkable(cell);
+					gate[y * width + x]     = (_gateMap != null && _gateMap.GetTile(cell) != null);
+					walkable[y * width + x] = IsCellWalkable(cell) && gate[y * width + x] == false;
 					blocked[y * width + x]  = (_blockMap != null && _blockMap.GetTile(cell) != null);
 				}
 			}
@@ -131,6 +136,7 @@ namespace ProjectOne.Map
 			// 충돌 핫 루프 캐시 — 타일 전용 배열과 셀 좌표 변환 상수를 보관
 			_walkable    = walkable;
 			_blocked     = blocked;
+			_gate        = gate;
 			_fieldWidth  = width;
 			_fieldHeight = height;
 			_cellSize    = (Vector2)_grid.cellSize;
@@ -414,14 +420,15 @@ namespace ProjectOne.Map
 
 		// 셀 통행 가능 여부 — 캐시 배열 O(1) 조회. 범위 밖은 walkable 취급(기존 GetTile 동작과 동일).
 		// 핫 루프 전용: lx/ly 는 _boundsMin 기준 필드 로컬 좌표.
-		private bool IsWalkableLocal(int lx, int ly)
+		private bool IsWalkableLocal(int lx, int ly, bool passGate)
 		{
 			if (lx < 0 || lx >= _fieldWidth || ly < 0 || ly >= _fieldHeight)
 			{
 				return true;
 			}
 
-			return _walkable[ly * _fieldWidth + lx];
+			int index = ly * _fieldWidth + lx;
+			return _walkable[index] == true || (passGate == true && _gate[index] == true);
 		}
 
 		// 월드 x/y → 필드 로컬 셀 인덱스 (네이티브 WorldToCell 대신 산술)
@@ -440,6 +447,12 @@ namespace ProjectOne.Map
 		// 볼록 코너에서는 꼭짓점 기준 방사형 법선이 나와 반지름 거리로 매끄럽게 돌아 나간다.
 		// 핫 루프 — 네이티브 Grid/Tilemap 호출 없이 캐시된 셀 상수 + walkable 배열만 사용.
 		public Vector2 ResolveWallCollision(Vector2 pos, float radius)
+		{
+			return ResolveWallCollision(pos, radius, false);
+		}
+
+		// passGate 가 true 면 문 통로 셀을 통로로 본다.
+		public Vector2 ResolveWallCollision(Vector2 pos, float radius, bool passGate)
 		{
 			if (_walkable == null && _blockerCount == 0)
 			{
@@ -465,7 +478,7 @@ namespace ProjectOne.Map
 					{
 						for (int lx = minX; lx <= maxX; lx++)
 						{
-							if (IsWalkableLocal(lx, ly) == true)
+							if (IsWalkableLocal(lx, ly, passGate) == true)
 							{
 								continue;
 							}

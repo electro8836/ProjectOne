@@ -341,8 +341,14 @@ namespace ProjectOne.Map
 		// 반지름 radius 인 원을 장애물 밖으로 밀어낸 위치를 반환 (맵 없으면 그대로)
 		public Vector2 ResolveWallCollision(Vector2 pos, float radius)
 		{
+			return ResolveWallCollision(pos, radius, false);
+		}
+
+		// passGate 가 true 면 문 통로 셀을 지나갈 수 있다 (TilemapGrid._gateMap)
+		public Vector2 ResolveWallCollision(Vector2 pos, float radius, bool passGate)
+		{
 			TilemapGrid grid = resolve(pos);
-			return grid != null ? grid.ResolveWallCollision(pos, radius) : pos;
+			return grid != null ? grid.ResolveWallCollision(pos, radius, passGate) : pos;
 		}
 
 		public Vector3Int WorldToCell(Vector2 worldPos)

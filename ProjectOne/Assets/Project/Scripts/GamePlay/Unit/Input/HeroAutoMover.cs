@@ -48,12 +48,12 @@ namespace ProjectOne.Unit
 				return Vector2.zero;
 			}
 
-			return steer(hero.CachedPos, targetPos);
+			return Steer(hero.CachedPos, targetPos);
 		}
 
 		// 목표 칸에서 흐름을 따라 히어로 옆 칸까지 걸어와 그 칸 쪽으로 향한다.
 		// 흐름이 없는 칸(굽지 않은 맵·막힌 곳)을 만나면 곧장 간다.
-		private static Vector2 steer(Vector2 from, Vector2 to)
+		public static Vector2 Steer(Vector2 from, Vector2 to)
 		{
 			Vector2 straight = (to - from).normalized;
 			if (MapManager.HasInstance == false)

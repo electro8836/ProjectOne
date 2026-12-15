@@ -1004,7 +1004,7 @@
 
 /* ── 필드 ─────────────────────────────────────────────── */
 
-/* 방 교체 페이드 — 전환 시간은 FieldDirector.FadeSeconds 와 같다 */
+/* 방 교체 페이드 — 전환 시간은 코드가 쓴다(FieldMoveTuning.fadeSeconds) */
 .field-fade {
 	position: absolute;
 	left: 0;
@@ -1014,7 +1014,6 @@
 	background-color: #000000;
 	opacity: 0;
 	transition-property: opacity;
-	transition-duration: 0.25s;
 }
 
 .field-fade--dark {
@@ -1297,7 +1296,7 @@
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-/* 방 이동 버튼 — 조이스틱 위 가운데. 문 구역에 있을 때만 보인다 */
+/* 제단 활성화 버튼 — 조이스틱 위 가운데. 제단 앞에 있을 때만 보인다 */
 .field-move {
 	position: absolute;
 	left: 330px;
@@ -1406,8 +1405,8 @@
 	background-color: #FFE65A;
 }
 
-/* ── 필드 문 방향 화살표 — 방향 표시를 켜면, 화면 밖에 있는 문마다 히어로 둘레 원 위 문 쪽 자리에 뜬다.
-   이 영역 밖이면 화면 밖으로 친다 — 위는 상단 바, 아래는 하단 네비 높이만큼 비운다. 위치(left/top)는 코드가 이 영역 기준으로 쓴다 ── */
+/* ── 방 이동 화살표 — 문이 있는 방향마다 히어로 둘레의 상·하·좌·우 자리에 뜬다.
+   위치(left/top)는 코드가 이 영역 기준으로 쓴다 ── */
 .door-markers {
 	position: absolute;
 	left: 16px;
@@ -1416,11 +1415,20 @@
 	bottom: 176px;
 }
 
-/* 문 하나의 마커 — 크기 0 점, 원이 이 점을 중심으로 놓인다 */
+/* 문 하나의 화살표 — 크기 0 점, 원이 이 점을 중심으로 놓인다 */
 .door-marker {
 	position: absolute;
 	width: 0;
 	height: 0;
+}
+
+/* 터치 자리 — 보이는 원(76)보다 넓게 */
+.door-marker__hit {
+	position: absolute;
+	left: -70px;
+	top: -70px;
+	width: 140px;
+	height: 140px;
 }
 
 /* 원 — 검정 바탕 + 상태색 테(열림 초록 · 잠김 빨강 · 다음 층 출구 금색). 테 색은 상태 클래스가 정한다 */

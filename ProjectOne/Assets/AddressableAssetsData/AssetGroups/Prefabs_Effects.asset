@@ -423,6 +423,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2584d333a93f94489bcff406fb65022
+    m_Address: PixelFx_field-portal
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e64801ed2cf9ef44e8fff0effca11aae
     m_Address: PixelFx_spark-pop-orange
     m_ReadOnly: 0

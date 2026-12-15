@@ -42,17 +42,22 @@ namespace ProjectOne.Unit
 			get { return _weapon; }
 		}
 
-		// 플레이어가 직접 이동 중인가(조이스틱·키보드) — 자동전투 이동은 포함하지 않는다. HeroController 가 매 프레임 설정한다.
-		private bool _isManualMoving;
+		// 플레이어가 직접 이동하는 방향(조이스틱·키보드·문 화살표) — 자동전투 이동은 포함하지 않는다. HeroController 가 매 프레임 설정한다.
+		private Vector2 _manualMove;
+
+		public Vector2 ManualMove
+		{
+			get { return _manualMove; }
+		}
 
 		public bool IsManualMoving
 		{
-			get { return _isManualMoving; }
+			get { return _manualMove.sqrMagnitude >= 0.01f; }
 		}
 
-		public void SetManualMoving(bool value)
+		public void SetManualMove(Vector2 move)
 		{
-			_isManualMoving = value;
+			_manualMove = move;
 		}
 
 		protected override void Awake()

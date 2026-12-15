@@ -2,34 +2,36 @@ using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.UIElements;
+using EDT;
 using ProjectOne.Event;
 using ProjectOne.Field;
+using ProjectOne.Localizing;
 using ProjectOne.Unit;
 
 namespace ProjectOne.UI
 {
-	// 필드 문 방향 화살표 (월드진행 설계 8장 방향 표시 토글).
+	// 방 이동 화살표 (월드진행 설계 8장).
 	//
-	// 필드 정보 판의 토글을 켜면 지금 방의 문(숨은 문 제외)마다 마커 하나 — 문이 화면 영역(door-markers 레이어) 밖일 때만
-	// 히어로를 중심으로 반지름 MarkerRadius 원 위, 문 쪽 자리에 상태색 원 + 화살촉으로 뜬다. 문이 화면 안이면 문 그림이 보이니 숨긴다.
+	// 필드 정보 판의 토글을 켜면 문이 있는 방향마다 히어로 둘레의 상·하·좌·우 정해진 자리에 하나씩 뜬다.
+	// 문이 화면 안에 보여도 계속 띄우고, 수호자 조우·제단 판 중에는 모두 숨긴다.
+	//   짧게 누르기 : 그 문까지 걸어가서 넘어간다 (FieldDirector.WalkToDoor). 잠긴 문이면 안내만 띄운다.
+	//   누른 채 끌기 : 누르던 포인터를 조이스틱에 넘긴다 (JoystickController.TakeOver).
 	// 상태색: 열림 초록 · 잠김 빨강 · 다음 층 출구 금색 (미니맵 문 색과 같다). 켬/끔은 기기에 저장한다.
 	//
-	// 마커 위치는 카메라가 이번 프레임 위치로 옮겨진 뒤(CinemachineCore.CameraUpdatedEvent) 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다.
+	// 위치는 카메라가 이번 프레임 위치로 옮겨진 뒤(CinemachineCore.CameraUpdatedEvent) 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다.
 	public sealed class HudDoorMarkers
 	{
 		private const string PrefKey = "FieldDirectionMarks";
 
-		// 히어로 몸 중심에서 마커까지 거리 (월드 유닛)
-		private const float MarkerRadius = 1.5f;
+		private const int NoPointer = -1;
 
 		private sealed class Marker
 		{
 			public VisualElement root;
+			public VisualElement hit;
 			public VisualElement arrow;
 			public FieldDoor door;
-			public Vector2 lastPos = new Vector2(float.MinValue, float.MinValue);
-			public float lastAngle = float.MinValue;
-			public bool lastShown;
+			public Vector2 lastPos;
 		}
 
 		private readonly VisualElement _layer;
@@ -38,6 +40,14 @@ namespace ProjectOne.UI
 		private readonly Stack<Marker> _idle = new Stack<Marker>(4);
 
 		private bool _on;
+
+		// 문 상태는 FieldDirector 가 같은 이벤트를 받은 뒤에 바꿀 수 있다 — 표시만 해 두고 카메라 갱신 때 읽는다.
+		private bool _statesDirty;
+
+		// 누르고 있는 화살표
+		private Marker _pressed;
+		private int _pointerId = NoPointer;
+		private Vector2 _pressPos;
 
 		public HudDoorMarkers(VisualElement root)
 		{
@@ -51,6 +61,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<FieldRoomEnteredEvent>(onRoomEntered);
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<FieldEncounterChangedEvent>(onEncounterChanged);
+			EventManager.Instance.Subscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			CinemachineCore.CameraUpdatedEvent.AddListener(onCameraUpdated);
 
@@ -64,6 +75,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<FieldRoomEnteredEvent>(onRoomEntered);
 			EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Unsubscribe<FieldEncounterChangedEvent>(onEncounterChanged);
+			EventManager.Instance.Unsubscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 			CinemachineCore.CameraUpdatedEvent.RemoveListener(onCameraUpdated);
 			clear();
@@ -85,12 +97,17 @@ namespace ProjectOne.UI
 		// 방 상태가 바뀌면 문 상태(열림·잠김)도 바뀐다 — 처치마다 오지만 문 수(최대 4)만큼 클래스만 다시 쓴다.
 		private void onProgressChanged(FieldProgressChangedEvent e)
 		{
-			refreshStates();
+			_statesDirty = true;
 		}
 
 		private void onEncounterChanged(FieldEncounterChangedEvent e)
 		{
-			refreshStates();
+			_statesDirty = true;
+		}
+
+		private void onAltarRun(FieldAltarRunEvent e)
+		{
+			_statesDirty = true;
 		}
 
 		// 필드 상태 진입은 방 입장 뒤에 올 수 있다 — 필드면 지금 방으로 다시 세우고, 아니면 걷는다.
@@ -127,35 +144,36 @@ namespace ProjectOne.UI
 				Marker marker = take();
 				marker.door = door;
 				marker.lastPos = new Vector2(float.MinValue, float.MinValue);
-				marker.lastAngle = float.MinValue;
-				marker.lastShown = false;
 				marker.root.style.display = DisplayStyle.None;
+
+				// 패널 좌표는 y 가 아래로 자란다 — 회전도 같은 방향(시계)이라 부호만 뒤집는다.
+				Vector2 dir = -door.Inward;
+				marker.arrow.style.rotate = new Rotate(new Angle(Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg, AngleUnit.Degree));
 				_layer.Add(marker.root);
 				_active.Add(marker);
 			}
 
-			refreshStates();
+			_statesDirty = true;
 		}
 
-		private void refreshStates()
+		private void refreshStates(FieldDirector director)
 		{
-			if (_active.Count == 0 || FieldDirector.HasInstance == false)
-			{
-				return;
-			}
-
-			FieldDirector director = FieldDirector.Instance;
+			_statesDirty = false;
+			bool lockedDown = director.InEncounter == true || director.InAltar == true;
 			for (int i = 0; i < _active.Count; i++)
 			{
 				Marker marker = _active[i];
 				bool exit = director.IsExitDoor(marker.door);
 				marker.root.EnableInClassList("door-marker--exit", exit == true);
 				marker.root.EnableInClassList("door-marker--locked", exit == false && marker.door.State == FieldDoorState.Locked);
+				marker.root.style.display = (lockedDown == false && marker.door.State != FieldDoorState.Hidden) ? DisplayStyle.Flex : DisplayStyle.None;
 			}
 		}
 
 		private void clear()
 		{
+			_pressed = null;
+			_pointerId = NoPointer;
 			for (int i = 0; i < _active.Count; i++)
 			{
 				Marker marker = _active[i];
@@ -181,6 +199,15 @@ namespace ProjectOne.UI
 			marker.arrow = addChild(marker.root, "door-marker__arrow");
 			addChild(marker.arrow, "door-marker__arrow-fill");
 			addChild(marker.arrow, "door-marker__arrow-outline");
+
+			// 그림보다 넓은 터치 자리
+			marker.hit = addChild(marker.root, "door-marker__hit");
+			marker.hit.pickingMode = PickingMode.Position;
+			marker.hit.userData = marker;
+			marker.hit.RegisterCallback<PointerDownEvent>(onPointerDown);
+			marker.hit.RegisterCallback<PointerMoveEvent>(onPointerMove);
+			marker.hit.RegisterCallback<PointerUpEvent>(onPointerUp);
+			marker.hit.RegisterCallback<PointerCaptureOutEvent>(onPointerCaptureOut);
 			return marker;
 		}
 
@@ -195,6 +222,71 @@ namespace ProjectOne.UI
 			}
 
 			return element;
+		}
+
+		// ── 누르기 / 끌기 ─────────────────────────────────────────────
+
+		private void onPointerDown(PointerDownEvent evt)
+		{
+			if (_pointerId != NoPointer)
+			{
+				return;
+			}
+
+			VisualElement hit = (VisualElement)evt.currentTarget;
+			_pressed = (Marker)hit.userData;
+			_pointerId = evt.pointerId;
+			_pressPos = evt.position;
+			hit.CapturePointer(_pointerId);
+		}
+
+		private void onPointerMove(PointerMoveEvent evt)
+		{
+			if (_pressed == null || evt.pointerId != _pointerId || FieldDirector.HasInstance == false)
+			{
+				return;
+			}
+
+			float drag = FieldDirector.Instance.MoveTuning.arrowDragPixels;
+			if (((Vector2)evt.position - _pressPos).sqrMagnitude < drag * drag)
+			{
+				return;
+			}
+
+			// 조이스틱이 포인터를 잡으면 이 화살표는 onPointerCaptureOut 으로 정리된다.
+			if (UIManager.Instance.Joystick.TakeOver(_pointerId, _pressPos) == false)
+			{
+				_pressed.hit.ReleasePointer(_pointerId);
+			}
+		}
+
+		private void onPointerUp(PointerUpEvent evt)
+		{
+			if (_pressed == null || evt.pointerId != _pointerId)
+			{
+				return;
+			}
+
+			Marker marker = _pressed;
+			marker.hit.ReleasePointer(_pointerId);
+			if (FieldDirector.HasInstance == false || marker.door == null)
+			{
+				return;
+			}
+
+			if (marker.door.State == FieldDoorState.Locked)
+			{
+				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.Hud_LockedRoom));
+				return;
+			}
+
+			FieldDirector.Instance.WalkToDoor(marker.door);
+		}
+
+		private void onPointerCaptureOut(PointerCaptureOutEvent evt)
+		{
+			_pressed = null;
+			_pointerId = NoPointer;
 		}
 
 		// ── 위치 ───────────────────────────────────────────────────
@@ -214,65 +306,24 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			Rect area = _layer.layout;
-			Vector2 heroCenter = hero.HitCenter;
+			if (_statesDirty == true)
+			{
+				refreshStates(FieldDirector.Instance);
+			}
 
+			Vector2 heroCenter = hero.HitCenter;
+			float distance = FieldDirector.Instance.MoveTuning.arrowDistance;
 			for (int i = 0; i < _active.Count; i++)
 			{
 				Marker marker = _active[i];
-				Vector2 anchor = marker.door.Position;
-
-				// 문이 영역 안에 보이면 숨긴다 — 상단 바·하단 네비 뒤에 깔린 것은 안 보이는 것으로 친다. 숨은 문은 늘 숨긴다.
-				Vector2 target = _layer.WorldToLocal(RuntimePanelUtils.CameraTransformWorldToPanel(panel, anchor, cam));
-				bool offscreen = target.x < 0f || target.x > area.width || target.y < 0f || target.y > area.height;
-				bool shown = offscreen == true && marker.door.State != FieldDoorState.Hidden;
-				setShown(marker, shown);
-				if (shown == false)
-				{
-					continue;
-				}
-
-				Vector2 dir = anchor - heroCenter;
-				if (dir.sqrMagnitude < 0.0001f)
-				{
-					continue;
-				}
-
-				dir.Normalize();
-				Vector2 world = heroCenter + dir * MarkerRadius;
+				Vector2 world = heroCenter - marker.door.Inward * distance;
 				Vector2 pos = _layer.WorldToLocal(RuntimePanelUtils.CameraTransformWorldToPanel(panel, world, cam));
-
-				// 패널 좌표는 y 가 아래로 자란다.
-				place(marker, pos, new Vector2(dir.x, -dir.y));
-			}
-		}
-
-		private static void setShown(Marker marker, bool shown)
-		{
-			if (shown == marker.lastShown)
-			{
-				return;
-			}
-
-			marker.root.style.display = shown == true ? DisplayStyle.Flex : DisplayStyle.None;
-			marker.lastShown = shown;
-		}
-
-		private static void place(Marker marker, Vector2 pos, Vector2 dir)
-		{
-			if (Mathf.Abs(pos.x - marker.lastPos.x) >= 0.5f || Mathf.Abs(pos.y - marker.lastPos.y) >= 0.5f)
-			{
-				marker.root.style.left = pos.x;
-				marker.root.style.top = pos.y;
-				marker.lastPos = pos;
-			}
-
-			// 패널 좌표는 y 가 아래로 자란다 — 회전도 같은 방향(시계)이라 그대로 쓴다.
-			float angle = Mathf.Round(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-			if (angle != marker.lastAngle)
-			{
-				marker.arrow.style.rotate = new Rotate(new Angle(angle, AngleUnit.Degree));
-				marker.lastAngle = angle;
+				if (Mathf.Abs(pos.x - marker.lastPos.x) >= 0.5f || Mathf.Abs(pos.y - marker.lastPos.y) >= 0.5f)
+				{
+					marker.root.style.left = pos.x;
+					marker.root.style.top = pos.y;
+					marker.lastPos = pos;
+				}
 			}
 		}
 	}

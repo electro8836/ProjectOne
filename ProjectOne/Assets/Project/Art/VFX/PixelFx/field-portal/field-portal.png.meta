@@ -1,0 +1,1378 @@
+fileFormatVersion: 2
+guid: 12232f0cc4155424e9376e927fe94ef3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 335350531926758751
+    second: field-portal_0
+  - first:
+      213: -1565796310012362449
+    second: field-portal_1
+  - first:
+      213: 2704154512840873339
+    second: field-portal_2
+  - first:
+      213: 7435001362953841700
+    second: field-portal_3
+  - first:
+      213: 2509368029608525538
+    second: field-portal_4
+  - first:
+      213: -2089589020642585432
+    second: field-portal_5
+  - first:
+      213: -6006699515568857385
+    second: field-portal_6
+  - first:
+      213: 2244207279069525447
+    second: field-portal_7
+  - first:
+      213: 6712828716794434289
+    second: field-portal_8
+  - first:
+      213: -1108521950673777476
+    second: field-portal_9
+  - first:
+      213: 3292464735675550481
+    second: field-portal_10
+  - first:
+      213: 1303245014750331488
+    second: field-portal_11
+  - first:
+      213: -4330811086057188245
+    second: field-portal_12
+  - first:
+      213: -5428846768463336250
+    second: field-portal_13
+  - first:
+      213: -8349617857432369502
+    second: field-portal_14
+  - first:
+      213: 1076111241727057039
+    second: field-portal_15
+  - first:
+      213: 5008086382644332932
+    second: field-portal_16
+  - first:
+      213: 3740438810206268475
+    second: field-portal_17
+  - first:
+      213: -2194611656211179515
+    second: field-portal_18
+  - first:
+      213: 1069778670760120192
+    second: field-portal_19
+  - first:
+      213: 481747985507770588
+    second: field-portal_20
+  - first:
+      213: -8880248816631260985
+    second: field-portal_21
+  - first:
+      213: -7471704856767232674
+    second: field-portal_22
+  - first:
+      213: 5216837893666815289
+    second: field-portal_23
+  - first:
+      213: 4869131396985907637
+    second: field-portal_24
+  - first:
+      213: -1441968525275552047
+    second: field-portal_25
+  - first:
+      213: 4552110500332444743
+    second: field-portal_26
+  - first:
+      213: 568630579648000629
+    second: field-portal_27
+  - first:
+      213: -5311445756601496416
+    second: field-portal_28
+  - first:
+      213: -8034872545758131033
+    second: field-portal_29
+  - first:
+      213: 1769748853444783947
+    second: field-portal_30
+  - first:
+      213: 8534599348809636926
+    second: field-portal_31
+  - first:
+      213: -7470387404020551797
+    second: field-portal_32
+  - first:
+      213: -7290856437689944595
+    second: field-portal_33
+  - first:
+      213: -6437357233658691897
+    second: field-portal_34
+  - first:
+      213: -4071011706688976462
+    second: field-portal_35
+  - first:
+      213: -1486686489419594611
+    second: field-portal_36
+  - first:
+      213: -613854701948837978
+    second: field-portal_37
+  - first:
+      213: -5612275622368696002
+    second: field-portal_38
+  - first:
+      213: -860030284135854605
+    second: field-portal_39
+  - first:
+      213: 3742918833553153989
+    second: field-portal_40
+  - first:
+      213: 7667089776881628199
+    second: field-portal_41
+  - first:
+      213: 7629290838238961978
+    second: field-portal_42
+  - first:
+      213: 7442633301335396607
+    second: field-portal_43
+  - first:
+      213: 6869082987743680116
+    second: field-portal_44
+  - first:
+      213: 3453162507592071815
+    second: field-portal_45
+  - first:
+      213: -838740845485581414
+    second: field-portal_46
+  - first:
+      213: -8184520534474533348
+    second: field-portal_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: field-portal_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f559bb2388767a400800000000000000
+      internalID: 335350531926758751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_1
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f21881f4d8c254ae0800000000000000
+      internalID: -1565796310012362449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_2
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7556a3c336178520800000000000000
+      internalID: 2704154512840873339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_3
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42ca867e85e6e2760800000000000000
+      internalID: 7435001362953841700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_4
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eeb98f7de013d220800000000000000
+      internalID: 2509368029608525538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_5
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a4da0a5bd94003e0800000000000000
+      internalID: -2089589020642585432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_6
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 696
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ded10e8d9ae3aca0800000000000000
+      internalID: -6006699515568857385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c5f84741a6052f10800000000000000
+      internalID: 2244207279069525447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_8
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f2d29ed622c82d50800000000000000
+      internalID: 6712828716794434289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_9
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbccd58b82dbd90f0800000000000000
+      internalID: -1108521950673777476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_10
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11b017d9b3f21bd20800000000000000
+      internalID: 3292464735675550481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_11
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0620e7f9f6e061210800000000000000
+      internalID: 1303245014750331488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_12
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b64dc3a434ed5e3c0800000000000000
+      internalID: -4330811086057188245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_13
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 580
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc27b990acd8a4b0800000000000000
+      internalID: -5428846768463336250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a64c7dfbc2302c80800000000000000
+      internalID: -8349617857432369502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_15
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8c12fd097d1fee00800000000000000
+      internalID: 1076111241727057039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_16
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4898cf1f70c408540800000000000000
+      internalID: 5008086382644332932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_17
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3ced6ab745b8e330800000000000000
+      internalID: 3740438810206268475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_18
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 508d993835c2b81e0800000000000000
+      internalID: -2194611656211179515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_19
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08f42fa780e98de00800000000000000
+      internalID: 1069778670760120192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_20
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 464
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd0637b8d338fa600800000000000000
+      internalID: 481747985507770588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c85c9730c403c480800000000000000
+      internalID: -8880248816631260985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_22
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5504d1050c2f4890800000000000000
+      internalID: -7471704856767232674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_23
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93dbece9c6ee56840800000000000000
+      internalID: 5216837893666815289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_24
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b9eb023531a29340800000000000000
+      internalID: 4869131396985907637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_25
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d628a124491dfbe0800000000000000
+      internalID: -1441968525275552047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_26
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74c14a6c1685c2f30800000000000000
+      internalID: 4552110500332444743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_27
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 348
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 572f75cdf7e24e700800000000000000
+      internalID: 568630579648000629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ac0302c934f946b0800000000000000
+      internalID: -5311445756601496416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_29
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ac4c8e7df56e7090800000000000000
+      internalID: -8034872545758131033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_30
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4f2b37a4396f8810800000000000000
+      internalID: 1769748853444783947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_31
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3c1416b3ecf07670800000000000000
+      internalID: 8534599348809636926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_32
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8f6dc06c3ad35890800000000000000
+      internalID: -7470387404020551797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_33
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de5fe13d2bca1da90800000000000000
+      internalID: -7290856437689944595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_34
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 232
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ce7b7bd3b9e9a6a0800000000000000
+      internalID: -6437357233658691897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b9c8520c6cd087c0800000000000000
+      internalID: -4071011706688976462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_36
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d84c5c1c38a3e5be0800000000000000
+      internalID: -1486686489419594611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_37
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6afd2a2a6662b77f0800000000000000
+      internalID: -613854701948837978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_38
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e39212b7e013d12b0800000000000000
+      internalID: -5612275622368696002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_39
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fd0102630f8014f0800000000000000
+      internalID: -860030284135854605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_40
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf1e0929d481f330800000000000000
+      internalID: 3742918833553153989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_41
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 116
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 724fe04b789f66a60800000000000000
+      internalID: 7667089776881628199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a31206d789fa0e960800000000000000
+      internalID: 7629290838238961978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_43
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 0
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff0d6970e8b894760800000000000000
+      internalID: 7442633301335396607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_44
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47614295592e35f50800000000000000
+      internalID: 6869082987743680116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_45
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 0
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78af8b841091cef20800000000000000
+      internalID: 3453162507592071815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_46
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 0
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9b983615a13c54f0800000000000000
+      internalID: -838740845485581414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: field-portal_47
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 0
+        width: 152
+        height: 116
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0862069}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1651c5ffedba6e80800000000000000
+      internalID: -8184520534474533348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6ea0a6b0f63b9e54f90a4c1dde2f588e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      field-portal_0: 335350531926758751
+      field-portal_1: -1565796310012362449
+      field-portal_10: 3292464735675550481
+      field-portal_11: 1303245014750331488
+      field-portal_12: -4330811086057188245
+      field-portal_13: -5428846768463336250
+      field-portal_14: -8349617857432369502
+      field-portal_15: 1076111241727057039
+      field-portal_16: 5008086382644332932
+      field-portal_17: 3740438810206268475
+      field-portal_18: -2194611656211179515
+      field-portal_19: 1069778670760120192
+      field-portal_2: 2704154512840873339
+      field-portal_20: 481747985507770588
+      field-portal_21: -8880248816631260985
+      field-portal_22: -7471704856767232674
+      field-portal_23: 5216837893666815289
+      field-portal_24: 4869131396985907637
+      field-portal_25: -1441968525275552047
+      field-portal_26: 4552110500332444743
+      field-portal_27: 568630579648000629
+      field-portal_28: -5311445756601496416
+      field-portal_29: -8034872545758131033
+      field-portal_3: 7435001362953841700
+      field-portal_30: 1769748853444783947
+      field-portal_31: 8534599348809636926
+      field-portal_32: -7470387404020551797
+      field-portal_33: -7290856437689944595
+      field-portal_34: -6437357233658691897
+      field-portal_35: -4071011706688976462
+      field-portal_36: -1486686489419594611
+      field-portal_37: -613854701948837978
+      field-portal_38: -5612275622368696002
+      field-portal_39: -860030284135854605
+      field-portal_4: 2509368029608525538
+      field-portal_40: 3742918833553153989
+      field-portal_41: 7667089776881628199
+      field-portal_42: 7629290838238961978
+      field-portal_43: 7442633301335396607
+      field-portal_44: 6869082987743680116
+      field-portal_45: 3453162507592071815
+      field-portal_46: -838740845485581414
+      field-portal_47: -8184520534474533348
+      field-portal_5: -2089589020642585432
+      field-portal_6: -6006699515568857385
+      field-portal_7: 2244207279069525447
+      field-portal_8: 6712828716794434289
+      field-portal_9: -1108521950673777476
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

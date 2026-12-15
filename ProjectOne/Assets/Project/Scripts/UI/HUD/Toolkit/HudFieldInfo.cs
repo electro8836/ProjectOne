@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace ProjectOne.UI
 		private readonly VisualElement _panel;
 		private readonly VisualElement _mapInfo;
 		private readonly VisualElement _fade;
+		private readonly List<TimeValue> _fadeDuration = new List<TimeValue>(1) { new TimeValue(0f) };
 		private readonly Label _floor;
 		private readonly Label _room;
 		private readonly VisualElement _gaugeFill;
@@ -141,6 +143,8 @@ namespace ProjectOne.UI
 
 		private void onFade(FieldFadeEvent e)
 		{
+			_fadeDuration[0] = new TimeValue(e.Seconds);
+			_fade.style.transitionDuration = _fadeDuration;
 			_fade.EnableInClassList("field-fade--dark", e.Dark);
 		}
 

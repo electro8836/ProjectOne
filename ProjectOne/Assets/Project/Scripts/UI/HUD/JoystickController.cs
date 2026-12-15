@@ -32,6 +32,7 @@ namespace ProjectOne.UI
 		private Action<UnitSpawnedEvent> _onUnitSpawned;
 		private Action<UnitDiedEvent> _onUnitDied;
 		private TouchInputProvider _touchProvider;
+		private HeroController _heroController;
 		private Vector2 _output;
 		private Vector2 _center;	// 배경 중심 — 입력 영역 기준 좌표(왼쪽 위 원점, 아래가 +y)
 		private int _pointerId = NoPointer;
@@ -90,19 +91,38 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_pointerId = evt.pointerId;
-			_area.CapturePointer(_pointerId);
-
 			// 유동 모드만 배경 중앙을 터치 위치로 옮긴다. 고정 모드는 영역 가운데에 그대로 둔다.
+			begin(evt.pointerId, (_useFloating == true) ? (Vector2)evt.localPosition : _area.contentRect.center);
+
+			// 문까지 걸어가던 중이면 만지는 순간 직접 조작으로 바뀐다.
+			if (_heroController != null)
+			{
+				_heroController.CancelWalk();
+			}
+		}
+
+		// 방 이동 화살표를 누른 채 끌면 그 포인터를 넘겨받는다 — panelPos 는 처음 누른 자리(패널 좌표)로, 끄는 기준점이 된다.
+		// 다른 손가락이 이미 조이스틱을 잡고 있으면 false.
+		public bool TakeOver(int pointerId, Vector2 panelPos)
+		{
+			if (IsBound == false || _pointerId != NoPointer)
+			{
+				return false;
+			}
+
+			begin(pointerId, _area.WorldToLocal(panelPos));
+			return true;
+		}
+
+		private void begin(int pointerId, Vector2 center)
+		{
+			_pointerId = pointerId;
+			_area.CapturePointer(_pointerId);
+			_center = center;
 			if (_useFloating == true)
 			{
-				_center = evt.localPosition;
 				_base.style.left = _center.x;
 				_base.style.top = _center.y;
-			}
-			else
-			{
-				_center = _area.contentRect.center;
 			}
 
 			setHandle(Vector2.zero);
@@ -183,6 +203,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			_heroController = evt.Unit.GetComponent<HeroController>();
 			_touchProvider = evt.Unit.GetComponent<TouchInputProvider>();
 			if (_touchProvider == null)
 			{
@@ -199,6 +220,7 @@ namespace ProjectOne.UI
 
 			_touchProvider.SetMoveInput(Vector2.zero);
 			_touchProvider = null;
+			_heroController = null;
 		}
 	}
 }
