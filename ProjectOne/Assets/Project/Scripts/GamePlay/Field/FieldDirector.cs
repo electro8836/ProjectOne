@@ -16,6 +16,7 @@ using ProjectOne.Shared;
 using ProjectOne.UI;
 using ProjectOne.Unit;
 using ProjectOne.UserData;
+using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
 {
@@ -70,6 +71,7 @@ namespace ProjectOne.Field
 		// 유저가 밀고 있는 문과 민 시간(초)
 		private FieldDoor _pushDoor;
 		private float _pushTime;
+		private bool _pushAlerted;
 
 		// 히어로가 들어가 있는 문 통로 — 들어가면 끝까지 간다
 		private FieldDoor _corridorDoor;
@@ -635,7 +637,7 @@ namespace ProjectOne.Field
 			tryClaimBox();
 		}
 
-		// 열린 문에 닿은 채 유저가 그쪽으로 계속 밀면 넘어간다 (설계 7.1).
+		// 열린 문에 닿은 채 유저가 그쪽으로 계속 밀면 넘어간다 (설계 7.1). 잠긴 문이면 미는 동안 한 번 안내한다.
 		private void updateDoorPush()
 		{
 			FieldDoor door = findPushedDoor();
@@ -643,6 +645,7 @@ namespace ProjectOne.Field
 			{
 				_pushDoor = door;
 				_pushTime = 0f;
+				_pushAlerted = false;
 			}
 
 			// 움직일 수 없는 동안(기절 · 돌진)은 시간을 세지 않는다.
@@ -652,10 +655,22 @@ namespace ProjectOne.Field
 			}
 
 			_pushTime += Time.deltaTime;
-			if (_pushTime >= _moveTuning.DoorPushSeconds)
+			if (_pushTime < _moveTuning.DoorPushSeconds)
 			{
-				_pushTime = 0f;
+				return;
+			}
+
+			_pushTime = 0f;
+			if (door.State == FieldDoorState.Open)
+			{
 				passDoor(door);
+				return;
+			}
+
+			if (_pushAlerted == false)
+			{
+				_pushAlerted = true;
+				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.Hud_LockedRoom));
 			}
 		}
 
@@ -672,7 +687,9 @@ namespace ProjectOne.Field
 			for (int i = 0; i < doors.Length; i++)
 			{
 				FieldDoor door = doors[i];
-				if (door.HasCorridor == false && isPushing(door, pos, depth) == true)
+				// 통로 있는 열린 문은 updateCorridor 가 넘긴다.
+				bool target = door.State == FieldDoorState.Locked || (door.State == FieldDoorState.Open && door.HasCorridor == false);
+				if (target == true && isPushing(door, pos, depth) == true)
 				{
 					return door;
 				}
@@ -683,7 +700,7 @@ namespace ProjectOne.Field
 
 		private bool isPushing(FieldDoor door, Vector2 pos, float depth)
 		{
-			return door.State == FieldDoorState.Open && door.IsTouching(pos, depth) == true && Vector2.Angle(_hero.ManualMove, -door.Inward) <= _moveTuning.DoorPushAngle;
+			return door.IsTouching(pos, depth) == true && Vector2.Angle(_hero.ManualMove, -door.Inward) <= _moveTuning.DoorPushAngle;
 		}
 
 		// 문 통로 — 유저가 열린 문 쪽으로 밀 때만 통로 셀에 들어갈 수 있다. 들어가면 손을 떼도 끝까지 걸어가 넘어간다.
@@ -714,7 +731,7 @@ namespace ProjectOne.Field
 				float depth = _hero.Radius + _moveTuning.DoorTouchGap;
 				for (int i = 0; i < doors.Length; i++)
 				{
-					if (doors[i].HasCorridor == true && isPushing(doors[i], pos, depth) == true)
+					if (doors[i].HasCorridor == true && doors[i].State == FieldDoorState.Open && isPushing(doors[i], pos, depth) == true)
 					{
 						pass = true;
 						break;
