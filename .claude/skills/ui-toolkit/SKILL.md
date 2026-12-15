@@ -65,13 +65,17 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 5. 내 작업으로 안 쓰게 된 UXML·USS 클래스·코드·프리팹·Addressable 항목은 같은 작업에서 삭제.
 6. 최종 결정만 설계서에 반영(채택 안 한 안·변경 이력은 남기지 않는다).
 
-## 6. Unity 에서 확인할 때 (MCP)
+## 6. Unity 에서 확인할 때 (유니티 CLI)
 
-- **플레이 중에는 USS·UXML, 그리고 USS 가 url() 로 쓰는 텍스처를 고치거나 다시 만들지 않는다** — 리임포트되면 UI Toolkit 화면이 통째로 사라진다. 정지 → 수정 → `refresh_unity` → 플레이.
-- 게스트 진입: `TitleHUD.onGuestClicked` 리플렉션 호출 → `FindFirstObjectByType<MainHud>() != null` 확인 후 → `ProjectOne.Map.MapNavigator.EnterField(101)`. HUD 생성 전에 넘어가면 필드에 HUD 가 없다.
+에디터 조작은 unity-mcp 가 아니라 유니티 CLI 로 한다 — `unity-pipeline` 스킬을 먼저 읽고 `unity command <그룹> <이름> --project-path E:/GameProjects/ProjectOne/ProjectOne` 로 부른다. 여러 줄 코드는 저장소 밖(스크래치패드) .cs 에 써서 `script run --file <절대경로> --entry 클래스.메서드` 로 돌린다.
+
+- **플레이 중에는 USS·UXML, 그리고 USS 가 url() 로 쓰는 텍스처를 고치거나 다시 만들지 않는다** — 리임포트되면 UI Toolkit 화면이 통째로 사라진다. 정지(`script eval "UnityEditor.EditorApplication.isPlaying=false;"`) → 수정 → `asset refresh` → `console status` 로 컴파일 확인 → 플레이.
+- 플레이 시작은 `script eval` 로 `Application.runInBackground=true; EditorApplication.isPlaying=true;` (`editor.playmode start`·`script recompile` 이 실패할 때의 우회).
+- 게스트 진입: `TitleHUD.onGuestClicked` 리플렉션 호출 → `FindAnyObjectByType<MainHud>() != null` 확인 후 → `ProjectOne.Map.MapNavigator.EnterField(101)`. HUD 생성 전에 넘어가면 필드에 HUD 가 없다.
 - 필드 방 이동: `FieldDirector.Instance.TeleportTo(roomId)`(방문한 방만, `CanTeleport` 로 확인), 수호자 조우: `FieldDirector.Instance.StartChallenge()`(`CanChallenge` 일 때).
-- `manage_camera` game_view 캡처 뒤 에디터가 일시정지되므로 폴링 코드 첫 줄에 `UnityEditor.EditorApplication.isPaused = false;`. Button 은 MCP 클릭이 `clicked` 를 부르지 않으니 핸들러를 리플렉션으로 호출.
-- 캡처는 `Assets/Screenshots/` 에 쌓인다 — 정지 후 `AssetDatabase.DeleteAsset("Assets/Screenshots")`.
+- HUD 요소는 `ToolkitScreen.Root`(protected)를 리플렉션으로 꺼내 `Q()` 로 찾는다. `script eval` 에서는 `using UnityEngine.UIElements;` 를 맨 앞에 둔다.
+- 터치 검증: `PointerDownEvent`/`PointerUpEvent` 를 `GetPooled(new Event{…})` 로 만들어 `panel.visualTree.SendEvent` 로 보내면 실제 입력 경로로 반응한다.
+- 캡처: `capture game_view --output-path Temp/<이름>.png`. 1280x720 으로 찌그러져 나오니 1080x1920 으로 늘려서 본다. 타이머·연출을 잡을 땐 직전에 `Time.timeScale = 0` 으로 멈춘다. 캡처 파일은 확인 뒤 지운다.
 - 작은 요소는 캡처를 PIL 로 잘라 확대해서 본다.
 
 ## 7. 성능
