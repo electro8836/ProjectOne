@@ -110,14 +110,12 @@
 			</ui:VisualElement>
 		</ui:VisualElement>
 
-		<!-- 필드 정보 — 위쪽 가운데, 보스 배너와 같은 폭. 층 이름(+ 방향 표시 토글) / 방 이름 / 방 게이지 / 받은 의뢰 진행(걸린 방에서만).
-		     클리어 전 + 게이지 100% 면 판 아래에 [수호자 도전] 탭이 매달린다. 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다 -->
+		<!-- 필드 정보 — 위쪽 가운데, 보스 배너와 같은 폭. 층 이름 / 방 이름 / 방 게이지 / 받은 의뢰 진행(걸린 방에서만).
+		     클리어 전 + 게이지 100% 면 판 아래에 [수호자 도전] 탭이 매달린다. 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다.
+		     제단 방이면 판 아래에 [제단 활성화] 버튼이 뜬다 -->
 		<ui:VisualElement name="field-info" class="field-info" picking-mode="Ignore">
 			<ui:VisualElement class="field-info__panel" picking-mode="Ignore">
 				<ui:Label name="field-name" class="field-info__floor" picking-mode="Ignore" />
-				<ui:Button name="field-direction" class="field-info__toggle">
-					<ui:VisualElement class="field-info__toggle-icon" picking-mode="Ignore" />
-				</ui:Button>
 				<ui:Label name="field-room" class="field-info__room hud-text" picking-mode="Ignore" />
 				<ui:VisualElement class="field-info__gauge" picking-mode="Ignore">
 					<ui:VisualElement name="field-gauge-fill" class="field-info__gauge-fill" picking-mode="Ignore" />
@@ -141,12 +139,12 @@
 				<ui:VisualElement name="field-mutation-icons" class="field-mutation__icons" picking-mode="Ignore" />
 				<ui:Label name="field-mutation-note" text="#Hud_ApplyAfterClear" class="field-mutation__note" picking-mode="Ignore" />
 			</ui:VisualElement>
+			<!-- 제단 활성화 버튼 — 제단 방에 들어서면 판 아래에 뜬다 -->
+			<ui:Button name="field-move" class="btn btn--purple field-move">
+				<ui:Label name="field-move-text" class="field-move__text" picking-mode="Ignore" />
+				<ui:VisualElement class="field-move__lock" picking-mode="Ignore" />
+			</ui:Button>
 		</ui:VisualElement>
-
-		<!-- 제단 활성화 버튼 — 제단 앞에 서면 조이스틱 위에 뜬다 -->
-		<ui:Button name="field-move" class="btn btn--purple field-move">
-			<ui:Label name="field-move-text" class="field-move__text" picking-mode="Ignore" />
-		</ui:Button>
 
 		<!-- 보스 배너 — 가운데 위(윗줄 바로 아래). 보스가 나오면 뜨고 죽으면 잠시 뒤 사라진다.
 		     모서리 깎은 남색 판(체력 게이지 + 번개 아이콘 브레이크 게이지) 위쪽 가운데에 탭(보스 아이콘 + 이름 + 레벨)이 걸치고,

@@ -1063,52 +1063,6 @@
 	-unity-text-outline-width: 0;
 }
 
-/* 방향 표시 토글 — 판 오른쪽 위 원 버튼. 켜면 보라, 꺼지면 어두운 판색 */
-.field-info__toggle {
-	position: absolute;
-	right: 14px;
-	top: 10px;
-	margin: 0;
-	padding: 0;
-	min-width: 0;
-	width: 60px;
-	height: 60px;
-	border-width: 4px;
-	border-radius: 30px;
-	border-color: #0A0814;
-	background-color: #26223A;
-	align-items: center;
-	justify-content: center;
-}
-
-.field-info__toggle:hover:enabled {
-	background-color: #26223A;
-	border-color: #0A0814;
-}
-
-.field-info__toggle:active {
-	scale: 0.94 0.94;
-}
-
-.field-info__toggle--on,
-.field-info__toggle--on:hover:enabled {
-	background-color: #7C4DFF;
-}
-
-/* 화살촉 그림(오른쪽을 가리킨다)을 위로 돌려 쓴다 */
-.field-info__toggle-icon {
-	width: 28px;
-	height: 32px;
-	rotate: -90deg;
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Fill.png");
-	-unity-background-scale-mode: stretch-to-fill;
-	-unity-background-image-tint-color: #968FAA;
-}
-
-.field-info__toggle--on .field-info__toggle-icon {
-	-unity-background-image-tint-color: #FFFFFF;
-}
-
 .field-info__room {
 	font-size: 40px;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
@@ -1296,19 +1250,33 @@
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-/* 제단 활성화 버튼 — 조이스틱 위 가운데. 제단 앞에 있을 때만 보인다 */
+/* 제단 활성화 버튼 — 필드 정보 판 아래 가운데. 제단 방에서만 보인다 (아래쪽은 남쪽 문 화살표 자리라 피한다) */
 .field-move {
-	position: absolute;
-	left: 330px;
-	right: 330px;
-	bottom: 700px;
-	height: 100px;
+	margin-top: 12px;
+	width: 360px;
+	height: 96px;
 	min-width: 0;
 	padding: 0 24px 8px 24px;
 	display: none;
 }
 
 .field-move--shown {
+	display: flex;
+}
+
+/* 제단이 메인 퀘스트로 열리기 전 — 버튼 오른쪽 위에 자물쇠 (설계 10.6) */
+.field-move__lock {
+	display: none;
+	position: absolute;
+	right: -14px;
+	top: -14px;
+	width: 48px;
+	height: 48px;
+	background-image: url("../../Violet/icon_lock.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.field-move--locked .field-move__lock {
 	display: flex;
 }
 
@@ -1406,7 +1374,8 @@
 }
 
 /* ── 방 이동 화살표 — 문이 있는 방향마다 히어로 둘레의 상·하·좌·우 자리에 뜬다.
-   위치(left/top)는 코드가 이 영역 기준으로 쓴다 ── */
+   위치(left/top)는 코드가 이 영역 기준으로 쓴다.
+   평소에는 작은 원 안의 화살촉, 공략 직후(--big)에는 열린 방향만 큰 원 안에 목적지 + 원 밖 화살촉 + 아래 이름 ── */
 .door-markers {
 	position: absolute;
 	left: 16px;
@@ -1422,7 +1391,7 @@
 	height: 0;
 }
 
-/* 터치 자리 — 보이는 원(76)보다 넓게 */
+/* 터치 자리 — 보이는 원보다 넓게 */
 .door-marker__hit {
 	position: absolute;
 	left: -70px;
@@ -1431,45 +1400,104 @@
 	height: 140px;
 }
 
-/* 원 — 검정 바탕 + 상태색 테(열림 초록 · 잠김 빨강 · 다음 층 출구 금색). 테 색은 상태 클래스가 정한다 */
+/* 원 — 어두운 바탕 + 상태색 테(열림 초록 · 잠김 빨강 · 다음 층 출구 금색). 테 색은 상태 클래스가 정한다 */
 .door-marker__orb {
 	position: absolute;
-	width: 76px;
-	height: 76px;
-	margin-left: -38px;
-	margin-top: -38px;
-	border-width: 6px;
-	border-radius: 38px;
+	width: 52px;
+	height: 52px;
+	margin-left: -26px;
+	margin-top: -26px;
+	border-width: 5px;
+	border-radius: 26px;
 	border-color: #5ADC78;
-	background-color: #1A1626;
+	background-color: rgba(26, 22, 38, 0.85);
 	align-items: center;
 	justify-content: center;
 }
 
-.door-marker__icon {
-	width: 40px;
-	height: 40px;
-	-unity-background-scale-mode: scale-to-fit;
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Location.Png");
+.door-marker--big .door-marker__orb {
+	width: 100px;
+	height: 100px;
+	margin-left: -50px;
+	margin-top: -50px;
+	border-width: 7px;
+	border-radius: 50px;
+	background-color: #1A1626;
 }
 
 .door-marker--locked .door-marker__orb {
 	border-color: #DC3C3C;
 }
 
-.door-marker--locked .door-marker__icon {
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Lock.Png");
-}
-
 .door-marker--exit .door-marker__orb {
 	border-color: #E6B43C;
 }
 
-.door-marker--exit .door-marker__icon {
+/* 목적지 — 크게 뜰 때만. 보상 아이콘(로더) · 상자 / NPC / 출구 별(클래스) · 처음 가는 방 "?" */
+.door-marker__icon,
+.door-marker__symbol {
+	position: absolute;
+	width: 56px;
+	height: 56px;
+	-unity-background-scale-mode: scale-to-fit;
+	display: none;
+}
+
+.door-marker--big .door-marker__icon {
+	display: flex;
+}
+
+.door-marker--big.door-marker--chest .door-marker__symbol {
+	display: flex;
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Items/ItemIcon_Chest_01.png");
+}
+
+.door-marker--big.door-marker--npc .door-marker__symbol {
+	display: flex;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Chat.Png");
+}
+
+.door-marker--big.door-marker--exit .door-marker__symbol {
+	display: flex;
 	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Star.Png");
 }
 
-/* 방향 화살표 — 문 쪽을 가리킨다. 회전은 코드가 쓴다 */
+.door-marker__unknown {
+	margin: 0;
+	padding: 0;
+	font-size: 60px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+	-unity-font-style: bold;
+	display: none;
+}
+
+.door-marker--big.door-marker--unknown .door-marker__unknown {
+	display: flex;
+}
+
+/* 목적지 이름 — 큰 원 아래 */
+.door-marker__name {
+	position: absolute;
+	left: -160px;
+	top: 52px;
+	width: 320px;
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: upper-center;
+	-unity-font-style: bold;
+	display: none;
+}
+
+.door-marker--big .door-marker__name {
+	display: flex;
+}
+
+/* 방향 화살촉 — 문 쪽을 가리킨다. 회전은 코드가 쓴다. 평소엔 원 안, 크게 뜨면 원 밖 */
 .door-marker__arrow {
 	position: absolute;
 	left: 0;
@@ -1482,11 +1510,19 @@
 .door-marker__arrow-fill,
 .door-marker__arrow-outline {
 	position: absolute;
-	left: 30px;
-	top: -23px;
-	width: 40px;
-	height: 46px;
+	left: -10px;
+	top: -14px;
+	width: 24px;
+	height: 28px;
 	-unity-background-scale-mode: stretch-to-fill;
+}
+
+.door-marker--big .door-marker__arrow-fill,
+.door-marker--big .door-marker__arrow-outline {
+	left: 56px;
+	top: -25px;
+	width: 42px;
+	height: 50px;
 }
 
 .door-marker__arrow-fill {
@@ -1504,6 +1540,52 @@
 
 .door-marker__arrow-outline {
 	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_DoorArrow_Outline.png");
+}
+
+/* 메인 퀘스트 목표 — 원 오른쪽 위 느낌표, 크게 뜰 때는 금빛 테도 */
+.door-marker__quest {
+	position: absolute;
+	left: 8px;
+	top: -42px;
+	width: 34px;
+	height: 34px;
+	margin: 0;
+	padding: 0;
+	border-width: 3px;
+	border-radius: 17px;
+	border-color: #0A0814;
+	background-color: #FFD84A;
+	font-size: 24px;
+	color: #0A0814;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 0;
+	display: none;
+}
+
+.door-marker--quest .door-marker__quest {
+	display: flex;
+}
+
+.door-marker--big .door-marker__quest {
+	left: 26px;
+	top: -60px;
+}
+
+.door-marker__halo {
+	position: absolute;
+	width: 124px;
+	height: 124px;
+	margin-left: -62px;
+	margin-top: -62px;
+	border-width: 6px;
+	border-radius: 62px;
+	border-color: rgba(255, 216, 74, 0.6);
+	display: none;
+}
+
+.door-marker--big.door-marker--quest .door-marker__halo {
+	display: flex;
 }
 
 /* 오늘의 변이 — 필드 정보 판(과 수호자 도전 탭) 아래에 효과 아이콘을 나열한다(월드진행 설계 4.7). 클리어 전 방은 흐리게 + "클리어 후 적용" */

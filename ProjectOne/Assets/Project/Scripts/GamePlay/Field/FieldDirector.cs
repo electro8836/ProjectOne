@@ -631,7 +631,7 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			updateAltarZone(pos);
+			updateAltarZone();
 			updateSpawn(pos);
 			updateBounty(pos);
 			tryClaimBox();

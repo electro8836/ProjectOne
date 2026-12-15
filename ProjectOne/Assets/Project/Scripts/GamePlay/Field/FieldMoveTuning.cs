@@ -28,6 +28,9 @@ namespace ProjectOne.Field
 		// 화살표를 누른 채 이만큼(UI 픽셀) 끌면 조이스틱으로 바뀐다
 		[SerializeField] private float _arrowDragPixels = 24f;
 
+		// 공략을 마친 뒤 화살표를 크게 띄우는 시간(초)
+		[SerializeField] private float _arrowBigSeconds = 5f;
+
 		public float DoorPushSeconds
 		{
 			get { return _doorPushSeconds; }
@@ -56,6 +59,11 @@ namespace ProjectOne.Field
 		public float ArrowDragPixels
 		{
 			get { return _arrowDragPixels; }
+		}
+
+		public float ArrowBigSeconds
+		{
+			get { return _arrowBigSeconds; }
 		}
 	}
 }

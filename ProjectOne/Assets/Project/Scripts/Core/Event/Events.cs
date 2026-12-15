@@ -497,7 +497,7 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 히어로가 제단 앞에 서거나 떠남. AltarId 0 이면 제단 앞이 아니다. 판 진행 중에는 0 이다.
+		// 제단 방에서 [활성화] 를 누를 수 있게 되거나 없게 됨. AltarId 0 이면 누를 수 없다(제단 방이 아님 · 판 진행 중 등).
 		public readonly struct FieldAltarZoneEvent
 		{
 				public readonly int AltarId;

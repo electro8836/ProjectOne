@@ -706,6 +706,7 @@ namespace EDT {
         Hud_AltarElite,
         Hud_AltarTargetHp,
         Hud_LockedRoom,
+        Hud_ClearRoomFirst,
         Hud_ActivateAltar,
         Hud_OpenShop,
         Hud_OpenCraft,

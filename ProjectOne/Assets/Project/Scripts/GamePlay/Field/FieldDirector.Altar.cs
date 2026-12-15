@@ -22,7 +22,7 @@ namespace ProjectOne.Field
 {
 	// 제단 (월드진행 설계 10장) — 제단 방의 제단 오브젝트 · [활성화] 구역 · 판 진행 · 정산.
 	//
-	//   활성화 : 제단 앞 [활성화] → 단계 선택 팝업 → StartAltarAsync (인장 1개, 로그인 상태면 서버가 차감·판 발급)
+	//   활성화 : 제단 방 [활성화] → 단계 선택 팝업 → StartAltarAsync (인장 1개, 로그인 상태면 서버가 차감·판 발급)
 	//   진행   : 학살 = 제한 시간 동안 보충되는 몬스터 처치, 정예 = 정예 N마리, 파괴 = 가운데 대상 + 주기적 잡몹
 	//   종료   : 시간 종료 · 목표 달성 · 사망 → 정산(성공 판정은 서버) → 결과 알림 + 보상 팝업
 	//   판 중에는 문·순간이동이 잠기고 몬스터는 단계 레벨로 나온다.
@@ -30,9 +30,6 @@ namespace ProjectOne.Field
 	{
 		private const string AltarPrefabAddress = "Prefab_FieldAltar";
 		private const string AltarPopupAddress = "UIPrefab_FieldAltarPopup";
-
-		// 히어로가 제단에서 이만큼 안에 서면 [활성화] 버튼이 뜬다
-		private const float AltarZoneRadius = 1.8f;
 
 		// 판 시작 뒤 첫 몬스터가 나오기까지(초) — 제한 시간은 이때부터 흐른다
 		private const float AltarSpawnDelay = 1f;
@@ -86,7 +83,7 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 제단 앞 [활성화] — 단계 선택 팝업을 연다. 시작은 팝업이 StartAltarAsync 로 한다.
+		// 제단 방 [활성화] — 단계 선택 팝업을 연다. 시작은 팝업이 StartAltarAsync 로 한다.
 		public void OpenAltarPopup()
 		{
 			if (CanActivateAltar == false)
@@ -259,17 +256,10 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 제단 앞에 섰는가 — 바뀔 때만 HUD 에 알린다.
-		private void updateAltarZone(Vector2 pos)
+		// 제단 방에서 [활성화] 를 누를 수 있는가 — 들어서자마자 뜬다(설계 10.6). 바뀔 때만 HUD 에 알린다.
+		private void updateAltarZone()
 		{
-			int id = 0;
-			if (_altar != null && CanActivateAltar == true)
-			{
-				if ((pos - altarPosition()).sqrMagnitude <= AltarZoneRadius * AltarZoneRadius)
-				{
-					id = _altar.ID;
-				}
-			}
+			int id = (CanActivateAltar == true) ? _altar.ID : 0;
 
 			if (id == _altarZoneId)
 			{
