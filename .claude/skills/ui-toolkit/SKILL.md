@@ -74,8 +74,8 @@ UI 는 UI Toolkit(UXML·USS + 일반 C# 클래스)으로 만든다. 이미 정�
 - 게스트 진입: `TitleHUD.onGuestClicked` 리플렉션 호출 → `FindAnyObjectByType<MainHud>() != null` 확인 후 → `ProjectOne.Map.MapNavigator.EnterField(101)`. HUD 생성 전에 넘어가면 필드에 HUD 가 없다.
 - 필드 방 이동: `FieldDirector.Instance.TeleportTo(roomId)`(방문한 방만, `CanTeleport` 로 확인), 수호자 조우: `FieldDirector.Instance.StartChallenge()`(`CanChallenge` 일 때).
 - HUD 요소는 `ToolkitScreen.Root`(protected)를 리플렉션으로 꺼내 `Q()` 로 찾는다. `script eval` 에서는 `using UnityEngine.UIElements;` 를 맨 앞에 둔다.
-- 터치 검증: `PointerDownEvent`/`PointerUpEvent` 를 `GetPooled(new Event{…})` 로 만들어 `panel.visualTree.SendEvent` 로 보내면 실제 입력 경로로 반응한다.
-- 캡처: `capture game_view --output-path Temp/<이름>.png`. 1280x720 으로 찌그러져 나오니 1080x1920 으로 늘려서 본다. 타이머·연출을 잡을 땐 직전에 `Time.timeScale = 0` 으로 멈춘다. 캡처 파일은 확인 뒤 지운다.
+- 터치 검증: `PointerDownEvent`/`PointerUpEvent` 를 `GetPooled(new UnityEngine.Event{…})` 로 만들어 `panel.visualTree.SendEvent` 로 보내면 실제 입력 경로로 반응한다.
+- 캡처: `capture game_view --width 1080 --height 1920 --output-path Temp/<이름>.png` — 크기를 안 주면 1280x720 으로 찌그러져 나온다. 타이머·연출을 잡을 땐 직전에 `Time.timeScale = 0` 으로 멈춘다. 캡처 파일은 확인 뒤 지운다.
 - 작은 요소는 캡처를 PIL 로 잘라 확대해서 본다.
 
 ## 7. 성능
