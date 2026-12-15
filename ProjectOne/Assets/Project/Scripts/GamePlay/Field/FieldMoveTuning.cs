@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace ProjectOne.Field
 {
@@ -10,21 +11,51 @@ namespace ProjectOne.Field
 	public sealed class FieldMoveTuning
 	{
 		// 문 쪽으로 이만큼(초) 계속 밀면 넘어간다
-		public float doorPushSeconds = 0.3f;
+		[SerializeField] private float _doorPushSeconds = 0.3f;
 
 		// 문 정면에서 이 각도(도) 안으로 밀어야 문 쪽으로 미는 것으로 친다
-		public float doorPushAngle = 40f;
+		[SerializeField] private float _doorPushAngle = 40f;
 
 		// 히어로 몸과 문 사이가 이 거리(월드) 안이면 문에 닿은 것으로 친다
-		public float doorTouchGap = 0.2f;
+		[SerializeField] private float _doorTouchGap = 0.2f;
 
 		// 화면 전환 시간(초) — 절반은 어두워지고 절반은 밝아진다
-		public float fadeSeconds = 0.2f;
+		[SerializeField] private float _fadeSeconds = 0.2f;
 
 		// 히어로 몸 중심에서 화살표까지 거리(월드)
-		public float arrowDistance = 1.5f;
+		[SerializeField] private float _arrowDistance = 1.5f;
 
 		// 화살표를 누른 채 이만큼(UI 픽셀) 끌면 조이스틱으로 바뀐다
-		public float arrowDragPixels = 24f;
+		[SerializeField] private float _arrowDragPixels = 24f;
+
+		public float DoorPushSeconds
+		{
+			get { return _doorPushSeconds; }
+		}
+
+		public float DoorPushAngle
+		{
+			get { return _doorPushAngle; }
+		}
+
+		public float DoorTouchGap
+		{
+			get { return _doorTouchGap; }
+		}
+
+		public float FadeSeconds
+		{
+			get { return _fadeSeconds; }
+		}
+
+		public float ArrowDistance
+		{
+			get { return _arrowDistance; }
+		}
+
+		public float ArrowDragPixels
+		{
+			get { return _arrowDragPixels; }
+		}
 	}
 }

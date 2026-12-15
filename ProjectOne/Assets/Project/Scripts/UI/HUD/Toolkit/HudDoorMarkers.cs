@@ -247,14 +247,15 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			float drag = FieldDirector.Instance.MoveTuning.arrowDragPixels;
+			float drag = FieldDirector.Instance.MoveTuning.ArrowDragPixels;
 			if (((Vector2)evt.position - _pressPos).sqrMagnitude < drag * drag)
 			{
 				return;
 			}
 
-			// 조이스틱이 포인터를 잡으면 이 화살표는 onPointerCaptureOut 으로 정리된다.
-			if (UIManager.Instance.Joystick.TakeOver(_pointerId, _pressPos) == false)
+			// 조이스틱이 포인터를 잡으면 이 화살표는 onPointerCaptureOut 으로 정리된다. 조이스틱이 없으면 놓기만 한다.
+			JoystickController joystick = UIManager.Instance.Joystick;
+			if (joystick == null || joystick.TakeOver(_pointerId, _pressPos) == false)
 			{
 				_pressed.hit.ReleasePointer(_pointerId);
 			}
@@ -312,7 +313,7 @@ namespace ProjectOne.UI
 			}
 
 			Vector2 heroCenter = hero.HitCenter;
-			float distance = FieldDirector.Instance.MoveTuning.arrowDistance;
+			float distance = FieldDirector.Instance.MoveTuning.ArrowDistance;
 			for (int i = 0; i < _active.Count; i++)
 			{
 				Marker marker = _active[i];

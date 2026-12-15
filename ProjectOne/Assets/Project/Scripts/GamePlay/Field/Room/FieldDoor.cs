@@ -35,8 +35,6 @@ namespace ProjectOne.Field
 		private static readonly Color PortalLockedTint = new Color(0.3f, 0.3f, 0.36f, 0.75f);
 		private const float PortalLockedSpeed = 0.25f;
 
-		private static readonly ParticleSystem.Particle[] _portalParticles = new ParticleSystem.Particle[4];
-
 		[SerializeField] private FieldDoorSide _side;
 
 		[Tooltip("문 폭(월드) — 변을 따라")]
@@ -52,6 +50,8 @@ namespace ProjectOne.Field
 		[SerializeField] private ParticleSystem _portal;
 
 		private FieldDoorState _state = FieldDoorState.Hidden;
+		private bool _stateApplied;
+		private ParticleSystem.Particle[] _portalParticles;
 
 		public FieldDoorSide Side
 		{
@@ -91,6 +91,13 @@ namespace ProjectOne.Field
 
 		public void SetState(FieldDoorState state)
 		{
+			// 처치 때마다 다시 불린다 — 같은 상태면 건너뛴다.
+			if (_stateApplied == true && _state == state)
+			{
+				return;
+			}
+
+			_stateApplied = true;
 			_state = state;
 			if (_openVisual != null)
 			{
@@ -123,7 +130,13 @@ namespace ProjectOne.Field
 			main.simulationSpeed = open == true ? 1f : PortalLockedSpeed;
 			main.startColor = tint;
 
-			// 이미 떠 있는 장에도 바로 반영한다 — startColor 는 다음 장부터라서
+			// 이미 떠 있는 장에도 바로 반영한다 — startColor 는 다음 장부터라서.
+			// SetParticles 는 버퍼에 못 담은 파티클을 지우므로 버퍼는 최대 개수만큼 잡는다.
+			if (_portalParticles == null)
+			{
+				_portalParticles = new ParticleSystem.Particle[main.maxParticles];
+			}
+
 			int count = _portal.GetParticles(_portalParticles);
 			for (int i = 0; i < count; i++)
 			{
