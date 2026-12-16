@@ -8,57 +8,13 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 필드 방 진행 (월드진행 설계 4·5장) — 방 입장, 수호자 조우 승리(최초 클리어), 실패, 층 완주 보상.
+	// 필드 방 진행 (월드진행 설계 4·5장) — 수호자 조우 승리(최초 클리어), 층 완주 보상.
 	//
-	// 공략 처치 수 · 방 게이지 · 게이지 상자(바인딩 보상)는 배치 정산(FieldSettle)이 검증된 처치로만 쌓는다. 클리어·실패 요청은
-	// 아직 정산되지 않은 처치를 실어 그 몫만 먼저 쌓은 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
-	// 공략 중인 방에 다시 들어오면(입장) 공략 처치 수를 0으로 돌린다.
+	// 공략 처치 수 · 방 게이지 · 게이지 상자(바인딩 보상)는 배치 정산이 검증된 처치로만 쌓는다. 클리어 요청은
+	// 아직 정산되지 않은 처치 · 사냥 중 사망을 실어 그 몫만 먼저 반영한 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
+	// 방 입장 · 사냥 중 사망은 따로 요청하지 않는다 — 정산에 실려 온다(FieldSettlement). 공략 처치 수는 되돌리지 않고 다 채웠는지만 본다.
 	public class FieldRoomFunctions
 	{
-		public Stream FieldRoomEnter()
-		{
-			try
-			{
-				if (GameData.EnsureLoaded(out string loadErr) == false)
-				{
-					return FuncResult.Error(loadErr);
-				}
-
-				FieldRoomEnterRequest req = parse<FieldRoomEnterRequest>();
-				Table_FieldRoom.Row room = (req != null) ? Table_FieldRoom.Get(req.roomId) : null;
-				if (room == null)
-				{
-					return FuncResult.Error("invalid room");
-				}
-
-				if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
-				{
-					return FuncResult.Error(fieldErr);
-				}
-
-				FieldRoomRules.EnsureDefaults(field);
-				if (FieldRoomRules.TryEnter(field, room) == false)
-				{
-					return FuncResult.Error("room not enterable " + req.roomId);
-				}
-
-				string saveErr = saveField(field);
-				if (saveErr != null)
-				{
-					return FuncResult.Error(saveErr);
-				}
-
-				FieldRoomEnterResponse response = new FieldRoomEnterResponse();
-				response.success = true;
-				response.room = FieldRoomRules.GetRoom(field, room.ID, false);
-				return FuncResult.Json(response);
-			}
-			catch (Exception ex)
-			{
-				return FuncResult.Error("Server Error: " + ex.ToString());
-			}
-		}
-
 		public Stream FieldRoomClear()
 		{
 			try
@@ -86,7 +42,7 @@ namespace BackendFunction
 				}
 
 				FieldRoomRules.EnsureDefaults(field);
-				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
+				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills, req.deaths);
 
 				List<FieldRoomDto> changed = new List<FieldRoomDto>();
 				if (FieldRoomRules.TryClear(field, room, changed) == false)
@@ -105,59 +61,6 @@ namespace BackendFunction
 				response.rewards = granted.rewards;
 				response.equipments = granted.equipments;
 				response.rooms = changed.ToArray();
-				return FuncResult.Json(response);
-			}
-			catch (Exception ex)
-			{
-				return FuncResult.Error("Server Error: " + ex.ToString());
-			}
-		}
-
-		public Stream FieldRoomFail()
-		{
-			try
-			{
-				if (GameData.EnsureLoaded(out string loadErr) == false)
-				{
-					return FuncResult.Error(loadErr);
-				}
-
-				FieldRoomFailRequest req = parse<FieldRoomFailRequest>();
-				Table_FieldRoom.Row room = (req != null) ? Table_FieldRoom.Get(req.roomId) : null;
-				if (room == null)
-				{
-					return FuncResult.Error("invalid room");
-				}
-
-				if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
-				{
-					return FuncResult.Error(fieldErr);
-				}
-
-				if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
-				{
-					return FuncResult.Error(talentErr);
-				}
-
-				FieldRoomRules.EnsureDefaults(field);
-
-				// 비율로 깎는다 — 그 전에 잡은 처치의 게이지가 쌓여 있어야 화면과 같은 값이 나온다.
-				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
-				FieldRoomDto state = FieldRoomRules.ApplyFail(field, room);
-				if (state == null)
-				{
-					return FuncResult.Error("room not open " + req.roomId);
-				}
-
-				string saveErr = saveField(field);
-				if (saveErr != null)
-				{
-					return FuncResult.Error(saveErr);
-				}
-
-				FieldRoomFailResponse response = new FieldRoomFailResponse();
-				response.success = true;
-				response.room = state;
 				return FuncResult.Json(response);
 			}
 			catch (Exception ex)
@@ -222,17 +125,6 @@ namespace BackendFunction
 			}
 
 			return JsonConvert.DeserializeObject<T>(Backend.Content["req"].ToString());
-		}
-
-		private static string saveField(FieldSessionDto field)
-		{
-			var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), MyData.ToParam(field));
-			if (!updateResult.IsSuccess())
-			{
-				return "USER_FIELD update failed: " + updateResult.GetErrorCode();
-			}
-
-			return null;
 		}
 	}
 

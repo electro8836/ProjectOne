@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using BackEnd;
 using EDT;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using ProjectOne.Shared;
 
 namespace BackendFunction
@@ -21,8 +22,8 @@ namespace BackendFunction
 		// 방은 동시 30마리를 0.3초마다 무리째 채우므로 빈 시간 없이 쓸어 담는 경우를 기준으로 잡았다.
 		private const double MaxKillsPerSecond = 10.0;
 
-		// 한 번에 인정하는 최대 시간 — 방치 모드 정산 주기(클라 FieldSettleTicker, 30분)에 늦은 전송 여유를 더했다.
-		private const double MaxWindowSeconds = 3600.0;
+		// 한 번에 인정하는 최대 시간 — 방치 모드 정산 주기(클라 FieldSettleTicker, 60분)에 늦은 전송 여유를 더했다.
+		private const double MaxWindowSeconds = 5400.0;
 
 		// 처치 시점과 정산 시점의 차이(드랍 수명 60초 + 전송 주기)를 흡수하는 여유.
 		private const double SettleLagSeconds = 60.0;
@@ -50,93 +51,132 @@ namespace BackendFunction
 		private static HashSet<int> _fieldBossOnly;
 		private static int _maxMonsterLevel;
 
+		// 주기 · 일시정지 · 종료 정산 — 처치 배치는 다른 요청과 같이 본문의 FieldSettleKey 칸에 실려 오고,
+		// 진입점이 먼저 정산해 결과를 응답에 붙인다(SettleAttached · Attach). 이 action 자체는 할 일이 없다.
 		public Stream FieldSettle()
 		{
+			ServerResponse response = new ServerResponse();
+			response.success = true;
+			return FuncResult.Json(response);
+		}
+
+		// 요청에 실린 정산을 처리한다 — 진입점이 action 핸들러보다 먼저 부른다. 실린 것이 없으면 null.
+		// 정산은 따로 저장한다 — 뒤따르는 요청이 거절돼도 처치는 반영된다. 뒤따르는 요청은 저장된 값을 다시 읽는다.
+		public static FieldSettleResult SettleAttached()
+		{
+			if (Backend.HasKey(FunctionName.FieldSettleKey) == false)
+			{
+				return null;
+			}
+
 			try
 			{
 				if (GameData.EnsureLoaded(out string loadErr) == false)
 				{
-					return FuncResult.Error(loadErr);
+					return failed(loadErr);
 				}
 
 				buildValidationData();
 
-				if (Backend.HasKey("req") == false)
-				{
-					return FuncResult.Error("req key is not exist");
-				}
-
-				FieldSettleRequest req = JsonConvert.DeserializeObject<FieldSettleRequest>(Backend.Content["req"].ToString());
+				FieldSettleRequest req = JsonConvert.DeserializeObject<FieldSettleRequest>(Backend.Content[FunctionName.FieldSettleKey].ToString());
 				if (req == null)
 				{
-					return FuncResult.Error("req parse failed");
+					return failed("settle parse failed");
 				}
 
-				MyData.Preload(_settleTables);
-				if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
-				{
-					return FuncResult.Error(fieldErr);
-				}
-
-				// 세션 확인 — 맵 이동·재로그인으로 시드가 바뀌었으면 이 배치는 재현할 수 없다.
-				if (req.sessionSeed != field.seed)
-				{
-					return reject("stale session", DiscardAllIndex);
-				}
-
-				// 풀 수 없는 묶음(손상·조작)은 다시 보내도 같다 — 클라가 비우게 한다.
-				List<FieldKillDto> kills = FieldKillBatch.Unpack(req.kills);
-				if (kills == null)
-				{
-					return reject("invalid kill batch", DiscardAllIndex);
-				}
-
-				SettleResult result = settle(field, kills);
-				switch (result.status)
-				{
-					case SettleStatus.Error:
-						return FuncResult.Error(result.message);
-
-					case SettleStatus.Nothing:
-						return succeed(field.nextKillIndex, 0);
-
-					// 다시 보내도 이어지지 않는다 — 클라가 비우게 한다.
-					case SettleStatus.Gap:
-						return reject("rejected: " + result.message, DiscardAllIndex);
-
-					case SettleStatus.Discarded:
-					{
-						var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), toParam(field));
-						if (!updateResult.IsSuccess())
-						{
-							return FuncResult.Error("USER_FIELD update failed: " + updateResult.GetErrorCode());
-						}
-
-						return reject("rejected: " + result.message, field.nextKillIndex);
-					}
-				}
-
-				List<TransactionValue> tx = new List<TransactionValue>();
-				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), toParam(field)));
-				tx.AddRange(result.dataTx);
-
-				var txResult = Backend.GameData.TransactionWriteV2(tx);
-				if (!txResult.IsSuccess())
-				{
-					return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
-				}
-
-				if (result.rankChanged == true)
-				{
-					result.RefreshRank();
-				}
-
-				return succeed(field.nextKillIndex, result.deniedBoxes);
+				return settleRequest(req);
 			}
 			catch (Exception ex)
 			{
-				return FuncResult.Error("Server Error: " + ex.ToString());
+				return failed("Server Error: " + ex.ToString());
 			}
+			finally
+			{
+				// 정산이 읽어 두고 쓰지 않은 행이 뒤따르는 요청에 옛 값으로 넘어가지 않게 한다.
+				MyData.ClearPreloaded();
+			}
+		}
+
+		// 응답 본문에 정산 결과를 붙인다(FieldSettleEnvelope).
+		public static Stream Attach(Stream response, FieldSettleResult settled)
+		{
+			JObject body = JObject.Parse(RequestOps.ReadAll(response));
+			body[FunctionName.FieldSettleKey] = JObject.FromObject(settled);
+			return Backend.StringToStream(body.ToString(Formatting.None));
+		}
+
+		private static FieldSettleResult settleRequest(FieldSettleRequest req)
+		{
+			List<FieldKillDto> kills = (req.kills != null) ? FieldKillBatch.Unpack(req.kills) : new List<FieldKillDto>();
+			if (kills != null && kills.Count > 0)
+			{
+				MyData.Preload(_settleTables);
+			}
+
+			if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
+			{
+				return failed(fieldErr);
+			}
+
+			FieldRoomRules.EnsureDefaults(field);
+			bool visited = applyVisits(field, req.visits);
+
+			// 세션 확인 — 맵 이동·재로그인으로 시드가 바뀌었으면 이 배치는 재현할 수 없다. 방문은 세션과 무관하다.
+			if (req.sessionSeed != field.seed)
+			{
+				return rejectAndSave(field, visited, "stale session", DiscardAllIndex);
+			}
+
+			// 풀 수 없는 묶음(손상·조작)은 다시 보내도 같다 — 클라가 비우게 한다.
+			if (kills == null)
+			{
+				return rejectAndSave(field, visited, "invalid kill batch", DiscardAllIndex);
+			}
+
+			SettleResult result = settle(field, kills, req.deaths);
+			switch (result.status)
+			{
+				case SettleStatus.Error:
+					return failed(result.message);
+
+				case SettleStatus.Nothing:
+				{
+					if (visited == true || result.fieldChanged == true)
+					{
+						string saveErr = saveField(field);
+						if (saveErr != null)
+						{
+							return failed(saveErr);
+						}
+					}
+
+					return succeed(field, 0);
+				}
+
+				// 다시 보내도 이어지지 않는다 — 클라가 비우게 한다.
+				case SettleStatus.Gap:
+					return rejectAndSave(field, visited, "rejected: " + result.message, DiscardAllIndex);
+
+				case SettleStatus.Discarded:
+					return rejectAndSave(field, true, "rejected: " + result.message, field.nextKillIndex);
+			}
+
+			List<TransactionValue> tx = new List<TransactionValue>();
+			tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), toParam(field)));
+			tx.AddRange(result.dataTx);
+
+			var txResult = Backend.GameData.TransactionWriteV2(tx);
+			if (!txResult.IsSuccess())
+			{
+				return failed("Transaction failed: " + txResult.GetErrorCode());
+			}
+
+			if (result.rankChanged == true)
+			{
+				result.RefreshRank();
+			}
+
+			return succeed(field, result.deniedBoxes);
 		}
 
 		// FieldSessionRotate — 로딩(맵 이동) 시점. 남은 처치를 정산하고 새 시드를 발급한다.
@@ -176,6 +216,10 @@ namespace BackendFunction
 					return FuncResult.Error(fieldErr);
 				}
 
+				// 방문은 세션과 무관하다 — 교체 전에 반영해 응답의 field 가 클라 진행과 맞게 한다.
+				FieldRoomRules.EnsureDefaults(field);
+				applyVisits(field, req.visits);
+
 				// 시드가 다르면(다른 기기 재로그인 등) 이 처치들은 재현할 수 없다 — 정산 없이 교체만 한다.
 				SettleResult result = SettleResult.NothingToDo;
 				string dropReason = null;
@@ -189,7 +233,7 @@ namespace BackendFunction
 				}
 				else
 				{
-					result = settle(field, kills);
+					result = settle(field, kills, req.deaths);
 					if (result.status == SettleStatus.Error)
 					{
 						return FuncResult.Error(result.message);
@@ -265,6 +309,9 @@ namespace BackendFunction
 
 			// 상한에 걸려 이번에 정산하지 못한 처치가 남았다.
 			public bool truncated;
+
+			// 정산할 처치는 없었지만 field 가 바뀌었다(사냥 중 사망 반영) — field 를 저장해야 한다.
+			public bool fieldChanged;
 			public readonly List<TransactionValue> dataTx = new List<TransactionValue>();
 
 			// 정산이 이미 읽은 데이터 — 랭킹 갱신이 다시 읽지 않게 넘긴다. 읽지 않은 것은 null.
@@ -291,7 +338,8 @@ namespace BackendFunction
 
 		// 처치 목록을 검증·재현해 유저 데이터를 바꾼다. 저장은 호출자가 USER_FIELD 와 함께 한다.
 		// Settled·Discarded 면 field(nextKillIndex·lastSettleUnixMs)도 갱신돼 있다.
-		private static SettleResult settle(FieldSessionDto field, List<FieldKillDto> kills)
+		// 사냥 중 사망(deaths)은 처치 사이 제자리에서 게이지를 깎는다 — 그 앞 처치가 모두 쌓인 사망만 반영한다.
+		private static SettleResult settle(FieldSessionDto field, List<FieldKillDto> kills, FieldDeathDto[] deaths)
 		{
 			// 1. 이미 정산된 처치는 건너뛴다(응답 유실 후 재전송).
 			int settled = 0;
@@ -301,9 +349,14 @@ namespace BackendFunction
 			}
 
 			kills.RemoveRange(0, settled);
+
+			// 이미 게이지가 쌓인 처치 뒤의 사망은 지금 반영할 수 있다.
+			bool deathApplied = applyDeaths(field, deaths, getCreditedIndex(field));
 			if (kills.Count == 0)
 			{
-				return SettleResult.NothingToDo;
+				SettleResult nothing = new SettleResult(SettleStatus.Nothing, null);
+				nothing.fieldChanged = deathApplied;
+				return nothing;
 			}
 
 			// 번호를 건너뛰면 좋은 보상이 나오는 처치만 골라 보낼 수 있다(시드는 클라가 안다).
@@ -324,6 +377,7 @@ namespace BackendFunction
 				{
 					SettleResult waiting = new SettleResult(SettleStatus.Nothing, null);
 					waiting.truncated = true;
+					waiting.fieldChanged = deathApplied;
 					return waiting;
 				}
 			}
@@ -425,6 +479,11 @@ namespace BackendFunction
 					}
 				}
 
+				if (kill.killIndex >= field.gaugeKillIndex)
+				{
+					applyDeaths(field, deaths, kill.killIndex);
+				}
+
 				collectBoxes(field, talent, kill, ResetDay.FromUtc(DateTime.UtcNow), grants, grantUids, result);
 
 				for (int g = 0; g < grants.Count; g++)
@@ -485,6 +544,7 @@ namespace BackendFunction
 			field.nextKillIndex = kills[kills.Count - 1].killIndex + 1;
 			useKillTime(field, kills.Count, nowMs);
 			removeAheadBoxes(field);
+			applyDeaths(field, deaths, getCreditedIndex(field));
 
 			result.rankChanged = RankOps.LevelKey(character) != levelKeyBefore || applier.PetChanged == true;
 			result.inventory = inventory;
@@ -652,15 +712,21 @@ namespace BackendFunction
 			field.lastSettleUnixMs = from + (long)(count * 1000.0 / MaxKillsPerSecond);
 		}
 
-		// 방 클리어·실패·재능 저장 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 판정이 어긋난다.
-		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·방 개방)을 통과해야 하고, 하나라도 어긋나면 아무것도 쌓지 않는다.
+		// 방 클리어·재능 저장 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 판정이 어긋난다.
+		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·방 개방)을 통과해야 하고, 하나라도 어긋나면 처치는 아무것도 쌓지 않는다.
 		// 쌓은 처치는 gaugeKillIndex 로 표시해 나중 배치 정산이 게이지를 두 번 주지 않게 한다. 연 상자는 aheadBoxes 에 적어 두고
-		// 보상은 그 처치를 정산할 때 준다. 저장은 호출자가 한다. 쌓았으면 true.
-		public static bool CreditGaugeAhead(FieldSessionDto field, TalentDto talent, long sessionSeed, FieldKillBatchDto requested)
+		// 보상은 그 처치를 정산할 때 준다. 함께 실린 사냥 중 사망도 처치 사이 제자리에서 깎는다. 저장은 호출자가 한다. 바꿨으면 true.
+		public static bool CreditGaugeAhead(FieldSessionDto field, TalentDto talent, long sessionSeed, FieldKillBatchDto requested, FieldDeathDto[] deaths)
 		{
-			if (requested == null || sessionSeed != field.seed)
+			if (sessionSeed != field.seed)
 			{
 				return false;
+			}
+
+			bool changed = applyDeaths(field, deaths, getCreditedIndex(field));
+			if (requested == null)
+			{
+				return changed;
 			}
 
 			buildValidationData();
@@ -668,7 +734,7 @@ namespace BackendFunction
 			List<FieldKillDto> kills = FieldKillBatch.Unpack(requested);
 			if (kills == null)
 			{
-				return false;
+				return changed;
 			}
 
 			// 1. 배치 정산·이전 선반영이 끝난 번호 다음부터 이어져야 한다.
@@ -682,7 +748,7 @@ namespace BackendFunction
 			kills.RemoveRange(0, skip);
 			if (kills.Count == 0 || kills[0].killIndex != start)
 			{
-				return false;
+				return changed;
 			}
 
 			// 2. 처치 수 상한 — 마지막 정산 이후 처치 전체(이미 선반영한 것 포함)로 본다.
@@ -690,7 +756,7 @@ namespace BackendFunction
 			int unsettled = kills[kills.Count - 1].killIndex + 1 - field.nextKillIndex;
 			if (unsettled > getAllowedKills(field, nowMs))
 			{
-				return false;
+				return changed;
 			}
 
 			// 3. 처치별 검증 → 게이지 몫
@@ -698,13 +764,14 @@ namespace BackendFunction
 			{
 				if (validateKill(field, kills[i]) != null)
 				{
-					return false;
+					return changed;
 				}
 			}
 
 			int today = ResetDay.FromUtc(DateTime.UtcNow);
 			for (int i = 0; i < kills.Count; i++)
 			{
+				applyDeaths(field, deaths, kills[i].killIndex);
 				if (kills[i].roomId == 0)
 				{
 					continue;
@@ -722,7 +789,70 @@ namespace BackendFunction
 			}
 
 			field.gaugeKillIndex = kills[kills.Count - 1].killIndex + 1;
+			applyDeaths(field, deaths, field.gaugeKillIndex);
 			return true;
+		}
+
+		// 게이지까지 쌓은 처치의 끝 번호 — 사망 때 다음 처치 번호가 이 값 이하면 그 앞 처치가 모두 쌓였다.
+		private static int getCreditedIndex(FieldSessionDto field)
+		{
+			return Math.Max(field.nextKillIndex, field.gaugeKillIndex);
+		}
+
+		// 사냥 중 사망을 번호 순서대로 반영한다 — 이미 반영한 번호는 건너뛰고, 사망 때 다음 처치 번호가 upToKillIndex 를 넘으면 멈춘다
+		// (그 앞 처치의 게이지가 아직 쌓이지 않았다). 클리어한 방이면 게이지 -20%, 아니면 번호만 넘긴다. 바꿨으면 true.
+		private static bool applyDeaths(FieldSessionDto field, FieldDeathDto[] deaths, int upToKillIndex)
+		{
+			if (deaths == null)
+			{
+				return false;
+			}
+
+			bool changed = false;
+			for (int i = 0; i < deaths.Length; i++)
+			{
+				FieldDeathDto death = deaths[i];
+				if (death == null || death.deathIndex < field.nextDeathIndex)
+				{
+					continue;
+				}
+
+				if (death.deathIndex != field.nextDeathIndex || death.killIndex > upToKillIndex)
+				{
+					break;
+				}
+
+				Table_FieldRoom.Row room = Table_FieldRoom.Get(death.roomId);
+				if (room != null && FieldRoomRules.GetState(field, room.ID) == FieldRoomState.Cleared)
+				{
+					FieldRoomRules.ApplyFail(field, room);
+				}
+
+				field.nextDeathIndex++;
+				changed = true;
+			}
+
+			return changed;
+		}
+
+		// 정산에 실려 온 방문을 들어간 순서대로 반영한다. 잠긴 방은 건너뛴다. 바꿨으면 true.
+		private static bool applyVisits(FieldSessionDto field, int[] visits)
+		{
+			if (visits == null)
+			{
+				return false;
+			}
+
+			bool changed = false;
+			for (int i = 0; i < visits.Length; i++)
+			{
+				if (FieldRoomRules.ApplyVisit(field, Table_FieldRoom.Get(visits[i])) == true)
+				{
+					changed = true;
+				}
+			}
+
+			return changed;
 		}
 
 		// 조작·이상치 배치 — 지급 없이 인덱스만 넘겨 버린다. 클라 로컬 반영분은 다음 로그인에 서버값으로 정리된다.
@@ -842,22 +972,56 @@ namespace BackendFunction
 
 		// ── 응답 ──────────────────────────────────────────────────────
 
-		private static Stream reject(string error, int nextKillIndex)
+		// 처리하지 못했다 — nextKillIndex 가 0 이라 클라가 같은 배치를 다시 보낸다.
+		private static FieldSettleResult failed(string error)
 		{
-			FieldSettleResponse response = new FieldSettleResponse();
-			response.success = false;
-			response.error = error;
-			response.nextKillIndex = nextKillIndex;
-			return FuncResult.Json(response);
+			FieldSettleResult result = new FieldSettleResult();
+			result.success = false;
+			result.error = error;
+			return result;
 		}
 
-		private static Stream succeed(int nextKillIndex, int deniedBoxes)
+		// 거절 — 방문을 반영했으면 field 를 저장하고, 클라가 정리할 번호를 돌려준다.
+		private static FieldSettleResult rejectAndSave(FieldSessionDto field, bool save, string error, int nextKillIndex)
 		{
-			FieldSettleResponse response = new FieldSettleResponse();
-			response.success = true;
-			response.deniedBoxes = deniedBoxes;
-			response.nextKillIndex = nextKillIndex;
-			return FuncResult.Json(response);
+			if (save == true)
+			{
+				string saveErr = saveField(field);
+				if (saveErr != null)
+				{
+					return failed(saveErr);
+				}
+			}
+
+			FieldSettleResult result = new FieldSettleResult();
+			result.success = false;
+			result.error = error;
+			result.nextKillIndex = nextKillIndex;
+
+			// 처치를 모두 버리게 하면 그 사이의 사망도 다시 이어 붙일 수 없다 — 함께 비우게 한다.
+			result.nextDeathIndex = (nextKillIndex == DiscardAllIndex) ? DiscardAllIndex : field.nextDeathIndex;
+			return result;
+		}
+
+		private static FieldSettleResult succeed(FieldSessionDto field, int deniedBoxes)
+		{
+			FieldSettleResult result = new FieldSettleResult();
+			result.success = true;
+			result.deniedBoxes = deniedBoxes;
+			result.nextKillIndex = field.nextKillIndex;
+			result.nextDeathIndex = field.nextDeathIndex;
+			return result;
+		}
+
+		private static string saveField(FieldSessionDto field)
+		{
+			var updateResult = Backend.GameData.Update("USER_FIELD", new Where(), toParam(field));
+			if (!updateResult.IsSuccess())
+			{
+				return "USER_FIELD update failed: " + updateResult.GetErrorCode();
+			}
+
+			return null;
 		}
 
 		private static Param toParam(object dto)
@@ -885,6 +1049,7 @@ namespace BackendFunction
 			field.epoch++;
 			field.nextKillIndex = 0;
 			field.gaugeKillIndex = 0;
+			field.nextDeathIndex = 0;
 			field.aheadBoxes.Clear();
 
 			// 이미 앞당겨 쓴 시간은 되돌려주지 않는다.

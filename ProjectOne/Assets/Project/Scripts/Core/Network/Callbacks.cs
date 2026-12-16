@@ -9,6 +9,9 @@ namespace ProjectOne.Network
 	public delegate void ResponseCallback<TResponse>(bool isSuccess, TResponse data, string errorMsg)
 		where TResponse : ServerResponse;
 
+	// 처치 배치 정산 결과 — 정산을 실은 요청이 끝나면 받는다. 통신 실패면 null.
+	public delegate void FieldSettleCallback(FieldSettleResult result);
+
 	// 로그인 콜백 — 성공 여부 / 에러 메시지
 	public delegate void LoginCallback(bool isSuccess, string errorMsg);
 }

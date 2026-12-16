@@ -14,12 +14,18 @@ namespace ProjectOne.Field
 	// 아니면 기기(PlayerPrefs)에 저장한다.
 	//
 	// 게이지·상자·입장·실패는 여기서 먼저 반영한다(화면 반응). 로그인 상태에서 저장되는 값을 정하는 것은 서버다 —
-	// 응답이 오면 서버의 방 상태로 맞춘다.
+	// 응답이 오면 서버의 방 상태로 맞춘다. 방 입장은 따로 요청하지 않고 쌓아 두었다가 정산에 싣는다(PeekVisits).
 	public static class FieldProgress
 	{
 		private const string LocalKey = "FieldRoomProgress";
 
 		private static FieldSessionDto _state;
+
+		// 서버에 아직 보내지 않은 방문 — 들어간 순서대로. 같은 방에 다시 들어가면 앞 기록을 지우고 뒤에 붙인다.
+		// 번호(seq)는 보낸 뒤 응답으로 지울 범위를 가린다 — 보내는 사이 새로 들어간 방은 남는다.
+		private static readonly List<int> _visitRooms = new List<int>();
+		private static readonly List<int> _visitSeqs = new List<int>();
+		private static int _lastVisitSeq;
 
 		// 로그인 상태에서 서버 진행을 받는다 — 로그인 직후와 필드 세션 교체 응답마다.
 		public static void Load(FieldSessionDto server)
@@ -124,7 +130,7 @@ namespace ProjectOne.Field
 			return roomId;
 		}
 
-		// 방 입장 — 방문 기록과 층의 마지막 방. 들어갈 수 없으면 false.
+		// 방 입장 — 방문 기록과 층의 마지막 방. 들어갈 수 없으면 false. 로그인 상태면 다음 정산에 실을 방문으로 남긴다.
 		public static bool Enter(Table_FieldRoom.Row room)
 		{
 			if (FieldRoomRules.TryEnter(getState(), room) == false)
@@ -132,6 +138,7 @@ namespace ProjectOne.Field
 				return false;
 			}
 
+			recordVisit(room.ID);
 			saveLocal();
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 			return true;
@@ -149,21 +156,7 @@ namespace ProjectOne.Field
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 
-		// 방 입장 응답 — 상태와 방문 기록만 맞춘다. 서버 게이지 · 공략 처치 수는 마지막 정산 때 값이라, 덮으면 그 뒤로 쌓거나 쓴 몫이 되돌아간다.
-		public static void SetRoomEntered(FieldRoomDto room)
-		{
-			if (room == null)
-			{
-				return;
-			}
-
-			FieldRoomDto local = FieldRoomRules.GetRoom(getState(), room.roomId, true);
-			local.state = room.state;
-			local.visited = room.visited;
-			EventManager.Instance.Publish(new FieldProgressChangedEvent());
-		}
-
-		// 서버가 돌려준 방 상태로 맞춘다 — 미정산 처치의 게이지까지 쌓은 응답(클리어 · 실패 · 월드보스 정산)에만 쓴다.
+		// 서버가 돌려준 방 상태로 맞춘다 — 미정산 처치의 게이지까지 쌓은 응답(클리어 · 월드보스 정산)에만 쓴다.
 		public static void SetRoom(FieldRoomDto room)
 		{
 			if (room == null)
@@ -171,9 +164,10 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			// 방문은 정산 때 서버에 가므로 서버 기록이 늦을 수 있다 — 방문 표시는 지우지 않는다.
 			FieldRoomDto local = FieldRoomRules.GetRoom(getState(), room.roomId, true);
 			local.state = room.state;
-			local.visited = room.visited;
+			local.visited = local.visited == true || room.visited == true;
 			local.gauge = room.gauge;
 			local.gaugeRemainder = room.gaugeRemainder;
 			local.clearKills = room.clearKills;
@@ -390,6 +384,59 @@ namespace ProjectOne.Field
 				cleared += floorCleared;
 				total += floorTotal;
 			}
+		}
+
+		// ── 방문 동기화 ───────────────────────────────────────────────
+
+		// 정산에 실을 방문 — 들어간 순서대로. 없으면 null. lastSeq 는 OnVisitsSynced 에 돌려줄 값이다.
+		public static int[] PeekVisits(out int lastSeq)
+		{
+			lastSeq = _lastVisitSeq;
+			return (_visitRooms.Count > 0) ? _visitRooms.ToArray() : null;
+		}
+
+		public static bool HasVisits
+		{
+			get { return _visitRooms.Count > 0; }
+		}
+
+		// 서버가 방문을 저장했다 — lastSeq 까지 지운다.
+		public static void OnVisitsSynced(int lastSeq)
+		{
+			for (int i = _visitSeqs.Count - 1; i >= 0; i--)
+			{
+				if (_visitSeqs[i] <= lastSeq)
+				{
+					_visitSeqs.RemoveAt(i);
+					_visitRooms.RemoveAt(i);
+				}
+			}
+		}
+
+		// 로그인 — 서버 진행을 새로 받으므로 전 계정 · 전 접속의 보내지 못한 방문은 버린다.
+		public static void ClearVisits()
+		{
+			_visitRooms.Clear();
+			_visitSeqs.Clear();
+		}
+
+		private static void recordVisit(int roomId)
+		{
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				return;
+			}
+
+			int index = _visitRooms.IndexOf(roomId);
+			if (index >= 0)
+			{
+				_visitRooms.RemoveAt(index);
+				_visitSeqs.RemoveAt(index);
+			}
+
+			_lastVisitSeq++;
+			_visitRooms.Add(roomId);
+			_visitSeqs.Add(_lastVisitSeq);
 		}
 
 		private static int compareOrder(Table_Field.Row a, Table_Field.Row b)

@@ -25,6 +25,9 @@ namespace ProjectOne.Shared
 		// 게이지를 먼저 쌓으면서 연 것으로 확인된 상자 — 보상은 그 처치를 정산할 때 준다. 서버만 쓴다.
 		public List<FieldAheadBoxDto> aheadBoxes = new List<FieldAheadBoxDto>();
 
+		// 이 번호 미만 사냥 중 사망은 게이지에 반영했다 — 정산에 실려 오는 사망을 두 번 깎지 않게 한다. 세션마다 0 부터. 서버만 쓴다.
+		public int nextDeathIndex;
+
 		// 방 진행 — 열렸거나 방문한 방만 담는다. 없는 방은 잠김이다 (월드진행 설계 4장)
 		public List<FieldRoomDto> rooms = new List<FieldRoomDto>();
 

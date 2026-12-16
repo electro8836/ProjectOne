@@ -551,28 +551,12 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 방에 섰다 — 방문 기록(서버) + 첫 스폰 대기 + HUD 갱신
+		// 방에 섰다 — 방문 기록(서버에는 다음 정산에 실린다) + 첫 스폰 대기 + HUD 갱신
 		private void enterRoom(FieldRoom room)
 		{
 			FieldProgress.Enter(room.Data);
-			if (NetworkManager.Instance.IsLoggedIn == true)
-			{
-				NetworkManager.Instance.RequestFieldRoomEnter(room.Data.ID, onEnterResponse);
-			}
-
 			_nextSpawnAt = Time.time + FirstSpawnDelay;
 			EventManager.Instance.Publish(new FieldRoomEnteredEvent(_field.ID, room.Data.ID));
-		}
-
-		private void onEnterResponse(bool success, FieldRoomEnterResponse data, string error)
-		{
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[FieldDirector] 방 입장 기록 실패: {error}");
-				return;
-			}
-
-			FieldProgress.SetRoomEntered(data.room);
 		}
 
 		// 페이드(그동안 유닛 정지) → 방을 바꾸고 히어로를 세운다 → 페이드 해제.
@@ -1243,10 +1227,11 @@ namespace ProjectOne.Field
 			Table_FieldRoom.Row room = _current.Data;
 			bool clearing = isClearing(room);
 
+			// 공략을 처음부터 하는 것은 클라만 한다. 사냥 중 사망(게이지 -20%)은 다음 정산에 실어 서버도 깎는다.
 			FieldProgress.ApplyFail(room);
-			if (NetworkManager.Instance.IsLoggedIn == true)
+			if (clearing == false && NetworkManager.Instance.IsLoggedIn == true)
 			{
-				NetworkManager.Instance.RequestFieldRoomFail(room.ID, onFailResponse);
+				FieldKillLedger.Instance.RecordDeath(room.ID);
 			}
 
 			// 연출은 timeScale 1 에서 돈다 — 0 이면 사망 애니메이션도 카메라 줌도 멈춘다.
@@ -1319,17 +1304,6 @@ namespace ProjectOne.Field
 			moveHero(target.Center);
 			refreshDoors();
 			enterRoom(target);
-		}
-
-		private void onFailResponse(bool success, FieldRoomFailResponse data, string error)
-		{
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[FieldDirector] 실패 기록 거절: {error}");
-				return;
-			}
-
-			FieldProgress.SetRoom(data.room);
 		}
 
 		// UnitSpawnedEvent 를 다시 발행해야 카메라·조이스틱이 대상을 새로 잡는다 (DungeonDirector.reviveHeroes 와 같은 규약).

@@ -40,7 +40,7 @@ namespace BackendFunction
 			// 요청 번호가 없으면(백그라운드 저장 등) 그대로 처리한다.
 			if (Backend.HasKey(RequestOps.RidKey) == false || RequestOps.IsGuarded(action) == false)
 			{
-				return dispatch(action);
+				return dispatchWithSettle(action);
 			}
 
 			string rid = Backend.Content[RequestOps.RidKey].ToString();
@@ -57,7 +57,7 @@ namespace BackendFunction
 					}
 				}
 
-				string result = RequestOps.ReadAll(dispatch(action));
+				string result = RequestOps.ReadAll(dispatchWithSettle(action));
 				if (RequestOps.IsSuccess(result) == true)
 				{
 					// 기록에 실패해도 요청은 이미 반영됐다 — 성공 응답을 그대로 돌려준다.
@@ -76,6 +76,20 @@ namespace BackendFunction
 			{
 				return FuncResult.Error("Request guard failed: " + e.ToString());
 			}
+		}
+
+		// 요청에 처치 배치가 실려 왔으면 먼저 정산하고(FieldSettlement.SettleAttached) 결과를 응답에 붙인다.
+		// 주운 재화·장비를 쓰는 요청도 서버가 그 처치를 먼저 반영하므로 정산 요청을 따로 보내지 않아도 된다.
+		private static Stream dispatchWithSettle(string action)
+		{
+			FieldSettleResult settled = FieldSettlement.SettleAttached();
+			Stream result = dispatch(action);
+			if (settled == null)
+			{
+				return result;
+			}
+
+			return FieldSettlement.Attach(result, settled);
 		}
 
 		// action → 실제 처리 핸들러.
@@ -119,12 +133,8 @@ namespace BackendFunction
 					return new FieldBoss().FieldBossKill();
 				case FunctionName.BossSummon:
 					return new FieldBoss().BossSummon();
-				case FunctionName.FieldRoomEnter:
-					return new FieldRoomFunctions().FieldRoomEnter();
 				case FunctionName.FieldRoomClear:
 					return new FieldRoomFunctions().FieldRoomClear();
-				case FunctionName.FieldRoomFail:
-					return new FieldRoomFunctions().FieldRoomFail();
 				case FunctionName.FieldFloorReward:
 					return new FieldRoomFunctions().FieldFloorReward();
 				case FunctionName.FieldAltarStart:

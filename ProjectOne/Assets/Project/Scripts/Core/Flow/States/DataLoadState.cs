@@ -150,7 +150,7 @@ namespace ProjectOne.Flow
 
 				SavedKillHandler handler = new SavedKillHandler();
 				NetworkManager.Instance.RequestFieldSettleSaved(sessionSeed, kills, handler.OnSettled);
-				FieldSettleResponse response = await handler.Task;
+				FieldSettleResult response = await handler.Task;
 				if (response == null)
 				{
 					return false;
@@ -217,16 +217,16 @@ namespace ProjectOne.Flow
 		// 지난 처치 정산 응답(콜백 → UniTask). 서버에 닿지 않으면 null 을 돌려준다.
 		private sealed class SavedKillHandler
 		{
-			private readonly UniTaskCompletionSource<FieldSettleResponse> _tcs = new UniTaskCompletionSource<FieldSettleResponse>();
+			private readonly UniTaskCompletionSource<FieldSettleResult> _tcs = new UniTaskCompletionSource<FieldSettleResult>();
 
-			public UniTask<FieldSettleResponse> Task
+			public UniTask<FieldSettleResult> Task
 			{
 				get { return _tcs.Task; }
 			}
 
-			public void OnSettled(bool success, FieldSettleResponse data, string error)
+			public void OnSettled(FieldSettleResult result)
 			{
-				_tcs.TrySetResult(data);
+				_tcs.TrySetResult(result);
 			}
 		}
 
@@ -392,7 +392,8 @@ namespace ProjectOne.Flow
 				// 필드 처치 배치 정산 세션 — 서버가 로그인마다 새 시드를 발급한다. 없으면 원장이 비활성(로컬 지급).
 				FieldKillLedger.Instance.Begin(data.field, NetworkManager.Instance.UserKey);
 
-				// 지역·단계 진행과 단계 게이지 — 서버 USER_FIELD 가 정본이다.
+				// 지역·단계 진행과 단계 게이지 — 서버 USER_FIELD 가 정본이다. 전 접속에서 보내지 못한 방문은 버린다.
+				FieldProgress.ClearVisits();
 				FieldProgress.Load(data.field);
 			}
 			else

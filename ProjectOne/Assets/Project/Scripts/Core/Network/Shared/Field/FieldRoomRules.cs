@@ -10,7 +10,7 @@ namespace ProjectOne.Shared
 	//   공략   : 클리어 전 방은 공략 처치 수(FieldRoom.ClearKillCount)를 채워야 클리어할 수 있다. 방에 다시 들어오거나 지면 0 부터다.
 	//   게이지 : 클리어한 방(사냥)에서만 쌓는다. 방마다 저장하고 한 바퀴마다 바인딩 보상.
 	//   입장   : 처음 가는 방은 지금 방과 문으로 이어진 방이어야 한다. 방문한 방은 어디서든 순간이동으로 간다.
-	//            클리어한 방에 들어가면 마지막 사냥터로 기록한다.
+	//            클리어한 방에 들어가면 마지막 사냥터로 기록한다. 입장 검사는 클라만 한다 — 서버는 정산에 실린 방문만 반영한다(ApplyVisit).
 	//   제단 방: 잠김 · 열림만 있다. 처음 들어가면 제단 발견(FieldAltarRules), 층 진행도에서 뺀다.
 	public static class FieldRoomRules
 	{
@@ -281,8 +281,8 @@ namespace ProjectOne.Shared
 			return (dto.huntRoomId > 0 && GetState(dto, dto.huntRoomId) == FieldRoomState.Cleared) ? dto.huntRoomId : 0;
 		}
 
-		// 방 입장 — 잠긴 방이면 false. 처음 가는 방은 지금 방과 문으로 이어져 있어야 한다.
-		// 클리어 전 방은 공략을 처음부터 하고, 클리어한 방(제단 방 제외)은 마지막 사냥터가 된다.
+		// 방 입장(클라) — 잠긴 방이면 false. 처음 가는 방은 지금 방과 문으로 이어져 있어야 한다.
+		// 클리어 전 방은 공략을 처음부터 한다(서버는 공략 처치 수를 되돌리지 않고 다 채웠는지만 본다).
 		public static bool TryEnter(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{
 			if (room == null || GetState(dto, room.ID) == FieldRoomState.Locked)
@@ -300,13 +300,27 @@ namespace ProjectOne.Shared
 				}
 			}
 
-			state.visited = true;
-			setCurrentRoom(dto, room.FieldID, room.ID);
 			if (state.state == FieldRoomState.Open)
 			{
 				state.clearKills = 0;
 			}
-			else if (state.state == FieldRoomState.Cleared && room.RoomType != FieldRoomType.Altar)
+
+			return ApplyVisit(dto, room);
+		}
+
+		// 방문 반영 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터(클리어한 방, 제단 방 제외) · 제단 발견. 잠긴 방이면 false.
+		// 서버는 정산에 실려 온 방문을 들어간 순서대로 여기에 넣는다.
+		public static bool ApplyVisit(FieldSessionDto dto, Table_FieldRoom.Row room)
+		{
+			if (room == null || GetState(dto, room.ID) == FieldRoomState.Locked)
+			{
+				return false;
+			}
+
+			FieldRoomDto state = GetRoom(dto, room.ID, true);
+			state.visited = true;
+			setCurrentRoom(dto, room.FieldID, room.ID);
+			if (state.state == FieldRoomState.Cleared && room.RoomType != FieldRoomType.Altar)
 			{
 				dto.huntRoomId = room.ID;
 			}
@@ -490,6 +504,7 @@ namespace ProjectOne.Shared
 		}
 
 		// 실패 — 클리어 전 방(공략 · 수호자 · 층 보스 패배)이면 공략을 처음부터 하고, 클리어한 방(사냥 중 사망)이면 게이지 일부를 깎는다.
+		// 서버는 사냥 중 사망만 정산에 실려 받는다. 공략을 처음부터 하는 것은 클라만 한다.
 		public static FieldRoomDto ApplyFail(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{
 			if (room == null)

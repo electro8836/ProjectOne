@@ -18,6 +18,9 @@ namespace ProjectOne.Network
 
 		private static UniTaskCompletionSource _pending;
 
+		// 교체 요청에 실은 마지막 방문 번호 — 성공하면 거기까지 보낸 것으로 친다.
+		private static int _visitSeq;
+
 		// 로딩이 응답을 기다리다 그만두는 시각(실제 시간)
 		private static float _waitUntil;
 
@@ -43,14 +46,16 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			// 이 맵의 바닥 드랍은 더는 주울 수 없다 — 미획득으로 확정하고 전부 보낸다.
+			// 이 맵의 바닥 드랍은 더는 주울 수 없다 — 미획득으로 확정하고 전부 보낸다. 방문 · 사냥 중 사망도 함께 싣는다.
 			ledger.ResolveAll();
 			FieldKillBatchDto kills = ledger.TakeRemaining();
+			int[] visits = FieldProgress.PeekVisits(out _visitSeq);
+			FieldDeathDto[] deaths = ledger.PeekDeaths();
 
 			_pending = new UniTaskCompletionSource();
 			_waitUntil = Time.realtimeSinceStartup + TimeoutSeconds;
 			UniTask task = _pending.Task;
-			NetworkManager.Instance.RequestFieldRotate(ledger.Seed, kills, onRotated);
+			NetworkManager.Instance.RequestFieldRotate(ledger.Seed, kills, visits, deaths, onRotated);
 
 			await UniTask.WhenAny(task, UniTask.Delay(TimeSpan.FromSeconds(TimeoutSeconds), DelayType.Realtime, PlayerLoopTiming.Update, ct));
 		}
@@ -69,7 +74,8 @@ namespace ProjectOne.Network
 
 				ledger.Begin(data.field, NetworkManager.Instance.UserKey);
 
-				// 남은 처치까지 정산된 서버 게이지로 맞춘다.
+				// 남은 처치 · 방문 · 사망까지 반영된 서버 진행으로 맞춘다.
+				FieldProgress.OnVisitsSynced(_visitSeq);
 				FieldProgress.Load(data.field);
 			}
 			else

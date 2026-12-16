@@ -42,6 +42,10 @@ namespace ProjectOne.Field
 
 		private readonly List<KillRecord> _kills = new List<KillRecord>();
 
+		// 서버에 아직 반영되지 않은 사냥 중 사망 — 정산에 실어 보낸다. 기기에는 남기지 않는다(튕기면 그 사망은 깎지 않는다).
+		private readonly List<FieldDeathDto> _deaths = new List<FieldDeathDto>();
+		private int _nextDeathIndex;
+
 		// 기기 기록의 주인 — 다른 계정으로 로그인하면 쓰지 않는다.
 		private string _userKey = string.Empty;
 
@@ -94,6 +98,7 @@ namespace ProjectOne.Field
 		public void Begin(FieldSessionDto session, string userKey)
 		{
 			_kills.Clear();
+			_deaths.Clear();
 			_userKey = userKey;
 			_dirty = false;
 			_urgentKillIndex = -1;
@@ -108,6 +113,7 @@ namespace ProjectOne.Field
 			_seed = session.seed;
 			_epoch = session.epoch;
 			_nextKillIndex = session.nextKillIndex;
+			_nextDeathIndex = session.nextDeathIndex;
 		}
 
 		// 처치 1건을 등록하고 killIndex 를 소비한다. 호출 전에 NextKillIndex 로 시드를 만들어 굴려 둔다.
@@ -345,6 +351,48 @@ namespace ProjectOne.Field
 			}
 
 			clearSending();
+		}
+
+		// 사냥 중 사망 — 서버가 그 앞 처치까지 게이지를 쌓은 뒤 깎도록 지금의 다음 처치 번호를 함께 적는다.
+		public void RecordDeath(int roomId)
+		{
+			if (_active == false)
+			{
+				return;
+			}
+
+			FieldDeathDto death = new FieldDeathDto();
+			death.deathIndex = _nextDeathIndex;
+			death.killIndex = _nextKillIndex;
+			death.roomId = roomId;
+			_deaths.Add(death);
+			_nextDeathIndex++;
+		}
+
+		public bool HasDeaths
+		{
+			get { return _deaths.Count > 0; }
+		}
+
+		// 정산에 실을 사망 — 서버가 번호로 이미 반영한 것을 거르므로 아직 확인받지 못한 것을 전부 싣는다. 없으면 null.
+		public FieldDeathDto[] PeekDeaths()
+		{
+			return (_deaths.Count > 0) ? _deaths.ToArray() : null;
+		}
+
+		// 서버 응답 — serverNextDeathIndex 미만은 반영(또는 처치와 함께 폐기)됐으므로 지운다.
+		public void OnDeathsSettled(int serverNextDeathIndex)
+		{
+			int removeCount = 0;
+			while (removeCount < _deaths.Count && _deaths[removeCount].deathIndex < serverNextDeathIndex)
+			{
+				removeCount++;
+			}
+
+			if (removeCount > 0)
+			{
+				_deaths.RemoveRange(0, removeCount);
+			}
 		}
 
 		// 통신 실패 — 아무것도 반영되지 않았으므로 다음 기회에 같은 배치를 다시 보낸다.

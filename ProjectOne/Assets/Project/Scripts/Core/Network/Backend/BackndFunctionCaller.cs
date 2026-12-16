@@ -49,6 +49,9 @@ namespace ProjectOne.Network
 		// 호출할 펑션 이름 — 항상 단일 진입점이다.
 		private string _functionName = FunctionName.Deployed;
 
+		// 처치 배치 정산을 실은 요청이 끝나면 정산 결과를 넘길 곳(NetworkManager).
+		private FieldSettleCallback _fieldSettleHandler;
+
 		// 요청 1건의 진행 상태. 재전송이 같은 내용으로 다시 나가도록 들고 있는다.
 		private sealed class Pending<TResponse> where TResponse : ServerResponse
 		{
@@ -60,13 +63,22 @@ namespace ProjectOne.Network
 			public bool notifyRejected;
 			public int sendCount;		// 지금까지 보낸 횟수(첫 전송 포함)
 			public bool retrying;		// 재연결 표시를 켜 둔 상태인가
+			public string fieldSettle;	// 함께 실은 처치 배치 정산(FieldSettleRequest JSON) — 없으면 null
+			public FieldSettleResult settleResult;	// 응답에 붙어 온 정산 결과 — 통신 실패면 null
+		}
+
+		// 정산 결과를 받을 곳을 정한다 — 정산을 실은 요청이 끝날 때마다 콜백보다 먼저 한 번 부른다.
+		public void SetFieldSettleHandler(FieldSettleCallback handler)
+		{
+			_fieldSettleHandler = handler;
 		}
 
 		// 함수 호출 진입점 — 콜백 API. SendQueue 에 적재하고 결과를 콜백으로 돌려준다.
 		// showOverlay: 응답 대기 동안 네트워크 딤(UIManager)을 띄울지. 백그라운드 flush 등은 false.
 		//              딤을 띄우는 요청(유저가 직접 누른 요청)만 통신 실패 시 다시 보내고 실패를 화면에 안내한다.
 		// notifyRejected: 서버 거절 안내를 공통 처리에 맡길지. 호출부가 직접 안내하면 false.
-		public void Invoke<TRequest, TResponse>(string action, TRequest request, ResponseCallback<TResponse> callback, bool showOverlay = true, bool notifyRejected = true)
+		// fieldSettle: 함께 실을 처치 배치 정산(FieldSettleRequest JSON). 서버가 이 요청보다 먼저 정산한다. 없으면 null.
+		public void Invoke<TRequest, TResponse>(string action, TRequest request, ResponseCallback<TResponse> callback, bool showOverlay = true, bool notifyRejected = true, string fieldSettle = null)
 			where TRequest : class
 			where TResponse : ServerResponse
 		{
@@ -74,6 +86,13 @@ namespace ProjectOne.Network
 			if (_inFlight.ContainsKey(action) == true)
 			{
 				Debug.LogWarning($"[NetworkManager] 요청 진행 중 — 중복 호출 무시({action})");
+
+				// 실으려던 정산은 보내지 않았다 — 원장이 전송 중 표시를 들고 멈추지 않게 실패로 돌려준다.
+				if (fieldSettle != null && _fieldSettleHandler != null)
+				{
+					_fieldSettleHandler(null);
+				}
+
 				return;
 			}
 
@@ -84,6 +103,7 @@ namespace ProjectOne.Network
 			pending.callback = callback;
 			pending.showOverlay = showOverlay;
 			pending.notifyRejected = notifyRejected;
+			pending.fieldSettle = fieldSettle;
 
 			_inFlight.Add(action, NoAttempt);
 
@@ -93,12 +113,6 @@ namespace ProjectOne.Network
 			}
 
 			send(pending);
-		}
-
-		// 같은 요청의 응답을 기다리는 중인가.
-		public bool IsInFlight(string action)
-		{
-			return _inFlight.ContainsKey(action);
 		}
 
 		// 요청을 한 번 보낸다. 재전송도 같은 번호(rid)로 여기를 다시 탄다.
@@ -112,6 +126,11 @@ namespace ProjectOne.Network
 			Param body = new Param();
 			body.Add(ActionKey, pending.action);
 			body.Add(BodyKey, pending.reqJson);
+			if (pending.fieldSettle != null)
+			{
+				body.Add(FunctionName.FieldSettleKey, pending.fieldSettle);
+			}
+
 			if (pending.rid != null)
 			{
 				body.Add(RidKey, pending.rid);
@@ -165,6 +184,12 @@ namespace ProjectOne.Network
 				Debug.LogError($"[NetworkManager] 함수 응답 형식 오류({pending.action}): {respJson}");
 				onTransportFailed(pending, resp, respJson);
 				return;
+			}
+
+			if (pending.fieldSettle != null)
+			{
+				FieldSettleEnvelope envelope = JsonUtility.FromJson<FieldSettleEnvelope>(respJson);
+				pending.settleResult = (envelope != null) ? envelope.fieldSettle : null;
 			}
 
 			complete(pending, resp.success, resp, resp.error);
@@ -244,6 +269,12 @@ namespace ProjectOne.Network
 			{
 				pending.retrying = false;
 				NetworkFailureHandler.EndRetry();
+			}
+
+			// 정산 결과를 먼저 넘긴다 — 콜백이 원장 상태를 보고 다음 요청을 보낼 수 있다.
+			if (pending.fieldSettle != null && _fieldSettleHandler != null)
+			{
+				_fieldSettleHandler(pending.settleResult);
 			}
 
 			pending.callback?.Invoke(success, data, error);

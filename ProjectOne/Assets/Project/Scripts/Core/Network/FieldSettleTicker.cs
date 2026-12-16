@@ -6,15 +6,15 @@ namespace ProjectOne.Network
 {
 	// 필드 처치 배치 정산 주기 트리거 — 게임 부트에서 Ensure() 로 1회 생성되어 DontDestroyOnLoad 로 유지된다.
 	//
-	// 다른 펑션 직전 flush(NetworkManager)가 순서를 보장하고, 이건 주기·일시정지·종료 시점의 전송을 맡는다.
+	// 다른 요청이 있으면 정산은 그 요청에 실려 간다(NetworkManager.takeFieldSettle). 이건 주기·일시정지·종료 시점의 전송을 맡는다.
 	// 대박 드랍이 나온 처치는 주기를 기다리지 않고 보낸다. 아직 보내지 않은 처치는 주기적으로 기기에 남긴다.
 	public sealed class FieldSettleTicker : MonoBehaviour
 	{
 		// 배치 전송 주기(초) — 시간 배율과 무관하게 실제 시간으로 잰다.
-		private const float IntervalSeconds = 300f;
+		private const float IntervalSeconds = 900f;
 
 		// 방치 모드의 주기 — 오래 켜 두는 동안의 서버 요금을 줄인다. 서버가 한 번에 인정하는 시간(FieldSettlement.MaxWindowSeconds)보다 짧아야 한다.
-		private const float IdleIntervalSeconds = 1800f;
+		private const float IdleIntervalSeconds = 3600f;
 
 		private static FieldSettleTicker _instance;
 

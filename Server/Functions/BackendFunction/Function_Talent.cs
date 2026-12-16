@@ -88,8 +88,9 @@ namespace BackendFunction
 				List<TransactionValue> tx = new List<TransactionValue>();
 				tx.Add(TransactionValue.SetUpdate(TalentOps.Table, new Where(), MyData.ToParam(req.talent)));
 
-				// 미정산 처치의 방 게이지는 바꾸기 전 재능으로 쌓는다.
-				if (req.kills != null && req.kills.groupIndexes != null && req.kills.groupIndexes.Length > 0)
+				// 미정산 처치의 방 게이지는 바꾸기 전 재능으로 쌓는다(그 사이 사냥 중 사망도 제자리에서 깎는다).
+				bool hasKills = req.kills != null && req.kills.groupIndexes != null && req.kills.groupIndexes.Length > 0;
+				if (hasKills == true || (req.deaths != null && req.deaths.Length > 0))
 				{
 					if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
 					{
@@ -102,7 +103,7 @@ namespace BackendFunction
 					}
 
 					FieldRoomRules.EnsureDefaults(field);
-					if (FieldSettlement.CreditGaugeAhead(field, before, req.sessionSeed, req.kills) == true)
+					if (FieldSettlement.CreditGaugeAhead(field, before, req.sessionSeed, req.kills, req.deaths) == true)
 					{
 						tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
 					}

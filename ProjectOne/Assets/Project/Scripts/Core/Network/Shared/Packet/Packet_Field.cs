@@ -87,27 +87,16 @@ namespace ProjectOne.Shared
 		public int spawnId;
 	}
 
-	// 방 입장 — 문 이동·순간이동·층 입장. 방문 기록과 층의 마지막 방을 남긴다.
-	[System.Serializable]
-	public class FieldRoomEnterRequest
-	{
-		public int roomId;
-	}
-
-	[System.Serializable]
-	public class FieldRoomEnterResponse : ServerResponse
-	{
-		public FieldRoomDto room;
-	}
-
 	// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방을 클리어하고 최초 클리어 보상을 준다. 연결된 방이 열린다.
 	// kills 는 아직 정산되지 않은 처치 — 드랍 정리를 기다리지 않고 공략 처치 수 · 게이지 몫만 먼저 쌓는다(보상·경험치는 배치 정산이 준다).
+	// deaths 는 아직 반영되지 않은 사냥 중 사망 — 처치 사이 순서대로 게이지를 깎는다.
 	[System.Serializable]
 	public class FieldRoomClearRequest
 	{
 		public int roomId;
 		public long sessionSeed;
 		public FieldKillBatchDto kills;
+		public FieldDeathDto[] deaths;
 	}
 
 	[System.Serializable]
@@ -132,34 +121,56 @@ namespace ProjectOne.Shared
 		public EquipmentInstanceDto[] equipments;
 	}
 
-	// 실패 — 클리어 전 방이면 공략을 처음부터, 클리어한 방(사냥 중 사망)이면 게이지 -20%. 비율로 깎으므로 그 전 처치의 게이지를 먼저 쌓는다(kills).
-	[System.Serializable]
-	public class FieldRoomFailRequest
-	{
-		public int roomId;
-		public long sessionSeed;
-		public FieldKillBatchDto kills;
-	}
-
-	[System.Serializable]
-	public class FieldRoomFailResponse : ServerResponse
-	{
-		public FieldRoomDto room;
-	}
-
+	// 처치 배치 정산 — 어떤 요청이든 본문의 FunctionName.FieldSettleKey 칸에 실려 간다. 서버 진입점이 그 요청보다 먼저 정산한다.
+	//   kills  : 드랍 정리가 끝난 처치(없을 수 있다)
+	//   visits : 지난 보고 뒤로 들어간 방, 들어간 순서대로 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터 · 제단 발견
+	//   deaths : 아직 반영되지 않은 사냥 중 사망
 	[System.Serializable]
 	public class FieldSettleRequest
 	{
 		public long sessionSeed;
 		public FieldKillBatchDto kills;
+		public int[] visits;
+		public FieldDeathDto[] deaths;
 	}
 
-	// 로딩(맵 이동) 시점 — 남은 처치를 정산하고 새 세션(시드·epoch)을 받는다.
+	// 사냥 중 사망 1회 — 그 방 게이지 -20%. killIndex 는 사망 때 다음 처치 번호라 그 앞 처치까지 쌓은 뒤에 깎는다.
+	// deathIndex 는 세션 안에서 0 부터 이어지는 번호 — 서버가 같은 사망을 두 번 깎지 않게 한다.
+	[System.Serializable]
+	public class FieldDeathDto
+	{
+		public int deathIndex;
+		public int killIndex;
+		public int roomId;
+	}
+
+	// 정산 결과 — 정산을 실은 요청의 응답 본문 fieldSettle 칸에 붙어 온다.
+	// 실패해도 nextKillIndex 를 채운다 — 클라가 이미 반영된(또는 버려진) 처치를 정리하는 기준이다. 0 이면 처리되지 않았다.
+	[System.Serializable]
+	public class FieldSettleResult
+	{
+		public bool success;
+		public string error;
+		public int nextKillIndex;
+		public int nextDeathIndex;
+		public int deniedBoxes;				// 게이지가 모자라 주지 않은 상자 수 — 0 이 정상이다
+	}
+
+	// 응답 본문에서 정산 결과만 꺼낼 때 쓴다.
+	[System.Serializable]
+	public class FieldSettleEnvelope
+	{
+		public FieldSettleResult fieldSettle;
+	}
+
+	// 로딩(맵 이동) 시점 — 남은 처치를 정산하고 새 세션(시드·epoch)을 받는다. visits · deaths 는 FieldSettleRequest 와 같다.
 	[System.Serializable]
 	public class FieldRotateRequest
 	{
 		public long sessionSeed;
 		public FieldKillBatchDto kills;
+		public int[] visits;
+		public FieldDeathDto[] deaths;
 	}
 
 	// 정산이 폐기돼도 success 이고 새 field 가 온다(error 에 폐기 사유).
@@ -167,14 +178,6 @@ namespace ProjectOne.Shared
 	public class FieldRotateResponse : ServerResponse
 	{
 		public FieldSessionDto field;
-	}
-
-	// 실패해도 nextKillIndex 를 채운다 — 클라가 이미 반영된(또는 버려진) 처치를 정리하는 기준이다.
-	[System.Serializable]
-	public class FieldSettleResponse : ServerResponse
-	{
-		public int nextKillIndex;
-		public int deniedBoxes;				// 게이지가 모자라 주지 않은 상자 수 — 0 이 정상이다
 	}
 
 	// 제단 활성화 — 열린 단계 중 하나를 골라 인장 1개를 쓰고 판을 받는다 (월드진행 설계 10.2).
