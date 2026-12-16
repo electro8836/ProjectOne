@@ -12,8 +12,9 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 필드 정보 (월드진행 설계 8장) — 위쪽 가운데에 층 이름 · 방 이름 · 방 게이지를 보이고,
-	// 클리어 전 방의 게이지가 100% 면 판 아래에 [수호자 도전] 탭을 매단다.
+	// 필드 정보 (월드진행 설계 8장) — 위쪽 가운데에 층 이름 · 방 이름 · 방 게이지를 보인다.
+	// 공략 중(클리어 전 방)에는 게이지 자리에 남은 몬스터 수를 보인다 — 막대가 처치할수록 줄어든다(설계 4.2).
+	// 층 보스 방에서 공략 처치 수를 채우면 판 아래에 [층 보스 도전] 탭을 매단다.
 	// 방 이동 페이드도 맡는다 — 둘 다 필드에만 있고 같은 이벤트 흐름(FieldDirector)을 받는다.
 	// 제단 방(설계 10.6)에서는 게이지 자리에 열린 단계를, 판 중에는 단계 · 남은 초 · 목표 진행을 보인다.
 	// 받은 의뢰가 걸린 방이면 게이지 아래에 의뢰 진행 줄을 보인다(계급 설계 4.7).
@@ -215,6 +216,12 @@ namespace ProjectOne.UI
 				_room.text = Loc.Get(data.Name);
 			}
 
+			if (state != FieldRoomState.Cleared)
+			{
+				refreshClearing(director, data, roomChanged);
+				return;
+			}
+
 			// 클리어한 방의 게이지는 한 바퀴마다 바인딩 보상이다.
 			int max = data.GaugeMax;
 			int points = Mathf.Min(FieldProgress.GetGauge(data.ID), max);
@@ -225,7 +232,40 @@ namespace ProjectOne.UI
 				float ratio = (max > 0) ? (float)points / max : 0f;
 				_gaugeFill.style.width = Length.Percent(Mathf.Clamp01(ratio) * 100f);
 				string percent = Mathf.FloorToInt(ratio * 100f).ToString() + "%";
-				_gaugeText.text = (state == FieldRoomState.Cleared) ? Loc.Format(Localization.Hud_RewardGauge, percent) : percent;
+				_gaugeText.text = Loc.Format(Localization.Hud_RewardGauge, percent);
+			}
+
+			_gate.EnableInClassList("field-gate--shown", false);
+		}
+
+		// 공략 중 — 남은 몬스터 수. 다 잡으면 수호자 조우 중 / 층 보스 도전 가능을 보인다.
+		private void refreshClearing(FieldDirector director, Table_FieldRoom.Row data, bool roomChanged)
+		{
+			int max = data.ClearKillCount;
+			int remaining = Mathf.Max(max - FieldProgress.GetClearKills(data.ID), 0);
+
+			// 수호자는 다 잡으면 바로 나온다 — 조우가 시작되기 전 한 프레임도 조우 중으로 보인다.
+			// 조우 중이면 -1 — 남은 수 0 인 층 보스 대기와 구분해 다시 쓴다.
+			Table_FieldEncounter.Row encounter = Table_FieldEncounter.Get(data.EncounterID);
+			bool floorBoss = encounter != null && encounter.Type == FieldEncounterType.FloorBoss;
+			bool guardian = director.InEncounter == true || (remaining == 0 && floorBoss == false);
+			int points = (guardian == true) ? -1 : remaining;
+			if (points != _shownPoints || max != _shownMax || roomChanged == true)
+			{
+				_shownPoints = points;
+				_shownMax = max;
+				if (guardian == true)
+				{
+					setGauge(0f, Loc.Get(Localization.Hud_GuardianFight));
+				}
+				else if (remaining == 0)
+				{
+					setGauge(0f, Loc.Get(Localization.Hud_FloorBossReady));
+				}
+				else
+				{
+					setGauge((float)remaining / max, Loc.Format(Localization.Hud_ClearRemain, remaining));
+				}
 			}
 
 			_gate.EnableInClassList("field-gate--shown", director.CanChallenge == true);

@@ -46,6 +46,8 @@ namespace ProjectOne.Field
 				{
 					state.worldBosses.AddRange(server.worldBosses);
 				}
+
+				state.huntRoomId = server.huntRoomId;
 			}
 
 			FieldRoomRules.EnsureDefaults(state);
@@ -90,6 +92,24 @@ namespace ProjectOne.Field
 			return FieldRoomRules.IsGaugeFull(getState(), room);
 		}
 
+		// 지금 공략의 처치 수 (클리어 전 방)
+		public static int GetClearKills(int roomId)
+		{
+			return FieldRoomRules.GetClearKills(getState(), roomId);
+		}
+
+		// 공략 처치 수를 다 채웠는가
+		public static bool IsClearKillsDone(Table_FieldRoom.Row room)
+		{
+			return FieldRoomRules.IsClearKillsDone(getState(), room);
+		}
+
+		// 마지막 사냥터. 없으면 0.
+		public static int GetHuntRoomId()
+		{
+			return FieldRoomRules.GetHuntRoomId(getState());
+		}
+
 		// 층에 들어갈 방 — 마지막으로 있던 방. 잠겼으면 시작 방.
 		public static int GetCurrentRoomId(int fieldId)
 		{
@@ -117,7 +137,7 @@ namespace ProjectOne.Field
 			return true;
 		}
 
-		// 처치 게이지. 로그인 상태에서는 화면용 예측값이다.
+		// 처치 1회 — 클리어 전 방은 공략 처치 수, 클리어한 방은 게이지. 로그인 상태에서는 화면용 예측값이다.
 		public static void AddGauge(Table_FieldRoom.Row room, int points)
 		{
 			if (points <= 0 || FieldRoomRules.AddGauge(getState(), room, points, TalentRules.GetGaugeBonusPermille(Account.Instance.Talent.Settled)) == false)
@@ -129,7 +149,7 @@ namespace ProjectOne.Field
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 
-		// 방 입장 응답 — 상태와 방문 기록만 맞춘다. 서버 게이지는 마지막 정산 때 값이라, 덮으면 그 뒤로 쌓거나 쓴 몫이 되돌아간다.
+		// 방 입장 응답 — 상태와 방문 기록만 맞춘다. 서버 게이지 · 공략 처치 수는 마지막 정산 때 값이라, 덮으면 그 뒤로 쌓거나 쓴 몫이 되돌아간다.
 		public static void SetRoomEntered(FieldRoomDto room)
 		{
 			if (room == null)
@@ -156,7 +176,14 @@ namespace ProjectOne.Field
 			local.visited = room.visited;
 			local.gauge = room.gauge;
 			local.gaugeRemainder = room.gaugeRemainder;
+			local.clearKills = room.clearKills;
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 마지막 사냥터 — 서버가 클리어를 받아들인 방. 서버도 같은 클리어 처리에서 남긴다.
+		public static void SetHuntRoom(int roomId)
+		{
+			getState().huntRoomId = roomId;
 		}
 
 		// 바인딩 보상 1회만큼 게이지를 쓴다. 로그인 상태에서는 서버가 처치를 정산할 때 같은 계산을 한다.
@@ -185,10 +212,10 @@ namespace ProjectOne.Field
 			return true;
 		}
 
-		// 조우 패배·사망 — 로그인 상태에서도 먼저 반영하고 서버 응답으로 맞춘다.
-		public static void ApplyFail(Table_FieldRoom.Row room, bool encounter)
+		// 패배·사망 — 로그인 상태에서도 먼저 반영하고 서버 응답으로 맞춘다.
+		public static void ApplyFail(Table_FieldRoom.Row room)
 		{
-			if (FieldRoomRules.ApplyFail(getState(), room, encounter) == null)
+			if (FieldRoomRules.ApplyFail(getState(), room) == null)
 			{
 				return;
 			}

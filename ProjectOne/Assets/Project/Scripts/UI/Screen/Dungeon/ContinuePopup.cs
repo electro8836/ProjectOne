@@ -44,12 +44,12 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 수호자 조우 패배 — 방 게이지가 50%로 돌아간다. 다시 채우면 [도전] 할 수 있다 (설계 4.4).
-		public static ContinuePopupData ForEncounterDefeat()
+		// 공략 중 사망 · 수호자 · 층 보스 패배 — 마지막 사냥터에서 부활하고 그 방의 공략은 처음부터다 (월드진행 설계 4.5).
+		public static ContinuePopupData ForClearDefeat(bool encounter)
 		{
 			ContinuePopupData data = new ContinuePopupData();
-			data.title = Loc.Get(Localization.Continue_EncounterTitle);
-			data.desc = Loc.Get(Localization.Continue_EncounterDesc);
+			data.title = Loc.Get((encounter == true) ? Localization.Continue_EncounterTitle : Localization.Continue_Dead);
+			data.desc = Loc.Get(Localization.Continue_ClearFailDesc);
 			data.showRevive = true;
 			data.autoReviveSeconds = FieldReviveSeconds;
 			return data;

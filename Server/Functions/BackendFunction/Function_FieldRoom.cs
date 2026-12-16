@@ -10,8 +10,9 @@ namespace BackendFunction
 {
 	// 필드 방 진행 (월드진행 설계 4·5장) — 방 입장, 수호자 조우 승리(최초 클리어), 실패, 층 완주 보상.
 	//
-	// 방 게이지와 게이지 상자(바인딩 보상)는 배치 정산(FieldSettle)이 검증된 처치로만 처리한다. 클리어·실패 요청은
-	// 아직 정산되지 않은 처치를 실어 게이지 몫만 먼저 쌓은 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
+	// 공략 처치 수 · 방 게이지 · 게이지 상자(바인딩 보상)는 배치 정산(FieldSettle)이 검증된 처치로만 쌓는다. 클리어·실패 요청은
+	// 아직 정산되지 않은 처치를 실어 그 몫만 먼저 쌓은 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
+	// 공략 중인 방에 다시 들어오면(입장) 공략 처치 수를 0으로 돌린다.
 	public class FieldRoomFunctions
 	{
 		public Stream FieldRoomEnter()
@@ -90,7 +91,7 @@ namespace BackendFunction
 				List<FieldRoomDto> changed = new List<FieldRoomDto>();
 				if (FieldRoomRules.TryClear(field, room, changed) == false)
 				{
-					return FuncResult.Error("room not clearable " + req.roomId + " points " + FieldRoomRules.GetGauge(field, req.roomId));
+					return FuncResult.Error("room not clearable " + req.roomId + " kills " + FieldRoomRules.GetClearKills(field, req.roomId));
 				}
 
 				FieldRewardResult granted = FieldRewardGrant.Grant(room.FirstRewardGroupID, field, out string grantErr);
@@ -142,7 +143,7 @@ namespace BackendFunction
 
 				// 비율로 깎는다 — 그 전에 잡은 처치의 게이지가 쌓여 있어야 화면과 같은 값이 나온다.
 				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills);
-				FieldRoomDto state = FieldRoomRules.ApplyFail(field, room, req.encounter);
+				FieldRoomDto state = FieldRoomRules.ApplyFail(field, room);
 				if (state == null)
 				{
 					return FuncResult.Error("room not open " + req.roomId);

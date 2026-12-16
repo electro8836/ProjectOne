@@ -100,8 +100,8 @@ namespace ProjectOne.Shared
 		public FieldRoomDto room;
 	}
 
-	// 수호자 조우 승리 — 게이지가 찬 열린 방을 클리어하고 최초 클리어 보상을 준다. 연결된 방이 열린다.
-	// kills 는 아직 정산되지 않은 처치 — 드랍 정리를 기다리지 않고 게이지 몫만 먼저 쌓는다(보상·경험치는 배치 정산이 준다).
+	// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방을 클리어하고 최초 클리어 보상을 준다. 연결된 방이 열린다.
+	// kills 는 아직 정산되지 않은 처치 — 드랍 정리를 기다리지 않고 공략 처치 수 · 게이지 몫만 먼저 쌓는다(보상·경험치는 배치 정산이 준다).
 	[System.Serializable]
 	public class FieldRoomClearRequest
 	{
@@ -132,12 +132,11 @@ namespace ProjectOne.Shared
 		public EquipmentInstanceDto[] equipments;
 	}
 
-	// 실패 — 조우 패배(게이지 50%) 또는 방치 중 사망(게이지 -20%). 비율로 깎으므로 그 전 처치의 게이지를 먼저 쌓는다(kills).
+	// 실패 — 클리어 전 방이면 공략을 처음부터, 클리어한 방(사냥 중 사망)이면 게이지 -20%. 비율로 깎으므로 그 전 처치의 게이지를 먼저 쌓는다(kills).
 	[System.Serializable]
 	public class FieldRoomFailRequest
 	{
 		public int roomId;
-		public bool encounter;
 		public long sessionSeed;
 		public FieldKillBatchDto kills;
 	}

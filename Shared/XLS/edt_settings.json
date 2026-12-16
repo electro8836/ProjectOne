@@ -5100,6 +5100,10 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
+    "FieldRoom.ClearKillCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
     "FieldRoom.GaugeMax": {
       "IsArray": false,
       "IsAllowEmpty": true

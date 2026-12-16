@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace ProjectOne.Field
 {
-	// 방 이동 조작감 값 모음 (월드진행 설계 7.1·8장) — 방 이동에 관한 시간·거리는 전부 여기서 바꾼다.
+	// 방 이동 조작감 · 공략 시간 값 모음 (월드진행 설계 4.2·7.1·8장) — 방 이동과 공략에 관한 시간·거리는 전부 여기서 바꾼다.
+	// 방마다 다른 공략 처치 수는 Map.xlsx #FieldRoom 의 ClearKillCount 칸이다.
 	//
 	// 플레이 중에는 Hierarchy 의 FieldDirector 인스펙터(Move Tuning)에서 바로 바꿔 볼 수 있다.
 	// 거기서 바꾼 값은 저장되지 않으므로, 정한 값은 아래 기본값에 옮겨 적는다.
@@ -30,6 +31,9 @@ namespace ProjectOne.Field
 
 		// 공략을 마친 뒤 화살표를 크게 띄우는 시간(초)
 		[SerializeField] private float _arrowBigSeconds = 5f;
+
+		// 공략을 마친 뒤 몬스터가 나오지 않는 시간(초) — 지나면 그 방에서 사냥이 시작된다
+		[SerializeField] private float _clearQuietSeconds = 5f;
 
 		public float DoorPushSeconds
 		{
@@ -64,6 +68,11 @@ namespace ProjectOne.Field
 		public float ArrowBigSeconds
 		{
 			get { return _arrowBigSeconds; }
+		}
+
+		public float ClearQuietSeconds
+		{
+			get { return _clearQuietSeconds; }
 		}
 	}
 }

@@ -7,8 +7,10 @@ namespace ProjectOne.Shared
 	//
 	//   연결   : 격자에서 이웃이고 서로 마주 보는 문 비트가 모두 켜져 있을 때만 이어진다.
 	//   상태   : 잠김 → 열림(연결된 방 하나가 클리어) → 클리어(수호자 조우 승리). 층에 처음 들어가면 시작 방만 열려 있다.
-	//   게이지 : 방마다 저장한다. 클리어 전에는 100% 에서 멈추고 [도전] 을 기다린다. 클리어 후에는 한 바퀴마다 바인딩 보상.
+	//   공략   : 클리어 전 방은 공략 처치 수(FieldRoom.ClearKillCount)를 채워야 클리어할 수 있다. 방에 다시 들어오거나 지면 0 부터다.
+	//   게이지 : 클리어한 방(사냥)에서만 쌓는다. 방마다 저장하고 한 바퀴마다 바인딩 보상.
 	//   입장   : 처음 가는 방은 지금 방과 문으로 이어진 방이어야 한다. 방문한 방은 어디서든 순간이동으로 간다.
+	//            클리어한 방에 들어가면 마지막 사냥터로 기록한다.
 	//   제단 방: 잠김 · 열림만 있다. 처음 들어가면 제단 발견(FieldAltarRules), 층 진행도에서 뺀다.
 	public static class FieldRoomRules
 	{
@@ -17,11 +19,8 @@ namespace ProjectOne.Shared
 		public const int DoorSouth = 4;
 		public const int DoorWest = 8;
 
-		// 방치 중 사망 — 그 방 게이지에서 깎는 몫(%)
+		// 사냥 중 사망 — 그 방 게이지에서 깎는 몫(%)
 		public const int DeathPenaltyPercent = 20;
-
-		// 수호자 조우 패배 — 게이지를 이 몫(%)으로 되돌린다
-		public const int EncounterFailPercent = 50;
 
 		private static readonly int[] _doors = { DoorNorth, DoorEast, DoorSouth, DoorWest };
 		private static readonly int[] _dx = { 0, 1, 0, -1 };
@@ -276,7 +275,14 @@ namespace ProjectOne.Shared
 			return (start != null) ? start.ID : 0;
 		}
 
+		// 마지막 사냥터. 없거나 클리어한 방이 아니면 0.
+		public static int GetHuntRoomId(FieldSessionDto dto)
+		{
+			return (dto.huntRoomId > 0 && GetState(dto, dto.huntRoomId) == FieldRoomState.Cleared) ? dto.huntRoomId : 0;
+		}
+
 		// 방 입장 — 잠긴 방이면 false. 처음 가는 방은 지금 방과 문으로 이어져 있어야 한다.
+		// 클리어 전 방은 공략을 처음부터 하고, 클리어한 방(제단 방 제외)은 마지막 사냥터가 된다.
 		public static bool TryEnter(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{
 			if (room == null || GetState(dto, room.ID) == FieldRoomState.Locked)
@@ -296,6 +302,15 @@ namespace ProjectOne.Shared
 
 			state.visited = true;
 			setCurrentRoom(dto, room.FieldID, room.ID);
+			if (state.state == FieldRoomState.Open)
+			{
+				state.clearKills = 0;
+			}
+			else if (state.state == FieldRoomState.Cleared && room.RoomType != FieldRoomType.Altar)
+			{
+				dto.huntRoomId = room.ID;
+			}
+
 			if (room.RoomType == FieldRoomType.Altar)
 			{
 				FieldAltarRules.Discover(dto, room);
@@ -327,8 +342,9 @@ namespace ProjectOne.Shared
 			return 0;
 		}
 
-		// 처치 게이지를 쌓는다. 잠긴 방이면 false. 클리어 전에는 100% 에서 멈춘다(넘친 몫은 버린다).
-		// bonusPermille 은 증가량 보너스(‰)다. 처치 1회의 점수가 작아 보너스가 1점에 못 미치므로 나머지를 방에 남겨 이어 쌓는다.
+		// 처치 1회를 방에 쌓는다. 잠긴 방이면 false. points 는 GaugeFor 값이고, 0 이면(보스 등) 아무것도 쌓지 않는다.
+		//   클리어 전 : 공략 처치 수를 1 올린다(공략 처치 수에서 멈춘다). 게이지는 쌓지 않는다.
+		//   클리어 후 : 게이지를 쌓는다. bonusPermille 은 증가량 보너스(‰)다. 처치 1회의 점수가 작아 보너스가 1점에 못 미치므로 나머지를 방에 남겨 이어 쌓는다.
 		public static bool AddGauge(FieldSessionDto dto, Table_FieldRoom.Row room, int points, int bonusPermille)
 		{
 			if (room == null)
@@ -347,15 +363,32 @@ namespace ProjectOne.Shared
 				return true;
 			}
 
+			if (state.state == FieldRoomState.Open)
+			{
+				if (state.clearKills < room.ClearKillCount)
+				{
+					state.clearKills++;
+				}
+
+				return true;
+			}
+
 			int bonus = points * bonusPermille + state.gaugeRemainder;
 			state.gauge += points + bonus / 1000;
 			state.gaugeRemainder = bonus % 1000;
-			if (state.state == FieldRoomState.Open && state.gauge > room.GaugeMax)
-			{
-				state.gauge = room.GaugeMax;
-			}
-
 			return true;
+		}
+
+		public static int GetClearKills(FieldSessionDto dto, int roomId)
+		{
+			FieldRoomDto room = GetRoom(dto, roomId, false);
+			return (room != null) ? room.clearKills : 0;
+		}
+
+		// 공략 처치 수를 다 채웠는가 — 수호자 조우를 시작할 수 있다.
+		public static bool IsClearKillsDone(FieldSessionDto dto, Table_FieldRoom.Row room)
+		{
+			return room != null && GetClearKills(dto, room.ID) >= room.ClearKillCount;
 		}
 
 		public static bool IsGaugeFull(FieldSessionDto dto, Table_FieldRoom.Row room)
@@ -375,11 +408,11 @@ namespace ProjectOne.Shared
 			return true;
 		}
 
-		// 수호자 조우 승리 — 게이지가 찬 열린 방만. 연결된 잠긴 방을 열고, 최종 방이면 다음 층 시작 방을 연다.
-		// changed 에 상태가 바뀐 방을 담는다.
+		// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방만. 연결된 잠긴 방을 열고, 최종 방이면 다음 층 시작 방을 연다.
+		// 그 방에서 사냥이 이어지므로 마지막 사냥터가 된다. changed 에 상태가 바뀐 방을 담는다.
 		public static bool TryClear(FieldSessionDto dto, Table_FieldRoom.Row room, List<FieldRoomDto> changed)
 		{
-			if (room == null || GetState(dto, room.ID) != FieldRoomState.Open || IsGaugeFull(dto, room) == false)
+			if (room == null || GetState(dto, room.ID) != FieldRoomState.Open || IsClearKillsDone(dto, room) == false)
 			{
 				return false;
 			}
@@ -387,6 +420,8 @@ namespace ProjectOne.Shared
 			FieldRoomDto state = GetRoom(dto, room.ID, false);
 			state.state = FieldRoomState.Cleared;
 			state.gauge = 0;
+			state.clearKills = 0;
+			dto.huntRoomId = room.ID;
 			addChanged(changed, state);
 
 			for (int i = 0; i < _doors.Length; i++)
@@ -454,8 +489,8 @@ namespace ProjectOne.Shared
 			return true;
 		}
 
-		// 실패 — 조우 패배면 게이지를 절반으로, 방치 중 사망이면 게이지 일부를 깎는다.
-		public static FieldRoomDto ApplyFail(FieldSessionDto dto, Table_FieldRoom.Row room, bool encounter)
+		// 실패 — 클리어 전 방(공략 · 수호자 · 층 보스 패배)이면 공략을 처음부터 하고, 클리어한 방(사냥 중 사망)이면 게이지 일부를 깎는다.
+		public static FieldRoomDto ApplyFail(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{
 			if (room == null)
 			{
@@ -468,12 +503,9 @@ namespace ProjectOne.Shared
 				return null;
 			}
 
-			if (encounter == true)
+			if (state.state == FieldRoomState.Open)
 			{
-				if (state.state == FieldRoomState.Open)
-				{
-					state.gauge = room.GaugeMax * EncounterFailPercent / 100;
-				}
+				state.clearKills = 0;
 			}
 			else
 			{

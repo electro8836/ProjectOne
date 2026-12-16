@@ -1068,8 +1068,8 @@ namespace ProjectOne.Network
 			_caller.Invoke<FieldFloorRewardRequest, FieldFloorRewardResponse>(FunctionName.FieldFloorReward, request, callback);
 		}
 
-		// 조우 패배(게이지 50%) 또는 방치 중 사망(게이지 -20%).
-		public void RequestFieldRoomFail(int roomId, bool encounter, ResponseCallback<FieldRoomFailResponse> callback)
+		// 공략 · 수호자 · 층 보스 패배(공략 처음부터) 또는 사냥 중 사망(게이지 -20%).
+		public void RequestFieldRoomFail(int roomId, ResponseCallback<FieldRoomFailResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
@@ -1079,7 +1079,6 @@ namespace ProjectOne.Network
 			FlushFieldBatch();
 			FieldRoomFailRequest request = new FieldRoomFailRequest();
 			request.roomId = roomId;
-			request.encounter = encounter;
 			fillUnsettledKills(out request.sessionSeed, out request.kills);
 			_caller.Invoke<FieldRoomFailRequest, FieldRoomFailResponse>(FunctionName.FieldRoomFail, request, callback, false);
 		}

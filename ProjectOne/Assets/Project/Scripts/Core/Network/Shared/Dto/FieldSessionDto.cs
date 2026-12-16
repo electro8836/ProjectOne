@@ -31,6 +31,9 @@ namespace ProjectOne.Shared
 		// 층별 마지막으로 있던 방 — 층에 다시 들어가면 그 방에서 시작한다 (설계 7.3). 층 완주 보상 수령 여부도 여기 둔다.
 		public List<FieldFloorDto> floors = new List<FieldFloorDto>();
 
+		// 마지막으로 머문 사냥터(클리어한 방) — 공략 · 수호자 · 층 보스에서 지면 여기서 부활한다 (설계 4.5). 없으면 0.
+		public int huntRoomId;
+
 		// 발견한 제단과 열린 최고 단계 (설계 10장). 없는 제단은 발견 전이다.
 		public List<FieldAltarDto> altars = new List<FieldAltarDto>();
 
@@ -103,6 +106,7 @@ namespace ProjectOne.Shared
 		public bool visited;			// 한 번이라도 들어가 봤다 — 지도 공개 + 순간이동
 		public int gauge;
 		public int gaugeRemainder;		// 게이지 증가 보너스의 1점 미만 나머지(‰) — 재능 "빠른 개척"
+		public int clearKills;			// 지금 공략의 처치 수 (클리어 전 방) — 방에 다시 들어오거나 지면 0
 	}
 
 	[System.Serializable]

@@ -21,6 +21,7 @@ namespace EDT {
             public int EliteChance { get; set; } = 0;
             public int MaxAlive { get; set; } = 0;
             public float RefillSeconds { get; set; } = 0f;
+            public int ClearKillCount { get; set; } = 0;
             public int GaugeMax { get; set; } = 0;
             public int NormalGauge { get; set; } = 0;
             public int EliteGauge { get; set; } = 0;
@@ -64,6 +65,7 @@ namespace EDT {
                 row.EliteChance = reader.ReadInt32();
                 row.MaxAlive = reader.ReadInt32();
                 row.RefillSeconds = reader.ReadSingle();
+                row.ClearKillCount = reader.ReadInt32();
                 row.GaugeMax = reader.ReadInt32();
                 row.NormalGauge = reader.ReadInt32();
                 row.EliteGauge = reader.ReadInt32();

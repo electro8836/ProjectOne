@@ -23,12 +23,14 @@ namespace ProjectOne.Field
 	// 필드 씬의 오케스트레이터 — 층의 격자 방 (월드진행 설계 3~5·7·9장).
 	//
 	//   층       : 들어갈 때 그 층의 방을 모두 격자 자리에 띄운다. 지금 방과 문으로 이어진 방만 켜 둔다.
-	//   방       : 머무는 동안 몬스터가 계속 보충된다. 처치로 방 게이지가 찬다.
-	//              클리어 전 — 100% 에서 멈추고 [도전] 을 기다린다. 클리어 후 — 한 바퀴마다 바인딩 보상.
+	//   공략     : 클리어 전 방은 공략 처치 수(ClearKillCount)만큼만 나오고, 다 잡으면 수호자 조우가 이어서 시작된다.
+	//              층 보스만 [도전] 을 기다리고, 기다리는 동안은 사냥처럼 보충된다. 방을 나가면 공략은 처음부터다.
+	//   사냥     : 클리어한 방은 머무는 동안 몬스터가 계속 보충되고, 처치로 방 게이지가 차 한 바퀴마다 바인딩 보상.
+	//              클리어 직후에는 조용한 시간(ClearQuietSeconds) 뒤에 시작한다.
 	//   이동     : 유저만 한다. 문에 닿은 채 문 쪽으로 밀면 넘어간다(updateDoorPush), 통로 있는 문은 통로 끝까지 가면 넘어간다(updateCorridor),
 	//              화살표(HUD) → WalkToDoor, 지도 → TeleportTo(방문한 방만).
-	//   조우     : [도전] → StartChallenge. 이기면 클리어 + 연결된 방 열림, 지면 게이지 50%. 조우 중에는 문·순간이동이 잠긴다.
-	//   사망     : 그 방 입구에서 부활, 방 게이지 -20%.
+	//   조우     : 공략 처치 수를 채우면 자동(층 보스는 [도전] → StartChallenge). 이기면 클리어 + 연결된 방 열림. 조우 중에는 문·순간이동이 잠긴다.
+	//   사망     : 사냥 중이면 그 방 입구에서 부활, 방 게이지 -20%. 공략 · 조우 중이면 마지막 사냥터에서 부활하고 공략은 처음부터 (설계 4.5).
 	//   제단     : 제단 방에서 [활성화] → 판 진행 → 정산 (FieldDirector.Altar.cs, 설계 10장).
 	//   수배     : 받은 수배 의뢰가 걸린 방에서 출현 처치 수를 채우면 수배 몬스터 (FieldDirector.Bounty.cs, 계급 설계 4.6).
 	//
@@ -47,7 +49,7 @@ namespace ProjectOne.Field
 		// 스폰 위치 보정에 쓰는 몬스터 반지름
 		private const float SpawnUnitRadius = 0.5f;
 
-		// [도전] 을 누른 뒤 조우 몬스터가 나오기까지(초)
+		// 조우가 시작된 뒤 조우 몬스터가 나오기까지(초)
 		private const float EncounterSpawnDelay = 1f;
 
 		// 서버 요청이 실패하면 이만큼 뒤에 다시 시도한다
@@ -236,21 +238,13 @@ namespace ProjectOne.Field
 
 		// ── 외부 진입점 (HUD) ─────────────────────────────────────────
 
-		// [도전] 을 누를 수 있는가 — 클리어 전 + 게이지 100% + 조우·이동 중 아님 (설계 4.2)
+		// [도전] 을 누를 수 있는가 — 층 보스 방에서 공략 처치 수를 채웠고 조우·이동 중 아님 (설계 4.2)
 		public bool CanChallenge
 		{
-			get
-			{
-				if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true || _corridorDoor != null)
-				{
-					return false;
-				}
-
-				return FieldProgress.GetState(_current.Data.ID) == FieldRoomState.Open && FieldProgress.IsGaugeFull(_current.Data) == true;
-			}
+			get { return canStartEncounter() == true && isFloorBossRoom(_current.Data) == true; }
 		}
 
-		// [도전] — 수호자 조우 시작 (설계 5.1)
+		// [도전] — 층 보스 조우 시작 (설계 4.2·5.1)
 		public void StartChallenge()
 		{
 			if (CanChallenge == false)
@@ -258,6 +252,35 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			beginEncounter();
+		}
+
+		// 공략 중인 방인가 — 클리어 전 방(제단 방 제외)
+		private static bool isClearing(Table_FieldRoom.Row room)
+		{
+			return room.RoomType != FieldRoomType.Altar && FieldProgress.GetState(room.ID) == FieldRoomState.Open;
+		}
+
+		private static bool isFloorBossRoom(Table_FieldRoom.Row room)
+		{
+			Table_FieldEncounter.Row encounter = Table_FieldEncounter.Get(room.EncounterID);
+			return encounter != null && encounter.Type == FieldEncounterType.FloorBoss;
+		}
+
+		// 조우를 시작할 수 있는가 — 공략 처치 수를 채웠고 조우·이동·사망 처리 중이 아니며 통로에 들어가 있지 않다
+		private bool canStartEncounter()
+		{
+			if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true || _corridorDoor != null)
+			{
+				return false;
+			}
+
+			return isClearing(_current.Data) == true && FieldProgress.IsClearKillsDone(_current.Data) == true;
+		}
+
+		// 수호자 조우 시작 (설계 5.1)
+		private void beginEncounter()
+		{
 			_encounter = Table_FieldEncounter.Get(_current.Data.EncounterID);
 			if (_encounter == null)
 			{
@@ -631,6 +654,13 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			// 공략 처치 수를 채우면 수호자 조우가 이어서 시작된다. 층 보스는 [도전] 을 기다린다 (설계 4.2).
+			if (canStartEncounter() == true && isFloorBossRoom(_current.Data) == false)
+			{
+				beginEncounter();
+				return;
+			}
+
 			updateAltarZone();
 			updateSpawn(pos);
 			updateBounty(pos);
@@ -782,10 +812,17 @@ namespace ProjectOne.Field
 		}
 
 		// 동시 수가 모자라면 보충 간격마다 하나씩 꺼낸다. 가끔 정예 무리가 통째로 나온다.
+		// 공략 중에는 남은 처치 수만큼만 나온다(보충 없음). 층 보스를 기다리는 동안은 사냥처럼 보충한다 (설계 9장).
 		private void updateSpawn(Vector2 heroPos)
 		{
 			Table_FieldRoom.Row data = _current.Data;
 			if (Time.time < _nextSpawnAt || MonsterSpawnManager.Instance.ActiveCount >= data.MaxAlive)
+			{
+				return;
+			}
+
+			if (isClearing(data) == true && MonsterSpawnManager.Instance.ActiveCount >= data.ClearKillCount - FieldProgress.GetClearKills(data.ID)
+				&& FieldProgress.IsClearKillsDone(data) == false)
 			{
 				return;
 			}
@@ -1155,6 +1192,7 @@ namespace ProjectOne.Field
 				}
 			}
 
+			FieldProgress.SetHuntRoom(_current.Data.ID);
 			endEncounter();
 		}
 
@@ -1167,12 +1205,13 @@ namespace ProjectOne.Field
 			}
 		}
 
+		// 클리어 뒤 조용한 시간이 지나면 그 방에서 사냥이 시작된다 (설계 4.2).
 		private void endEncounter()
 		{
 			_clearRequesting = false;
 			_encounterRunning = false;
 			_encounter = null;
-			_nextSpawnAt = Time.time + FirstSpawnDelay;
+			_nextSpawnAt = Time.time + _moveTuning.ClearQuietSeconds;
 			refreshDoors();
 			EventManager.Instance.Publish(new FieldEncounterChangedEvent(false));
 		}
@@ -1196,16 +1235,18 @@ namespace ProjectOne.Field
 			handleDeathAsync(_destroyCt).Forget();
 		}
 
-		// 방치 중 사망은 게이지 -20%, 조우 패배는 게이지 50%. 둘 다 같은 방 입구에서 부활한다.
+		// 사냥 중 사망은 게이지 -20% 후 같은 방 입구에서 부활한다.
+		// 공략 중 사망 · 수호자 · 층 보스 패배는 그 방의 공략을 처음부터로 돌리고 마지막 사냥터에서 부활한다 (설계 4.5).
 		private async UniTaskVoid handleDeathAsync(CancellationToken ct)
 		{
 			bool encounter = _encounterRunning;
 			Table_FieldRoom.Row room = _current.Data;
+			bool clearing = isClearing(room);
 
-			FieldProgress.ApplyFail(room, encounter);
+			FieldProgress.ApplyFail(room);
 			if (NetworkManager.Instance.IsLoggedIn == true)
 			{
-				NetworkManager.Instance.RequestFieldRoomFail(room.ID, encounter, onFailResponse);
+				NetworkManager.Instance.RequestFieldRoomFail(room.ID, onFailResponse);
 			}
 
 			// 연출은 timeScale 1 에서 돈다 — 0 이면 사망 애니메이션도 카메라 줌도 멈춘다.
@@ -1214,7 +1255,7 @@ namespace ProjectOne.Field
 			// 방치 모드에서는 누를 사람이 없다 — 묻지 않고 부활해 사냥을 이어 간다.
 			if (UIManager.Instance.IsIdleMode == false)
 			{
-				ContinuePopupData data = (encounter == true) ? ContinuePopupData.ForEncounterDefeat() : ContinuePopupData.ForFieldDeath();
+				ContinuePopupData data = (clearing == true) ? ContinuePopupData.ForClearDefeat(encounter) : ContinuePopupData.ForFieldDeath();
 				await ContinuePopup.ShowPausedAsync(data, ct);
 			}
 
@@ -1227,12 +1268,57 @@ namespace ProjectOne.Field
 				EventManager.Instance.Publish(new FieldEncounterChangedEvent(false));
 			}
 
+			if (clearing == true)
+			{
+				revive();
+				DeathSequence.ResetZoom();
+				_handlingDeath = false;
+				returnToHuntRoom();
+				return;
+			}
+
 			moveHero(_arrivalPos);
 			revive();
 			DeathSequence.ResetZoom();
 			refreshDoors();
 			_nextSpawnAt = Time.time + FirstSpawnDelay;
 			_handlingDeath = false;
+		}
+
+		// 마지막 사냥터 가운데로 간다. 사냥터가 없으면 이 층 시작 방이다. 다른 층이면 로딩을 거친다 (설계 4.5·7.5).
+		private void returnToHuntRoom()
+		{
+			Table_FieldRoom.Row hunt = Table_FieldRoom.Get(FieldProgress.GetHuntRoomId());
+			if (hunt == null)
+			{
+				hunt = FieldRoomRules.FindStartRoom(_field.ID);
+			}
+
+			if (hunt != null && hunt.FieldID != _field.ID)
+			{
+				_transitioning = true;
+				MapNavigator.EnterField(hunt.FieldID, hunt.ID);
+				return;
+			}
+
+			FieldRoom target;
+			if (hunt == null || _rooms.TryGetValue(hunt.ID, out target) == false)
+			{
+				Debug.LogError($"[FieldDirector] 층 {_field.ID} 에 돌아갈 방이 없습니다.");
+				target = _current;
+			}
+
+			if (target != _current)
+			{
+				changeRoomAsync(target, target.Center, _destroyCt).Forget();
+				return;
+			}
+
+			// 사냥터가 없는 첫 방 — 가운데에서 공략을 다시 한다.
+			_arrivalPos = target.Center;
+			moveHero(target.Center);
+			refreshDoors();
+			enterRoom(target);
 		}
 
 		private void onFailResponse(bool success, FieldRoomFailResponse data, string error)
