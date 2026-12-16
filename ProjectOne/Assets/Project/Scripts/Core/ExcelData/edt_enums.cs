@@ -2329,6 +2329,7 @@ namespace EDT {
         TalentNode_2404_Desc,
         TalentNode_2405_Desc,
         Log_Jackpot,
+        Hud_FloorBossFight,
     }
 
     public enum Dungeon {

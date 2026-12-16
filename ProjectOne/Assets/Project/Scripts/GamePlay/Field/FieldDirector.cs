@@ -241,7 +241,7 @@ namespace ProjectOne.Field
 		// [도전] 을 누를 수 있는가 — 층 보스 방에서 공략 처치 수를 채웠고 조우·이동 중 아님 (설계 4.2)
 		public bool CanChallenge
 		{
-			get { return canStartEncounter() == true && isFloorBossRoom(_current.Data) == true; }
+			get { return canStartEncounter() == true && IsFloorBossRoom(_current.Data) == true; }
 		}
 
 		// [도전] — 층 보스 조우 시작 (설계 4.2·5.1)
@@ -261,7 +261,7 @@ namespace ProjectOne.Field
 			return room.RoomType != FieldRoomType.Altar && FieldProgress.GetState(room.ID) == FieldRoomState.Open;
 		}
 
-		private static bool isFloorBossRoom(Table_FieldRoom.Row room)
+		public static bool IsFloorBossRoom(Table_FieldRoom.Row room)
 		{
 			Table_FieldEncounter.Row encounter = Table_FieldEncounter.Get(room.EncounterID);
 			return encounter != null && encounter.Type == FieldEncounterType.FloorBoss;
@@ -639,7 +639,7 @@ namespace ProjectOne.Field
 			}
 
 			// 공략 처치 수를 채우면 수호자 조우가 이어서 시작된다. 층 보스는 [도전] 을 기다린다 (설계 4.2).
-			if (canStartEncounter() == true && isFloorBossRoom(_current.Data) == false)
+			if (canStartEncounter() == true && IsFloorBossRoom(_current.Data) == false)
 			{
 				beginEncounter();
 				return;
@@ -805,10 +805,15 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			if (isClearing(data) == true && MonsterSpawnManager.Instance.ActiveCount >= data.ClearKillCount - FieldProgress.GetClearKills(data.ID)
-				&& FieldProgress.IsClearKillsDone(data) == false)
+			// 공략 중 더 내보낼 수 있는 수 — 공략이 아니면 제한 없음
+			int remaining = int.MaxValue;
+			if (isClearing(data) == true && FieldProgress.IsClearKillsDone(data) == false)
 			{
-				return;
+				remaining = data.ClearKillCount - FieldProgress.GetClearKills(data.ID) - MonsterSpawnManager.Instance.ActiveCount;
+				if (remaining <= 0)
+				{
+					return;
+				}
 			}
 
 			_nextSpawnAt = Time.time + Mathf.Max(data.RefillSeconds, 0.1f);
@@ -824,11 +829,16 @@ namespace ProjectOne.Field
 				RoomMutationRules.TryGetEliteSpawn(data, eliteEffect, out eliteGroups, out eliteChance);
 			}
 
+			// 정예 무리는 통째로 나온다 — 공략 중 남은 수를 넘으면 이번에는 일반 몬스터로 대신한다.
 			if (eliteGroups != null && eliteGroups.Length > 0 && UnityEngine.Random.Range(0, 100) < eliteChance)
 			{
-				spawnGroup(eliteGroups[UnityEngine.Random.Range(0, eliteGroups.Length)], point);
-				_spawnMutation = null;
-				return;
+				int eliteGroup = eliteGroups[UnityEngine.Random.Range(0, eliteGroups.Length)];
+				if (countGroup(eliteGroup) <= remaining)
+				{
+					spawnGroup(eliteGroup, point);
+					_spawnMutation = null;
+					return;
+				}
 			}
 
 			Table_MonsterSpawn.Row row = pickNormalRow();
@@ -903,6 +913,22 @@ namespace ProjectOne.Field
 					spawnOne(rows[i], center);
 				}
 			}
+		}
+
+		// 무리 하나가 내보내는 마릿수 (spawnGroup 과 같은 셈)
+		private static int countGroup(int groupId)
+		{
+			IReadOnlyList<Table_MonsterSpawn.Row> rows = MonsterCatalog.GetSpawnGroup(groupId);
+			int total = 0;
+			for (int i = 0; i < rows.Count; i++)
+			{
+				if (rows[i].MonsterID > 0)
+				{
+					total += Mathf.Max(rows[i].Count, 1);
+				}
+			}
+
+			return total;
 		}
 
 		private void spawnOne(Table_MonsterSpawn.Row row, Vector2 center)

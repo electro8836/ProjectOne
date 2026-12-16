@@ -52,6 +52,15 @@
 	background-color: #A87A28;
 }
 
+/* 공략 중에만 보인다 — 남은 몬스터 · 수호자 · 층 보스 단계 */
+.idle__gauge-text {
+	display: none;
+	margin: 12px 0 0 0;
+	padding: 0;
+	font-size: 30px;
+	color: #8A8896;
+}
+
 .idle__list {
 	width: 680px;
 	margin-top: 74px;

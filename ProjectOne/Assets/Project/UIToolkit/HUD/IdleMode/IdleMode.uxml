@@ -13,6 +13,7 @@
 		<ui:VisualElement class="idle__gauge" picking-mode="Ignore">
 			<ui:VisualElement name="gauge-fill" class="idle__gauge-fill" picking-mode="Ignore" />
 		</ui:VisualElement>
+		<ui:Label name="gauge-text" class="idle__gauge-text" picking-mode="Ignore" />
 
 		<ui:VisualElement class="idle__list" picking-mode="Ignore">
 			<ui:VisualElement class="idle-row idle-row--first" picking-mode="Ignore">

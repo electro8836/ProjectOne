@@ -246,8 +246,7 @@ namespace ProjectOne.UI
 
 			// 수호자는 다 잡으면 바로 나온다 — 조우가 시작되기 전 한 프레임도 조우 중으로 보인다.
 			// 조우 중이면 -1 — 남은 수 0 인 층 보스 대기와 구분해 다시 쓴다.
-			Table_FieldEncounter.Row encounter = Table_FieldEncounter.Get(data.EncounterID);
-			bool floorBoss = encounter != null && encounter.Type == FieldEncounterType.FloorBoss;
+			bool floorBoss = FieldDirector.IsFloorBossRoom(data);
 			bool guardian = director.InEncounter == true || (remaining == 0 && floorBoss == false);
 			int points = (guardian == true) ? -1 : remaining;
 			if (points != _shownPoints || max != _shownMax || roomChanged == true)
@@ -256,7 +255,7 @@ namespace ProjectOne.UI
 				_shownMax = max;
 				if (guardian == true)
 				{
-					setGauge(0f, Loc.Get(Localization.Hud_GuardianFight));
+					setGauge(0f, Loc.Get((floorBoss == true) ? Localization.Hud_FloorBossFight : Localization.Hud_GuardianFight));
 				}
 				else if (remaining == 0)
 				{

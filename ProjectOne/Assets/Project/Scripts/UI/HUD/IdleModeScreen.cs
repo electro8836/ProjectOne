@@ -8,6 +8,7 @@ using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Localizing;
 using ProjectOne.Settings;
+using ProjectOne.Shared;
 using ProjectOne.UserData;
 
 namespace ProjectOne.UI
@@ -25,12 +26,18 @@ namespace ProjectOne.UI
 		private const int NoPointer = -1;
 		private const int MaxJackpotLines = 3;
 
+		// 공략 상태 표시 값 — 0 이상은 남은 몬스터 수
+		private const int NoStatus = int.MinValue;
+		private const int StatusHunting = -1;
+		private const int StatusFight = -2;
+
 		public event System.Action OnReleased;
 
 		private Label _clock;
 		private Label _elapsed;
 		private Label _room;
 		private VisualElement _gaugeFill;
+		private Label _gaugeText;
 		private Label _goldText;
 		private Label _expText;
 		private Label _killText;
@@ -53,6 +60,7 @@ namespace ProjectOne.UI
 		private int _shownElapsed = -1;
 		private int _shownRoom = -1;
 		private int _shownGauge = -1;
+		private int _shownStatus = NoStatus;
 		private long _shownGold = -1;
 		private int _shownExp = -1;
 		private int _shownKill = -1;
@@ -71,6 +79,7 @@ namespace ProjectOne.UI
 			_elapsed = root.Q<Label>("elapsed");
 			_room = root.Q<Label>("room");
 			_gaugeFill = root.Q("gauge-fill");
+			_gaugeText = root.Q<Label>("gauge-text");
 			_goldText = root.Q<Label>("gold");
 			_expText = root.Q<Label>("exp");
 			_killText = root.Q<Label>("kill");
@@ -216,13 +225,54 @@ namespace ProjectOne.UI
 				_shownRoom = data.ID;
 				Table_Field.Row field = Table_Field.Get(director.CurrentFieldId);
 				_room.text = Loc.Format(Localization.Common_FieldFloor, Loc.Get(field.Name), field.Order) + " · " + Loc.Get(data.Name);
+				_shownStatus = NoStatus;
 			}
 
-			int gauge = (data.GaugeMax > 0) ? Mathf.Clamp(Mathf.FloorToInt(100f * FieldProgress.GetGauge(data.ID) / data.GaugeMax), 0, 100) : 0;
+			// 공략 중이면 HUD 와 같이 남은 몬스터 수(수호자 · 층 보스 단계)를, 클리어한 방이면 보상 게이지를 보인다.
+			int status = StatusHunting;
+			bool floorBoss = false;
+			int gauge;
+			if (director.CurrentAltarId == 0 && FieldProgress.GetState(data.ID) != FieldRoomState.Cleared)
+			{
+				int max = data.ClearKillCount;
+				int remaining = Mathf.Max(max - FieldProgress.GetClearKills(data.ID), 0);
+				floorBoss = FieldDirector.IsFloorBossRoom(data);
+				bool fight = director.InEncounter == true || (remaining == 0 && floorBoss == false);
+				status = (fight == true) ? StatusFight : remaining;
+				gauge = (fight == true || max <= 0) ? 0 : Mathf.Clamp(Mathf.FloorToInt(100f * remaining / max), 0, 100);
+			}
+			else
+			{
+				gauge = (data.GaugeMax > 0) ? Mathf.Clamp(Mathf.FloorToInt(100f * FieldProgress.GetGauge(data.ID) / data.GaugeMax), 0, 100) : 0;
+			}
+
 			if (gauge != _shownGauge)
 			{
 				_shownGauge = gauge;
 				_gaugeFill.style.width = Length.Percent(gauge);
+			}
+
+			if (status != _shownStatus)
+			{
+				_shownStatus = status;
+				refreshStatus(status, floorBoss);
+			}
+		}
+
+		private void refreshStatus(int status, bool floorBoss)
+		{
+			_gaugeText.style.display = (status == StatusHunting) ? DisplayStyle.None : DisplayStyle.Flex;
+			if (status == StatusFight)
+			{
+				_gaugeText.text = Loc.Get((floorBoss == true) ? Localization.Hud_FloorBossFight : Localization.Hud_GuardianFight);
+			}
+			else if (status == 0)
+			{
+				_gaugeText.text = Loc.Get(Localization.Hud_FloorBossReady);
+			}
+			else if (status > 0)
+			{
+				_gaugeText.text = Loc.Format(Localization.Hud_ClearRemain, status);
 			}
 		}
 
