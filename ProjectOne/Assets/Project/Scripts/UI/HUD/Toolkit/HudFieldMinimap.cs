@@ -10,7 +10,7 @@ namespace ProjectOne.UI
 	// 필드 미니맵 (월드진행 설계 8.1) — 오른쪽 위 원형 링 안에 지금 방을 그린다.
 	//
 	// 방 바닥(크기는 방 크기 비율) · 문(초록 열림 / 빨강 잠김 / 금색 다음 층 출구) · 나(노란 점) · 몬스터(빨간 점).
-	// 마을·던전의 지도 이미지(HudMinimap)와 같은 링을 쓰고, 필드에서는 링에 minimap--field 를 붙여 이쪽 그림만 보인다.
+	// 던전의 지도 이미지(HudMinimap)와 같은 링을 쓰고, 필드에서는 링에 minimap--field 를 붙여 이쪽 그림만 보인다.
 	// 확장 버튼은 HudMinimap 이 받는다 — 필드면 전체 지도가 열린다(UIManager.OpenMapScreenAsync).
 	public sealed class HudFieldMinimap
 	{

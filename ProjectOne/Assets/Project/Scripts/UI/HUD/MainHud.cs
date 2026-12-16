@@ -8,13 +8,12 @@ namespace ProjectOne.UI
 {
 	// 화면 맥락 — 어디에 있느냐에 따라 MainHUD 의 어떤 부분이 보이는가.
 	//
-	// [Flags] 인 이유는 "마을과 필드에서만 보이는 버튼" 같은 조합을 인스펙터 체크박스로
+	// [Flags] 인 이유는 "필드와 던전에서만 보이는 버튼" 같은 조합을 인스펙터 체크박스로
 	// 표현하기 위해서다. 그래야 코드가 버튼 목록을 알 필요가 없다.
 	[Flags]
 	public enum HudContext
 	{
 		None = 0,
-		Town = 1 << 0,
 		Field = 1 << 1,
 		Dungeon = 1 << 2,
 		Raid = 1 << 3
@@ -28,11 +27,6 @@ namespace ProjectOne.UI
 	{
 		public static HudContext FromState(System.Type stateType)
 		{
-			if (stateType == typeof(Flow.TownState))
-			{
-				return HudContext.Town;
-			}
-
 			if (stateType == typeof(Flow.WorldState))
 			{
 				return HudContext.Field;
@@ -81,7 +75,7 @@ namespace ProjectOne.UI
 		[Header("맥락별 표시 묶음")]
 		[SerializeField] private ContextGroup[] _contextGroups =
 		{
-			new ContextGroup(HudContext.Town | HudContext.Field | HudContext.Dungeon, "map-info")
+			new ContextGroup(HudContext.Field | HudContext.Dungeon, "map-info")
 		};
 
 		[Tooltip("등급 색상 SO — 필드 정보의 의뢰 칩 테두리")]

@@ -201,7 +201,7 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			// 이전 씬(마을·던전)의 유닛을 먼저 걷어낸다 — 아래에서 히어로를 새로 스폰한다.
+			// 이전 씬(다른 층·던전)의 유닛을 먼저 걷어낸다 — 아래에서 히어로를 새로 스폰한다.
 			GameplaySceneSetup.ClearGameplayUnits();
 
 			// 카메라 리그는 씬과 함께 파괴된다. 없으면 vcam 이 없어 화면이 히어로를 따라가지 않는다.

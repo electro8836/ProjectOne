@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.NavigationBar
   _layout: {fileID: 9197481963319205126, guid: fa1bd3d29431aec47b350bcf5b9e9ab8, type: 3}
-  _visibleContexts: 3
+  _visibleContexts: 2

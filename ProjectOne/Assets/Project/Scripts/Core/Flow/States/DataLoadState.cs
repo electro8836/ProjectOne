@@ -8,6 +8,8 @@ using ProjectOne.Localizing;
 using ProjectOne.Mail;
 using ProjectOne.Network;
 using ProjectOne.Field;
+using ProjectOne.HeroPasses;
+using ProjectOne.Map;
 using ProjectOne.Quests;
 using ProjectOne.Ranking;
 using ProjectOne.Settings;
@@ -61,10 +63,16 @@ namespace ProjectOne.Flow
 			// DevTester 의 오버라이드(레벨 등)가 활성화 조건에 반영된다.
 			QuestTracker.Instance.OnDataLoaded();
 
-			GameFlow.Instance.ChangeStateAsync(new TownState()).Forget();
+			// 히어로패스 경험치 추적기는 이벤트 구독형이라 사냥이 시작되기 전에 깨워 둔다.
+			HeroPassTracker.Instance.Touch();
+
+			// 마지막 사냥터(없으면 1층 시작 방)로 바로 간다 (월드진행 설계 7.5).
+			// 씬 로드 상태로의 전이는 다음 프레임에 건다 — EnterAsync 안에서 바로 걸면 에디터가 멈춘다.
+			await UniTask.NextFrame(ct);
+			MapNavigator.EnterHuntFieldAsync().Forget();
 		}
 
-		// 로딩 화면이 없으면 타이틀→마을 흐름으로 띄운다. 패치 단계는 이미 지났으므로 채워 둔다.
+		// 로딩 화면이 없으면 타이틀→필드 흐름으로 띄운다. 패치 단계는 이미 지났으므로 채워 둔다.
 		private static async UniTask ensureLoadingAsync(CancellationToken ct)
 		{
 			if (LoadingManager.Instance.IsShowing == true)
@@ -72,7 +80,7 @@ namespace ProjectOne.Flow
 				return;
 			}
 
-			await LoadingManager.Instance.ShowAsync(LoadingFlow.ToTown, ct);
+			await LoadingManager.Instance.ShowAsync(LoadingFlow.Login, ct);
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.Patch, 1f);
 		}
 

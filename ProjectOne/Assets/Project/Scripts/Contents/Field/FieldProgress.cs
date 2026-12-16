@@ -293,7 +293,7 @@ namespace ProjectOne.Field
 			return true;
 		}
 
-		// 지금 서 있는 필드. 마을이거나 던전이면 0 이다.
+		// 지금 서 있는 필드. 던전이거나 타이틀이면 0 이다.
 		public static int GetCurrentFieldId()
 		{
 			if (FieldDirector.HasInstance == false)

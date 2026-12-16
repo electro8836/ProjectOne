@@ -34,18 +34,12 @@ namespace ProjectOne.Loading
 		}
 
 		// ── 흐름별 단계 구성 (진행률/텍스트 단일 기준) ──────────────────
-		private static readonly PhaseRange[] ToTownPhases =
+		private static readonly PhaseRange[] LoginPhases =
 		{
 			new PhaseRange(LoadingPhase.Patch,      0.00f, 0.30f, Localization.Loading_Patch),
 			new PhaseRange(LoadingPhase.ServerData, 0.30f, 0.70f, Localization.Loading_UserData),
-			new PhaseRange(LoadingPhase.SceneLoad,  0.70f, 0.90f, Localization.Loading_TownScene),
-			new PhaseRange(LoadingPhase.SceneReady, 0.90f, 1.00f, Localization.Loading_TownReady),
-		};
-
-		private static readonly PhaseRange[] ReturnTownPhases =
-		{
-			new PhaseRange(LoadingPhase.SceneLoad,  0.00f, 0.70f, Localization.Loading_TownScene),
-			new PhaseRange(LoadingPhase.SceneReady, 0.70f, 1.00f, Localization.Loading_TownReady),
+			new PhaseRange(LoadingPhase.SceneLoad,  0.70f, 0.90f, Localization.Loading_FieldScene),
+			new PhaseRange(LoadingPhase.SceneReady, 0.90f, 1.00f, Localization.Loading_FieldReady),
 		};
 
 		private static readonly PhaseRange[] ToFieldPhases =
@@ -157,14 +151,12 @@ namespace ProjectOne.Loading
 		{
 			switch (flow)
 			{
-				case LoadingFlow.ReturnTown:
-					return ReturnTownPhases;
 				case LoadingFlow.ToField:
 					return ToFieldPhases;
 				case LoadingFlow.ToDungeon:
 					return ToDungeonPhases;
 				default:
-					return ToTownPhases;
+					return LoginPhases;
 			}
 		}
 	}

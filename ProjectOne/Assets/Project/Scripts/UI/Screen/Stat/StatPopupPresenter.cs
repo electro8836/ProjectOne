@@ -48,7 +48,7 @@ namespace ProjectOne.UI
 
 		// ── 내부 ──────────────────────────────────────────────────────────
 
-		// 스탯 팝업은 장비창 위에서만 열린다. 장비창은 마을뿐 아니라 필드에서도 열리므로
+		// 스탯 팝업은 장비창 위에서만 열린다. 장비창은 필드에서 열리고 씬을 옮겨도 살아 있으므로
 		// (NavigationBar 의 표시 컨텍스트), 씬을 가로질러 사는 UnitManager 를 본다
 		// — 부모 화면인 EquipmentPresenter.findAliveHero 와 같은 방식이다.
 		private StatContainer findHeroStats()

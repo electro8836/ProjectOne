@@ -11,13 +11,13 @@ namespace ProjectOne.Map
 {
 	// 맵 로드/수명/플로우필드 질의를 전담하는 전투 수명 매니저.
 	//
-	// 맵은 전부 Addressable 프리팹이다. 마을·던전은 맵 하나(LoadMapAsync)다.
+	// 맵은 전부 Addressable 프리팹이다. 던전은 맵 하나(LoadMapAsync)다.
 	// 필드는 길 조각 여러 개를 FieldDirector 가 직접 띄워 AddGrid/RemoveGrid 로 등록한다 — 수명(풀링)은 디렉터가 갖는다.
 	//
 	// 플로우필드 계산(좌표/통행/BFS)만 담당 — "누구를 향해 베이크할지"는 호출자(전투 규칙)가 정한다.
 	public class MapManager : MonoSingleton<MapManager>
 	{
-		// 상시 매니저 — 마을·필드·던전이 모두 이 매니저를 거쳐 맵을 띄운다.
+		// 상시 매니저 — 필드·던전이 모두 이 매니저를 거쳐 맵을 띄운다.
 		// 맵 로드와 청소의 유일한 주체이므로 씬과 함께 죽으면 안 된다.
 		protected override bool Persistent => true;
 
@@ -206,7 +206,7 @@ namespace ProjectOne.Map
 		//
 		// 씬 수명이던 시절에는 씬 파괴가 맵을 함께 지웠다. 영속이 된 뒤로는 타이틀 같은 곳에서도
 		// 맵이 계속 렌더되므로 여기서 끊어야 한다.
-		// 맵 교체(마을↔필드↔던전)는 Load*Async 가 진입부에서 UnloadAll 을 부르므로 여기서 관여하지 않는다.
+		// 맵 교체(필드↔던전)는 Load*Async 가 진입부에서 UnloadAll 을 부르므로 여기서 관여하지 않는다.
 		private void onGameStateChanged(GameStateChangedEvent e)
 		{
 			if (usesMap(e.StateType) == true)
@@ -219,8 +219,7 @@ namespace ProjectOne.Map
 
 		private static bool usesMap(System.Type stateType)
 		{
-			return stateType == typeof(Flow.TownState)
-				|| stateType == typeof(Flow.WorldState)
+			return stateType == typeof(Flow.WorldState)
 				|| stateType == typeof(Flow.DungeonState);
 		}
 
@@ -431,7 +430,7 @@ namespace ProjectOne.Map
 		}
 
 		// 히어로 시작/부활 지점. 마커가 없으면 그리드 중심으로 폴백한다.
-		// 맵 프리팹 루트 기준 경로로 오브젝트를 찾는다 — 전용 마커 컴포넌트가 없는 배치점(마을 더미 등)용.
+		// 맵 프리팹 루트 기준 경로로 오브젝트를 찾는다 — 전용 마커 컴포넌트가 없는 배치점용.
 		public Transform FindInMap(int mapId, string path)
 		{
 			Entry entry;

@@ -9,11 +9,11 @@ using ProjectOne.Localizing;
 namespace ProjectOne.UI
 {
 	// 하단 네비게이션 바(UIPrefab_NavigationBar, UI Toolkit). 레이아웃은 UIToolkit/HUD/Navigation/NavigationBar.uxml.
-	// UIManager 가 Navigation 층(300)에 한 번 세워 두고, 보일 맥락(마을·필드)과 창이 가리는지에 따라 스스로 숨는다.
+	// UIManager 가 Navigation 층(300)에 한 번 세워 두고, 보일 맥락(필드)과 창이 가리는지에 따라 스스로 숨는다.
 	//
 	// 탭을 누르면 그 화면으로 창을 교체하고, 열린 탭을 다시 누르면 창을 모두 닫는다.
 	// 메인 퀘스트로 열리는 탭은 해금 전 자물쇠를 달고, 누르면 해금 안내만 띄운다 (퀘스트 설계 2.4).
-	// 콘텐츠가 열리면 해금 팝업도 여기서 띄운다 — 마을·필드 내내 살아 있는 화면이라서다.
+	// 콘텐츠가 열리면 해금 팝업도 여기서 띄운다 — 필드 내내 살아 있는 화면이라서다.
 	public class NavigationBar : ToolkitScreen
 	{
 		private const int TAB_COUNT = 5;
@@ -42,7 +42,7 @@ namespace ProjectOne.UI
 		private const Localization UnlockTitle = Localization.Unlock_Title;
 		private const Localization UnlockConfirm = Localization.Common_Confirm;
 
-		[SerializeField] private HudContext _visibleContexts = HudContext.Town | HudContext.Field;
+		[SerializeField] private HudContext _visibleContexts = HudContext.Field;
 
 		private readonly Button[] _tabs = new Button[TAB_COUNT];
 		private VisualElement _nav;

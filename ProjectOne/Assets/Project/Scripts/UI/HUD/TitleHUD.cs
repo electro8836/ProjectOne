@@ -80,7 +80,7 @@ namespace ProjectOne.UI
 			showComingSoonAsync(destroyCancellationToken).Forget();
 		}
 
-		// 알림 메시지는 마을 진입 때 만들어진다 — 타이틀에선 아직 없을 수 있어 먼저 세운다(이미 있으면 그대로).
+		// 알림 메시지는 필드 진입 때 만들어진다 — 타이틀에선 아직 없을 수 있어 먼저 세운다(이미 있으면 그대로).
 		private async UniTaskVoid showComingSoonAsync(CancellationToken ct)
 		{
 			await UIManager.Instance.EnsureNoticeMessagesAsync(ct);

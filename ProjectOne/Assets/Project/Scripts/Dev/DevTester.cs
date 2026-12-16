@@ -226,7 +226,7 @@ namespace ProjectOne.Boot
 		}
 
 		// 현재 메일 목록의 열람 기록을 지운다. 가짜 공급자는 재시작하면 삭제한 메일도 되살아나 이 목록이 곧 전체다.
-		// MainHUD 는 이보다 뒤(마을 진입)에 서므로 배지 초기값이 초기화된 기록으로 잡힌다.
+		// MainHUD 는 이보다 뒤(필드 진입)에 서므로 배지 초기값이 초기화된 기록으로 잡힌다.
 		private async UniTaskVoid resetMailReadAsync()
 		{
 			(bool cancelled, IReadOnlyList<MailData> mails) = await MailSystem.Provider.GetMailsAsync(this.GetCancellationTokenOnDestroy()).SuppressCancellationThrow();

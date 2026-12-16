@@ -63,7 +63,7 @@ namespace ProjectOne.Unit.Stats
 			SetHp(Mathf.Clamp(value, 1f, newMax));
 		}
 
-		// 전체 회복 — 던전 입장 / 마을 귀환 / 부활 / 재접속.
+		// 전체 회복 — 던전 입장 / 던전 종료 / 부활 / 재접속.
 		public void FullHeal()
 		{
 			SetHp(_stats.GetStat(Stat.Stat_MaxHp));

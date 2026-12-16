@@ -5,7 +5,6 @@ using UnityEngine;
 using EDT;
 using ProjectOne.Event;
 using ProjectOne.Field;
-using ProjectOne.Flow;
 using ProjectOne.Map;
 using ProjectOne.UI;
 using ProjectOne.Unit;
@@ -23,8 +22,8 @@ namespace ProjectOne.Dungeon
 {
 	// 던전 한 판의 오케스트레이터(씬 배치). 던전은 승급 시험과 월드보스다.
 	//
-	// 승급 시험: 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 승급 판정 → 마을. 부활·결과창은 없다.
-	// 월드보스 : 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 정산 → 결과창 → [재소환] 이면 로딩 없이 아레나 안에서 다시, [나가기] 면 마을.
+	// 승급 시험: 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 승급 판정 → 마지막 사냥터. 부활·결과창은 없다.
+	// 월드보스 : 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 정산 → 결과창 → [재소환] 이면 로딩 없이 아레나 안에서 다시, [나가기] 면 마지막 사냥터.
 	public sealed class DungeonDirector : MonoBehaviour
 	{
 		// 히어로 배치 기준 위치
@@ -144,7 +143,7 @@ namespace ProjectOne.Dungeon
 			_ctx = ctx;
 			_cts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
 
-			// 이전 씬(마을·필드)의 유닛과 풀을 걷어낸다 — 세 디렉터가 같은 규약을 쓴다.
+			// 이전 씬(필드)의 유닛과 풀을 걷어낸다 — 세 디렉터가 같은 규약을 쓴다.
 			// 풀 오브젝트는 씬 컨테이너 아래에 살아 씬과 함께 파괴되므로, 비우지 않으면
 			// MonsterPoolHub 가 죽은 풀을 재사용해 스폰이 조용히 실패한다.
 			Map.GameplaySceneSetup.ClearGameplayUnits();
@@ -232,8 +231,8 @@ namespace ProjectOne.Dungeon
 				_resultPaused = false;
 			}
 
-			// 정상 종료(cleanupAll)를 거치지 않고 씬이 바뀌는 경로(전투 중 마을 이동 등)에서도 던전 HUD 를 걷는다.
-			// UIManager 가 영속이라 여기서 놓치면 마을까지 따라간다. 이미 걷혔으면 아무것도 하지 않는다.
+			// 정상 종료(cleanupAll)를 거치지 않고 씬이 바뀌는 경로(타이틀 복귀 등)에서도 던전 HUD 를 걷는다.
+			// UIManager 가 영속이라 여기서 놓치면 필드까지 따라간다. 이미 걷혔으면 아무것도 하지 않는다.
 			if (UIManager.HasInstance == true)
 			{
 				UIManager.Instance.ReleaseDungeonHud();
@@ -292,14 +291,14 @@ namespace ProjectOne.Dungeon
 					worldBossMode.StartBerserk();
 				}
 
-				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마을로 보낸다.
+				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마지막 사냥터로 보낸다.
 				if (_timedOut == true && worldBossMode == null)
 				{
 					await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForTimeout(), ct);
 					return false;
 				}
 
-				// 부활이 없다 — 패배를 알리고 마을로 보낸다. 승급 시험은 잃는 것이 없고, 월드보스는 결과창이 알린다.
+				// 부활이 없다 — 패배를 알리고 마지막 사냥터로 보낸다. 승급 시험은 잃는 것이 없고, 월드보스는 결과창이 알린다.
 				if (result == DungeonResult.Defeat)
 				{
 					_timerPaused = true;
@@ -406,7 +405,7 @@ namespace ProjectOne.Dungeon
 
 		// ── 종료 ──────────────────────────────────────────────────────
 
-		// 승급 시험은 서버 승급 판정을 받고, 월드보스는 정산하지 않은 판을 실패로 닫고 마을로 간다.
+		// 승급 시험은 서버 승급 판정을 받고, 월드보스는 정산하지 않은 판을 실패로 닫고 마지막 사냥터로 간다 (월드진행 설계 7.5).
 		private async UniTaskVoid endDungeonAsync(bool victory)
 		{
 			if (_ending == true)
@@ -427,7 +426,7 @@ namespace ProjectOne.Dungeon
 			}
 
 			cleanupAll();
-			await GameFlow.Instance.ChangeStateAsync(new TownState());
+			await MapNavigator.EnterHuntFieldAsync();
 		}
 
 		// 결과를 서버에 보내 승급을 확정한다. 클리어면 메시지를 띄워 두고 응답과 메시지 시간을 같이 기다린다.

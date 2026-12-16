@@ -11,7 +11,7 @@ namespace ProjectOne.UI
 	// 계속하기 팝업에서 유저가 고른 것.
 	public enum ContinueChoice
 	{
-		Exit,     // 나가기 — 마을로 복귀
+		Exit,     // 나가기 — 마지막 사냥터로 복귀
 		Revive,   // 무료 부활 — 필드
 		Canceled, // 고르지 않고 닫힘 — 타이틀 복귀 등
 	}
@@ -143,7 +143,7 @@ namespace ProjectOne.UI
 		private int _shownSeconds;
 
 		// 게임을 멈추고 창을 띄운 뒤 고르면 다시 움직인다. 던전의 남은 제한시간도 timeScale 0 으로 함께 멈춘다.
-		// 타이틀 복귀나 씬 전환으로 닫히면 취소 예외를 낸다 — 부활·마을 복귀로 이어지지 않게 한다.
+		// 타이틀 복귀나 씬 전환으로 닫히면 취소 예외를 낸다 — 부활·사냥터 복귀로 이어지지 않게 한다.
 		public static async UniTask ShowPausedAsync(ContinuePopupData data, CancellationToken ct)
 		{
 			Time.timeScale = 0f;

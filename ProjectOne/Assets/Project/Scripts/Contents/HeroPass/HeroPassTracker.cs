@@ -8,7 +8,7 @@ namespace ProjectOne.HeroPasses
 {
 	// 히어로패스 경험치 추적 — 게임 이벤트를 HeroPassBook 의 활동 카운터로 옮긴다.
 	//
-	// QuestTracker 와 같은 골격의 이벤트 구독형 MonoSingleton 이다. 마을·필드·던전을 가로질러 살아 있어야 한다.
+	// QuestTracker 와 같은 골격의 이벤트 구독형 MonoSingleton 이다. 필드·던전을 가로질러 살아 있어야 한다.
 	public sealed class HeroPassTracker : MonoSingleton<HeroPassTracker>
 	{
 		protected override bool Persistent => true;

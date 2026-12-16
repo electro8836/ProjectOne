@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 using ProjectOne.Event;
 using ProjectOne.Npcs;
 using ProjectOne.Quests;
-using ProjectOne.Town;
+using ProjectOne.Field;
 using ProjectOne.UserData;
 using ProjectOne.Localizing;
 
@@ -114,12 +114,12 @@ namespace ProjectOne.UI
 
 		private NpcUnit pickTarget()
 		{
-			if (TownDirector.HasInstance == false || TownDirector.Instance.Hero == null)
+			if (FieldDirector.HasInstance == false || FieldDirector.Instance.Hero == null)
 			{
 				return null;
 			}
 
-			Vector2 heroPos = TownDirector.Instance.Hero.transform.position;
+			Vector2 heroPos = FieldDirector.Instance.Hero.transform.position;
 
 			// 지금 대상은 놓는 반경 안이면 그대로 둔다. 파괴된 NPC(소멸 조건)는 Unity null 로 걸러진다.
 			if (_target != null && ((Vector2)_target.transform.position - heroPos).sqrMagnitude <= LeaveRadius * LeaveRadius)

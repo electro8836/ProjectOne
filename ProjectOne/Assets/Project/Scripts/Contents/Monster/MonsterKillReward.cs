@@ -25,7 +25,7 @@ namespace ProjectOne.Monsters
 	// 경험치·드랍은 화면 반응을 위해 로컬에 먼저 반영하고, 서버는 같은 시드로 재현해 같은 값을 지급한다.
 	public sealed class MonsterKillReward : MonoSingleton<MonsterKillReward>
 	{
-		// 전투 수명 — 마을로 따라가지 않는다.
+		// 전투 수명 — 다음 씬으로 따라가지 않는다.
 		protected override bool Persistent => false;
 
 		// 처치 1회의 드랍 결과 버퍼 — 지급은 메인 스레드 단일 경로라 재사용해도 안전하다.

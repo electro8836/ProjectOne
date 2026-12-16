@@ -14,7 +14,7 @@ namespace ProjectOne.UI
 	// 지도 화면(UIPrefab_MapScreen, UI Toolkit 창). 레이아웃은 UIToolkit/Screens/Map/MapScreen.uxml.
 	//
 	// 미니맵 확장 버튼·HUD 지도 버튼이 UIManager.OpenMapScreenAsync 로 연다.
-	// 볼 수 있는 맵: 지금 있는 곳(마을·던전). 지도를 구워 둔 맵이 아니면 빈 화면이다. ◀ ▶ 는 목록이 둘 이상일 때만 쓴다.
+	// 볼 수 있는 맵: 지금 있는 곳(던전). 지도를 구워 둔 맵이 아니면 빈 화면이다. ◀ ▶ 는 목록이 둘 이상일 때만 쓴다.
 	// 지도는 끌어서 움직이고 +/- 로 줌, 현재 위치 버튼은 내 캐릭터를 가운데에 맞춘다(다른 맵을 보고 있으면 지금 맵으로 돌아온다).
 	// 설정 버튼은 같은 화면 위에 지도 설정 창을 띄운다 — 값은 MapSettings(기기 로컬)에 저장한다.
 	// 네비게이션 바까지 덮는 전체 화면이다 — 떠 있는 동안 네비게이션 바를 숨기고, 닫기는 제목 판의 X.
@@ -159,7 +159,7 @@ namespace ProjectOne.UI
 
 		// ── 맵 목록 ────────────────────────────────────────────────────
 
-		// 지금 있는 곳(마을·던전)의 지도 하나. 지도를 굽지 않은 맵(필드 방)이면 비어 있다.
+		// 지금 있는 곳(던전)의 지도 하나. 지도를 굽지 않은 맵(필드 방)이면 비어 있다.
 		private void buildEntries()
 		{
 			_entries.Clear();
@@ -415,7 +415,7 @@ namespace ProjectOne.UI
 
 		// ── 도움 ───────────────────────────────────────────────────────
 
-		// 월드가 아닌 지금 있는 곳의 이름 — 던전이면 던전 이름, 마을이면 마을 이름.
+		// 월드가 아닌 지금 있는 곳의 이름 — 던전이면 던전 이름.
 		private static string buildPlaceName()
 		{
 			if (ProjectOne.Dungeon.DungeonDirector.HasInstance == true && ProjectOne.Dungeon.DungeonDirector.Instance.DungeonType != EDT.Dungeon.None)
@@ -424,15 +424,6 @@ namespace ProjectOne.UI
 				if (dungeon != null)
 				{
 					return Loc.Get(dungeon.Name);
-				}
-			}
-
-			if (ProjectOne.Town.TownDirector.HasInstance == true)
-			{
-				Table_Map.Row town = Table_Map.Get(ProjectOne.Town.TownDirector.Instance.TownMapId);
-				if (town != null)
-				{
-					return Loc.Get(town.Name);
 				}
 			}
 

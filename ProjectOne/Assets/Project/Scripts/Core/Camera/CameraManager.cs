@@ -286,6 +286,13 @@ namespace ProjectOne.CameraSystem
 				t = t * t * (3f - 2f * t);
 				_vcam.Lens.OrthographicSize = Mathf.Lerp(startSize, targetSize, t);
 				yield return null;
+
+				// 씬 전환 등으로 vcam 이 해제·파괴되면 줌을 멈춘다
+				if (_vcam == null)
+				{
+					_zoomRoutine = null;
+					yield break;
+				}
 			}
 
 			_vcam.Lens.OrthographicSize = targetSize;

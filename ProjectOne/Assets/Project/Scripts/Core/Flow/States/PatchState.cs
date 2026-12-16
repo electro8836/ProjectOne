@@ -26,8 +26,8 @@ namespace ProjectOne.Flow
 
 		public async UniTask EnterAsync(CancellationToken ct)
 		{
-			// 로딩 화면 표시 — 여기부터 로비 진입까지 여러 State 를 가로질러 유지된다(ToLobby 흐름).
-			await LoadingManager.Instance.ShowAsync(LoadingFlow.ToTown, ct);
+			// 로딩 화면 표시 — 여기부터 필드 진입까지 여러 State 를 가로질러 유지된다(Login 흐름).
+			await LoadingManager.Instance.ShowAsync(LoadingFlow.Login, ct);
 
 			PatchConfig config = AssetBundleLoader.Instance.Config;
 			if (config == null || config.DownloadLabels.Count == 0)
@@ -140,7 +140,7 @@ namespace ProjectOne.Flow
 				available = AssetBundleLoader.Instance.GetAvailableStorageBytes();
 			}
 
-			await LoadingManager.Instance.ShowAsync(LoadingFlow.ToTown, ct);
+			await LoadingManager.Instance.ShowAsync(LoadingFlow.Login, ct);
 		}
 
 		private static long toCeilMB(long bytes)

@@ -328,7 +328,7 @@ namespace ProjectOne.UI
 			view.RenderLevel(Account.Instance.Character.Level);
 		}
 
-		// 살아있는 히어로. 장비창은 마을에서 주로 열리지만 MainHUD 의 화면 열기 버튼으로
+		// 살아있는 히어로. 장비창은 필드에서 주로 열리지만 MainHUD 의 화면 열기 버튼으로
 		// 던전에서도 열릴 수 있어, 씬을 가로질러 사는 UnitManager 를 본다
 		// (DungeonDirector.findFirstAliveHero 와 같은 방식).
 		private static UnitBase findAliveHero()

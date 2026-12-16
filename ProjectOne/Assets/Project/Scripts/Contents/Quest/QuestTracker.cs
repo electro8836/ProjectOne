@@ -9,7 +9,7 @@ namespace ProjectOne.Quests
 	//
 	// 카운터형(제작·월드보스 처치)만 여기서 값을 쌓고, 나머지 목표는 판정 때마다 현재 상태를 재평가하므로
 	// 계기 이벤트가 오면 QuestChangeEvent 만 다시 알린다 — HUD 와 목록 팝업은 그 이벤트로만 갱신한다.
-	// 마을·필드·던전을 가로질러 살아 있어야 해서 **영속** MonoSingleton 이다.
+	// 필드·던전을 가로질러 살아 있어야 해서 **영속** MonoSingleton 이다.
 	public sealed class QuestTracker : MonoSingleton<QuestTracker>
 	{
 		protected override bool Persistent => true;

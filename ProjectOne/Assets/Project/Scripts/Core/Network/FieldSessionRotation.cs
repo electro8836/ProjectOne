@@ -40,7 +40,7 @@ namespace ProjectOne.Network
 
 			FieldKillLedger ledger = FieldKillLedger.Instance;
 
-			// 이번 세션에 처치가 없었으면 시드가 쓰인 적이 없다 — 바꿀 이유가 없다(로그인 직후 첫 마을 진입 등).
+			// 이번 세션에 처치가 없었으면 시드가 쓰인 적이 없다 — 바꿀 이유가 없다(로그인 직후 첫 필드 진입 등).
 			if (ledger.IsActive == false || ledger.NextKillIndex == 0)
 			{
 				return;

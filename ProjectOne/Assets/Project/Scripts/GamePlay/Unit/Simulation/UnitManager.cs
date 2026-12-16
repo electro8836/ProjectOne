@@ -18,7 +18,7 @@ namespace ProjectOne.Unit
 	[DefaultExecutionOrder(-100)]
 	public class UnitManager : MonoSingleton<UnitManager>
 	{
-		// 상시 매니저 — 마을·필드·던전이 모두 쓴다. 반복 생성/파괴하지 않는다.
+		// 상시 매니저 — 필드·던전이 모두 쓴다. 반복 생성/파괴하지 않는다.
 		protected override bool Persistent => true;
 
 		readonly List<UnitBase> _units = new List<UnitBase>(256);

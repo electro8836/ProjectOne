@@ -26,7 +26,7 @@ namespace ProjectOne.Flow
 
 		public async UniTask EnterAsync(CancellationToken ct)
 		{
-			// 던전은 쿨타임 초기화 상태로 시작한다 — 마을·필드에서 보관한 쿨타임을 버린다.
+			// 던전은 쿨타임 초기화 상태로 시작한다 — 필드에서 보관한 쿨타임을 버린다.
 			HeroCooldownCarry.Clear();
 
 			if (LoadingManager.Instance.IsShowing == false)

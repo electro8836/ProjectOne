@@ -81,7 +81,7 @@ namespace ProjectOne.Unit
 			HeroAspectRegistry.Instance.Register(_talentAspect);
 			HeroAspectRegistry.Instance.ApplyAll(hero);
 
-			// 마을·필드 이동으로 새로 만든 히어로면 이전 히어로의 쿨타임을 이어받는다(던전 입장은 보관분이 비어 있다).
+			// 다른 층 이동으로 새로 만든 히어로면 이전 히어로의 쿨타임을 이어받는다(던전 입장은 보관분이 비어 있다).
 			// 보유 스킬은 SkillAspect 가 등록하므로 ApplyAll 이후여야 한다.
 			HeroCooldownCarry.Restore(hero.SkillContainer);
 
@@ -114,31 +114,6 @@ namespace ProjectOne.Unit
 			monster.RefreshAnimationStats();
 			EventManager.Instance.Publish(new UnitSpawnedEvent(monster, UnitType.Monster, monster.GetID(), monsterId));
 			return monster;
-		}
-
-		// 마을 데미지 측정용 더미 — 풀·몬스터 테이블 없이 프리팹을 바로 띄운다.
-		// 스탯은 전부 0 이다(방어·회피 없이 원래 데미지를 보기 위해). 정리는 UnitManager.ClearAll 이 한다.
-		public async UniTask<TrainingDummy> CreateDummyAsync(string prefabAddress, Vector3 pos, CancellationToken ct = default(CancellationToken))
-		{
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(prefabAddress, ct);
-			if (prefab == null)
-			{
-				Debug.LogError("[UnitFactory] 더미 프리팹 로드 실패: " + prefabAddress);
-				return null;
-			}
-
-			GameObject instance = Object.Instantiate<GameObject>(prefab, pos, Quaternion.identity, UnitManager.Instance.GetRoot(UnitType.Monster));
-			TrainingDummy dummy = instance.GetComponent<TrainingDummy>();
-			if (dummy == null)
-			{
-				Debug.LogError("[UnitFactory] 프리팹에 TrainingDummy 컴포넌트 없음: " + prefabAddress);
-				Object.Destroy(instance);
-				return null;
-			}
-
-			ComposeBase(dummy, 0, 1, StatContainerFactory.ForMonster(0, 1), Faction.Enemy);
-			instance.name = $"Dummy_{dummy.GetID()}";
-			return dummy;
 		}
 
 		// 풀에서 꺼낸 몬스터의 레벨을 확정하고 스탯을 다시 만든다.

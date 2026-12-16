@@ -1,9 +1,12 @@
 using Cysharp.Threading.Tasks;
+using EDT;
+using ProjectOne.Field;
 using ProjectOne.Flow;
+using ProjectOne.Shared;
 
 namespace ProjectOne.Map
 {
-	// 씬 이동의 단일 진입점 — 마을 귀환 / 필드 입장(Table_Field.ID) / 승급 시험 · 월드보스 입장.
+	// 씬 이동의 단일 진입점 — 필드 입장(Table_Field.ID) · 마지막 사냥터 복귀 / 승급 시험 · 월드보스 입장.
 	//
 	// 네임스페이스를 정규화하는 이유 — using ProjectOne.Dungeon 을 넣으면 EDT.Dungeon enum 과
 	// 충돌해 이 파일의 다른 Dungeon 참조가 깨진다.
@@ -16,10 +19,24 @@ namespace ProjectOne.Map
 			GameFlow.Instance.ChangeStateAsync(new WorldState(fieldId, roomId)).Forget();
 		}
 
-		// 마을 귀환. 마을은 Map.ID 없이 TownState 로 충분하다 — 마을 맵은 TownDirector 가 테이블에서 찾는다.
-		public static void MoveToTown()
+		// 마지막 사냥터 가운데로 간다 — 접속 · 승급 시험 · 월드보스 종료 뒤 (월드진행 설계 7.5).
+		// 아직 사냥터가 없으면 월드 1 · 1층 시작 방이다.
+		public static UniTask EnterHuntFieldAsync()
 		{
-			changeStateIfNeeded(new TownState(), typeof(TownState));
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(FieldProgress.GetHuntRoomId());
+			if (room == null)
+			{
+				Table_Field.Row first = FieldRoomRules.FindEdgeField(1, false);
+				room = (first != null) ? FieldRoomRules.FindStartRoom(first.ID) : null;
+			}
+
+			if (room == null)
+			{
+				UnityEngine.Debug.LogError("[MapNavigator] 월드 1 의 첫 층 시작 방이 없습니다.");
+				return UniTask.CompletedTask;
+			}
+
+			return GameFlow.Instance.ChangeStateAsync(new WorldState(room.FieldID, room.ID));
 		}
 
 		// 승급 시험 진입 — rank 는 시험을 보는 계급, runId 는 서버가 발급한 런(0 이면 로컬 런).
@@ -37,17 +54,6 @@ namespace ProjectOne.Map
 			ctx.WorldBossMultiplier = multiplier;
 			ctx.WorldBossRunId = runId;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
-		}
-
-		// 같은 상태로 다시 들어가면 씬을 새로 로드해 히어로가 재스폰되고 위치가 초기화된다.
-		private static void changeStateIfNeeded(IGameState next, System.Type stateType)
-		{
-			if (GameFlow.Instance.CurrentState != null && GameFlow.Instance.CurrentState.GetType() == stateType)
-			{
-				return;
-			}
-
-			GameFlow.Instance.ChangeStateAsync(next).Forget();
 		}
 	}
 }

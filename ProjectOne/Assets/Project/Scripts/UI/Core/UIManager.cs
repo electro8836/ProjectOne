@@ -703,7 +703,7 @@ namespace ProjectOne.UI
 			get { return (_mainHud != null) ? _mainHud.BossBanner : null; }
 		}
 
-		// 마을 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
+		// 필드 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
 		//
 		// **히어로 스폰보다 먼저 불려야 한다.** 조이스틱·HUD 위젯이 UnitSpawnedEvent 를 구독하므로,
 		// 히어로가 뜬 뒤에 HUD 가 생기면 이벤트를 놓쳐 영영 대상을 못 찾는다.
@@ -742,7 +742,7 @@ namespace ProjectOne.UI
 		// ── 타이틀 복귀 ────────────────────────────────────────────────
 
 		// 타이틀로 돌려보낼 때 — 타이틀에 처음 들어온 것처럼 영속 UI 를 전부 걷는다.
-		// 걷어 둔 것은 다음 마을 진입의 Ensure* 가 다시 세운다.
+		// 걷어 둔 것은 다음 필드 진입의 Ensure* 가 다시 세운다.
 		public void ResetForTitle()
 		{
 			CloseIdleMode();
@@ -971,7 +971,7 @@ namespace ProjectOne.UI
 			attachToLayer(_dungeonMessage, _hudLayer);
 		}
 
-		// 던전 종료 시. UIManager 가 영속이라 명시적으로 걷지 않으면 마을까지 따라간다.
+		// 던전 종료 시. UIManager 가 영속이라 명시적으로 걷지 않으면 필드까지 따라간다.
 		public void ReleaseDungeonHud()
 		{
 			releaseDungeonMessage();
@@ -1021,7 +1021,7 @@ namespace ProjectOne.UI
 		// 창이 가릴지 알려 줄 대상. 프리팹을 세울 때 한 번만 찾아 둔다.
 		private NavigationBar _navigationBarView;
 
-		// 마을 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
+		// 필드 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
 		public async UniTask EnsureNavigationBarAsync(CancellationToken ct)
 		{
 			if (_navigationBar != null)
@@ -1064,7 +1064,7 @@ namespace ProjectOne.UI
 		private NoticeMessage _systemMessage;
 		private WarningMessage _warningMessage;
 
-		// 마을 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
+		// 필드 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
 		public async UniTask EnsureNoticeMessagesAsync(CancellationToken ct)
 		{
 			// 로그를 먼저 세운다 — 같은 층에서는 먼저 붙은 것이 아래에 그려지므로 알림 메시지가 로그를 덮는다.
@@ -1186,7 +1186,7 @@ namespace ProjectOne.UI
 		// ── 월드 게이지 ────────────────────────────────────────────────
 		//
 		// 유닛 머리 위에 뜨는 게이지들. 화면 UI 와 달리 Canvas_World(WorldSpace) 아래에 붙는다.
-		// 전투에서만 쓰이므로 전투 진입에 로드하고 나갈 때 놓는다 — 마을까지 들고 가지 않는다.
+		// 전투에서만 쓰이므로 전투 진입에 로드하고 나갈 때 놓는다 — 필드까지 들고 가지 않는다.
 
 		private const string BossCastingGaugeAddress = "UIPrefab_BossCastingGage";
 		private const string InteractionGaugeAddress = "UIPrefab_InteractionGage";
@@ -1269,7 +1269,7 @@ namespace ProjectOne.UI
 			return gauge;
 		}
 
-		// 전투 종료 시. UIManager 가 영속이라 명시적으로 걷지 않으면 마을까지 따라간다.
+		// 전투 종료 시. UIManager 가 영속이라 명시적으로 걷지 않으면 다음 씬까지 따라간다.
 		public void ReleaseWorldGauge()
 		{
 			if (_bossCastingGaugeGo != null)

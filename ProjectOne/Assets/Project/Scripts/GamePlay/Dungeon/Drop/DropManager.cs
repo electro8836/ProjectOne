@@ -13,7 +13,7 @@ using ProjectOne.Utils;
 namespace ProjectOne.Dungeon
 {
 	// 월드 오브젝트 매니저(전투씬 수명). 타입별 풀 생성/정리와 스폰을 담당한다.
-	// 필드·던전 양쪽에서 쓴다 — Persistent 가 false 라 마을로 따라가지 않는다.
+	// 필드·던전 양쪽에서 쓴다 — Persistent 가 false 라 다음 씬으로 따라가지 않는다.
 	//
 	// 세 종류를 스폰한다.
 	//   HealOrb  — 몬스터 사망 위치에 확률로
