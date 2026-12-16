@@ -395,11 +395,6 @@ namespace ProjectOne.Field
 			return (_visitRooms.Count > 0) ? _visitRooms.ToArray() : null;
 		}
 
-		public static bool HasVisits
-		{
-			get { return _visitRooms.Count > 0; }
-		}
-
 		// 서버가 방문을 저장했다 — lastSeq 까지 지운다.
 		public static void OnVisitsSynced(int lastSeq)
 		{

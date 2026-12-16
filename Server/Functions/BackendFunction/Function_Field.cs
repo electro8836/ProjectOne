@@ -155,7 +155,7 @@ namespace BackendFunction
 
 				// 다시 보내도 이어지지 않는다 — 클라가 비우게 한다.
 				case SettleStatus.Gap:
-					return rejectAndSave(field, visited, "rejected: " + result.message, DiscardAllIndex);
+					return rejectAndSave(field, visited == true || result.fieldChanged == true, "rejected: " + result.message, DiscardAllIndex);
 
 				case SettleStatus.Discarded:
 					return rejectAndSave(field, true, "rejected: " + result.message, field.nextKillIndex);
@@ -289,7 +289,7 @@ namespace BackendFunction
 		{
 			Settled,		// 지급 완료 — dataTx 를 저장해야 한다
 			Nothing,		// 새로 정산할 처치가 없다
-			Gap,			// 처치 번호가 이어지지 않는다 — 아무것도 바꾸지 않았다
+			Gap,			// 처치 번호가 이어지지 않는다 — 처치는 반영하지 않았다(앞서 반영한 사망은 fieldChanged)
 			Discarded,		// 조작·이상치 — 지급 없이 인덱스만 넘겼다(field 만 저장)
 			Error			// 데이터 로드 실패 등 — 아무것도 바꾸지 않았다
 		}
@@ -310,7 +310,7 @@ namespace BackendFunction
 			// 상한에 걸려 이번에 정산하지 못한 처치가 남았다.
 			public bool truncated;
 
-			// 정산할 처치는 없었지만 field 가 바뀌었다(사냥 중 사망 반영) — field 를 저장해야 한다.
+			// 처치는 정산하지 않았지만 field 가 바뀌었다(사냥 중 사망 반영) — field 를 저장해야 한다.
 			public bool fieldChanged;
 			public readonly List<TransactionValue> dataTx = new List<TransactionValue>();
 
@@ -362,7 +362,9 @@ namespace BackendFunction
 			// 번호를 건너뛰면 좋은 보상이 나오는 처치만 골라 보낼 수 있다(시드는 클라가 안다).
 			if (kills[0].killIndex != field.nextKillIndex)
 			{
-				return new SettleResult(SettleStatus.Gap, "kill index gap " + field.nextKillIndex + " -> " + kills[0].killIndex);
+				SettleResult gap = new SettleResult(SettleStatus.Gap, "kill index gap " + field.nextKillIndex + " -> " + kills[0].killIndex);
+				gap.fieldChanged = deathApplied;
+				return gap;
 			}
 
 			long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

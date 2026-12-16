@@ -369,11 +369,6 @@ namespace ProjectOne.Field
 			_nextDeathIndex++;
 		}
 
-		public bool HasDeaths
-		{
-			get { return _deaths.Count > 0; }
-		}
-
 		// 정산에 실을 사망 — 서버가 번호로 이미 반영한 것을 거르므로 아직 확인받지 못한 것을 전부 싣는다. 없으면 null.
 		public FieldDeathDto[] PeekDeaths()
 		{
