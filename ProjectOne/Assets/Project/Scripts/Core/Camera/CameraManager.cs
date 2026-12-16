@@ -112,6 +112,7 @@ namespace ProjectOne.CameraSystem
 				return;
 			}
 
+			stopZoom();
 			_vcam = vcam;
 			_follow = _vcam.GetComponent<CinemachineFollow>();
 			applyDefaultOrthoSize();
@@ -147,8 +148,21 @@ namespace ProjectOne.CameraSystem
 				return;
 			}
 
+			stopZoom();
 			_vcam = null;
 			_follow = null;
+		}
+
+		// 진행 중인 줌을 멈춘다 — vcam 이 바뀌면 이전 보간을 새 vcam 에 덮어쓰지 않도록
+		private void stopZoom()
+		{
+			if (_zoomRoutine == null)
+			{
+				return;
+			}
+
+			StopCoroutine(_zoomRoutine);
+			_zoomRoutine = null;
 		}
 
 		// 외부에서 추종 대상을 직접 설정 (이벤트 외 수동 지정용)
