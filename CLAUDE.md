@@ -77,7 +77,7 @@ Unity 6.4 / URP 2D 기반 게임 프로젝트. 유니티 프로젝트 루트는 
 
 ### 포트폴리오 기록 (커밋 후)
 
-커밋·푸시가 끝나면 노션 "ProjectOne 포트폴리오 기록"(page `439d7532e64681a28c1ae506335c19a5`)에 작업을 남긴다. `git commit` 실행 시 훅(`.claude/hooks/portfolio-reminder.js`)이 이 절차를 상기시킨다.
+커밋·푸시가 끝나면 노션 "시스템 목록"(page `439d7532e64681a28c1ae506335c19a5`)에 작업을 남긴다. `git commit` 실행 시 훅(`.claude/hooks/portfolio-reminder.js`)이 이 절차를 상기시킨다.
 
 1. 허브 페이지를 열어 하위 페이지 제목 목록을 본다.
 2. 이번 커밋이 어느 쪽인지 판단한다.
