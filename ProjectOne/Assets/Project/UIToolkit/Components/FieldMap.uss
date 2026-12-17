@@ -21,10 +21,10 @@
 	height: 176px;
 	margin: 7px;
 	padding: 10px 12px 12px 12px;
-	border-width: 3px;
+	border-width: 4px;
 	border-radius: 18px;
-	border-color: #3C3654;
-	background-color: #1C1828;
+	border-color: #9682E6;
+	background-color: #3E3464;
 }
 
 /* 방이 없는 자리 — 아무것도 그리지 않는다 */
@@ -59,32 +59,43 @@
 	background-color: #9682E6;
 }
 
-/* 방문한 방 — 이름 · Lv · 보상 아이콘 · 권장 전투력 */
-.field-map-cell--visited {
-	border-width: 4px;
-	border-color: #9682E6;
-	background-color: #3E3464;
-}
-
 .field-map-cell--side {
 	background-color: #34465A;
+}
+
+/* 방문하지 않은 방 — 정보는 같고, 칸은 무채색 어두운 바탕 + 회색 글자 · 아이콘으로 흐리게 */
+.field-map-cell--unvisited {
+	border-color: #4A4660;
+	background-color: #201E2A;
+}
+
+.field-map-cell--unvisited .field-map-cell__name {
+	color: #B0ACC4;
+}
+
+.field-map-cell--unvisited .field-map-cell__level {
+	color: #7E7A92;
+}
+
+.field-map-cell--unvisited .field-map-cell__power-text {
+	color: #A89A6A;
+}
+
+.field-map-cell--unvisited .field-map-cell__reward,
+.field-map-cell--unvisited .field-map-cell__altar-icon,
+.field-map-cell--unvisited .field-map-cell__power-icon {
+	opacity: 0.45;
 }
 
 .field-map-cell--cleared {
 	border-color: #E6B43C;
 }
 
-/* 발견한 방 — 윤곽 + "?" */
-.field-map-cell--found {
-	border-color: #786E96;
-	background-color: #282438;
-	align-items: center;
-	justify-content: center;
-}
-
+/* 지금 방 — 노란 테두리 + 칸 채움 + "현재 위치" 표 */
 .field-map-cell--current {
 	border-color: #FFE65A;
 	border-width: 6px;
+	background-color: #6E5A1E;
 }
 
 .field-map-cell__name {
@@ -128,23 +139,92 @@
 	-unity-background-scale-mode: scale-to-fit;
 }
 
-.field-map-cell__mark {
-	margin: 0;
-	padding: 0;
-	font-size: 64px;
-	color: #AAA0C8;
-	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-font-style: bold;
-}
-
-.field-map-cell__lock {
+/* 제단 방 — 인장 아이콘(보상 아이콘 자리) */
+.field-map-cell__altar-icon {
 	position: absolute;
 	right: 8px;
-	top: 8px;
-	width: 40px;
-	height: 40px;
-	background-image: url("../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Lock_02.png");
+	top: 46px;
+	width: 56px;
+	height: 56px;
 	-unity-background-scale-mode: scale-to-fit;
+}
+
+/* 시작 방 · 최종 방 종류 표 — 칸 위쪽 테에 걸친다(왼쪽) */
+.field-map-cell__type {
+	position: absolute;
+	left: 6px;
+	top: -20px;
+	flex-direction: row;
+	align-items: center;
+	padding: 2px 10px 2px 6px;
+	border-width: 3px;
+	border-radius: 12px;
+	border-color: #0A0814;
+}
+
+.field-map-cell__type--start {
+	background-color: #2E8B57;
+}
+
+.field-map-cell__type--final {
+	background-color: #B4232E;
+}
+
+.field-map-cell__type-icon {
+	width: 24px;
+	height: 24px;
+	margin-right: 4px;
+	-unity-background-image-tint-color: #FFFFFF;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.field-map-cell__type--start .field-map-cell__type-icon {
+	background-image: url("../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Home.Png");
+}
+
+.field-map-cell__type--final .field-map-cell__type-icon {
+	background-image: url("../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Boss.Png");
+}
+
+.field-map-cell__type-text {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+/* 지금 방 "현재 위치" 표 — 칸 위쪽 테에 걸친다(오른쪽) */
+.field-map-cell__here {
+	position: absolute;
+	right: 6px;
+	top: -22px;
+	flex-direction: row;
+	align-items: center;
+	padding: 2px 10px 2px 6px;
+	border-width: 3px;
+	border-radius: 12px;
+	border-color: #0A0814;
+	background-color: #FFE65A;
+}
+
+.field-map-cell__here-icon {
+	width: 24px;
+	height: 24px;
+	margin-right: 2px;
+	background-image: url("../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Location.Png");
+	-unity-background-image-tint-color: #2A2008;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.field-map-cell__here-text {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	color: #2A2008;
+	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
 }
 
 .field-map-cell__power {

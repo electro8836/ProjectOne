@@ -20,7 +20,7 @@ namespace ProjectOne.UI
 	// 문이 있는 방향마다 히어로 둘레의 상·하·좌·우 정해진 자리에 하나씩 뜬다.
 	// 문이 화면 안에 보여도 계속 띄우고, 수호자 조우·제단 판 중에는 모두 숨긴다.
 	//   평소        : 작은 원 안의 화살촉
-	//   공략 직후   : 열린 방향만 크게 — 원 안에 목적지(바인딩 보상 아이콘 · 처음 가는 방 "?" · NPC 아이콘 · 출구 별) + 아래에 이름
+	//   공략 직후   : 열린 방향만 크게 — 원 안에 목적지(바인딩 보상 아이콘 · 인장 아이콘 · 출구 별) + 아래에 이름 · Lv. 처음 가는 방도 같다
 	//   퀘스트 목표 : 문 바로 너머가 메인 퀘스트 목표 방이면 느낌표를 달고, 크게 뜰 때 금빛 테를 두른다
 	//   짧게 누르기 : 그 문까지 걸어가서 넘어간다 (FieldDirector.WalkToDoor). 잠긴 문이면 안내만 띄운다.
 	//   누른 채 끌기 : 누르던 포인터를 조이스틱에 넘긴다 (JoystickController.TakeOver).
@@ -174,11 +174,10 @@ namespace ProjectOne.UI
 			_statesDirty = true;
 		}
 
-		// 목적지 정보 — 크게 뜰 때만 보인다. 방문 기록은 방에 들어올 때만 바뀌므로 세울 때 한 번 정한다.
+		// 목적지 정보 — 크게 뜰 때만 보인다. 방 데이터만 보므로 세울 때 한 번 정한다.
 		private void bindDestination(Marker marker, FieldDirector director, Table_FieldRoom.Row room)
 		{
 			marker.roomId = 0;
-			marker.root.EnableInClassList("door-marker--unknown", false);
 			marker.root.EnableInClassList("door-marker--chest", false);
 			marker.name.text = string.Empty;
 			string iconAddress = string.Empty;
@@ -197,22 +196,15 @@ namespace ProjectOne.UI
 				if (neighbor != null)
 				{
 					marker.roomId = neighbor.ID;
-					if (FieldProgress.IsVisited(neighbor.ID) == false)
-					{
-						marker.root.EnableInClassList("door-marker--unknown", true);
-					}
-					else
-					{
-						iconAddress = bindVisited(marker, neighbor);
-					}
+					iconAddress = bindRoom(marker, neighbor);
 				}
 			}
 
 			_icons.SetAsync(marker.icon, iconAddress, _ct).Forget();
 		}
 
-		// 방문한 방 — 방 이름 + 바인딩 보상 첫 칸 아이콘. 제단 방은 제단 이름 + 인장 아이콘.
-		private string bindVisited(Marker marker, Table_FieldRoom.Row neighbor)
+		// 방 이름 · Lv + 바인딩 보상 첫 칸 아이콘. 제단 방은 제단 이름 + 인장 아이콘. 방문 여부와 관계없다.
+		private string bindRoom(Marker marker, Table_FieldRoom.Row neighbor)
 		{
 			Table_FieldAltar.Row altar = FieldAltarRules.FindByRoom(neighbor.ID);
 			if (altar != null)
@@ -222,7 +214,7 @@ namespace ProjectOne.UI
 				return (seal != null) ? seal.Icon : string.Empty;
 			}
 
-			marker.name.text = Loc.Get(neighbor.Name);
+			marker.name.text = Loc.Get(neighbor.Name) + " Lv." + neighbor.MonsterLevel.ToString();
 			_preview.Clear();
 			RewardPreview.Build(neighbor.BoundRewardGroupID, _preview);
 			if (_preview.Count > 0)
@@ -299,10 +291,9 @@ namespace ProjectOne.UI
 			addChild(marker.root, "door-marker__halo");
 			VisualElement orb = addChild(marker.root, "door-marker__orb");
 
-			// 보상 아이콘은 로더가 인라인으로 입히고, 상자 · NPC · 출구 별은 클래스가 그림을 정한다 — 서로 덮지 않게 요소를 나눈다.
+			// 보상 아이콘은 로더가 인라인으로 입히고, 상자 · 출구 별은 클래스가 그림을 정한다 — 서로 덮지 않게 요소를 나눈다.
 			marker.icon = addChild(orb, "door-marker__icon");
 			addChild(orb, "door-marker__symbol");
-			addLabel(orb, "door-marker__unknown", "?");
 			marker.arrow = addChild(marker.root, "door-marker__arrow");
 			addChild(marker.arrow, "door-marker__arrow-fill");
 			addChild(marker.arrow, "door-marker__arrow-outline");

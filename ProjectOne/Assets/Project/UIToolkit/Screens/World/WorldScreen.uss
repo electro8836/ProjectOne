@@ -365,16 +365,6 @@
 	-unity-background-scale-mode: scale-to-fit;
 }
 
-.world-altar__mark {
-	width: 84px;
-	margin: 0 12px 0 0;
-	padding: 0;
-	font-size: 54px;
-	color: #5A5470;
-	-unity-font-style: bold;
-	-unity-text-align: middle-center;
-}
-
 .world-altar__info {
 	flex-grow: 1;
 	flex-shrink: 1;
@@ -429,14 +419,22 @@
 	border-color: #FFE65A;
 }
 
-/* 발견하지 못한 제단 — "?" + 미발견 */
-.world-altar--hidden {
-	border-color: #2E2A40;
-	background-color: #1C1A28;
+/* 발견하지 못한 제단 — 이름 · 아이콘은 보이고 칸만 흐리게 (지도의 방문하지 않은 방과 같다) */
+.world-altar--unvisited {
+	border-color: #3A3550;
+	background-color: #1A1726;
 }
 
-.world-altar--hidden .world-altar__name {
-	color: #5A5470;
+.world-altar--unvisited .world-altar__icon,
+.world-altar--unvisited .world-altar__seal-icon {
+	-unity-background-image-tint-color: #7A7690;
+	opacity: 0.6;
+}
+
+.world-altar--unvisited .world-altar__name,
+.world-altar--unvisited .world-altar__stage,
+.world-altar--unvisited .world-altar__seal-text {
+	color: #8E8AA6;
 }
 
 /* ── 월드보스 초상화 줄 — 칸 = 초상화 · 이름. 고른 칸은 노란 테두리 ── */

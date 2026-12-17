@@ -298,15 +298,15 @@ namespace ProjectOne.Quests
 			_current.Clear();
 			_counterDirty = false;
 
-			// 용병단 해금 — 서버가 이번에 채운 의뢰 게시판.
-			if (data.mercenary != null)
+			// 용병단 해금 — 서버가 이번에 채운 의뢰 게시판. 다른 퀘스트의 응답은 이 칸이 빈 객체로 풀리므로(JsonUtility) 해금 퀘스트일 때만 적용한다.
+			Table_Quest.Row row = Table_Quest.Get(questId);
+			if (row != null && row.UnlockContent == UnlockContent.Mercenary && data.mercenary != null)
 			{
 				Account.Instance.Mercenary.ApplyServer(data.mercenary, -1);
 			}
 
 			EventManager.Instance.Publish(new QuestChangeEvent(questId));
 
-			Table_Quest.Row row = Table_Quest.Get(questId);
 			if (row != null && row.UnlockContent != UnlockContent.None)
 			{
 				EventManager.Instance.Publish(new ContentUnlockedEvent(row.UnlockContent));

@@ -56,11 +56,6 @@ namespace ProjectOne.UI
 			bandParent.Insert(bandIndex, _band);
 		}
 
-		public bool IsLocked
-		{
-			get { return _locked; }
-		}
-
 		// 행동 버튼 — 자물쇠 배지를 붙인다(잠겼을 때만 보인다).
 		public void AddTarget(VisualElement target)
 		{

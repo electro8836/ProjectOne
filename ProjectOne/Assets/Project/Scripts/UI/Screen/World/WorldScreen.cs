@@ -61,7 +61,6 @@ namespace ProjectOne.UI
 			public Table_FieldAltar.Row altar;
 			public VisualElement root;
 			public VisualElement icon;
-			public Label mark;
 			public Label name;
 			public VisualElement bottom;
 			public Label stage;
@@ -856,7 +855,6 @@ namespace ProjectOne.UI
 				_altars.Add(card.root);
 
 				card.icon = addElement(card.root, "world-altar__icon");
-				card.mark = addLabel(card.root, "world-altar__mark", "?");
 
 				VisualElement info = addElement(card.root, "world-altar__info");
 				card.name = addLabel(info, "world-altar__name", string.Empty);
@@ -881,16 +879,9 @@ namespace ProjectOne.UI
 				Table_FieldAltar.Row altar = card.altar;
 				bool found = FieldProgress.IsAltarDiscovered(altar.ID);
 
-				card.root.EnableInClassList("world-altar--hidden", found == false);
-				card.root.EnableInClassList("world-altar--here", found == true && altar.RoomID == currentRoom);
-				setVisible(card.icon, found);
-				setVisible(card.mark, found == false);
-				setVisible(card.bottom, found);
-				if (found == false)
-				{
-					card.name.text = Loc.Get(Localization.World_AltarUnknown);
-					continue;
-				}
+				// 발견하지 않은 제단도 이름 · 아이콘을 보이고 칸만 흐리게 한다. 단계는 0단계다.
+				card.root.EnableInClassList("world-altar--unvisited", found == false);
+				card.root.EnableInClassList("world-altar--here", altar.RoomID == currentRoom);
 
 				int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
 				card.name.text = Loc.Get(altar.Name);
@@ -909,8 +900,16 @@ namespace ProjectOne.UI
 		{
 			VisualElement target = e.currentTarget as VisualElement;
 			AltarCard card = (target != null) ? target.userData as AltarCard : null;
-			if (card == null || FieldProgress.IsAltarDiscovered(card.altar.ID) == false)
+			if (card == null)
 			{
+				return;
+			}
+
+			// 갈 수 없으면 방 정보 팝업과 같은 이유를 안내한다(안 가 본 제단 방 · 지금 방 · 조우 중 등).
+			string reason = RoomInfoPopup.GetMoveBlockReason(Table_FieldRoom.Get(card.altar.RoomID));
+			if (reason != null)
+			{
+				UIManager.Instance.ShowAlertMessage(reason);
 				return;
 			}
 

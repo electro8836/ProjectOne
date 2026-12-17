@@ -1441,21 +1441,6 @@
 	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Star.Png");
 }
 
-.door-marker__unknown {
-	margin: 0;
-	padding: 0;
-	font-size: 60px;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-align: middle-center;
-	-unity-font-style: bold;
-	display: none;
-}
-
-.door-marker--big.door-marker--unknown .door-marker__unknown {
-	display: flex;
-}
-
 /* 목적지 이름 — 큰 원 아래 */
 .door-marker__name {
 	position: absolute;

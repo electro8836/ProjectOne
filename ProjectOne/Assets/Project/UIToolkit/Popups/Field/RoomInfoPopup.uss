@@ -196,6 +196,11 @@
 	background-image: url("../../Violet/btn_equip.png");
 }
 
+/* 갈 수 없을 때 — 공용 회색 버튼 (Theme.uss .btn:disabled 가 함께 걸린다) */
+.theme-violet .room-info__move:disabled {
+	background-image: url("../../Pixel/btn_gray.png");
+}
+
 /* 변이 방의 바인딩 보상 배율 — 보상 칸 오른쪽. 클리어 전이면 흐리게 */
 .room-info__reward-mult {
 	margin: 0 0 0 8px;
