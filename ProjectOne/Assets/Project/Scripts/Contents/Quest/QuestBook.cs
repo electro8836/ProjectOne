@@ -96,7 +96,7 @@ namespace ProjectOne.Quests
 			}
 
 			QuestTarget target = baked.target;
-			if (target.type == QuestTargetType.RoomClear || target.type == QuestTargetType.RoomVisit)
+			if (target.type == QuestTargetType.RoomClear)
 			{
 				return target.roomId;
 			}
@@ -156,9 +156,6 @@ namespace ProjectOne.Quests
 			{
 				case QuestTargetType.RoomClear:
 					return toCount(FieldProgress.GetState(target.roomId) == FieldRoomState.Cleared);
-
-				case QuestTargetType.RoomVisit:
-					return toCount(FieldProgress.IsVisited(target.roomId));
 
 				case QuestTargetType.FloorBossKill:
 				{

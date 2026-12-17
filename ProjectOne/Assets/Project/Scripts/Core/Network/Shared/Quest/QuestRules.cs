@@ -10,7 +10,7 @@ namespace ProjectOne.Shared
 	{
 		public QuestTargetType type;
 
-		public int roomId;				// RoomClear · RoomVisit
+		public int roomId;				// RoomClear
 		public int fieldId;				// FloorBossKill
 		public int level;				// ReachLevel · EquipEnhance(강화 단계)
 		public int battlePower;			// ReachBattlePower — 최고 전투력 기준
@@ -27,7 +27,6 @@ namespace ProjectOne.Shared
 	// QuestParam_1~2 는 자유 형식 문자열이고 QuestTargetType 마다 뜻이 다르다 (설계 5.2 표가 전부).
 	//
 	//   RoomClear        Param1=방 ID
-	//   RoomVisit        Param1=방 ID              (NPC 방 · 제단 방 방문)
 	//   FloorBossKill    Param1=층 ID              (층 최종 방 클리어)
 	//   ReachLevel       Param1=레벨
 	//   ReachBattlePower Param1=전투력             (최고 전투력 기준)
@@ -62,7 +61,6 @@ namespace ProjectOne.Shared
 			switch (row.QuestTargetType)
 			{
 				case QuestTargetType.RoomClear:
-				case QuestTargetType.RoomVisit:
 					target.roomId = parseInt(row.QuestParam_1, 0);
 					return target.roomId > 0;
 

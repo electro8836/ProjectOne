@@ -38,6 +38,7 @@ namespace ProjectOne.UI
 		private Label _cardDesc;
 		private Label _cardCost;
 		private Button _action;
+		private PreviewLock _engraveLock;
 		private UniTaskCompletionSource _tcs;
 
 		public event Action<TalentBoard> OnBoardSelected;
@@ -61,6 +62,10 @@ namespace ProjectOne.UI
 			_cardDesc = root.Q<Label>("card-desc");
 			_cardCost = root.Q<Label>("card-cost");
 			_action = root.Q<Button>("action");
+
+			// 각인 해금 전에도 각인 판을 미리 본다 — 각인 판에서만 카드 위에 해금 조건 띠, 행동 버튼은 잠금 표시.
+			_engraveLock = new PreviewLock(UnlockContent.Engrave, _card.parent, _card.parent.IndexOf(_card));
+			_engraveLock.AddTarget(_action);
 
 			root.Q("stars").generateVisualContent += TalentBoardView.DrawStars;
 
@@ -126,9 +131,11 @@ namespace ProjectOne.UI
 			_engraveBoard.SetVisible(common == false);
 		}
 
-		public void SetEngraveTabLocked(bool locked)
+		// 각인 판을 보이는 중이고 각인이 잠겼으면 잠금 표시를 걸고 true.
+		public bool RefreshEngraveLock(bool engraveBoard)
 		{
-			_engraveTab.EnableInClassList("talent-toggle__item--locked", locked);
+			_engraveLock.SetApplied(engraveBoard);
+			return _engraveLock.Refresh() == true && engraveBoard == true;
 		}
 
 		public void SetPoint(string title, int point)

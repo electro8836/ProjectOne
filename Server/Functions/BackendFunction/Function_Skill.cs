@@ -87,11 +87,6 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
-				if (QuestOps.CheckUnlocked(UnlockContent.CommonSkill, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
-				}
-
 				OwnedSkillDto target = SkillRules.Find(skill, req.skillId);
 				if (target == null)
 				{
@@ -150,11 +145,6 @@ namespace BackendFunction
 				if (begin(out SkillPromoteRequest req, out SkillDto skill, out CurrencyDto currency, out string err) == false)
 				{
 					return FuncResult.Error(err);
-				}
-
-				if (QuestOps.CheckUnlocked(UnlockContent.CommonSkill, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
 				}
 
 				OwnedSkillDto target = SkillRules.Find(skill, req.skillId);

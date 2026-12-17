@@ -12,7 +12,6 @@ namespace ProjectOne.Shared
 	//   입장   : 처음 가는 방은 지금 방과 문으로 이어진 방이어야 한다. 방문한 방은 어디서든 순간이동으로 간다.
 	//            클리어한 방에 들어가면 마지막 사냥터로 기록한다. 입장 검사는 클라만 한다 — 서버는 정산에 실린 방문만 반영한다(ApplyVisit).
 	//   제단 방: 잠김 · 열림만 있다. 처음 들어가면 제단 발견(FieldAltarRules), 층 진행도에서 뺀다.
-	//   NPC 방 : 잠김 · 열림만 있다. 몬스터 · 공략 · 게이지가 없고 층 진행도에서 뺀다 (설계 3.4).
 	public static class FieldRoomRules
 	{
 		public const int DoorNorth = 1;
@@ -95,10 +94,10 @@ namespace ProjectOne.Shared
 			return false;
 		}
 
-		// 공략 · 클리어가 있는 방인가 — 제단 방 · NPC 방은 전투로 클리어하지 않는다.
+		// 공략 · 클리어가 있는 방인가 — 제단 방은 전투로 클리어하지 않는다.
 		public static bool HasClear(Table_FieldRoom.Row room)
 		{
-			return room != null && room.RoomType != FieldRoomType.Altar && room.RoomType != FieldRoomType.Npc;
+			return room != null && room.RoomType != FieldRoomType.Altar;
 		}
 
 		public static int Opposite(int door)
@@ -187,7 +186,7 @@ namespace ProjectOne.Shared
 		// ── 진행 상태 ─────────────────────────────────────────────────
 
 		// 월드 1의 첫 층은 처음부터 시작 방이 열려 있다.
-		// 제단 · NPC 방은 이웃 방이 이미 클리어돼 있으면 연다 — 그 방이 생기기 전에 이웃을 클리어한 진행도 따라온다.
+		// 제단 방은 이웃 방이 이미 클리어돼 있으면 연다 — 그 방이 생기기 전에 이웃을 클리어한 진행도 따라온다.
 		public static void EnsureDefaults(FieldSessionDto dto)
 		{
 			Dictionary<int, Table_Field.Row>.Enumerator e = Table_Field.All().GetEnumerator();
@@ -267,12 +266,12 @@ namespace ProjectOne.Shared
 			return start != null && GetState(dto, start.ID) != FieldRoomState.Locked;
 		}
 
-		// 그 층에서 마지막으로 있던 방. 없으면 시작 방.
+		// 그 층에서 마지막으로 있던 방. 없거나 테이블에서 지워진 방이면 시작 방.
 		public static int GetCurrentRoomId(FieldSessionDto dto, int fieldId)
 		{
 			for (int i = 0; i < dto.floors.Count; i++)
 			{
-				if (dto.floors[i].fieldId == fieldId && dto.floors[i].roomId != 0)
+				if (dto.floors[i].fieldId == fieldId && dto.floors[i].roomId != 0 && Table_FieldRoom.Get(dto.floors[i].roomId) != null)
 				{
 					return dto.floors[i].roomId;
 				}
@@ -315,7 +314,7 @@ namespace ProjectOne.Shared
 			return ApplyVisit(dto, room);
 		}
 
-		// 방문 반영 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터(클리어한 방, 제단 · NPC 방 제외) · 제단 발견. 잠긴 방이면 false.
+		// 방문 반영 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터(클리어한 방, 제단 방 제외) · 제단 발견. 잠긴 방이면 false.
 		// 서버는 정산에 실려 온 방문을 들어간 순서대로 여기에 넣는다.
 		public static bool ApplyVisit(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{
@@ -464,7 +463,7 @@ namespace ProjectOne.Shared
 
 		// ── 층 완주 ───────────────────────────────────────────────────
 
-		// 층 진행도 — 클리어한 방 수 / 층의 방 수. 제단 · NPC 방은 셈에서 뺀다(클리어가 없는 방).
+		// 층 진행도 — 클리어한 방 수 / 층의 방 수. 제단 방은 셈에서 뺀다(클리어가 없는 방).
 		public static void GetFloorProgress(FieldSessionDto dto, int fieldId, out int cleared, out int total)
 		{
 			cleared = 0;

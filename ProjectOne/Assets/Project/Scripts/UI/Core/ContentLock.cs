@@ -44,24 +44,10 @@ namespace ProjectOne.UI
 		{
 			switch (content)
 			{
-				case UnlockContent.EquipEnhance:
-					return Loc.Get(Localization.Unlock_EquipEnhance);
-				case UnlockContent.CommonSkill:
-					return Loc.Get(Localization.Unlock_CommonSkill);
 				case UnlockContent.Mercenary:
 					return Loc.Get(Localization.Unlock_Mercenary);
-				case UnlockContent.Altar:
-					return Loc.Get(Localization.Common_Altar);
-				case UnlockContent.Craft:
-					return Loc.Get(Localization.Common_Craft);
-				case UnlockContent.WorldBoss:
-					return Loc.Get(Localization.Common_WorldBoss);
-				case UnlockContent.Codex:
-					return Loc.Get(Localization.Common_Codex);
 				case UnlockContent.Engrave:
 					return Loc.Get(Localization.Common_Engrave);
-				case UnlockContent.Shop:
-					return Loc.Get(Localization.Nav_Shop);
 				default:
 					return string.Empty;
 			}

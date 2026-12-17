@@ -1,0 +1,72 @@
+/* 미리보기형 잠금 (PreviewLock) — 잠긴 콘텐츠의 행동 버튼은 회색 + 자물쇠 배지, 그 위 띠에 해금 조건. 화면 USS 뒤에 링크한다 */
+
+/* ── 해금 조건 띠 ── */
+.preview-lock {
+	flex-direction: row;
+	align-items: center;
+	margin: 0 0 16px 0;
+	padding: 14px 24px;
+	border-width: 2px;
+	border-radius: 16px;
+	border-color: rgba(255, 212, 71, 0.55);
+	background-color: rgba(10, 8, 20, 0.82);
+}
+
+.preview-lock--hidden {
+	display: none;
+}
+
+.preview-lock__icon {
+	flex-shrink: 0;
+	width: 52px;
+	height: 52px;
+	margin-right: 18px;
+	background-image: url("../Violet/icon_lock.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.preview-lock__text {
+	flex-grow: 1;
+	flex-shrink: 1;
+}
+
+.preview-lock__title {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: var(--gold);
+	white-space: normal;
+	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+}
+
+.preview-lock__sub {
+	margin: 4px 0 0 0;
+	padding: 0;
+	font-size: 26px;
+	color: #D6CFEA;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+/* ── 잠긴 행동 버튼 — 회색 버튼 + 오른쪽 위 자물쇠. 눌리면 핸들러가 해금 안내를 띄운다 ── */
+.btn.preview-lock--locked {
+	background-image: url("../Pixel/btn_gray.png");
+	color: #C9C6D8;
+}
+
+.preview-lock__badge {
+	display: none;
+	position: absolute;
+	right: -14px;
+	top: -14px;
+	width: 48px;
+	height: 48px;
+	background-image: url("../Violet/icon_lock.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.preview-lock--locked .preview-lock__badge {
+	display: flex;
+}

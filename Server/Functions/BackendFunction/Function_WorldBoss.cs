@@ -23,11 +23,6 @@ namespace BackendFunction
 					return FuncResult.Error(loadErr);
 				}
 
-				if (QuestOps.CheckUnlocked(UnlockContent.WorldBoss, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
-				}
-
 				WorldBossStartRequest req = parse<WorldBossStartRequest>();
 				Table_WorldBoss.Row boss = (req != null) ? Table_WorldBoss.Get(req.bossId) : null;
 				Table_WorldBossMultiplier.Row multiplier = (req != null) ? Table_WorldBossMultiplier.Get(req.multiplier) : null;

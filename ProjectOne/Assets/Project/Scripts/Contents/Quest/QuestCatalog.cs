@@ -29,7 +29,7 @@ namespace ProjectOne.Quests
 		// 퀘스트 체인 — ID 오름차순. ID 가 곧 진행 순서 데이터다.
 		private static readonly List<BakedQuest> _chain = new List<BakedQuest>();
 
-		// NPC 방별 NPC 배치
+		// 방별 NPC 배치
 		private static readonly Dictionary<int, List<Table_NpcSpawn.Row>> _spawnsByRoom = new Dictionary<int, List<Table_NpcSpawn.Row>>();
 
 		private static readonly List<Table_NpcSpawn.Row> _emptySpawns = new List<Table_NpcSpawn.Row>();
@@ -324,7 +324,6 @@ namespace ProjectOne.Quests
 			switch (row.QuestTargetType)
 			{
 				case QuestTargetType.RoomClear:
-				case QuestTargetType.RoomVisit:
 					issues += warnIf(Table_FieldRoom.Get(target.roomId) == null, row, $"방 {target.roomId} 가 FieldRoom 에 없습니다.");
 					break;
 
@@ -389,10 +388,9 @@ namespace ProjectOne.Quests
 					issues++;
 				}
 
-				Table_FieldRoom.Row room = Table_FieldRoom.Get(row.RoomID);
-				if (room == null || room.RoomType != FieldRoomType.Npc)
+				if (Table_FieldRoom.Get(row.RoomID) == null)
 				{
-					Debug.LogWarning($"[QuestCatalog] NpcSpawn {row.ID} 의 RoomID {row.RoomID} 가 NPC 방이 아닙니다.");
+					Debug.LogWarning($"[QuestCatalog] NpcSpawn {row.ID} 의 RoomID {row.RoomID} 가 FieldRoom 에 없습니다.");
 					issues++;
 				}
 

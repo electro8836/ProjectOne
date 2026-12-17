@@ -35,12 +35,6 @@ namespace BackendFunction
 					return FuncResult.Error("req parse failed");
 				}
 
-				// 상점은 상인을 만나야 열린다 (퀘스트 설계 2.1).
-				if (QuestOps.CheckUnlocked(UnlockContent.Shop, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
-				}
-
 				// 1. 상품 + 구매 횟수 한도. 히어로패스는 시즌(35일)당 1회라 상점 횟수 대신 패스의 purchased 로 판정한다.
 				Table_ShopGoods.Row goods = Table_ShopGoods.Get(req.goodsId);
 				if (goods == null)

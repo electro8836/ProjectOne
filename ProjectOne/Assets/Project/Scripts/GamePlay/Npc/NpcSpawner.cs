@@ -13,9 +13,9 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.Npcs
 {
-	// NPC 방의 NPC 배치 (퀘스트 설계 7.3 · 월드진행 설계 3.4).
+	// 방에 서는 NPC 배치 (퀘스트 설계 7.3).
 	//
-	// 층을 깔 때 NPC 방마다 `(RoomID, SpawnPointID)` 로 방 프리펩 안의 마커를 찾고 그 자리에 프리팹을 띄운다.
+	// 층을 깔 때 NpcSpawn 의 `(RoomID, SpawnPointID)` 로 방 프리펩 안의 마커를 찾고 그 자리에 프리팹을 띄운다.
 	// NPC 는 방의 자식으로 붙인다 — 방이 켜지고 꺼질 때 함께 켜지고 꺼진다.
 	// 등장 조건은 메인 퀘스트 진행도가 정하므로, 퀘스트 상태가 바뀌면 다시 평가한다.
 	//
@@ -82,35 +82,6 @@ namespace ProjectOne.Npcs
 
 			_spawned.Clear();
 			_rooms = null;
-		}
-
-		// 그 방에 지금 서 있어야 할 NPC 의 자리. 없으면 false.
-		public static bool TryGetNpcPosition(FieldRoom room, out Vector3 position)
-		{
-			position = Vector3.zero;
-			if (room == null || room.Data == null)
-			{
-				return false;
-			}
-
-			IReadOnlyList<Table_NpcSpawn.Row> spawns = QuestCatalog.GetSpawnsOfRoom(room.Data.ID);
-			int cleared = Account.Instance.Quests.ClearedQuestId;
-			for (int i = 0; i < spawns.Count; i++)
-			{
-				if (QuestCatalog.IsSpawnActive(spawns[i], cleared) == false)
-				{
-					continue;
-				}
-
-				NpcSpawnPoint point = findPoint(room.Grid.NpcPoints, spawns[i].SpawnPointID);
-				if (point != null)
-				{
-					position = point.Position;
-					return true;
-				}
-			}
-
-			return false;
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────

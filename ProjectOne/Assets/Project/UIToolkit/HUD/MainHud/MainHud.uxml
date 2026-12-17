@@ -142,7 +142,6 @@
 			<!-- 제단 활성화 버튼 — 제단 방에 들어서면 판 아래에 뜬다 -->
 			<ui:Button name="field-move" class="btn btn--purple field-move">
 				<ui:Label name="field-move-text" class="field-move__text" picking-mode="Ignore" />
-				<ui:VisualElement class="field-move__lock" picking-mode="Ignore" />
 			</ui:Button>
 		</ui:VisualElement>
 

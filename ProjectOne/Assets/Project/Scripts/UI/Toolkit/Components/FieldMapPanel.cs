@@ -20,7 +20,7 @@ namespace ProjectOne.UI
 	//
 	// 층의 방 배치와 연결(문으로 이어진 두 방 사이 선)은 처음부터 모두 그린다. 방이 없는 자리는 비워 둔다(격자를 그리지 않는다).
 	//   방문한 방 : 이름 · Lv · 보상 아이콘 · 권장 전투력 · (클리어면 체크)
-	//   발견한 방 : 방문한 방과 문으로 이어진 방 — "?" + 잠김 표시. NPC 방은 NPC 아이콘 + 방 이름
+	//   발견한 방 : 방문한 방과 문으로 이어진 방 — "?" + 잠김 표시
 	//   그 외     : 윤곽만 — 어떤 방인지는 숨긴다
 	// 메인 퀘스트가 가리키는 방은 방문했거나 발견했으면 금빛 테로 강조한다.
 	// 지도 전체는 grid-area 가운데에 꼭 맞게 배율을 건다 — 층마다 방 수 · 배치(음수 좌표 포함)가 달라도 같은 자리에 들어간다.
@@ -211,7 +211,6 @@ namespace ProjectOne.UI
 			root.RemoveFromClassList("field-map-cell--side");
 			root.RemoveFromClassList("field-map-cell--cleared");
 			root.RemoveFromClassList("field-map-cell--found");
-			root.RemoveFromClassList("field-map-cell--npc");
 			root.RemoveFromClassList("field-map-cell--quest");
 			root.RemoveFromClassList("field-map-cell--current");
 			root.RemoveFromClassList("field-map-cell--selected");
@@ -229,24 +228,6 @@ namespace ProjectOne.UI
 			bool enterable = IsEnterable(room);
 			bool discovered = enterable == false && isDiscovered(room) == true;
 			root.EnableInClassList("field-map-cell--quest", room.ID == questRoomId && (enterable == true || discovered == true));
-
-			// NPC 방은 발견하면 바로 어떤 방인지 보인다 — NPC 아이콘 + 방 이름 (설계 3.4)
-			if (room.RoomType == FieldRoomType.Npc && (enterable == true || discovered == true))
-			{
-				root.AddToClassList(enterable == true ? "field-map-cell--visited" : "field-map-cell--found");
-				root.AddToClassList("field-map-cell--npc");
-				root.EnableInClassList("field-map-cell--current", room.ID == currentRoomId);
-				root.EnableInClassList("sfx-click", enterable == true && room.ID != currentRoomId);
-				root.EnableInClassList("field-map-cell--selected", room.ID == _selectedRoomId);
-				addElement(root, "field-map-cell__npc-icon");
-				addLabel(root, "field-map-cell__npc-name", Loc.Get(room.Name));
-				if (state == FieldRoomState.Locked)
-				{
-					addElement(root, "field-map-cell__lock");
-				}
-
-				return;
-			}
 
 			if (enterable == true)
 			{

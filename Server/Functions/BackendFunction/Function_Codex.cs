@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using BackEnd;
-using EDT;
 using ProjectOne.Shared;
 
 namespace BackendFunction
@@ -57,11 +56,6 @@ namespace BackendFunction
 				if (GameData.EnsureLoaded(out string loadErr) == false)
 				{
 					return FuncResult.Error(loadErr);
-				}
-
-				if (QuestOps.CheckUnlocked(UnlockContent.Codex, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
 				}
 
 				if (CodexOps.Load(out CodexDto codex, out string codexErr) == false)

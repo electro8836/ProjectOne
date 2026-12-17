@@ -26,11 +26,6 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
-				if (QuestOps.CheckUnlocked(UnlockContent.EquipEnhance, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
-				}
-
 				EquipmentInstanceDto target = findEquipment(inventory, req.uid);
 				if (target == null)
 				{
@@ -86,11 +81,6 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
-				if (QuestOps.CheckUnlocked(UnlockContent.EquipEnhance, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
-				}
-
 				EquipmentInstanceDto target = findEquipment(inventory, req.uid);
 				if (target == null)
 				{
@@ -129,11 +119,6 @@ namespace BackendFunction
 				if (begin(out EquipmentTransferRequest req, out InventoryDto inventory, out CurrencyDto currency, out string err) == false)
 				{
 					return FuncResult.Error(err);
-				}
-
-				if (QuestOps.CheckUnlocked(UnlockContent.EquipEnhance, out string lockErr) == false)
-				{
-					return FuncResult.Error(lockErr);
 				}
 
 				EquipmentInstanceDto a = findEquipment(inventory, req.sourceUid);

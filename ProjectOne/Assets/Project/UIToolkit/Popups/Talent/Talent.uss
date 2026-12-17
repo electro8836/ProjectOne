@@ -163,19 +163,6 @@
 	color: #FFFFFF;
 }
 
-.talent-toggle__lock {
-	display: none;
-	width: 30px;
-	height: 30px;
-	margin-left: 10px;
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Lock_02.png");
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.talent-toggle__item--locked .talent-toggle__lock {
-	display: flex;
-}
-
 .talent__close {
 	position: absolute;
 	right: 28px;

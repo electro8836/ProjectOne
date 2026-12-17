@@ -1264,22 +1264,6 @@
 	display: flex;
 }
 
-/* 제단이 메인 퀘스트로 열리기 전 — 버튼 오른쪽 위에 자물쇠 (설계 10.6) */
-.field-move__lock {
-	display: none;
-	position: absolute;
-	right: -14px;
-	top: -14px;
-	width: 48px;
-	height: 48px;
-	background-image: url("../../Violet/icon_lock.png");
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.field-move--locked .field-move__lock {
-	display: flex;
-}
-
 .field-move__text {
 	margin: 0;
 	padding: 0;
@@ -1450,11 +1434,6 @@
 .door-marker--big.door-marker--chest .door-marker__symbol {
 	display: flex;
 	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Items/ItemIcon_Chest_01.png");
-}
-
-.door-marker--big.door-marker--npc .door-marker__symbol {
-	display: flex;
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Chat.Png");
 }
 
 .door-marker--big.door-marker--exit .door-marker__symbol {

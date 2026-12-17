@@ -119,7 +119,7 @@ namespace ProjectOne.UI
 		private bool _trialPending;
 		private bool _bossPending;
 		private VisualElement _bossLock;
-		private VisualElement _mercLock;
+		private PreviewLock _mercPreview;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
 
@@ -174,6 +174,11 @@ namespace ProjectOne.UI
 			_mercTrialSub = root.Q<Label>("merc-trial-sub");
 			_mercTrialButton = root.Q<Button>("merc-trial-button");
 			_mercTrialButton.clicked += onTrialClicked;
+
+			// 용병단 해금 전에도 계급 판은 보인다 — 승급 시험 줄 위에 해금 조건 띠, 시험 버튼은 잠금 표시.
+			VisualElement trialRow = _mercTrialButton.parent;
+			_mercPreview = new PreviewLock(UnlockContent.Mercenary, trialRow.parent, trialRow.parent.IndexOf(trialRow));
+			_mercPreview.AddTarget(_mercTrialButton);
 			_mercMeritFill = root.Q("merc-merit-fill");
 			_mercMeritText = root.Q<Label>("merc-merit-text");
 			_contractTitle = root.Q<Label>("merc-contracts-title");
@@ -181,7 +186,6 @@ namespace ProjectOne.UI
 			_contractList = root.Q<ScrollView>("merc-contracts");
 			_contractList.AddManipulator(new ScrollDragManipulator(_contractList));
 			_bossLock = root.Q("boss-lock");
-			_mercLock = root.Q("merc-lock");
 			_fieldView = root.Q("field-view");
 			_bossView = root.Q("boss-view");
 			_modeField.clicked += onModeFieldClicked;
@@ -221,6 +225,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<ResourceChangeEvent>(onResourceChanged);
 			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
+			EventManager.Instance.Subscribe<ContentUnlockedEvent>(onContentUnlocked);
 		}
 
 		protected override void OnDestroy()
@@ -230,6 +235,7 @@ namespace ProjectOne.UI
 				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 				EventManager.Instance.Unsubscribe<ResourceChangeEvent>(onResourceChanged);
 				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
+				EventManager.Instance.Unsubscribe<ContentUnlockedEvent>(onContentUnlocked);
 				for (int i = 0; i < _contractRows.Count; i++)
 				{
 					_contractRows[i].OnAction -= onContractAction;
@@ -262,13 +268,6 @@ namespace ProjectOne.UI
 
 			int mode = PlayerPrefs.GetInt(ModePrefKey, ModeField);
 			if (mode == ModeBoss && isBossOpen() == false)
-			{
-				mode = ModeField;
-			}
-
-			bool mercenaryOpen = ContentLock.IsUnlocked(UnlockContent.Mercenary);
-			setVisible(_mercLock, mercenaryOpen == false);
-			if (mode == ModeMercenary && mercenaryOpen == false)
 			{
 				mode = ModeField;
 			}
@@ -360,10 +359,9 @@ namespace ProjectOne.UI
 		// ── 필드 · 월드보스 · 길드 전환 ───────────────────────────────
 
 		// 월드보스는 월드를 완료하고, 그 월드에 보스가 있어야 열린다.
-		// 월드보스는 메인 퀘스트 해금 + 그 월드를 끝까지 깬 뒤에 열린다.
 		private bool isBossOpen()
 		{
-			return ContentLock.IsUnlocked(UnlockContent.WorldBoss) == true && _bossCards.Count > 0 && FieldProgress.IsWorldCleared(_worldId) == true;
+			return _bossCards.Count > 0 && FieldProgress.IsWorldCleared(_worldId) == true;
 		}
 
 		private void setMode(int mode)
@@ -388,19 +386,15 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 용병단장(NPC)의 [용병단 열기] — 연 뒤에 용병 토글로 바꾼다. 잠겼으면 안내만 띄운다.
+		// 용병단장(NPC)의 [용병단 열기] — 연 뒤에 용병 토글로 바꾼다.
 		public void ShowMercenary()
 		{
 			onModeMercenaryClicked();
 		}
 
+		// 용병단 해금 전에도 들어간다 — 계급 판을 미리 보고, 행동만 막는다 (퀘스트 설계 2.4).
 		private void onModeMercenaryClicked()
 		{
-			if (ContentLock.CheckOrNotify(UnlockContent.Mercenary) == false)
-			{
-				return;
-			}
-
 			if (_mode != ModeMercenary)
 			{
 				setMode(ModeMercenary);
@@ -418,11 +412,6 @@ namespace ProjectOne.UI
 			if (isBossOpen() == false)
 			{
 				string message = (_bossCards.Count == 0) ? Loc.Get(ComingSoon) : Loc.Get(BossLocked);
-				if (_bossCards.Count > 0 && ContentLock.IsUnlocked(UnlockContent.WorldBoss) == false)
-				{
-					message = ContentLock.GetGuide(UnlockContent.WorldBoss);
-				}
-
 				UIManager.Instance.ShowTooltipAsync(message, string.Empty, (VisualElement)e.currentTarget, _ct).Forget();
 				return;
 			}
@@ -444,6 +433,7 @@ namespace ProjectOne.UI
 		// 계급 판과 다음 승급 시험. 계급은 서버만 바꾸므로 열 때 한 번 그린다.
 		private void refreshMercenary()
 		{
+			bool locked = _mercPreview.Refresh();
 			MercenaryBook book = Account.Instance.Mercenary;
 			Table_MercenaryRank.Row row = book.Row;
 			_mercBadge.text = (row != null) ? row.Name : string.Empty;
@@ -466,7 +456,8 @@ namespace ProjectOne.UI
 			}
 
 			bool enough = book.HasEnoughMerit;
-			_mercTrialButton.SetEnabled(enough);
+			// 잠겼으면 눌러서 해금 조건을 볼 수 있게 켜 둔다 — 모양은 잠금 표시가 정한다.
+			_mercTrialButton.SetEnabled(enough == true || locked == true);
 			_mercTrialTitle.text = Loc.Format(Localization.World_NextTrial, next.Name);
 			_mercTrialSub.text = (enough == true)
 				? Loc.Format(Localization.World_TrialBonus, formatRankStats(next)) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank))
@@ -498,7 +489,7 @@ namespace ProjectOne.UI
 		// [승급 시험] — 서버에서 런을 받은 뒤 시험 전투장으로 간다. 조우·제단 판 중이면 들어가지 않는다.
 		private void onTrialClicked()
 		{
-			if (_trialPending == true)
+			if (_trialPending == true || ContentLock.CheckOrNotify(UnlockContent.Mercenary) == false)
 			{
 				return;
 			}
@@ -565,9 +556,18 @@ namespace ProjectOne.UI
 			_panel.Refresh();
 		}
 
+		// 용병단이 열리면 잠금 표시를 걷는다 — 게시판은 서버가 채워 MercenaryChangedEvent 로 다시 그린다.
+		private void onContentUnlocked(ContentUnlockedEvent e)
+		{
+			if (e.Content == UnlockContent.Mercenary)
+			{
+				refreshMercenary();
+			}
+		}
+
 		private void onContractAction(ContractRowView row, ContractRowView.ContractAction action)
 		{
-			if (_contractPending == true)
+			if (_contractPending == true || ContentLock.CheckOrNotify(UnlockContent.Mercenary) == false)
 			{
 				return;
 			}

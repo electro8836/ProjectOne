@@ -159,8 +159,6 @@ namespace ProjectOne.UI
 			{
 				case QuestTargetType.RoomClear:
 					return Loc.Get(Localization.Quest_RoomClear);
-				case QuestTargetType.RoomVisit:
-					return Loc.Get(Localization.Quest_RoomVisit);
 				case QuestTargetType.FloorBossKill:
 					return Loc.Get(Localization.Quest_FloorBossKill);
 				case QuestTargetType.ReachLevel:

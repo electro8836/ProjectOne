@@ -82,31 +82,6 @@
 	justify-content: center;
 }
 
-/* NPC 방 — 발견하면 NPC 아이콘 + 방 이름 */
-.field-map-cell--npc {
-	align-items: center;
-	justify-content: center;
-	background-color: #2E4A3A;
-	border-color: #6FBF8C;
-}
-
-.field-map-cell__npc-icon {
-	width: 72px;
-	height: 72px;
-	background-image: url("../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Chat.Png");
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.field-map-cell__npc-name {
-	margin: 8px 0 0 0;
-	padding: 0;
-	font-size: 24px;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-font-style: bold;
-	white-space: nowrap;
-}
-
 .field-map-cell--current {
 	border-color: #FFE65A;
 	border-width: 6px;

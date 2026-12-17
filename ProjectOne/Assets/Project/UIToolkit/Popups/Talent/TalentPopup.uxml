@@ -3,6 +3,7 @@
 	<Style src="../../Common/Violet.uss" />
 	<Style src="../Popups.uss" />
 	<Style src="Talent.uss" />
+	<Style src="../../Components/PreviewLock.uss" />
 
 	<!-- 재능 — 화면 전체가 보드. 위: 포인트 · [공용 보드 | 각인] · 닫기, 아래: [중앙] · [초기화] · 고른 노드 정보 -->
 	<ui:VisualElement name="popup" class="popup theme-violet talent">
@@ -20,7 +21,6 @@
 			<ui:Button name="tab-common" class="talent-toggle__item"><ui:Label text="#Talent_CommonBoard" class="talent-toggle__text" picking-mode="Ignore" /></ui:Button>
 			<ui:Button name="tab-engrave" class="talent-toggle__item">
 				<ui:Label text="#Common_Engrave" class="talent-toggle__text" picking-mode="Ignore" />
-				<ui:VisualElement class="talent-toggle__lock" picking-mode="Ignore" />
 			</ui:Button>
 		</ui:VisualElement>
 		<ui:Button name="close" text="" class="btn btn--icon talent__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>

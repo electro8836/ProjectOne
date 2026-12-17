@@ -87,12 +87,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: f3bc2fa51403d3a4ba81ae9cc0ff4feb
-    m_Address: MapPrefab_FieldRoom_Npc
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: b304c5b4045a26f47a611924867d846f, type: 2}
   m_SchemaSet:

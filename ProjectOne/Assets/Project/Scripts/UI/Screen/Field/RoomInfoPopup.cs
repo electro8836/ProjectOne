@@ -7,7 +7,6 @@ using EDT;
 using ProjectOne.Currency;
 using ProjectOne.Event;
 using ProjectOne.Field;
-using ProjectOne.Quests;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
@@ -184,25 +183,16 @@ namespace ProjectOne.UI
 			setDisplay(_elite, ContractRules.IsEliteRoom(room));
 
 			bool isAltar = room.RoomType == FieldRoomType.Altar;
-			bindHead(room, FieldRoomRules.HasClear(room) == false);
-			if (room.RoomType == FieldRoomType.Npc)
-			{
-				bindNpc(room);
-			}
-			else
-			{
-				bindReward(room, isAltar);
-			}
-
+			bindHead(room, isAltar);
+			bindReward(room, isAltar);
 			bindMutation(room);
 			bindContract(room);
 			bindMove(room);
 		}
 
-		// 제단 · NPC 방은 Lv · 권장 전투력 · 클리어 줄이 없다.
-		private void bindHead(Table_FieldRoom.Row room, bool noClear)
+		private void bindHead(Table_FieldRoom.Row room, bool isAltar)
 		{
-			if (noClear == true)
+			if (isAltar == true)
 			{
 				setDisplay(_info, false);
 				return;
@@ -387,40 +377,6 @@ namespace ProjectOne.UI
 			return null;
 		}
 
-		// NPC 방 — 보상 자리에 NPC 이름과 여는 기능 (월드진행 설계 8.4).
-		private void bindNpc(Table_FieldRoom.Row room)
-		{
-			hideRewards(0);
-			setDisplay(_rewardMult, false);
-
-			IReadOnlyList<Table_NpcSpawn.Row> spawns = QuestCatalog.GetSpawnsOfRoom(room.ID);
-			Table_Npc.Row npc = (spawns.Count > 0) ? Table_Npc.Get(spawns[0].NpcID) : null;
-			_rewardCaption.text = (npc == null) ? string.Empty : QuestCatalog.GetNpcLabel(npc);
-
-			UnlockContent content = findVisitUnlock(room.ID);
-			setDisplay(_altarText, content != UnlockContent.None);
-			if (content != UnlockContent.None)
-			{
-				_altarText.text = Loc.Format(Localization.Room_NpcFunction, ContentLock.GetName(content));
-			}
-		}
-
-		// 그 방을 찾아가 여는 콘텐츠 — 방문 퀘스트의 UnlockContent.
-		private static UnlockContent findVisitUnlock(int roomId)
-		{
-			IReadOnlyList<QuestCatalog.BakedQuest> chain = QuestCatalog.Chain;
-			for (int i = 0; i < chain.Count; i++)
-			{
-				QuestCatalog.BakedQuest baked = chain[i];
-				if (baked.target.type == QuestTargetType.RoomVisit && baked.target.roomId == roomId && baked.row.UnlockContent != UnlockContent.None)
-				{
-					return baked.row.UnlockContent;
-				}
-			}
-
-			return UnlockContent.None;
-		}
-
 		private static string formatRoomType(FieldRoomType type)
 		{
 			switch (type)
@@ -433,8 +389,6 @@ namespace ProjectOne.UI
 					return Loc.Get(Localization.RoomType_Final);
 				case FieldRoomType.Altar:
 					return Loc.Get(Localization.Common_Altar);
-				case FieldRoomType.Npc:
-					return Loc.Get(Localization.RoomType_Npc);
 				default:
 					return Loc.Get(Localization.Common_Normal);
 			}

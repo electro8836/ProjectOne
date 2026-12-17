@@ -18,6 +18,9 @@ namespace ProjectOne.UI
 		private int _selectedEngrave;
 		private int _shownPoint = -1;
 
+		// 각인 판을 보이는 중이고 각인이 잠겼다 — 행동 버튼은 눌러서 해금 조건을 보게 켜 둔다.
+		private bool _engraveLocked;
+
 		protected override void OnInitialize()
 		{
 			view.OnBoardSelected += onBoardSelected;
@@ -66,7 +69,7 @@ namespace ProjectOne.UI
 
 			_shownPoint = getPoint();
 			view.SetPoint((engrave == true) ? Loc.Get(Localization.Talent_EngravePoint) : Loc.Get(Localization.Talent_RemainPoint), _shownPoint);
-			view.SetEngraveTabLocked(ContentLock.IsUnlocked(UnlockContent.Engrave) == false);
+			_engraveLocked = view.RefreshEngraveLock(engrave);
 			view.SetNotice((TalentBook.IsLocked == true) ? Loc.Get(Localization.Talent_LockedNotice) : string.Empty);
 
 			bool hasNodes = (engrave == true) ? book.Line != EngraveLine.None : book.Dto.nodes.Count > 0;
@@ -134,7 +137,7 @@ namespace ProjectOne.UI
 			}
 
 			view.ShowCard(row, getSub(row), getDesc(row), cost);
-			view.SetAction(action, enabled);
+			view.SetAction(action, enabled == true || _engraveLocked == true);
 		}
 
 		// 카드 이름 옆 — 공용은 방향, 각인은 계열과 단.
@@ -209,7 +212,7 @@ namespace ProjectOne.UI
 
 		private void onBoardSelected(TalentBoard board)
 		{
-			if (board == _board || (board == TalentBoard.Engrave && ContentLock.CheckOrNotify(UnlockContent.Engrave) == false))
+			if (board == _board)
 			{
 				return;
 			}
@@ -236,6 +239,11 @@ namespace ProjectOne.UI
 		// 성공하면 TalentChangedEvent 가 다시 그린다.
 		private void onActionRequested()
 		{
+			if (_board == TalentBoard.Engrave && ContentLock.CheckOrNotify(UnlockContent.Engrave) == false)
+			{
+				return;
+			}
+
 			Table_TalentNode.Row row = Table_TalentNode.Get(getSelected());
 			if (row == null)
 			{

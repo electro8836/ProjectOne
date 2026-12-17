@@ -10,17 +10,15 @@ using ProjectOne.Npcs;
 using ProjectOne.Quests;
 using ProjectOne.Field;
 using ProjectOne.UserData;
-using ProjectOne.Shared;
 using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// NPC 방의 NPC 대화 (퀘스트 설계 7.5).
+	// 방에 서 있는 NPC 와의 대화 (퀘스트 설계 7.5).
 	//
 	// 히어로가 NPC 반경 안에 들어오면 그 NPC 머리 위에 양피지 말풍선이 저절로 열리고, 멀어지면 닫힌다.
 	// 대사는 한 말풍선에 전부 담는다 — 높이는 1~3줄에 맞추고, 4줄 이상이면 연 뒤 잠깐 기다렸다가 위로 천천히 흘려 끝에서 멈춘다.
 	// NPC 기능 버튼(상점·강화·스킬·용병단·제작)은 말풍선이 열릴 때부터 붙어 있다.
-	// 그 NPC 방을 찾아가는 메인 퀘스트가 수령 대기면 기능 버튼 자리에 [완료]가 뜨고, 누르면 퀘스트가 완료되어 기능이 열린다.
 	//
 	// 월드 UI(UGUI)가 아니라 HUD 에 두는 이유 — HUD 빈 곳의 터치는 아래 조이스틱이 받으므로, 월드 캔버스 버튼은 눌리지 않는다.
 	// 위치는 카메라가 이번 프레임 위치로 옮겨진 뒤(CinemachineCore.CameraUpdatedEvent) 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다.
@@ -54,9 +52,6 @@ namespace ProjectOne.UI
 
 		private NpcUnit _target;
 		private bool _talking;
-
-		// 기능 버튼 자리에 [완료]를 띄운 메인 퀘스트 ID — 0 이면 기능 버튼이다.
-		private int _completeQuestId;
 
 		// 말풍선을 연 프레임 — 글자 배치는 레이아웃 갱신 뒤에 정해지므로 두 프레임 뒤에 줄 수를 잰다.
 		// (여는 시점이 패널 갱신 앞뒤 어느 쪽이든 그 사이에 레이아웃이 한 번은 돈다)
@@ -166,9 +161,8 @@ namespace ProjectOne.UI
 			_talking = true;
 			_name.text = QuestCatalog.GetNpcLabel(_target.Row);
 			_text.text = text;
-			_completeQuestId = findCompletableQuest(_target.NpcId);
-			bool hasAction = _completeQuestId != 0 || UIScreenCatalog.FromNpcType(_target.Row.NpcType) != UIScreenId.None;
-			_action.text = (_completeQuestId != 0) ? Loc.Get(Localization.Common_Done) : getActionLabel(_target.Row.NpcType);
+			bool hasAction = UIScreenCatalog.FromNpcType(_target.Row.NpcType) != UIScreenId.None;
+			_action.text = getActionLabel(_target.Row.NpcType);
 			_action.style.display = hasAction == true ? DisplayStyle.Flex : DisplayStyle.None;
 			_bubble.EnableInClassList("npc-bubble--action", hasAction);
 
@@ -224,44 +218,13 @@ namespace ProjectOne.UI
 
 		private void onActionClicked()
 		{
-			if (_target == null)
+			if (_target != null)
 			{
-				return;
+				openFunction(_target.Row.NpcType);
 			}
-
-			// 완료 응답이 오면 QuestChangeEvent 로 대사와 버튼이 바뀐다. 실패하면 [완료]가 남아 다시 누를 수 있다.
-			if (_completeQuestId != 0)
-			{
-				Account.Instance.Quests.TryComplete(_completeQuestId);
-				return;
-			}
-
-			openFunction(_target.Row.NpcType);
 		}
 
-		// 진행 중 메인 퀘스트가 이 NPC 가 사는 방을 찾아가는 것이고 수령 대기면 그 퀘스트 ID. 아니면 0.
-		private static int findCompletableQuest(int npcId)
-		{
-			QuestBook book = Account.Instance.Quests;
-			QuestCatalog.BakedQuest baked = book.GetCurrentBaked();
-			if (baked == null || baked.target.type != QuestTargetType.RoomVisit || book.IsObjectiveMet(baked.row.ID) == false)
-			{
-				return 0;
-			}
-
-			IReadOnlyList<Table_NpcSpawn.Row> spawns = QuestCatalog.GetSpawnsOfRoom(baked.target.roomId);
-			for (int i = 0; i < spawns.Count; i++)
-			{
-				if (spawns[i].NpcID == npcId)
-				{
-					return baked.row.ID;
-				}
-			}
-
-			return 0;
-		}
-
-		// NPC 곁에 선 채로 퀘스트가 진행·완료되면 대사와 버튼을 바꿔 연다.
+		// NPC 곁에 선 채로 퀘스트가 진행·완료되면 대사를 바꿔 연다.
 		private void onQuestChanged(QuestChangeEvent e)
 		{
 			if (_talking == false || _target == null)
@@ -270,7 +233,7 @@ namespace ProjectOne.UI
 			}
 
 			string text = QuestCatalog.ResolveDialog(_target.NpcId, Account.Instance.Quests);
-			if (text != _text.text || findCompletableQuest(_target.NpcId) != _completeQuestId)
+			if (text != _text.text)
 			{
 				openBubble(text);
 			}
@@ -293,7 +256,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 네비게이션 탭을 누른 것과 같다(잠금 안내 포함). 대장장이는 제작 화면의 강화 모드, 제작 장인은 제작 모드, 용병단장은 모험 화면의 용병 토글로 연다.
+		// 네비게이션 탭을 누른 것과 같다. 대장장이는 제작 화면의 강화 모드, 제작 장인은 제작 모드, 용병단장은 모험 화면의 용병 토글로 연다.
 		private void openFunction(NpcType type)
 		{
 			UIScreenId screen = UIScreenCatalog.FromNpcType(type);
@@ -314,7 +277,7 @@ namespace ProjectOne.UI
 			{
 				craft.Preselect(CraftMode.Enhance, 0);
 			}
-			else if (craft != null && type == NpcType.Artisan && ContentLock.IsUnlocked(UnlockContent.Craft) == true)
+			else if (craft != null && type == NpcType.Artisan)
 			{
 				craft.Preselect(CraftMode.Craft, 0);
 			}

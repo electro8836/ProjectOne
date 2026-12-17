@@ -216,18 +216,6 @@ namespace ProjectOne.UI
 				_room.text = Loc.Get(data.Name);
 			}
 
-			// NPC 방 — 공략 · 게이지가 없다. 게이지 자리에 그 방에 사는 NPC 를 보인다.
-			if (data.RoomType == FieldRoomType.Npc)
-			{
-				if (roomChanged == true)
-				{
-					setGauge(0f, getNpcLabel(data.ID));
-				}
-
-				_gate.EnableInClassList("field-gate--shown", false);
-				return;
-			}
-
 			if (state != FieldRoomState.Cleared)
 			{
 				refreshClearing(director, data, roomChanged);
@@ -381,19 +369,6 @@ namespace ProjectOne.UI
 				_mutationIcons.Add(icon);
 				_icons.SetAsync(icon, row.Icon, _ct).Forget();
 			}
-		}
-
-		// 방에 있는 NPC 의 표시 이름 — NPC 가 없으면 빈 글.
-		private static string getNpcLabel(int roomId)
-		{
-			IReadOnlyList<Table_NpcSpawn.Row> spawns = ProjectOne.Quests.QuestCatalog.GetSpawnsOfRoom(roomId);
-			Table_Npc.Row npc = (spawns.Count > 0) ? Table_Npc.Get(spawns[0].NpcID) : null;
-			if (npc == null)
-			{
-				return string.Empty;
-			}
-
-			return ProjectOne.Quests.QuestCatalog.GetNpcLabel(npc);
 		}
 
 		private void setGauge(float ratio, string text)

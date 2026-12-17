@@ -15,7 +15,6 @@ using ProjectOne.Localizing;
 namespace ProjectOne.UI
 {
 	// 도감 팝업 Presenter — 도감 기록(CodexBook)을 묶음 · 칸 · 상세로 그리고 [모두 받기]를 서버에 보낸다.
-	// 기록은 해금 전에도 쌓이고, 수령만 UnlockContent.Codex 로 잠근다.
 	public sealed class CodexPopupPresenter : Presenter<CodexPopup>
 	{
 		private readonly List<CodexRules.MonsterEntry> _entries = new List<CodexRules.MonsterEntry>();
@@ -406,11 +405,6 @@ namespace ProjectOne.UI
 
 		private void onClaimRequested()
 		{
-			if (ContentLock.CheckOrNotify(UnlockContent.Codex) == false)
-			{
-				return;
-			}
-
 			if (Account.Instance.Codex.RequestClaim(onClaimed) == true)
 			{
 				view.SetClaimEnabled(false);

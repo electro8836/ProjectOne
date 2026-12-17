@@ -39,12 +39,6 @@ namespace ProjectOne.Unit
 			_walking = false;
 		}
 
-		// 조이스틱을 만지면 걷기가 풀린다 — 걷기를 맡긴 쪽이 이것으로 끊겼는지 본다.
-		public bool IsWalking
-		{
-			get { return _walking; }
-		}
-
 		void Awake()
 		{
 			_hero = GetComponent<Hero>();

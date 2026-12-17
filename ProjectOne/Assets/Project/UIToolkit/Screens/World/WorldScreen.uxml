@@ -3,6 +3,7 @@
 	<Style src="../../Common/Violet.uss" />
 	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
+	<Style src="../../Components/PreviewLock.uss" />
 
 	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 월드보스 | 용병] 토글 + 월드 판(용병은 계급 판). 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
@@ -35,7 +36,6 @@
 				</ui:Button>
 				<ui:Button name="mode-mercenary" class="world-toggle__item">
 					<ui:Label text="#World_Mercenary" class="world-toggle__text" picking-mode="Ignore" />
-					<ui:VisualElement name="merc-lock" class="world-toggle__lock" picking-mode="Ignore" />
 					<ui:VisualElement name="merc-toggle-badge" class="world-toggle__badge" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>

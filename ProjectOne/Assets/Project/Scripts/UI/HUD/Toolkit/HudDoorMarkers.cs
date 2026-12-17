@@ -179,7 +179,6 @@ namespace ProjectOne.UI
 		{
 			marker.roomId = 0;
 			marker.root.EnableInClassList("door-marker--unknown", false);
-			marker.root.EnableInClassList("door-marker--npc", false);
 			marker.root.EnableInClassList("door-marker--chest", false);
 			marker.name.text = string.Empty;
 			string iconAddress = string.Empty;
@@ -198,13 +197,7 @@ namespace ProjectOne.UI
 				if (neighbor != null)
 				{
 					marker.roomId = neighbor.ID;
-					if (isNpcRoom(neighbor) == true)
-					{
-						// NPC 방은 발견하면 바로 어떤 방인지 보인다 (설계 3.4)
-						marker.root.EnableInClassList("door-marker--npc", true);
-						marker.name.text = Loc.Get(neighbor.Name);
-					}
-					else if (FieldProgress.IsVisited(neighbor.ID) == false)
+					if (FieldProgress.IsVisited(neighbor.ID) == false)
 					{
 						marker.root.EnableInClassList("door-marker--unknown", true);
 					}
@@ -240,11 +233,6 @@ namespace ProjectOne.UI
 			// 아이템 풀만 있는 그룹은 미리보기가 비어 상자 아이콘으로 보인다 (방 정보 팝업과 같다).
 			marker.root.EnableInClassList("door-marker--chest", neighbor.BoundRewardGroupID > 0);
 			return string.Empty;
-		}
-
-		private static bool isNpcRoom(Table_FieldRoom.Row room)
-		{
-			return room.RoomType == FieldRoomType.Npc;
 		}
 
 		// 메인 퀘스트 목표 방이 문 바로 너머면 강조한다.
