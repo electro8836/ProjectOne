@@ -10,6 +10,7 @@ using ProjectOne.Event;
 using ProjectOne.Map;
 using ProjectOne.Monsters;
 using ProjectOne.Network;
+using ProjectOne.Npcs;
 using ProjectOne.Resources;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
@@ -55,6 +56,12 @@ namespace ProjectOne.Field
 		// 서버 요청이 실패하면 이만큼 뒤에 다시 시도한다
 		private const float RetrySeconds = 3f;
 
+		// NPC 방에 처음 들어가면 NPC 아래 이 거리에 걸어가 선다 — 말풍선이 열리는 반경(HudNpcTalk 1.6) 안이고 몸이 겹치지 않는다.
+		private const float NpcStandDistance = 1.2f;
+
+		// 다가오는 방향과 엇갈린 쪽으로 이만큼 안이면 설 자리에 닿은 것으로 본다
+		private const float NpcArriveSide = 0.4f;
+
 		// 방 이동 조작감 값 — 플레이 중 인스펙터에서 바꿔 볼 수 있다.
 		[SerializeField] private FieldMoveTuning _moveTuning = new FieldMoveTuning();
 
@@ -80,6 +87,13 @@ namespace ProjectOne.Field
 
 		// 화살표로 걸어가는 중인 문
 		private FieldDoor _walkDoor;
+
+		// NPC 방 첫 입장 때 걸어가는 NPC 아래 설 자리 — 닿으면 멈춘다
+		private bool _npcWalking;
+		private Vector2 _npcWalkPos;
+		private Vector2 _npcWalkDir;
+
+		private NpcSpawner _npcs;
 		private HeroController _heroController;
 
 		// 히어로가 이 방에 들어선 자리 — 사망하면 여기서 부활한다
@@ -154,6 +168,7 @@ namespace ProjectOne.Field
 		private void Awake()
 		{
 			_destroyCt = this.GetCancellationTokenOnDestroy();
+			_npcs = new NpcSpawner(_destroyCt);
 			EventManager.Instance.Subscribe<UnitDiedEvent>(onUnitDied);
 			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
@@ -181,6 +196,7 @@ namespace ProjectOne.Field
 			// 방 전환 도중 씬이 바뀌면 유닛이 멈춘 채로 남는다.
 			setUnitsRunning(true);
 
+			_npcs.Dispose();
 			releaseRooms();
 			releaseAltarObject();
 
@@ -208,6 +224,7 @@ namespace ProjectOne.Field
 			await GameplaySceneSetup.EnsureCameraAsync(ct);
 
 			await buildFloorAsync(ct);
+			_npcs.Begin(_rooms);
 
 			FieldRoom room;
 			if (entryRoomId <= 0 || FieldProgress.GetState(entryRoomId) == FieldRoomState.Locked || _rooms.TryGetValue(entryRoomId, out room) == false)
@@ -255,10 +272,10 @@ namespace ProjectOne.Field
 			beginEncounter();
 		}
 
-		// 공략 중인 방인가 — 클리어 전 방(제단 방 제외)
+		// 공략 중인 방인가 — 클리어 전 방(제단 · NPC 방 제외)
 		private static bool isClearing(Table_FieldRoom.Row room)
 		{
-			return room.RoomType != FieldRoomType.Altar && FieldProgress.GetState(room.ID) == FieldRoomState.Open;
+			return FieldRoomRules.HasClear(room) == true && FieldProgress.GetState(room.ID) == FieldRoomState.Open;
 		}
 
 		public static bool IsFloorBossRoom(Table_FieldRoom.Row room)
@@ -307,6 +324,8 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			// NPC 에게 걷던 중이면 문 걷기로 바뀐다 — NPC 도착 판정이 문 걷기를 끊지 않게 한다.
+			_npcWalking = false;
 			_walkDoor = door;
 			_heroController.WalkTo(door.Position + door.Inward * _hero.Radius, -door.Inward);
 		}
@@ -314,6 +333,7 @@ namespace ProjectOne.Field
 		private void cancelWalk()
 		{
 			_walkDoor = null;
+			_npcWalking = false;
 			if (_heroController != null)
 			{
 				_heroController.CancelWalk();
@@ -426,9 +446,11 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 씬이 내려갈 때 — Addressable 인스턴스 핸들을 직접 해제한다.
+		// 씬이 내려갈 때 — Addressable 인스턴스 핸들을 직접 해제한다. 방의 자식인 NPC 를 먼저 걷는다.
 		private void releaseRooms()
 		{
+			_npcs.Clear();
+
 			Dictionary<int, FieldRoom>.Enumerator e = _rooms.GetEnumerator();
 			while (e.MoveNext() == true)
 			{
@@ -552,11 +574,58 @@ namespace ProjectOne.Field
 		}
 
 		// 방에 섰다 — 방문 기록(서버에는 다음 정산에 실린다) + 첫 스폰 대기 + HUD 갱신
+		// NPC 방에 처음 들어가면 NPC 앞까지 걸어간다 — 말풍선은 다가가면 저절로 열린다 (설계 3.4).
 		private void enterRoom(FieldRoom room)
 		{
+			bool firstNpcVisit = room.Data.RoomType == FieldRoomType.Npc && FieldProgress.IsVisited(room.Data.ID) == false;
 			FieldProgress.Enter(room.Data);
 			_nextSpawnAt = Time.time + FirstSpawnDelay;
 			EventManager.Instance.Publish(new FieldRoomEnteredEvent(_field.ID, room.Data.ID));
+
+			if (firstNpcVisit == true)
+			{
+				walkToNpc(room);
+			}
+		}
+
+		private void walkToNpc(FieldRoom room)
+		{
+			Vector3 npcPos;
+			if (_heroController == null || NpcSpawner.TryGetNpcPosition(room, out npcPos) == false)
+			{
+				return;
+			}
+
+			// 말풍선이 NPC 위에 뜨므로 아래에 선다. 어느 문으로 들어와도 같은 자리다.
+			_npcWalking = true;
+			_npcWalkPos = (Vector2)npcPos + Vector2.down * NpcStandDistance;
+			_npcWalkDir = (_npcWalkPos - (Vector2)_hero.transform.position).normalized;
+			_heroController.WalkTo(_npcWalkPos, _npcWalkDir);
+		}
+
+		// 다가오던 방향으로 설 자리에 닿으면 멈춘다 — 걸어가기는 도착한 뒤에도 미는 방향으로 계속 밀기 때문이다.
+		private void updateNpcWalk(Vector2 pos)
+		{
+			if (_npcWalking == false)
+			{
+				return;
+			}
+
+			// 조이스틱으로 걷기가 풀렸으면 NPC 걷기도 끝난 것이다.
+			if (_heroController.IsWalking == false)
+			{
+				_npcWalking = false;
+				return;
+			}
+
+			Vector2 to = _npcWalkPos - pos;
+			Vector2 side = new Vector2(_npcWalkDir.y, -_npcWalkDir.x);
+			if (Vector2.Dot(to, _npcWalkDir) <= 0.05f && Mathf.Abs(Vector2.Dot(to, side)) <= NpcArriveSide)
+			{
+				// NPC 걷기만 끝낸다 — 문 걷기(_walkDoor)는 건드리지 않는다.
+				_npcWalking = false;
+				_heroController.CancelWalk();
+			}
 		}
 
 		// 페이드(그동안 유닛 정지) → 방을 바꾸고 히어로를 세운다 → 페이드 해제.
@@ -619,6 +688,7 @@ namespace ProjectOne.Field
 
 			Vector2 pos = _hero.transform.position;
 			bakeHeroCell(_current.Grid, pos);
+			updateNpcWalk(pos);
 			updateDoorPush();
 			updateCorridor();
 			if (_transitioning == true)
@@ -766,7 +836,8 @@ namespace ProjectOne.Field
 			}
 
 			// 손을 뗐으면 끝까지 대신 걷는다. 반대쪽으로 밀면 직접 조작이 이겨 되돌아 나온다.
-			if (_hero.IsManualMoving == false && _heroController != null)
+			// NPC 에게 걸어가는 중이면 그 걷기를 덮어쓰지 않는다.
+			if (_hero.IsManualMoving == false && _heroController != null && _npcWalking == false)
 			{
 				_heroController.WalkTo(inside.Position - inside.Inward * inside.CorridorLength, -inside.Inward);
 			}

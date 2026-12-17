@@ -299,7 +299,7 @@
 	-unity-text-outline-width: 0;
 }
 
-/* ── 층 지도 판 — 격자는 전체 지도와 같은 크기로 만들고, 남은 자리에 맞춰 WorldScreen 이 배율을 건다 ── */
+/* ── 층 지도 판 — 지도는 전체 지도와 같은 크기로 만들고, 남은 자리에 맞춰 FieldMapPanel 이 배율을 건다 ── */
 .world .field-map__progress {
 	margin: 0 0 12px 0;
 	padding: 12px 20px;
@@ -307,18 +307,6 @@
 
 .world .field-map__floor-reward {
 	height: 76px;
-}
-
-.world__grid-area {
-	flex-grow: 1;
-	flex-shrink: 1;
-	min-height: 0;
-	align-items: center;
-	justify-content: center;
-}
-
-.world .field-map__grid {
-	position: absolute;
 }
 
 .world .field-map__hint {

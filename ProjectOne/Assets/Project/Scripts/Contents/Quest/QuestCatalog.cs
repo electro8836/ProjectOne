@@ -29,8 +29,8 @@ namespace ProjectOne.Quests
 		// 퀘스트 체인 — ID 오름차순. ID 가 곧 진행 순서 데이터다.
 		private static readonly List<BakedQuest> _chain = new List<BakedQuest>();
 
-		// 맵별 NPC 배치
-		private static readonly Dictionary<int, List<Table_NpcSpawn.Row>> _spawnsByMap = new Dictionary<int, List<Table_NpcSpawn.Row>>();
+		// NPC 방별 NPC 배치
+		private static readonly Dictionary<int, List<Table_NpcSpawn.Row>> _spawnsByRoom = new Dictionary<int, List<Table_NpcSpawn.Row>>();
 
 		private static readonly List<Table_NpcSpawn.Row> _emptySpawns = new List<Table_NpcSpawn.Row>();
 
@@ -50,7 +50,7 @@ namespace ProjectOne.Quests
 		{
 			_byId.Clear();
 			_chain.Clear();
-			_spawnsByMap.Clear();
+			_spawnsByRoom.Clear();
 			_dialogs.Clear();
 
 			buildQuests();
@@ -92,15 +92,26 @@ namespace ProjectOne.Quests
 			return null;
 		}
 
-		public static IReadOnlyList<Table_NpcSpawn.Row> GetSpawnsOfMap(int mapId)
+		public static IReadOnlyList<Table_NpcSpawn.Row> GetSpawnsOfRoom(int roomId)
 		{
 			List<Table_NpcSpawn.Row> list;
-			if (_spawnsByMap.TryGetValue(mapId, out list) == true)
+			if (_spawnsByRoom.TryGetValue(roomId, out list) == true)
 			{
 				return list;
 			}
 
 			return _emptySpawns;
+		}
+
+		// NPC 표시 이름 "직함 이름" — 직함이 없으면 이름만.
+		public static string GetNpcLabel(Table_Npc.Row npc)
+		{
+			if (npc.Title == Localization.None)
+			{
+				return Loc.Get(npc.Name);
+			}
+
+			return Loc.Get(npc.Title) + " " + Loc.Get(npc.Name);
 		}
 
 		// NPC 등장 조건 (설계 5.3).
@@ -200,16 +211,16 @@ namespace ProjectOne.Quests
 			while (e.MoveNext() == true)
 			{
 				Table_NpcSpawn.Row row = e.Current.Value;
-				if (row.MapID <= 0)
+				if (row.RoomID <= 0)
 				{
 					continue;
 				}
 
 				List<Table_NpcSpawn.Row> list;
-				if (_spawnsByMap.TryGetValue(row.MapID, out list) == false)
+				if (_spawnsByRoom.TryGetValue(row.RoomID, out list) == false)
 				{
 					list = new List<Table_NpcSpawn.Row>(4);
-					_spawnsByMap[row.MapID] = list;
+					_spawnsByRoom[row.RoomID] = list;
 				}
 
 				list.Add(row);
@@ -313,6 +324,7 @@ namespace ProjectOne.Quests
 			switch (row.QuestTargetType)
 			{
 				case QuestTargetType.RoomClear:
+				case QuestTargetType.RoomVisit:
 					issues += warnIf(Table_FieldRoom.Get(target.roomId) == null, row, $"방 {target.roomId} 가 FieldRoom 에 없습니다.");
 					break;
 
@@ -377,9 +389,10 @@ namespace ProjectOne.Quests
 					issues++;
 				}
 
-				if (Table_Map.Get(row.MapID) == null)
+				Table_FieldRoom.Row room = Table_FieldRoom.Get(row.RoomID);
+				if (room == null || room.RoomType != FieldRoomType.Npc)
 				{
-					Debug.LogWarning($"[QuestCatalog] NpcSpawn {row.ID} 의 MapID {row.MapID} 가 Map 테이블에 없습니다.");
+					Debug.LogWarning($"[QuestCatalog] NpcSpawn {row.ID} 의 RoomID {row.RoomID} 가 NPC 방이 아닙니다.");
 					issues++;
 				}
 

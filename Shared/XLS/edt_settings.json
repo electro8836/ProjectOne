@@ -5819,6 +5819,10 @@
     "Reward.IsJackpot": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "NpcSpawn.RoomID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

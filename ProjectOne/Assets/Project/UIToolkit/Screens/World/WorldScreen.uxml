@@ -75,8 +75,8 @@
 					</ui:Button>
 				</ui:VisualElement>
 
-				<!-- 격자 — 칸은 FieldMapPanel 이 만든다(위가 북쪽). 남은 자리에 맞춰 WorldScreen 이 배율을 정한다 -->
-				<ui:VisualElement name="grid-area" class="world__grid-area">
+				<!-- 층 지도 — 칸은 FieldMapPanel 이 만든다(위가 북쪽). 남은 자리에 맞춰 FieldMapPanel 이 배율을 정한다 -->
+				<ui:VisualElement name="grid-area" class="field-map__grid-area">
 					<ui:VisualElement name="grid" class="field-map__grid" />
 				</ui:VisualElement>
 				<ui:Label text="#FieldMap_RoomGuide" class="field-map__hint" picking-mode="Ignore" />

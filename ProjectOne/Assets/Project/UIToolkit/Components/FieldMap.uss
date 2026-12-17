@@ -1,8 +1,14 @@
-/* 층 지도 판 — 층 진행도 · 완주 보상 + 층 격자 (FieldMapPanel). 전체 지도 · 월드 탭이 같이 쓴다 */
+/* 층 지도 판 — 층 진행도 · 완주 보상 + 층 지도 (FieldMapPanel). 전체 지도 · 월드 탭이 같이 쓴다 */
 
-/* ── 격자 — 줄(위가 북쪽)마다 칸 5개. 칸 176 + 간격 14 ── */
+/* ── 지도 — 줄(위가 북쪽)마다 층 배치 폭만큼 칸. 칸 176 + 간격 14. 남은 자리 가운데에 FieldMapPanel 이 배율을 건다 ── */
+.field-map__grid-area {
+	flex-grow: 1;
+	flex-shrink: 1;
+	min-height: 0;
+}
+
 .field-map__grid {
-	align-self: center;
+	position: absolute;
 	flex-shrink: 0;
 }
 
@@ -17,8 +23,40 @@
 	padding: 10px 12px 12px 12px;
 	border-width: 3px;
 	border-radius: 18px;
-	border-color: rgba(255, 255, 255, 0.07);
+	border-color: #3C3654;
+	background-color: #1C1828;
+}
+
+/* 방이 없는 자리 — 아무것도 그리지 않는다 */
+.field-map-cell--empty {
+	border-width: 0;
 	background-color: rgba(0, 0, 0, 0);
+}
+
+/* 방 사이 연결선 — 이웃 칸 아래로 들어가 칸 사이만 보인다. 이어진 두 방을 모두 방문했으면 밝게 */
+.field-map-cell__link {
+	position: absolute;
+	background-color: #3C3654;
+}
+
+.field-map-cell__link--east {
+	left: 100%;
+	top: 50%;
+	width: 34px;
+	height: 14px;
+	margin-top: -7px;
+}
+
+.field-map-cell__link--south {
+	top: 100%;
+	left: 50%;
+	width: 14px;
+	height: 34px;
+	margin-left: -7px;
+}
+
+.field-map-cell__link--known {
+	background-color: #9682E6;
 }
 
 /* 방문한 방 — 이름 · Lv · 보상 아이콘 · 권장 전투력 */
@@ -42,6 +80,31 @@
 	background-color: #282438;
 	align-items: center;
 	justify-content: center;
+}
+
+/* NPC 방 — 발견하면 NPC 아이콘 + 방 이름 */
+.field-map-cell--npc {
+	align-items: center;
+	justify-content: center;
+	background-color: #2E4A3A;
+	border-color: #6FBF8C;
+}
+
+.field-map-cell__npc-icon {
+	width: 72px;
+	height: 72px;
+	background-image: url("../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Chat.Png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.field-map-cell__npc-name {
+	margin: 8px 0 0 0;
+	padding: 0;
+	font-size: 24px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+	white-space: nowrap;
 }
 
 .field-map-cell--current {
@@ -227,6 +290,16 @@
 	color: #B4AAC8;
 	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
 	-unity-text-outline-width: 0;
+}
+
+/* 메인 퀘스트 목표 방 — 금빛 테 (지금 방 · 선택 표시가 이긴다) */
+.field-map-cell--quest {
+	border-color: #FFB52E;
+	border-width: 6px;
+}
+
+.field-map-cell--quest.field-map-cell--current {
+	border-color: #FFE65A;
 }
 
 /* ── 칸 표시 — 정예 방 · 받은 의뢰(테두리 = 의뢰 등급 색, 글자 = 종류 첫 글자) · 방 정보 팝업이 떠 있는 칸 ── */

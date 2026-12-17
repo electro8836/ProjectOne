@@ -8,7 +8,6 @@ using EDT;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Localizing;
-using ProjectOne.Quests;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.Unit;
@@ -243,50 +242,20 @@ namespace ProjectOne.UI
 			return string.Empty;
 		}
 
-		// NPC 방 판별 — 아직 방 데이터에 NPC 방 종류가 없다. NPC 방(설계 3.4)을 배치할 때 여기서 판별한다.
 		private static bool isNpcRoom(Table_FieldRoom.Row room)
 		{
-			return false;
+			return room.RoomType == FieldRoomType.Npc;
 		}
 
 		// 메인 퀘스트 목표 방이 문 바로 너머면 강조한다.
 		private void refreshQuest()
 		{
-			int target = findQuestRoomId();
+			int target = Account.Instance.Quests.GetTargetRoomId();
 			for (int i = 0; i < _active.Count; i++)
 			{
 				Marker marker = _active[i];
 				marker.root.EnableInClassList("door-marker--quest", target != 0 && marker.roomId == target);
 			}
-		}
-
-		private static int findQuestRoomId()
-		{
-			QuestCatalog.BakedQuest baked = Account.Instance.Quests.GetCurrentBaked();
-			if (baked == null)
-			{
-				return 0;
-			}
-
-			QuestTarget target = baked.target;
-			if (target.type == QuestTargetType.RoomClear)
-			{
-				return target.roomId;
-			}
-
-			if (target.type == QuestTargetType.AltarClear)
-			{
-				Table_FieldAltar.Row altar = Table_FieldAltar.Get(target.altarId);
-				return (altar != null) ? altar.RoomID : 0;
-			}
-
-			if (target.type == QuestTargetType.FloorBossKill)
-			{
-				Table_FieldRoom.Row final = FieldRoomRules.FindFinalRoom(target.fieldId);
-				return (final != null) ? final.ID : 0;
-			}
-
-			return 0;
 		}
 
 		private void refreshStates(FieldDirector director)

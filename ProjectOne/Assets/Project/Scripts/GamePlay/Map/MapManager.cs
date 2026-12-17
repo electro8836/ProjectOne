@@ -379,32 +379,6 @@ namespace ProjectOne.Map
 		// 폐기했고(복제 시 유니티가 "(1)" 을 붙여 조용히 깨진다) 호출자도 없어 삭제했다.
 
 		private static readonly List<DungeonSpawnSlot> _emptySlots = new List<DungeonSpawnSlot>();
-		private static readonly List<NpcSpawnPoint> _emptyNpcPoints = new List<NpcSpawnPoint>();
-
-		// NPC 배치 마커. 맵이 없으면 빈 목록(널 아님).
-		public IReadOnlyList<NpcSpawnPoint> GetNpcSpawnPoints(int mapId)
-		{
-			Entry entry;
-			if (_byMapId.TryGetValue(mapId, out entry) == false || entry.grid == null)
-			{
-				return _emptyNpcPoints;
-			}
-
-			return entry.grid.NpcPoints;
-		}
-
-		// 현재 로드된 맵 ID 목록 — NPC 배치가 맵 단위로 순회한다.
-		public void CollectLoadedMapIds(List<int> buffer)
-		{
-			buffer.Clear();
-			for (int i = 0; i < _ordered.Count; i++)
-			{
-				if (_ordered[i].mapId > 0)
-				{
-					buffer.Add(_ordered[i].mapId);
-				}
-			}
-		}
 
 		// 던전 슬롯 — SlotIndex 오름차순.
 		public IReadOnlyList<DungeonSpawnSlot> GetSlots(int mapId)

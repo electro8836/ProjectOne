@@ -76,7 +76,7 @@ MonoBehaviour:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 90a3d8bf5c7f3ff46825ae8028275752
-    m_Address: Prefab_Npc_Storage
+    m_Address: Prefab_Npc_MercenaryCaptain
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -105,8 +105,14 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d85a4cfa31408d541950163c701aaf23
+    m_Address: Prefab_Npc_Artisan
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: de9c437e805a798418d30f13a725fbb4
-    m_Address: Prefab_Npc_Guide
+    m_Address: Prefab_Npc_SkillMaster
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units

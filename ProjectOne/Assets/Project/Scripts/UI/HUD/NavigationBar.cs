@@ -31,7 +31,7 @@ namespace ProjectOne.UI
 		// 탭을 여는 콘텐츠 — 제작 탭은 강화·승급·전이를 품고 있어 장비 강화가 연다(조합은 제작 화면 안에서 따로 잠근다).
 		private static readonly UnlockContent[] TabContents =
 		{
-			UnlockContent.None,
+			UnlockContent.Shop,
 			UnlockContent.None,
 			UnlockContent.None,
 			UnlockContent.CommonSkill,

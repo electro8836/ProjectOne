@@ -51,12 +51,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 750c6eb068240424ebfd7e0b0d1f4851
-    m_Address: MapPrefab_Town
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Maps
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 78f8f214935b5744195ef38a5d20b9f3
     m_Address: MapPrefab_FieldRoom_10101
     m_ReadOnly: 0
@@ -89,6 +83,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8b41f1922c9b3046b4470107dc77ca7
     m_Address: MapPrefab_TrialArena
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3bc2fa51403d3a4ba81ae9cc0ff4feb
+    m_Address: MapPrefab_FieldRoom_Npc
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

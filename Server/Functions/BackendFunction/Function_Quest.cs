@@ -236,6 +236,7 @@ namespace BackendFunction
 			switch (target.type)
 			{
 				case QuestTargetType.RoomClear:
+				case QuestTargetType.RoomVisit:
 				case QuestTargetType.FloorBossKill:
 				case QuestTargetType.AltarClear:
 					return isFieldObjectiveMet(target, out err);
@@ -282,7 +283,7 @@ namespace BackendFunction
 			return false;
 		}
 
-		// 방·층 보스·제단 — USER_FIELD 의 방 상태와 제단 기록.
+		// 방·방문·층 보스·제단 — USER_FIELD 의 방 상태 · 방문 기록과 제단 기록. 방문은 같은 요청에 실린 정산이 먼저 반영한다.
 		private static bool isFieldObjectiveMet(QuestTarget target, out string err)
 		{
 			if (MyData.Load("USER_FIELD", out FieldSessionDto field, out err) == false)
@@ -294,6 +295,9 @@ namespace BackendFunction
 			{
 				case QuestTargetType.RoomClear:
 					return check(FieldRoomRules.GetState(field, target.roomId) == FieldRoomState.Cleared, "room not cleared: " + target.roomId, out err);
+
+				case QuestTargetType.RoomVisit:
+					return check(FieldRoomRules.IsVisited(field, target.roomId), "room not visited: " + target.roomId, out err);
 
 				case QuestTargetType.FloorBossKill:
 					return check(QuestRules.IsFloorBossCleared(field, target.fieldId), "floor boss not cleared: " + target.fieldId, out err);

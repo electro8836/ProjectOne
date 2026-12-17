@@ -24,7 +24,7 @@ namespace ProjectOne.Npcs
 		// 반드시 같은 값이어야 한다 — 하나만 바꾸면 그 순간 정렬 축이 갈라진다.
 		private const float SORT_PRECISION = 1000f;
 
-		// 지금 마을에 서 있는 NPC — HUD 가 히어로와 가장 가까운 NPC 를 고를 때 훑는다.
+		// 지금 켜진 방에 서 있는 NPC — HUD 가 히어로와 가장 가까운 NPC 를 고를 때 훑는다.
 		private static readonly List<NpcUnit> _active = new List<NpcUnit>(8);
 
 		[Tooltip("머리 위 이름표 (직함 + 이름)")]

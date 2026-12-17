@@ -60,6 +60,8 @@ namespace ProjectOne.UI
 					return Loc.Get(Localization.Common_Codex);
 				case UnlockContent.Engrave:
 					return Loc.Get(Localization.Common_Engrave);
+				case UnlockContent.Shop:
+					return Loc.Get(Localization.Nav_Shop);
 				default:
 					return string.Empty;
 			}

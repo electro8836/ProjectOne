@@ -9,7 +9,7 @@ namespace EDT {
         public class Row {
             public int ID { get; set; } = 0;
             public int NpcID { get; set; } = 0;
-            public int MapID { get; set; } = 0;
+            public int RoomID { get; set; } = 0;
             public int SpawnPointID { get; set; } = 0;
             public int SpawnStartQuestID { get; set; } = 0;
             public bool UseSpawnEnd { get; set; } = false;
@@ -38,7 +38,7 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.NpcID = reader.ReadInt32();
-                row.MapID = reader.ReadInt32();
+                row.RoomID = reader.ReadInt32();
                 row.SpawnPointID = reader.ReadInt32();
                 row.SpawnStartQuestID = reader.ReadInt32();
                 row.UseSpawnEnd = reader.ReadBoolean();

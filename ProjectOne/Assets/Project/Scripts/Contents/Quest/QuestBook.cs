@@ -86,6 +86,36 @@ namespace ProjectOne.Quests
 			return baked;
 		}
 
+		// 진행 중 메인 퀘스트가 가리키는 방 — 화살표 · 지도가 강조한다 (월드진행 설계 8장). 방 목표가 아니면 0.
+		public int GetTargetRoomId()
+		{
+			QuestCatalog.BakedQuest baked = GetCurrentBaked();
+			if (baked == null)
+			{
+				return 0;
+			}
+
+			QuestTarget target = baked.target;
+			if (target.type == QuestTargetType.RoomClear || target.type == QuestTargetType.RoomVisit)
+			{
+				return target.roomId;
+			}
+
+			if (target.type == QuestTargetType.AltarClear)
+			{
+				Table_FieldAltar.Row altar = Table_FieldAltar.Get(target.altarId);
+				return (altar != null) ? altar.RoomID : 0;
+			}
+
+			if (target.type == QuestTargetType.FloorBossKill)
+			{
+				Table_FieldRoom.Row final = FieldRoomRules.FindFinalRoom(target.fieldId);
+				return (final != null) ? final.ID : 0;
+			}
+
+			return 0;
+		}
+
 		// ── 목표 판정 ─────────────────────────────────────────────────
 
 		public bool IsObjectiveMet(int questId)
@@ -126,6 +156,9 @@ namespace ProjectOne.Quests
 			{
 				case QuestTargetType.RoomClear:
 					return toCount(FieldProgress.GetState(target.roomId) == FieldRoomState.Cleared);
+
+				case QuestTargetType.RoomVisit:
+					return toCount(FieldProgress.IsVisited(target.roomId));
 
 				case QuestTargetType.FloorBossKill:
 				{

@@ -118,7 +118,6 @@ namespace EDT {
 
     public enum MapType {
         None,
-        Town,
         Field,
         Dungeon,
     }
@@ -138,6 +137,7 @@ namespace EDT {
         Side,
         Final,
         Altar,
+        Npc,
     }
 
     public enum FieldEncounterType {
@@ -204,6 +204,9 @@ namespace EDT {
         Blacksmith,
         Storage,
         Portal,
+        SkillMaster,
+        MercenaryCaptain,
+        Artisan,
     }
 
     public enum DialogTriggerType {
@@ -246,6 +249,7 @@ namespace EDT {
         RankUp,
         AltarClear,
         WorldBossKill,
+        RoomVisit,
     }
 
     public enum UnlockContent {
@@ -258,6 +262,7 @@ namespace EDT {
         WorldBoss,
         Codex,
         Engrave,
+        Shop,
     }
 
     public enum RewardType {
@@ -713,7 +718,9 @@ namespace EDT {
         Hud_ActivateAltar,
         Hud_OpenShop,
         Hud_OpenCraft,
-        Hud_OpenStash,
+        Hud_OpenSkill,
+        Hud_OpenMercenary,
+        Hud_OpenEnhance,
         Account_Title,
         Account_Nickname,
         Account_Guest,
@@ -817,6 +824,7 @@ namespace EDT {
         Room_NotCleared,
         Room_Info,
         Room_AltarInfo,
+        Room_NpcFunction,
         Room_BindingReward,
         Room_NotEnterable,
         Room_Current,
@@ -1039,8 +1047,6 @@ namespace EDT {
         Skill_PathWeapon,
         Loading_Patch,
         Loading_UserData,
-        Loading_TownScene,
-        Loading_TownReady,
         Loading_FieldScene,
         Loading_FieldReady,
         Loading_DungeonScene,
@@ -1104,6 +1110,7 @@ namespace EDT {
         RoomType_Start,
         RoomType_Side,
         RoomType_Final,
+        RoomType_Npc,
         SkillDesc_Delay,
         SkillDesc_Cooldown,
         SkillDesc_StatRatio,
@@ -1182,6 +1189,7 @@ namespace EDT {
         Quest_FinishedTitle,
         Quest_FinishedDesc,
         Quest_RoomClear,
+        Quest_RoomVisit,
         Quest_FloorBossKill,
         Quest_EquipWear,
         Quest_EquipCraft,
@@ -1499,7 +1507,6 @@ namespace EDT {
         Item_1010101018_Desc,
         Item_1010101019_Desc,
         Item_1010101020_Desc,
-        Map_1_Name,
         Map_20101_Name,
         Map_20102_Name,
         Map_20103_Name,
@@ -1542,6 +1549,11 @@ namespace EDT {
         FieldRoom_10115_Name,
         FieldRoom_10215_Name,
         FieldRoom_10216_Name,
+        FieldRoom_10116_Name,
+        FieldRoom_10117_Name,
+        FieldRoom_10118_Name,
+        FieldRoom_10217_Name,
+        FieldRoom_10218_Name,
         Dungeon_Trial_Name,
         Dungeon_WorldBoss_Name,
         FieldAltar_1_Name,
@@ -1598,12 +1610,14 @@ namespace EDT {
         Monster_30402_Desc,
         Npc_1001_Name,
         Npc_1002_Name,
-        Npc_1003_Name,
-        Npc_1004_Name,
+        Npc_1005_Name,
+        Npc_1006_Name,
+        Npc_1007_Name,
         Npc_1001_Title,
         Npc_1002_Title,
-        Npc_1003_Title,
-        Npc_1004_Title,
+        Npc_1005_Title,
+        Npc_1006_Title,
+        Npc_1007_Title,
         NpcDialog_1_Text,
         NpcDialog_2_Text,
         NpcDialog_3_Text,
@@ -1616,6 +1630,8 @@ namespace EDT {
         NpcDialog_10_Text,
         NpcDialog_11_Text,
         NpcDialog_12_Text,
+        NpcDialog_13_Text,
+        NpcDialog_14_Text,
         Pet_1040200001_Name,
         Pet_1040200002_Name,
         Pet_1040200003_Name,
@@ -1645,6 +1661,10 @@ namespace EDT {
         Quest_15_Name,
         Quest_16_Name,
         Quest_17_Name,
+        Quest_18_Name,
+        Quest_19_Name,
+        Quest_20_Name,
+        Quest_21_Name,
         Quest_1_Desc,
         Quest_2_Desc,
         Quest_3_Desc,
@@ -1662,6 +1682,10 @@ namespace EDT {
         Quest_15_Desc,
         Quest_16_Desc,
         Quest_17_Desc,
+        Quest_18_Desc,
+        Quest_19_Desc,
+        Quest_20_Desc,
+        Quest_21_Desc,
         ShopCategory_Special_Name,
         ShopCategory_Currency_Name,
         ShopCategory_TreasureBox_Name,

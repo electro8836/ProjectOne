@@ -125,8 +125,6 @@ namespace ProjectOne.UI
 
 		private ScrollView _floors;
 		private ScrollView _altars;
-		private VisualElement _gridArea;
-		private VisualElement _grid;
 
 		private ScrollView _bosses;
 		private VisualElement _bossPortrait;
@@ -149,8 +147,6 @@ namespace ProjectOne.UI
 		private int _fieldId;
 		private int _bossId;
 		private int _mode;
-		private Vector2 _gridLayout;		// 마지막으로 배율을 건 (남은 자리 폭, 높이) — 바뀔 때만 다시 건다
-		private Vector2 _gridSize;
 
 		protected override void OnBind(VisualElement root)
 		{
@@ -196,10 +192,6 @@ namespace ProjectOne.UI
 			_floors.AddManipulator(new ScrollDragManipulator(_floors));
 			_altars = root.Q<ScrollView>("altars");
 			_altars.AddManipulator(new ScrollDragManipulator(_altars));
-			_gridArea = root.Q("grid-area");
-			_grid = root.Q("grid");
-			_gridArea.RegisterCallback<GeometryChangedEvent>(onGridGeometryChanged);
-			_grid.RegisterCallback<GeometryChangedEvent>(onGridGeometryChanged);
 
 			_bosses = root.Q<ScrollView>("bosses");
 			_bosses.AddManipulator(new ScrollDragManipulator(_bosses));
@@ -394,6 +386,12 @@ namespace ProjectOne.UI
 				setMode(ModeField);
 				saveMode();
 			}
+		}
+
+		// 용병단장(NPC)의 [용병단 열기] — 연 뒤에 용병 토글로 바꾼다. 잠겼으면 안내만 띄운다.
+		public void ShowMercenary()
+		{
+			onModeMercenaryClicked();
 		}
 
 		private void onModeMercenaryClicked()
@@ -827,31 +825,6 @@ namespace ProjectOne.UI
 			}
 
 			selectField(field.ID);
-		}
-
-		// 격자는 전체 지도와 같은 칸 크기로 만들고, 남은 자리에 꼭 맞게 배율을 건다 — 층마다 격자 크기가 달라도 같은 자리에 들어간다.
-		private void onGridGeometryChanged(GeometryChangedEvent e)
-		{
-			Rect area = _gridArea.contentRect;
-			Rect grid = _grid.layout;
-			Vector2 areaSize = new Vector2(area.width, area.height);
-			Vector2 gridSize = new Vector2(grid.width, grid.height);
-			if (gridSize.x <= 0f || gridSize.y <= 0f || areaSize.x <= 0f || areaSize.y <= 0f)
-			{
-				return;
-			}
-
-			if ((areaSize - _gridLayout).sqrMagnitude < 0.25f && (gridSize - _gridSize).sqrMagnitude < 0.25f)
-			{
-				return;
-			}
-
-			_gridLayout = areaSize;
-			_gridSize = gridSize;
-			float scale = Mathf.Min(areaSize.x / gridSize.x, areaSize.y / gridSize.y);
-			_grid.style.left = (areaSize.x - gridSize.x) * 0.5f;
-			_grid.style.top = (areaSize.y - gridSize.y) * 0.5f;
-			_grid.style.scale = new Scale(new Vector3(scale, scale, 1f));
 		}
 
 		// ── 제단 도크 ─────────────────────────────────────────────────

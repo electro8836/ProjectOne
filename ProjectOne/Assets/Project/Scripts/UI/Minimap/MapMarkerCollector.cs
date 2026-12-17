@@ -2,21 +2,18 @@ using System.Collections.Generic;
 using UnityEngine;
 using EDT;
 using ProjectOne.Map;
-using ProjectOne.Quests;
-using ProjectOne.UserData;
+using ProjectOne.Npcs;
 using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
 	// 지금 맵의 지도 표시 목록을 맵 프리팹 데이터에서 모은다. 몬스터는 표시하지 않는다.
 	//
-	// - NPC: NpcSpawn 테이블이 지목한 NpcSpawnPoint. 퀘스트 등장 조건에 맞는 것만.
+	// - NPC: 지금 켜진 방에 서 있는 NPC (NpcUnit.Active).
 	// - 그 밖의 오브젝트: MinimapMarker 를 붙인 것.
 	public static class MapMarkerCollector
 	{
 		private const string NpcIcon = "btn_icon_talk_1";
-
-		private static readonly List<int> _mapIds = new List<int>();
 
 		// 지금 맵의 지도 이미지. 맵이 없거나 아직 굽지 않은 맵이면 null.
 		public static MinimapImage FindCurrentImage()
@@ -49,60 +46,25 @@ namespace ProjectOne.UI
 
 		// ── 수집 ──────────────────────────────────────────────────────
 
+		// 꺼진 방의 NPC 는 목록에서 빠져 있다 — 지금 방과 이어진 방까지만 켜 둔다.
 		private static void collectNpcs(List<MapMarker> buffer)
 		{
-			if (Account.Instance.Quests == null)
+			IReadOnlyList<NpcUnit> npcs = NpcUnit.Active;
+			for (int i = 0; i < npcs.Count; i++)
 			{
-				return;
-			}
-
-			int cleared = Account.Instance.Quests.ClearedQuestId;
-			MapManager.Instance.CollectLoadedMapIds(_mapIds);
-			for (int m = 0; m < _mapIds.Count; m++)
-			{
-				collectNpcsOfMap(_mapIds[m], MapManager.Instance.GetNpcSpawnPoints(_mapIds[m]), cleared, buffer);
-			}
-		}
-
-		// 맵 하나의 NPC — 퀘스트 등장 조건에 맞는 것만.
-		private static void collectNpcsOfMap(int mapId, IReadOnlyList<NpcSpawnPoint> points, int cleared, List<MapMarker> buffer)
-		{
-			IReadOnlyList<Table_NpcSpawn.Row> spawns = QuestCatalog.GetSpawnsOfMap(mapId);
-			for (int i = 0; i < spawns.Count; i++)
-			{
-				Table_NpcSpawn.Row row = spawns[i];
-				if (QuestCatalog.IsSpawnActive(row, cleared) == false)
-				{
-					continue;
-				}
-
-				NpcSpawnPoint point = findNpcPoint(points, row.SpawnPointID);
-				Table_Npc.Row npc = Table_Npc.Get(row.NpcID);
-				if (point == null || npc == null)
+				Table_Npc.Row npc = npcs[i].Row;
+				if (npc == null)
 				{
 					continue;
 				}
 
 				MapMarker marker = new MapMarker();
 				marker.Kind = MapMarkerKind.Npc;
-				marker.Position = point.Position;
+				marker.Position = npcs[i].transform.position;
 				marker.Icon = npcIcon(npc.NpcType);
 				marker.Label = npc.Title != Localization.None ? Loc.Get(npc.Title) : Loc.Get(npc.Name);
 				buffer.Add(marker);
 			}
-		}
-
-		private static NpcSpawnPoint findNpcPoint(IReadOnlyList<NpcSpawnPoint> points, int spawnPointId)
-		{
-			for (int i = 0; i < points.Count; i++)
-			{
-				if (points[i] != null && points[i].SpawnPointId == spawnPointId)
-				{
-					return points[i];
-				}
-			}
-
-			return null;
 		}
 
 		private static string npcIcon(NpcType type)
@@ -112,11 +74,8 @@ namespace ProjectOne.UI
 				case NpcType.Shop:
 					return "btn_icon_store_1";
 				case NpcType.Blacksmith:
+				case NpcType.Artisan:
 					return "btn_icon_anvil";
-				case NpcType.Storage:
-					return "btn_icon_chest_1";
-				case NpcType.Portal:
-					return "btn_icon_cyclone";
 				default:
 					return NpcIcon;
 			}

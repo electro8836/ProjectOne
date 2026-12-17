@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5053067577787211255}
   - component: {fileID: 4892203496985295947}
   m_Layer: 0
-  m_Name: Prefab_Npc_Storage
+  m_Name: Prefab_Npc_MercenaryCaptain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

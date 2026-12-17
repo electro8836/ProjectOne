@@ -50,7 +50,7 @@ namespace ProjectOne.UI
 			return string.Empty;
 		}
 
-		// NPC 기능 → 화면 (퀘스트 설계 7.5). 창고지기는 장비 화면을 열고 보관함을 펼친다 — 보관함은 장비 화면 안의 패널이다.
+		// NPC 기능 → 화면 (퀘스트 설계 7.2). 대장장이 · 제작 장인은 같은 제작 화면에서 모드만 다르다.
 		public static UIScreenId FromNpcType(EDT.NpcType type)
 		{
 			switch (type)
@@ -59,10 +59,14 @@ namespace ProjectOne.UI
 					return UIScreenId.Shop;
 
 				case EDT.NpcType.Blacksmith:
+				case EDT.NpcType.Artisan:
 					return UIScreenId.Craft;
 
-				case EDT.NpcType.Storage:
-					return UIScreenId.Equipment;
+				case EDT.NpcType.SkillMaster:
+					return UIScreenId.Skill;
+
+				case EDT.NpcType.MercenaryCaptain:
+					return UIScreenId.World;
 			}
 
 			return UIScreenId.None;

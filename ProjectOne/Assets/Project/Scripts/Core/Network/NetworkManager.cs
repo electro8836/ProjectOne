@@ -46,6 +46,10 @@ namespace ProjectOne.Network
 		// 지난 접속 처치 정산(RequestFieldSettleSaved)의 응답을 받을 곳 — 원장과 상관없는 배치라 따로 넘긴다.
 		private FieldSettleCallback _savedSettleCallback;
 
+		// 정산 응답을 기다리는 동안 미뤄 둔 퀘스트 완료 요청 — 방문 · 처치가 서버에 반영된 뒤에 보내야 목표 판정이 맞는다.
+		private QuestCompleteRequest _deferredQuestRequest;
+		private ResponseCallback<QuestCompleteResponse> _deferredQuestCallback;
+
 		// 현재 로그인 성공 상태 — 실패해도 게임은 로컬 데이터로 진행 가능.
 		public bool IsLoggedIn { get; private set; }
 
@@ -626,9 +630,32 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			// 앞 정산이 응답 전이면 이번 요청에 방문을 실을 수 없고, 앞 정산에 실린 방문도 아직 서버에 없을 수 있다 — 끝난 뒤 보낸다.
+			if (_fieldSyncInFlight == true)
+			{
+				_deferredQuestRequest = request;
+				_deferredQuestCallback = callback;
+				return;
+			}
+
 			FlushLoadoutIfDirty();
 			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
 			_caller.Invoke<QuestCompleteRequest, QuestCompleteResponse>(FunctionName.QuestComplete, request, callback, false, true, takeFieldSettle(false));
+		}
+
+		// 미뤄 둔 퀘스트 완료를 보낸다 — 이어 보낸 정산이 또 응답 전이면 그 응답까지 기다린다.
+		private void sendDeferredQuestComplete()
+		{
+			if (_deferredQuestRequest == null || _fieldSyncInFlight == true)
+			{
+				return;
+			}
+
+			QuestCompleteRequest request = _deferredQuestRequest;
+			ResponseCallback<QuestCompleteResponse> callback = _deferredQuestCallback;
+			_deferredQuestRequest = null;
+			_deferredQuestCallback = null;
+			RequestQuestComplete(request, callback);
 		}
 
 		// 처치 카운터가 dirty 면 1회 저장한다(앱 일시정지/종료 트리거). 완료 요청은 카운터를 직접 싣는다.
@@ -1093,6 +1120,12 @@ namespace ProjectOne.Network
 		// 성공이면 반영분을 지운다. 거절(검증 실패·인덱스 불일치)도 nextKillIndex 를 실어 오므로 그 기준으로 정리한다.
 		// 통신 실패(result 가 null)나 처리하지 못한 응답(실패인데 번호 없음)이면 원장 · 방문을 그대로 두고 다음 트리거에 다시 보낸다.
 		private void onFieldSettled(FieldSettleResult result)
+		{
+			applyFieldSettled(result);
+			sendDeferredQuestComplete();
+		}
+
+		private void applyFieldSettled(FieldSettleResult result)
 		{
 			_fieldSyncInFlight = false;
 
