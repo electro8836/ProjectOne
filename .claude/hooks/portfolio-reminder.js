@@ -18,7 +18,7 @@ process.stdin.on('end', function () {
 
 	const message = '[포트폴리오 기록] 방금 git commit 이 실행됐다. 커밋이 성공했다면 푸시까지 끝낸 뒤 '
 		+ 'CLAUDE.md "포트폴리오 기록" 절을 따라 노션 "ProjectOne 포트폴리오 기록"(page 439d7532e64681a28c1ae506335c19a5)의 '
-		+ '하위 페이지를 갱신하거나 새로 만든다. 기록 대상이 아니면(문서·수치·에셋만 바뀜) 건너뛰고 그 사실을 한 줄로 알린다.';
+		+ '하위 페이지를 갱신하거나 새로 만든다. 새 시스템·개편·리팩터링만 기록하고, 버그 수정·수치 조정·문서·에셋 변경이면 건너뛰고 그 사실을 한 줄로 알린다.';
 
 	process.stdout.write(JSON.stringify({
 		hookSpecificOutput: {
