@@ -363,17 +363,23 @@ namespace BackendFunction
 			RewardApplier applier = new RewardApplier(response.inventory, response.currency);
 			applier.ApplyAll(rolled);
 
+			// 시작 무기 — 지급받은 검을 무기 칸에 장착해 둔다(빈손으로 시작하지 않게)
+			equipStarterSword(response.inventory, response.loadout);
+
 			Param infoParam = new Param();
 			infoParam.Add("Exp", 0);
 			Param inventoryParam = new Param();
 			inventoryParam.Add("Data", JsonConvert.SerializeObject(response.inventory));
 			Param currencyParam = new Param();
 			currencyParam.Add("Data", JsonConvert.SerializeObject(response.currency));
+			Param loadoutParam = new Param();
+			loadoutParam.Add("Data", JsonConvert.SerializeObject(response.loadout));
 
 			List<TransactionValue> tx = new List<TransactionValue>();
 			tx.Add(TransactionValue.SetInsert(infoTableName, infoParam));
 			tx.Add(TransactionValue.SetUpdate("USER_INVENTORY", new Where(), inventoryParam));
 			tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), currencyParam));
+			tx.Add(TransactionValue.SetUpdate("USER_LOADOUT", new Where(), loadoutParam));
 
 			var txResult = Backend.GameData.TransactionWriteV2(tx);
 			if (!txResult.IsSuccess())
@@ -384,6 +390,29 @@ namespace BackendFunction
 
 			err = null;
 			return true;
+		}
+
+		// 무기 칸이 비어 있으면 가진 검 중 첫 번째를 장착한다 — 슬롯과 장비의 equippedSlot 을 함께 맞춘다(SaveLoadout 과 같은 규칙)
+		private static void equipStarterSword(InventoryDto inventory, LoadoutDto loadout)
+		{
+			int weaponSlot = (int)EDT.EquipSlotTypes.Weapon;
+			if (loadout.slots[weaponSlot] != 0)
+			{
+				return;
+			}
+
+			for (int i = 0; i < inventory.equipments.Count; i++)
+			{
+				EDT.Table_Equipment.Row row = EDT.Table_Equipment.Get(inventory.equipments[i].itemId);
+				if (row == null || row.EquipSlotType != EDT.EquipSlotTypes.Weapon || row.WeaponType != EDT.WeaponType.Sword)
+				{
+					continue;
+				}
+
+				loadout.slots[weaponSlot] = inventory.equipments[i].uid;
+				inventory.equipments[i].equippedSlot = weaponSlot;
+				return;
+			}
 		}
 
 		// 빈 인벤토리 JSON
