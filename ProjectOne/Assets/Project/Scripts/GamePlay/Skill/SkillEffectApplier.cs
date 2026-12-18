@@ -1500,14 +1500,24 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
-				for (int j = 0; j < scanned.Count; j++)
+				if (scanned == null)
 				{
-					UnitBase enemy = scanned[j];
+					continue;
+				}
+
+				// 피해 중 처치 발동이 탐색 버퍼를 다시 쓸 수 있어 복사본을 돈다 — 중첩 호출에도 안전하게 피격 목록 풀에서 빌린다.
+				List<UnitBase> enemies = rentVictimList();
+				enemies.AddRange(scanned);
+				for (int j = 0; j < enemies.Count; j++)
+				{
+					UnitBase enemy = enemies[j];
 					if (enemy != null && enemy != caster && enemy.IsDead == false)
 					{
 						dealDamage(caster, enemy, skillId, row, damage);
 					}
 				}
+
+				returnVictimList(enemies);
 			}
 
 			return anyConsumed;
