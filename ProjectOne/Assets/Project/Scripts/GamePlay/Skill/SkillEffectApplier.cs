@@ -649,7 +649,7 @@ namespace ProjectOne.Skill
 				}
 			}
 
-			// 특수기이 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 특수기로 본다 —
+			// 특수기가 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 특수기로 본다 —
 			// 주인의 스탯으로 계산하고, 처치·적중 발동과 흡혈도 주인의 것이다 (스킬성장 설계 3.2).
 			UnitBase attacker = caster;
 			if (caster.Owner != null && resolved != null && resolved.IsValid == true && resolved.Row.Form != AttackForm.None)
@@ -859,7 +859,7 @@ namespace ProjectOne.Skill
 			}
 		}
 
-		// 이 스킬 리졸브 사본에 실린 공용 스킬 모듈 값. 히어로의 평타·특수기이 아니면 빈 값.
+		// 이 스킬 리졸브 사본에 실린 공용 스킬 모듈 값. 히어로의 평타·특수기가 아니면 빈 값.
 		static AttackModule getModule(UnitBase caster, EDT.Skill skillId)
 		{
 			ResolvedSkill resolved = caster.Resolve(skillId);

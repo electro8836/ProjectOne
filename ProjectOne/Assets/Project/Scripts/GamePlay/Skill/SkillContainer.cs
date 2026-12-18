@@ -243,12 +243,6 @@ namespace ProjectOne.Skill
 			return (_retainedCooldownEnds.TryGetValue(id, out end) == true) ? Mathf.Max(0f, end - _clock) : 0f;
 		}
 
-		// 해제돼 보관 중인 쿨타임을 버린다 — 무기를 바꾸면 이전 특수기은 처음부터 다시 쓴다.
-		public void DiscardRetainedCooldown(EDT.Skill id)
-		{
-			_retainedCooldownEnds.Remove(id);
-		}
-
 		// 내보낸 쿨타임을 이어받는다 — elapsed 는 내보낸 뒤 흐른 시간이다.
 		// 등록된 스킬은 바로 적용하고, 아직 없는 스킬은 보관해 두었다가 등록될 때 이어받는다.
 		public void ImportCooldowns(Dictionary<EDT.Skill, float> remaining, float elapsed)

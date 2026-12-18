@@ -47,7 +47,7 @@ namespace ProjectOne.Skill
 		// 각인 현자의 강화 — 켜진 동안 특수기의 공격이 메아리로 한 번 더 나간다 (재능 설계 5.3)
 		private bool _weaponEcho;
 
-		// 무효화할 때마다 오른다 — 특수기이 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
+		// 무효화할 때마다 오른다 — 특수기가 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
 		public int Version { get; private set; }
 
 		public void SetWeaponEcho(bool value)
@@ -61,7 +61,7 @@ namespace ProjectOne.Skill
 			Invalidate();
 		}
 
-		// 특수기이 부른 소환물의 공격에 붙는 모듈 — 특수기 경로의 그 형태 합 (스킬성장 설계 12.4)
+		// 특수기가 부른 소환물의 공격에 붙는 모듈 — 특수기 경로의 그 형태 합 (스킬성장 설계 12.4)
 		public AttackModule GetSummonModule(AttackForm form)
 		{
 			ensureCollected();
@@ -149,7 +149,7 @@ namespace ProjectOne.Skill
 			return resolved;
 		}
 
-		// 평타면 평타 경로, 특수기이면 무기스킬 경로의 그 형태 합. 연쇄 모듈의 공격은 각인 피해 보너스만. 그 외 스킬은 빈 값.
+		// 평타면 평타 경로, 특수기면 무기스킬 경로의 그 형태 합. 연쇄 모듈의 공격은 각인 피해 보너스만. 그 외 스킬은 빈 값.
 		private AttackModule findModule(EDT.Skill requestedId, AttackForm form)
 		{
 			if (_chainDamageRate > 0f && _chainSkills.Contains(requestedId) == true)

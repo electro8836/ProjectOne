@@ -186,7 +186,7 @@ namespace ProjectOne.UI
 			_scroll.scrollOffset = Vector2.zero;
 		}
 
-		// 공격 칸 — 무기가 아니면 통째로, 특수기이 없으면 특수기 줄만 감춘다 (스킬성장 설계 10.5).
+		// 공격 칸 — 무기가 아니면 통째로, 특수기가 없으면 특수기 줄만 감춘다 (스킬성장 설계 10.5).
 		public void RenderAttack(AttackViewData data)
 		{
 			setShown(_attack, data.isWeapon);

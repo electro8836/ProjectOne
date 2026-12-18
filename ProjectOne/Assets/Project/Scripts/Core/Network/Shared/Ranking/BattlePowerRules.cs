@@ -193,7 +193,7 @@ namespace ProjectOne.Shared
 			return weapon;
 		}
 
-		// 현재 무기의 평타 — 무기가 없으면 기본공격이 없다. 특수기은 정액 점수(GetWeaponSkillPower)로 따로 센다.
+		// 현재 무기의 평타 — 무기가 없으면 기본공격이 없다. 특수기는 정액 점수(GetWeaponSkillPower)로 따로 센다.
 		private static void applyWeapon(HashSet<EDT.Skill> skills, EquipmentInstanceDto weapon)
 		{
 			if (weapon == null)

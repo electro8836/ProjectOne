@@ -146,7 +146,7 @@ namespace ProjectOne.Unit
 			clearVeil();
 		}
 
-		// 현자 — 쓸 수 있는 특수기이 없으면 특수기 모듈 보너스 대신 스킬 피해를 준다.
+		// 현자 — 쓸 수 있는 특수기가 없으면 특수기 모듈 보너스 대신 스킬 피해를 준다.
 		public float GetSkillDamageBonus()
 		{
 			if (_skill != EDT.Skill.Skill_Engrave_Sage || getWeaponSkill() != EDT.Skill.None)
