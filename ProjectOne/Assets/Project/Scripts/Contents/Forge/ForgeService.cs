@@ -160,7 +160,8 @@ namespace ProjectOne.Forge
 				}
 			}
 
-			if (response.equipment == null)
+			// 재료 조합 — 서버는 equipment 를 비워 보내지만 JsonUtility 가 빈 객체(itemId 0)로 채운다
+			if (response.equipment == null || response.equipment.itemId == 0)
 			{
 				return;
 			}
