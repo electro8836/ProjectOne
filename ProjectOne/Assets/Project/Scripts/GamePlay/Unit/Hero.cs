@@ -174,13 +174,26 @@ namespace ProjectOne.Unit
 			{
 				float damage = info.Damage;
 
+				bool revive = false;
+
 				// 불사 — 죽을 피해면 체력 1을 남긴다.
 				if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _talent.TryGuardDeath() == true)
 				{
 					damage = Mathf.Max(0f, _vitals.Hp - 1f);
 				}
+				else if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _skillContainer != null && _skillContainer.CanTriggerFatal() == true)
+				{
+					// 기사회생(장비 효과) — 체력 1을 남긴 뒤 회복을 시전한다.
+					damage = Mathf.Max(0f, _vitals.Hp - 1f);
+					revive = true;
+				}
 
 				_vitals.ModifyHp(-damage);
+				if (revive == true)
+				{
+					_skillContainer.TryTriggerFatal();
+				}
+
 				if (_vitals.IsHpZero)
 				{
 					Die();

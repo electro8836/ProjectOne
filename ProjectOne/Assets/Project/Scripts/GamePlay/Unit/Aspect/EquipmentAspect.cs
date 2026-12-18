@@ -45,6 +45,8 @@ namespace ProjectOne.Unit
 				{
 					apply(hero, _buffer[i]);
 				}
+
+				registerEffects(hero, instance.Equipment);
 			}
 		}
 
@@ -67,6 +69,20 @@ namespace ProjectOne.Unit
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
+
+		// 장비 효과 — 장비 행의 EffectSkills 를 그대로 등록한다. HUD 버튼 없이 자동으로 작동한다 (빌드 지침 8.1).
+		private void registerEffects(Hero hero, Table_Equipment.Row row)
+		{
+			if (row == null || hero.SkillContainer == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < row.EffectSkills.Length; i++)
+			{
+				hero.SkillContainer.Register(row.EffectSkills[i], Source);
+			}
+		}
 
 		private void apply(Hero hero, EquipmentOptionCalculator.Resolved resolved)
 		{

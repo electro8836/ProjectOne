@@ -284,6 +284,21 @@ namespace ProjectOne.UI
 				return recipe.Mat4_Count;
 			}
 
+			if (recipe.Mat5_ID == itemId)
+			{
+				return recipe.Mat5_Count;
+			}
+
+			if (recipe.Mat6_ID == itemId)
+			{
+				return recipe.Mat6_Count;
+			}
+
+			if (recipe.Mat7_ID == itemId)
+			{
+				return recipe.Mat7_Count;
+			}
+
 			return 0;
 		}
 	}

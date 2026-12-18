@@ -5020,6 +5020,38 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
+    "Equipment.EffectSkills": {
+      "IsArray": true,
+      "IsAllowEmpty": true
+    },
+    "Equipment.EffectDesc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeRecipe.Mat5_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeRecipe.Mat5_Count": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeRecipe.Mat6_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeRecipe.Mat6_Count": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeRecipe.Mat7_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "ForgeRecipe.Mat7_Count": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
     "Equipment.SpecialSkill": {
       "IsArray": false,
       "IsAllowEmpty": true

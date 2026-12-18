@@ -512,6 +512,38 @@
 	right: 87px;
 }
 
+/* 재료가 8칸 이상(4티어 무기) — 칸 · 이름 · 보유량을 줄여 한 줄에 넣는다. 칸 94px = 196px 칸의 0.4796배 */
+.forge-mats--dense .forge-mat {
+	width: 104px;
+}
+
+.forge-mats--dense .forge-branch {
+	left: 52px;
+	right: 52px;
+}
+
+.forge-mats--dense .forge-cell {
+	width: 94px;
+	height: 94px;
+}
+
+.forge-mats--dense .forge-cell .item-cell {
+	scale: 0.4796 0.4796;
+}
+
+.forge-mats--dense .forge-count {
+	right: 4px;
+	bottom: 6px;
+	padding: 0 3px 1px 3px;
+	font-size: 14px;
+}
+
+.forge-mats--dense .forge-name {
+	width: 100px;
+	font-size: 16px;
+	white-space: normal;
+}
+
 /* 칸 위로 가로선까지 올라가는 짧은 선 */
 .forge-mat__stub {
 	position: absolute;

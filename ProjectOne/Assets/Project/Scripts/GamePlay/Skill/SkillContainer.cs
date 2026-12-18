@@ -1193,6 +1193,56 @@ namespace ProjectOne.Skill
 			triggerByChance(SkillCastingTypes.OnEvade, origin);
 		}
 
+		// 히어로의 특수기가 발동했을 때 (HeroStamina) — 장비 효과의 "특수기 발동 시"
+		public void TriggerOnSpecial(Vector2 origin)
+		{
+			triggerByChance(SkillCastingTypes.OnSpecial, origin);
+		}
+
+		// 히어로의 특수기가 적을 때렸을 때 — 맞은 대상마다 한 번. origin 은 맞은 대상 위치다.
+		public void TriggerOnSpecialHit(Vector2 origin)
+		{
+			triggerByChance(SkillCastingTypes.OnSpecialHit, origin);
+		}
+
+		// 사망 판정 때 쓸 수 있는 OnFatal 스킬(기사회생)이 있는가 — 있으면 호출자는 죽이지 않고 TryTriggerFatal 로 시전한다.
+		public bool CanTriggerFatal()
+		{
+			for (int i = 0; i < _ordered.Count; i++)
+			{
+				if (_ordered[i].CastingType == SkillCastingTypes.OnFatal && _ordered[i].CanCast() == true)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// 쓸 수 있는 OnFatal 스킬을 하나 시전하고 true 를 돌려준다.
+		public bool TryTriggerFatal()
+		{
+			if (_owner == null)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < _ordered.Count; i++)
+			{
+				SkillRuntime rt = _ordered[i];
+				if (rt.CastingType != SkillCastingTypes.OnFatal || rt.CanCast() == false)
+				{
+					continue;
+				}
+
+				SkillExecutor.Execute(rt.Id, _owner, 1f, true, _owner.HitCenter);
+				rt.StartCooldown(1f);
+				return true;
+			}
+
+			return false;
+		}
+
 		// 적 처치 시 — 수단 무관. 광역으로 3명을 처치하면 3회 호출된다.
 		public void TriggerOnKill(Vector2 origin)
 		{

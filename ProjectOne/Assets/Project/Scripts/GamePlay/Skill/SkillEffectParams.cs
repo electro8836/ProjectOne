@@ -92,6 +92,12 @@ namespace ProjectOne.Skill
 		public Stat ScaleStat;
 	}
 
+	// BuffCheck — 시전자에게 RefID 버프가 있으면 성공(연쇄 게이트)
+	public struct BuffCheckParams
+	{
+		public EDT.Buff RefID;
+	}
+
 	// Execute — 체력 비율이 HpThreshold 이하인 대상에게만 피해
 	public struct ExecuteParams
 	{
@@ -319,6 +325,24 @@ namespace ProjectOne.Skill
 			p.TargetSkillID = readEnum(row, "TargetSkillID", EDT.Skill.None);
 			p.Ratio = readFloat(row, "Ratio", 0f);
 			p.FlatValue = readFloat(row, "FlatValue", 0f);
+			return true;
+		}
+
+		public static bool TryParseBuffCheck(Table_SkillEffect.Row row, out BuffCheckParams p)
+		{
+			p = default(BuffCheckParams);
+			if (row == null)
+			{
+				return false;
+			}
+
+			p.RefID = readEnum(row, "RefID", EDT.Buff.None);
+			if (p.RefID == EDT.Buff.None)
+			{
+				logMissing(row, "RefID");
+				return false;
+			}
+
 			return true;
 		}
 

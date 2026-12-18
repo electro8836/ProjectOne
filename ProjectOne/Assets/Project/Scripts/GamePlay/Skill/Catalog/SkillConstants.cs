@@ -20,6 +20,12 @@ namespace ProjectOne.Skill
 		// 출혈 — 무기와 무관한 공통 상태이상. 출혈 전용 스탯(최대 중첩·피해량·중첩당 평타 피해)이 이 버프를 가리킨다.
 		public const EDT.Buff BLEED_BUFF = EDT.Buff.BUFF_Bleed;
 
+		// 장비 효과 "주기 방호" — 이 버프가 있는 히어로는 몬스터 기술 공격 1회의 피해를 Stat_SkillHitGuard 만큼 줄이고 버프를 잃는다.
+		public const EDT.Buff EQUIP_GUARD_BUFF = EDT.Buff.BUFF_Eq_Guard;
+
+		// 기술 공격 방호의 상한 — 1회 피해를 완전히 없애지 않는다.
+		public const float MAX_SKILL_HIT_GUARD = 0.9f;
+
 		// 체력 비율이 이 값 이하인 대상에게 Stat_LowHpTargetDamageBonus 가 붙는다 (단검 처형자)
 		public const float LOW_HP_TARGET_RATIO = 0.5f;
 

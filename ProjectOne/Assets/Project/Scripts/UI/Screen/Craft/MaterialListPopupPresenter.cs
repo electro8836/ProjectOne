@@ -59,6 +59,9 @@ namespace ProjectOne.UI
 				addIfMaterial(ids, recipe.Mat2_ID);
 				addIfMaterial(ids, recipe.Mat3_ID);
 				addIfMaterial(ids, recipe.Mat4_ID);
+				addIfMaterial(ids, recipe.Mat5_ID);
+				addIfMaterial(ids, recipe.Mat6_ID);
+				addIfMaterial(ids, recipe.Mat7_ID);
 			}
 
 			List<int> sorted = new List<int>(ids);

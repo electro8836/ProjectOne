@@ -135,6 +135,7 @@ namespace ProjectOne.Unit
 
 			_strikeReady = false;
 			_current = 0f;
+			notifySpecial(_hero.HitCenter);
 			return _weapon.SpecialSkill;
 		}
 
@@ -210,6 +211,18 @@ namespace ProjectOne.Unit
 			{
 				SkillExecutor.Execute(_weapon.SpecialSkill, _hero, 1f);
 			}
+
+			notifySpecial(_hero.HitCenter);
+		}
+
+		// 특수기 발동을 장비 효과(OnSpecial)에 알린다 — 일격형은 평타를 대신하기 직전, 강화형은 강화 시작, 소모형은 시전 직전.
+		// 시전 전에 알려야 "다음 특수기" 강화·충전 버프가 이번 특수기에 걸린다.
+		private void notifySpecial(Vector2 origin)
+		{
+			if (_hero.SkillContainer != null)
+			{
+				_hero.SkillContainer.TriggerOnSpecial(origin);
+			}
 		}
 
 		private void tryConsume(Vector2 origin, List<UnitBase> victims)
@@ -220,6 +233,7 @@ namespace ProjectOne.Unit
 			}
 
 			_current -= _weapon.SpecialCost;
+			notifySpecial(origin);
 			SkillExecutor.Execute(_weapon.SpecialSkill, _hero, 1f, true, origin, victims);
 		}
 

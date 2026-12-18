@@ -111,7 +111,7 @@ namespace ProjectOne.Skill
 						succeeded = applyCooldownReduce(row, caster);
 						break;
 					case SkillEffectTypes.BuffConsume:
-						succeeded = applyBuffConsume(row, caster, skillId, targets);
+						succeeded = applyBuffConsume(row, caster, skillId, targets, scanned);
 						break;
 					case SkillEffectTypes.Execute:
 						succeeded = applyExecute(row, caster, skillId, targets);
@@ -126,6 +126,13 @@ namespace ProjectOne.Skill
 						break;
 					case SkillEffectTypes.SkillGrant:
 						succeeded = applySkillGrant(row, caster, skillId);
+						break;
+					case SkillEffectTypes.BuffCheck:
+						succeeded = applyBuffCheck(row, caster);
+						break;
+					case SkillEffectTypes.RandomOne:
+						// 연쇄 중 하나만 고른다 — 성공으로 두면 연쇄 전부가 나가므로 여기서 직접 적용한다.
+						applyRandomOne(row, caster, skillId, scanned, depth);
 						break;
 					default:
 						Debug.LogError($"[SkillEffectApplier] 알 수 없는 EffectType — Effect:{row.ID} Type:{row.EffectType}");
@@ -706,9 +713,11 @@ namespace ProjectOne.Skill
 				}
 			}
 
+			int finalDamage = applySkillHitGuard(attacker, target, result.Damage, isNormal, isPeriodic);
+
 			DamageInfo info = default(DamageInfo);
 			info.Attacker = attacker;
-			info.Damage = result.Damage;
+			info.Damage = finalDamage;
 			info.HitPoint = target.HitCenter;
 			info.IsCritical = result.IsCritical;
 			info.SkillID = (int)skillId;
@@ -765,7 +774,58 @@ namespace ProjectOne.Skill
 				hero.Stamina.OnNormalCrit(skillId, target);
 			}
 
+			// 장비 효과 "특수기 적중 시" — 히어로가 직접 낸 특수기만, 맞은 대상마다 (빌드 지침 8.5)
+			if (isSpecial == true && hero.SkillContainer != null)
+			{
+				hero.SkillContainer.TriggerOnSpecialHit(target.HitCenter);
+			}
+
 			return true;
+		}
+
+		// 장비 효과 "주기 방호" — 몬스터의 기술 공격(기본 공격 · 지속 피해 제외) 1회를 줄이고 방호 버프를 거둔다 (빌드 지침 8.4).
+		static int applySkillHitGuard(UnitBase attacker, UnitBase target, int damage, bool isNormal, bool isPeriodic)
+		{
+			if (isNormal == true || isPeriodic == true || attacker.GetUnitType() != UnitType.Monster)
+			{
+				return damage;
+			}
+
+			if (target.Stats == null || target.BuffContainer == null || target.BuffContainer.Has(SkillConstants.EQUIP_GUARD_BUFF) == false)
+			{
+				return damage;
+			}
+
+			float guard = Mathf.Min(target.Stats.GetStat(Stat.Stat_SkillHitGuard), SkillConstants.MAX_SKILL_HIT_GUARD);
+			target.BuffContainer.Remove(SkillConstants.EQUIP_GUARD_BUFF);
+			return Mathf.RoundToInt(damage * (1f - guard));
+		}
+
+		// 시전자에게 버프가 있는지 — 있으면 성공으로 보고 연쇄를 실행한다 (조건 게이트).
+		static bool applyBuffCheck(Table_SkillEffect.Row row, UnitBase caster)
+		{
+			BuffCheckParams p;
+			if (SkillEffectParams.TryParseBuffCheck(row, out p) == false || caster.BuffContainer == null)
+			{
+				return false;
+			}
+
+			return caster.BuffContainer.Has(p.RefID);
+		}
+
+		// 연쇄 효과 중 하나를 무작위로 골라 적용한다 (장비 효과 "무작위 효과").
+		static void applyRandomOne(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> scanned, int depth)
+		{
+			if (row.ChainEffectIDs == null || row.ChainEffectIDs.Length == 0)
+			{
+				return;
+			}
+
+			SkillEffect chosen = row.ChainEffectIDs[Random.Range(0, row.ChainEffectIDs.Length)];
+			if (chosen != SkillEffect.None)
+			{
+				Apply(chosen, caster, skillId, scanned, depth + 1);
+			}
 		}
 
 		// 충격파 중첩 깊이 — 퍼진 피해가 다시 퍼지지 않게 한다.
@@ -1391,7 +1451,8 @@ namespace ProjectOne.Skill
 		// 스택 소모에 성공했을 때만 연쇄가 이어진다 — 조건 분기의 게이트다 (설계 5.9).
 		// Count 0 은 대상마다 걸린 중첩을 전부 소모한다.
 		// DamagePerStack 이 있으면 대상마다 소모한 중첩 수 × 계수의 피해를 그 대상에게 준다 (단검 피의 폭발).
-		static bool applyBuffConsume(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets)
+		// 시전자 자신의 중첩을 소모하면 피해는 스킬이 탐색한 적에게 간다 (반지 칼날 — 소모한 중첩 수에 비례).
+		static bool applyBuffConsume(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, List<UnitBase> scanned)
 		{
 			BuffConsumeParams p;
 			if (SkillEffectParams.TryParseBuffConsume(row, out p) == false || targets.Count == 0)
@@ -1420,13 +1481,32 @@ namespace ProjectOne.Skill
 				}
 
 				anyConsumed = true;
-				if (p.DamagePerStack > 0f && target.IsDead == false && target != caster)
+				if (p.DamagePerStack <= 0f)
 				{
-					DamageParams damage = default(DamageParams);
-					damage.Ratio = p.DamagePerStack * count;
-					damage.ScaleStat = p.ScaleStat;
-					damage.HitCount = 1;
-					dealDamage(caster, target, skillId, row, damage);
+					continue;
+				}
+
+				DamageParams damage = default(DamageParams);
+				damage.Ratio = p.DamagePerStack * count;
+				damage.ScaleStat = p.ScaleStat;
+				damage.HitCount = 1;
+				if (target != caster)
+				{
+					if (target.IsDead == false)
+					{
+						dealDamage(caster, target, skillId, row, damage);
+					}
+
+					continue;
+				}
+
+				for (int j = 0; j < scanned.Count; j++)
+				{
+					UnitBase enemy = scanned[j];
+					if (enemy != null && enemy != caster && enemy.IsDead == false)
+					{
+						dealDamage(caster, enemy, skillId, row, damage);
+					}
 				}
 			}
 

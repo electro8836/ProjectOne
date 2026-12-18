@@ -180,10 +180,23 @@ namespace ProjectOne.UI
 
 			_level.text = Loc.Format(Localization.ItemInfo_Level, level, maxLevel);
 			_quality.text = Loc.Format(Localization.ItemInfo_Quality, ProjectOne.Shared.EquipmentQuality.Format(quality));
-			_desc.text = Loc.Get(row.Desc);
+			_desc.text = describe(row);
 
 			// 다른 장비를 열면 정보 덩어리를 맨 위부터 보인다
 			_scroll.scrollOffset = Vector2.zero;
+		}
+
+		// 설명 + 장비 효과(2티어부터, 빌드 지침 8.2) — 효과는 설명 아래에 제목과 함께 붙인다.
+		private static string describe(Table_Item.Row row)
+		{
+			string desc = Loc.Get(row.Desc);
+			Table_Equipment.Row equip = Table_Equipment.Get(row.ID);
+			if (equip == null || equip.EffectDesc == Localization.None)
+			{
+				return desc;
+			}
+
+			return desc + "\n\n<b>" + Loc.Get(Localization.Equip_EffectTitle) + "</b>\n" + Loc.Get(equip.EffectDesc);
 		}
 
 		// 공격 칸 — 무기가 아니면 통째로, 특수기가 없으면 특수기 줄만 감춘다 (스킬성장 설계 10.5).

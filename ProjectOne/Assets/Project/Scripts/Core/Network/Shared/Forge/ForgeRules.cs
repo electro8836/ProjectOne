@@ -144,6 +144,9 @@ namespace ProjectOne.Shared
 			addItemCost(buffer, recipe.Mat2_ID, recipe.Mat2_Count, count);
 			addItemCost(buffer, recipe.Mat3_ID, recipe.Mat3_Count, count);
 			addItemCost(buffer, recipe.Mat4_ID, recipe.Mat4_Count, count);
+			addItemCost(buffer, recipe.Mat5_ID, recipe.Mat5_Count, count);
+			addItemCost(buffer, recipe.Mat6_ID, recipe.Mat6_Count, count);
+			addItemCost(buffer, recipe.Mat7_ID, recipe.Mat7_Count, count);
 		}
 
 		// count 회분 재화를 buffer 에 채운다.
@@ -250,6 +253,9 @@ namespace ProjectOne.Shared
 			addRateItem(items, recipe.Mat2_ID, recipe.Mat2_Count, row.CostRate);
 			addRateItem(items, recipe.Mat3_ID, recipe.Mat3_Count, row.CostRate);
 			addRateItem(items, recipe.Mat4_ID, recipe.Mat4_Count, row.CostRate);
+			addRateItem(items, recipe.Mat5_ID, recipe.Mat5_Count, row.CostRate);
+			addRateItem(items, recipe.Mat6_ID, recipe.Mat6_Count, row.CostRate);
+			addRateItem(items, recipe.Mat7_ID, recipe.Mat7_Count, row.CostRate);
 			addRateCurrency(currencies, recipe.Cur1_ID, recipe.Cur1_Count, row.CostRate);
 			addRateCurrency(currencies, recipe.Cur2_ID, recipe.Cur2_Count, row.CostRate);
 		}
@@ -336,6 +342,9 @@ namespace ProjectOne.Shared
 				mergeItem(chainItems, recipe.Mat2_ID, recipe.Mat2_Count);
 				mergeItem(chainItems, recipe.Mat3_ID, recipe.Mat3_Count);
 				mergeItem(chainItems, recipe.Mat4_ID, recipe.Mat4_Count);
+				mergeItem(chainItems, recipe.Mat5_ID, recipe.Mat5_Count);
+				mergeItem(chainItems, recipe.Mat6_ID, recipe.Mat6_Count);
+				mergeItem(chainItems, recipe.Mat7_ID, recipe.Mat7_Count);
 				mergeCurrency(chainCurrencies, recipe.Cur1_ID, recipe.Cur1_Count);
 				mergeCurrency(chainCurrencies, recipe.Cur2_ID, recipe.Cur2_Count);
 

@@ -20,6 +20,12 @@ namespace EDT {
             public int Mat3_Count { get; set; } = 0;
             public int Mat4_ID { get; set; } = 0;
             public int Mat4_Count { get; set; } = 0;
+            public int Mat5_ID { get; set; } = 0;
+            public int Mat5_Count { get; set; } = 0;
+            public int Mat6_ID { get; set; } = 0;
+            public int Mat6_Count { get; set; } = 0;
+            public int Mat7_ID { get; set; } = 0;
+            public int Mat7_Count { get; set; } = 0;
             public Currency Cur1_ID { get; set; } = Currency.None;
             public int Cur1_Count { get; set; } = 0;
             public Currency Cur2_ID { get; set; } = Currency.None;
@@ -61,6 +67,12 @@ namespace EDT {
                 row.Mat3_Count = reader.ReadInt32();
                 row.Mat4_ID = reader.ReadInt32();
                 row.Mat4_Count = reader.ReadInt32();
+                row.Mat5_ID = reader.ReadInt32();
+                row.Mat5_Count = reader.ReadInt32();
+                row.Mat6_ID = reader.ReadInt32();
+                row.Mat6_Count = reader.ReadInt32();
+                row.Mat7_ID = reader.ReadInt32();
+                row.Mat7_Count = reader.ReadInt32();
                 row.Cur1_ID = (Currency)reader.ReadInt32();
                 row.Cur1_Count = reader.ReadInt32();
                 row.Cur2_ID = (Currency)reader.ReadInt32();
