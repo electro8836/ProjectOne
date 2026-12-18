@@ -916,8 +916,17 @@ namespace ProjectOne.Field
 				roll -= Mathf.Max(_normalRows[i].Count, 1);
 				if (roll < 0)
 				{
-					// 동시 수보다 많이 쌓일 일은 없지만, 조우 처치까지 들어오므로 오래된 것부터 버린다.
-					int limit = (_current != null) ? Mathf.Max(_current.Data.MaxAlive, 1) : 1;
+					// 동시 수보다 많이 쌓일 일은 없지만, 조우 처치까지 들어오므로 오래된 것부터 버린다. 제단 판 중에는 제단 동시 수가 기준이다.
+					int limit = 1;
+					if (_altarRunning == true && _altar != null)
+					{
+						limit = Mathf.Max(_altar.MaxAlive, 1);
+					}
+					else if (_current != null)
+					{
+						limit = Mathf.Max(_current.Data.MaxAlive, 1);
+					}
+
 					while (_refillRows.Count >= limit)
 					{
 						_refillRows.Dequeue();
