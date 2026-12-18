@@ -27,5 +27,11 @@ namespace ProjectOne.Combat
 
 		// 주기 발동 버프(DoT)의 틱 피해인가 — 피격 연출(히트 플래시)을 내지 않는다.
 		public bool IsPeriodic;
+
+		// 평타인가 — 몬스터에게는 기본 공격 / 기술 공격(스킬로 쓰는 공격)의 구분이다 (지침 3.4).
+		public bool IsNormalAttack;
+
+		// 투사체의 적중인가.
+		public bool IsProjectile;
 	}
 }

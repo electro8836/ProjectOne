@@ -76,6 +76,18 @@ namespace ProjectOne.Skill
 			Version++;
 		}
 
+		// 장착 무기의 장비 스킬인가 — 무기 공격(특수기) 판정에 쓴다.
+		public bool IsWeaponSkill(EDT.Skill id)
+		{
+			if (id == EDT.Skill.None)
+			{
+				return false;
+			}
+
+			ensureCollected();
+			return id == _weaponSkill;
+		}
+
 		// 리졸브 결과를 얻는다. 데이터가 없으면 null.
 		public ResolvedSkill Resolve(EDT.Skill id)
 		{

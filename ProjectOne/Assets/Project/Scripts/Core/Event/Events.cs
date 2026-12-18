@@ -132,7 +132,7 @@ namespace ProjectOne.Event
 		{
 				public readonly UnitBase Target;
 				public readonly UnitBase Attacker;
-				public readonly bool IsBlocked;   // false=회피(MISS), true=막기(BLOCK)
+				public readonly bool IsBlocked;   // false=회피(MISS), true=막기(BLOCK) — 막기는 피해가 줄어든 채 들어가고 표시만 함께 낸다
 
 				public DamageAvoidedEvent(UnitBase target, UnitBase attacker, bool isBlocked)
 				{

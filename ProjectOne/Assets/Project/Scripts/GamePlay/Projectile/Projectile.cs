@@ -520,6 +520,7 @@ namespace ProjectOne.Projectile
 		private void applyHit(UnitBase unit, bool followUp)
 		{
 			int outerSwing = SkillEffectApplier.EnterSwing(_data.swingId);
+			SkillEffectApplier.EnterProjectileHit();
 			followUp = followUp || _data.followUp;
 			if (followUp == true)
 			{
@@ -542,6 +543,7 @@ namespace ProjectOne.Projectile
 				SkillEffectApplier.ExitFollowUpHit();
 			}
 
+			SkillEffectApplier.ExitProjectileHit();
 			SkillEffectApplier.ExitSwing(outerSwing);
 		}
 

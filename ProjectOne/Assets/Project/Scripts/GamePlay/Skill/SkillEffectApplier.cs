@@ -605,6 +605,20 @@ namespace ProjectOne.Skill
 			_periodicTickDepth--;
 		}
 
+		// 투사체 적중 중첩 깊이 — 0 보다 크면 지금 나는 피해가 투사체의 적중이다(투사체 피해 감소가 본다).
+		static int _projectileHitDepth;
+
+		// 투사체가 적중을 처리하는 앞뒤로 부른다.
+		public static void EnterProjectileHit()
+		{
+			_projectileHitDepth++;
+		}
+
+		public static void ExitProjectileHit()
+		{
+			_projectileHitDepth--;
+		}
+
 		static bool dealDamage(UnitBase caster, UnitBase target, EDT.Skill skillId, Table_SkillEffect.Row row, in DamageParams p)
 		{
 			// 무적 — 모든 피해가 이 함수를 지난다(단일·다단히트·투사체 착탄·연쇄).
@@ -645,6 +659,19 @@ namespace ProjectOne.Skill
 				attacker = caster.Owner;
 			}
 
+			// 무기 공격 종류 — 평타, 또는 히어로가 직접 낸 장착 무기의 장비 스킬(특수기)
+			DamageCalculator.AttackKind kind = DamageCalculator.AttackKind.None;
+			if (isNormal == true)
+			{
+				kind = DamageCalculator.AttackKind.Normal;
+			}
+			else if (caster == hero && hero.SkillResolver.IsWeaponSkill(skillId) == true)
+			{
+				kind = DamageCalculator.AttackKind.Special;
+			}
+
+			bool isPeriodic = _periodicTickDepth > 0;
+
 			// 크기·개수 모듈의 대가 — 피해 배율 (스킬성장 설계 12.5)
 			float moduleScale = (resolved != null) ? resolved.Module.DamageScale : 1f;
 
@@ -655,27 +682,29 @@ namespace ProjectOne.Skill
 			}
 
 			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
-				isNormal, range, extraBonus);
+				kind, range, _projectileHitDepth > 0, isPeriodic, extraBonus);
 			if (result.IsAvoided == true)
 			{
 				// 무효화는 TakeDamage 를 타지 않아 DamageTakenEvent 가 나가지 않는다 — 여기서 따로 알린다.
-				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, result.IsBlocked));
+				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, false));
 
-				// 막기 성공 — 막은 쪽의 OnBlock 스킬. 좌표 고정형이면 공격자 자리에서 터진다.
 				// 회피 성공 — 피한 쪽의 OnEvade 스킬.
 				if (target.SkillContainer != null)
 				{
-					if (result.IsBlocked == true)
-					{
-						target.SkillContainer.TriggerOnBlock(caster.HitCenter);
-					}
-					else
-					{
-						target.SkillContainer.TriggerOnEvade(caster.HitCenter);
-					}
+					target.SkillContainer.TriggerOnEvade(caster.HitCenter);
 				}
 
 				return false;
+			}
+
+			// 막기 성공 — 피해는 줄어든 채 들어간다. BLOCK 표시와 막은 쪽의 OnBlock 스킬(좌표 고정형이면 공격자 자리)을 낸다.
+			if (result.IsBlocked == true)
+			{
+				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, true));
+				if (target.SkillContainer != null)
+				{
+					target.SkillContainer.TriggerOnBlock(caster.HitCenter);
+				}
 			}
 
 			DamageInfo info = default(DamageInfo);
@@ -685,7 +714,9 @@ namespace ProjectOne.Skill
 			info.IsCritical = result.IsCritical;
 			info.SkillID = (int)skillId;
 			info.TriggersOnHit = triggersOnHit;
-			info.IsPeriodic = _periodicTickDepth > 0;
+			info.IsPeriodic = isPeriodic;
+			info.IsNormalAttack = isNormal;
+			info.IsProjectile = _projectileHitDepth > 0;
 
 			IDamageable damageable = target as IDamageable;
 			if (damageable != null)
