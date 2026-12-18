@@ -97,6 +97,9 @@ namespace ProjectOne.Field
 		private readonly List<Table_MonsterSpawn.Row> _normalRows = new List<Table_MonsterSpawn.Row>(8);
 		private int _normalWeight;
 
+		// 죽은 일반 몬스터의 종류 — 보충은 이것부터 꺼내 처음 비율을 지킨다(오래 버티는 원거리만 쌓이지 않게)
+		private readonly Queue<Table_MonsterSpawn.Row> _refillRows = new Queue<Table_MonsterSpawn.Row>(16);
+
 		// ── 조우 ──
 		private Table_FieldEncounter.Row _encounter;
 		private bool _encounterRunning;
@@ -787,6 +790,7 @@ namespace ProjectOne.Field
 		{
 			_normalRows.Clear();
 			_normalWeight = 0;
+			_refillRows.Clear();
 			for (int g = 0; g < groups.Length; g++)
 			{
 				IReadOnlyList<Table_MonsterSpawn.Row> rows = MonsterCatalog.GetSpawnGroup(groups[g]);
@@ -858,8 +862,14 @@ namespace ProjectOne.Field
 			_spawnMutation = null;
 		}
 
+		// 죽은 종류가 있으면 그것으로 채우고, 없으면(처음 채울 때) 비율대로 굴린다.
 		private Table_MonsterSpawn.Row pickNormalRow()
 		{
+			if (_refillRows.Count > 0)
+			{
+				return _refillRows.Dequeue();
+			}
+
 			if (_normalWeight <= 0)
 			{
 				return null;
@@ -876,6 +886,47 @@ namespace ProjectOne.Field
 			}
 
 			return _normalRows[_normalRows.Count - 1];
+		}
+
+		// 죽은 몬스터가 보충 후보에 있으면 그 종류를 보충 대기열에 넣는다. 같은 몬스터 행이 여럿이면 비율대로 고른다.
+		private void queueRefill(int monsterId)
+		{
+			int weight = 0;
+			for (int i = 0; i < _normalRows.Count; i++)
+			{
+				if (_normalRows[i].MonsterID == monsterId)
+				{
+					weight += Mathf.Max(_normalRows[i].Count, 1);
+				}
+			}
+
+			if (weight <= 0)
+			{
+				return;
+			}
+
+			int roll = UnityEngine.Random.Range(0, weight);
+			for (int i = 0; i < _normalRows.Count; i++)
+			{
+				if (_normalRows[i].MonsterID != monsterId)
+				{
+					continue;
+				}
+
+				roll -= Mathf.Max(_normalRows[i].Count, 1);
+				if (roll < 0)
+				{
+					// 동시 수보다 많이 쌓일 일은 없지만, 조우 처치까지 들어오므로 오래된 것부터 버린다.
+					int limit = (_current != null) ? Mathf.Max(_current.Data.MaxAlive, 1) : 1;
+					while (_refillRows.Count >= limit)
+					{
+						_refillRows.Dequeue();
+					}
+
+					_refillRows.Enqueue(_normalRows[i]);
+					return;
+				}
+			}
 		}
 
 		// 스폰 지점 — index 가 0 이상이면 그 순번(매복 방향), 아니면 히어로에게서 떨어진 지점 중 무작위.
@@ -1238,6 +1289,12 @@ namespace ProjectOne.Field
 
 		private void onUnitDied(UnitDiedEvent evt)
 		{
+			if (evt.UnitType == UnitType.Monster)
+			{
+				queueRefill(evt.TableID);
+				return;
+			}
+
 			if (evt.UnitType != UnitType.Hero || _handlingDeath == true || _current == null)
 			{
 				return;
