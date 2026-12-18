@@ -1,4 +1,5 @@
 @echo off
+setlocal
 REM ============================================================
 REM  Backend Build and Deploy - no manual input
 REM  1) backend build  : create BackendFunction\.backend\publish.zip
