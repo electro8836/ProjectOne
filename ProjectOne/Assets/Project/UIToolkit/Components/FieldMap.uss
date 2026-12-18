@@ -122,7 +122,7 @@
 .field-map-cell__reward {
 	position: absolute;
 	right: 8px;
-	top: 46px;
+	top: 44px;
 	width: 56px;
 	height: 56px;
 	background-image: url("../../Art/UI/Atlas/Textures/Icons/Items/ItemIcon_Chest_01.png");
@@ -140,9 +140,12 @@
 	-unity-background-scale-mode: scale-to-fit;
 }
 
-/* 지금 방은 아래쪽 테의 "현재 위치" 표를 피해 조금 올린다 */
+/* 지금 방은 아래쪽 테의 "현재 위치" 표를 피해 올리고, 위의 의뢰 표와 닿지 않게 작게 줄인다 */
 .field-map-cell--current .field-map-cell__check {
-	bottom: 18px;
+	right: 14px;
+	bottom: 16px;
+	width: 24px;
+	height: 24px;
 }
 
 /* 제단 방 — 인장 아이콘(보상 아이콘 자리) */
@@ -390,7 +393,7 @@
 .field-map-cell__contract {
 	position: absolute;
 	right: 8px;
-	top: 104px;
+	top: 100px;
 	width: 40px;
 	height: 40px;
 	margin: 0;
