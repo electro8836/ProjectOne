@@ -6,7 +6,7 @@ namespace ProjectOne.Shared
 {
 	// 전투력 계산 — 저장 데이터(DTO)와 테이블만으로 계산한다. 서버가 랭킹 점수를 매기는 데 쓴다.
 	//
-	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + 장비 스킬 점수 + Σ(장착 공용 스킬 점수) + Σ(재능 스킬 노드 점수)
+	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + 특수기 점수 + Σ(장착 공용 스킬 점수) + Σ(재능 스킬 노드 점수)
 	// 스탯 합성: (Base + ΣAdd) × (1 + ΣRatio) × (1 + ΣAmp) → Table_Stat Min/Max 클램프 1회.
 	// Percent 스탯은 기본값 초과분만 점수화한다.
 	//
@@ -85,11 +85,11 @@ namespace ProjectOne.Shared
 			return character != null ? CharacterRules.LevelFromExp(character.totalExp) : 1;
 		}
 
-		// 장착 무기의 장비 스킬 점수 — 등급·강화와 무관한 정액이다 (전투력 설계 3.1). 화면 전투력도 같은 함수를 쓴다.
+		// 장착 무기의 특수기 점수 — 등급·강화와 무관한 정액이다 (전투력 설계 3.1). 화면 전투력도 같은 함수를 쓴다.
 		public static int GetWeaponSkillPower(int weaponItemId)
 		{
 			Table_Equipment.Row weapon = Table_Equipment.Get(weaponItemId);
-			return (weapon != null && weapon.EquipSkill != EDT.Skill.None) ? weapon.EquipSkillBattlePower : 0;
+			return (weapon != null) ? weapon.SpecialBattlePower : 0;
 		}
 
 		// 슬롯에 장착한 공용 스킬의 점수 합 (전투력 설계 3.4). 화면 전투력도 같은 함수를 쓴다.
@@ -193,7 +193,7 @@ namespace ProjectOne.Shared
 			return weapon;
 		}
 
-		// 현재 무기의 평타 — 무기가 없으면 기본공격이 없다. 장비 스킬은 정액 점수(GetWeaponSkillPower)로 따로 센다.
+		// 현재 무기의 평타 — 무기가 없으면 기본공격이 없다. 특수기은 정액 점수(GetWeaponSkillPower)로 따로 센다.
 		private static void applyWeapon(HashSet<EDT.Skill> skills, EquipmentInstanceDto weapon)
 		{
 			if (weapon == null)

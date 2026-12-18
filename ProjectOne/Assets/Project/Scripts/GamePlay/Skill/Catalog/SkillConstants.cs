@@ -29,11 +29,6 @@ namespace ProjectOne.Skill
 		// 공용 스킬 다중 발사 — 타격의 잔상 타격이 원래 타격 뒤에 따라붙는 간격(초)
 		public const float AFTERIMAGE_INTERVAL = 0.12f;
 
-		// 집속 — 과충전이 거는 버프. 같은 적을 연속 조준한 평타 광선의 피해 보너스 (스킬성장 설계 3.4, 가안)
-		public const EDT.Buff FOCUS_BUFF = EDT.Buff.BUFF_Rifle_Focus;
-		public const float FOCUS_BONUS_PER_STACK = 0.1f;
-		public const int FOCUS_MAX_STACK = 5;
-
 		// 공용 스킬 모듈 고정값 (스킬성장 설계 12.4, 가안)
 		public const float SPLASH_DAMAGE_RATE = 0.5f;		// 충격파 — 주변에 퍼지는 피해 비율
 		public const float REPEAT_INTERVAL = 0.12f;			// 연사 — 반복 간격(초)

@@ -5020,7 +5020,39 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Equipment.EquipSkill": {
+    "Equipment.SpecialSkill": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialForm": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.EmpowerAttack": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.StaminaGain": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialDuration": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialTrigger": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialChance": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialCost": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialHoldOnMove": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
@@ -5784,7 +5816,7 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Equipment.EquipSkillBattlePower": {
+    "Equipment.SpecialBattlePower": {
       "IsArray": false,
       "IsAllowEmpty": true
     },

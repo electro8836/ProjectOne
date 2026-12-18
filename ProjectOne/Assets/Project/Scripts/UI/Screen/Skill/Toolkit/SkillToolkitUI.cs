@@ -34,7 +34,7 @@ namespace ProjectOne.UI
 		public bool isOwned;
 		public bool isEquipped;
 		public bool isSelected;
-		public bool isInapplicable;	// 장착했지만 지금 무기의 평타·장비 스킬에 붙지 않는다 — 회색
+		public bool isInapplicable;	// 장착했지만 지금 무기의 평타·특수기에 붙지 않는다 — 회색
 	}
 
 	// 레벨업·승급 버튼 한쪽의 비용 표시.

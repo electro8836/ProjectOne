@@ -12,7 +12,7 @@ using ProjectOne.Localizing;
 namespace ProjectOne.UI
 {
 	// 장비 정보 팝업(UIPrefab_EquipmentPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/ItemInfo/EquipmentPopup.uxml.
-	// 이름·등급·레벨·품질·설명, 공격(무기만 — 평타·장비 스킬), 기본 옵션(아이콘+문구), 등급 옵션(등급 표시+문구+범위, 잠긴 줄은 회색)을 보여 주고
+	// 이름·등급·레벨·품질·설명, 공격(무기만 — 평타·특수기), 기본 옵션(아이콘+문구), 등급 옵션(등급 표시+문구+범위, 잠긴 줄은 회색)을 보여 주고
 	// 장착·강화·보관·분해·잠금 버튼을 둔다. 읽기 전용이면 버튼 줄을 감춘다. 결정은 ItemInfoPresenter 가 한다.
 	public class ItemInfoPopup : ToolkitScreen, IView
 	{
@@ -186,7 +186,7 @@ namespace ProjectOne.UI
 			_scroll.scrollOffset = Vector2.zero;
 		}
 
-		// 공격 칸 — 무기가 아니면 통째로, 장비 스킬이 없으면 장비 스킬 줄만 감춘다 (스킬성장 설계 10.5).
+		// 공격 칸 — 무기가 아니면 통째로, 특수기이 없으면 특수기 줄만 감춘다 (스킬성장 설계 10.5).
 		public void RenderAttack(AttackViewData data)
 		{
 			setShown(_attack, data.isWeapon);

@@ -21,13 +21,13 @@ namespace ProjectOne.Unit
 		[Tooltip("체력바 테두리 스프라이트")]
 		[SerializeField] private SpriteRenderer _border;
 
-		[Tooltip("브레이크 게이지 Fill 스프라이트 — 엘리트 전용, 없는 유닛은 비워 둔다")]
+		[Tooltip("체력바 아래 보조 게이지 Fill 스프라이트 — 엘리트는 브레이크, 히어로는 스태미나. 없는 유닛은 비워 둔다")]
 		[SerializeField] private SpriteRenderer _breakFill;
 
-		[Tooltip("브레이크 게이지 배경 스프라이트")]
+		[Tooltip("보조 게이지 배경 스프라이트")]
 		[SerializeField] private SpriteRenderer _breakBg;
 
-		[Tooltip("브레이크 게이지 테두리 스프라이트")]
+		[Tooltip("보조 게이지 테두리 스프라이트")]
 		[SerializeField] private SpriteRenderer _breakBorder;
 
 		// 체력이 가득 찼을 때의 가로 길이. 프리팹 초기값을 기준으로 삼는다.
@@ -59,7 +59,7 @@ namespace ProjectOne.Unit
 
 			_fullWidth = _fill.size.x;
 
-			// 브레이크 게이지는 엘리트에만 있다 — 없으면 그냥 놔둔다.
+			// 보조 게이지는 엘리트(브레이크) · 히어로(스태미나)에만 있다 — 없으면 그냥 놔둔다.
 			if (_breakFill != null)
 			{
 				_breakFullWidth = _breakFill.size.x;
@@ -142,8 +142,8 @@ namespace ProjectOne.Unit
 			}
 		}
 
-		// 브레이크 게이지 비율(0~1)을 Fill 가로 길이에 반영한다.
-		// 체력과 달리 통지 이벤트가 없어 MonsterBreak 가 직접 밀어 넣는다.
+		// 보조 게이지 비율(0~1)을 Fill 가로 길이에 반영한다.
+		// 체력과 달리 통지 이벤트가 없어 MonsterBreak(브레이크) · Hero(스태미나)가 직접 밀어 넣는다.
 		public void SetBreakRatio(float ratio)
 		{
 			if (_breakFill == null)

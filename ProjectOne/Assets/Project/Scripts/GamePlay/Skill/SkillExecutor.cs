@@ -401,7 +401,7 @@ namespace ProjectOne.Skill
 		// 꺾임이 다시 맞히지 않을 대상 — 이 광선 다발이 이미 맞힌 적.
 		static List<UnitBase> _beamHitAll;
 
-		// 레이저 평타가 적중하는 도중에 장비 스킬 광선이 끼어들 수 있다(과충전) — 발사마다 목록을 새로 빌리고 끝나면 되돌린다.
+		// 레이저 평타가 적중하는 도중에 특수기 광선이 끼어들 수 있다 — 발사마다 목록을 새로 빌리고 끝나면 되돌린다.
 		static void fireBeams(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
 		{
 			List<UnitBase> outerHits = _beamHits;
@@ -430,12 +430,7 @@ namespace ProjectOne.Skill
 			Vector2 dir = (aim != null) ? aim.HitCenter - origin : getFacing(caster);
 			dir = (dir.sqrMagnitude > 1e-6f) ? dir.normalized : Vector2.right;
 
-			if (row.SkillCategory == SkillCategoryTypes.Normal)
-			{
-				BeamFocus.OnNormalBeamFired(caster, aim);
-			}
-
-			// 시전자에게 거는 효과(집속 버프 등)는 갈래·꺾임마다 반복하지 않는다 — 한 번만.
+			// 시전자에게 거는 효과(버프 등)는 갈래·꺾임마다 반복하지 않는다 — 한 번만.
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				Table_SkillEffect.Row effect = resolved.Effects[i];

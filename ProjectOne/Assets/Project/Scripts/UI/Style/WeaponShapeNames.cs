@@ -16,7 +16,7 @@ namespace ProjectOne.UI
 				case WeaponShape.Dagger:		return Loc.Get(Localization.WeaponShape_Dagger);
 				case WeaponShape.Crossbow:		return Loc.Get(Localization.WeaponType_Crossbow);
 				case WeaponShape.Rifle:			return Loc.Get(Localization.WeaponShape_Rifle);
-				case WeaponShape.Staff:			return Loc.Get(Localization.WeaponType_Staff);
+				case WeaponShape.Staff:			return Loc.Get(Localization.WeaponShape_Staff);
 				case WeaponShape.Shuriken:		return Loc.Get(Localization.WeaponShape_Shuriken);
 				case WeaponShape.Blade:			return Loc.Get(Localization.WeaponShape_Blade);
 				case WeaponShape.Shotgun:		return Loc.Get(Localization.WeaponShape_Shotgun);

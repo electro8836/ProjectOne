@@ -48,7 +48,7 @@ namespace ProjectOne.Unit
 			hero.Talent.Set(dto);
 			hero.Engrave.Set(dto);
 
-			// 이미 등록된 평타·장비 스킬의 사거리·쿨타임도 다시 읽는다.
+			// 이미 등록된 평타·특수기의 사거리·쿨타임도 다시 읽는다.
 			if (hero.SkillContainer != null)
 			{
 				hero.SkillContainer.RefreshFromResolve();

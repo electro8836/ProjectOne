@@ -541,7 +541,7 @@ namespace ProjectOne.UI
 			return true;
 		}
 
-		// 장착 무기의 평타·장비 스킬 중 하나라도 이 모듈이 붙는가 (설계 12.4).
+		// 장착 무기의 평타·특수기 중 하나라도 이 모듈이 붙는가 (설계 12.4).
 		private static bool appliesToWeapon(Table_CommonSkill.Row row)
 		{
 			ProjectOne.Items.EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
@@ -551,7 +551,7 @@ namespace ProjectOne.UI
 			}
 
 			Table_Skill.Row normal = Table_Skill.Get(weapon.Equipment.NormalAttackSkill);
-			Table_Skill.Row equip = Table_Skill.Get(weapon.Equipment.EquipSkill);
+			Table_Skill.Row equip = Table_Skill.Get(weapon.Equipment.SpecialSkill);
 			if (normal != null && appliesToAttack(row, false, normal.Form) == true)
 			{
 				return true;

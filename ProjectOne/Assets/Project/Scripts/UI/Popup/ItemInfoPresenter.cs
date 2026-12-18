@@ -28,7 +28,7 @@ namespace ProjectOne.UI
 		public bool hasRange;
 	}
 
-	// 공격 칸 — 무기의 평타 · 장비 스킬 (스킬성장 설계 10.5).
+	// 공격 칸 — 무기의 평타 · 특수기 (스킬성장 설계 10.5).
 	public struct AttackViewData
 	{
 		public bool isWeapon;
@@ -343,7 +343,9 @@ namespace ProjectOne.UI
 			data.normalForm = (normal != null) ? getFormLabel(normal.Form) : string.Empty;
 			data.normalRange = (normal != null) ? getRangeLabel(normal.Range) : string.Empty;
 
-			Table_Skill.Row skill = Table_Skill.Get(equip.EquipSkill);
+			// 특수기 — 강화 평타만 있는 강화형은 강화 평타를 보인다
+			EDT.Skill specialId = (equip.SpecialSkill != EDT.Skill.None) ? equip.SpecialSkill : equip.EmpowerAttack;
+			Table_Skill.Row skill = Table_Skill.Get(specialId);
 			data.hasSkill = skill != null;
 			if (skill == null)
 			{
@@ -354,8 +356,29 @@ namespace ProjectOne.UI
 			data.skillName = Loc.Get(skill.Name);
 			data.skillForm = getFormLabel(skill.Form);
 			data.skillRange = getRangeLabel(skill.Range);
-			data.skillDesc = ProjectOne.Skill.SkillDescriptionBuilder.Build(skill.ID);
+			data.skillDesc = getSpecialRule(equip) + "\n" + ProjectOne.Skill.SkillDescriptionBuilder.Build(skill.ID);
 			return data;
+		}
+
+		// 특수기 발동 규칙과 스태미나 회복량 (지침 4.1 · 4.2) — "소모" 표현은 소모형에만 쓴다.
+		private static string getSpecialRule(Table_Equipment.Row equip)
+		{
+			string rule;
+			switch (equip.SpecialForm)
+			{
+				case SpecialForm.Empower:
+					rule = Loc.Format(Localization.Weapon_SpecialForm_Empower, equip.SpecialDuration);
+					break;
+				case SpecialForm.Consume:
+					Localization key = (equip.SpecialTrigger == SpecialTrigger.Crit) ? Localization.Weapon_SpecialForm_Consume_Crit : Localization.Weapon_SpecialForm_Consume_Swing;
+					rule = Loc.Format(key, UnityEngine.Mathf.RoundToInt(equip.SpecialChance * 100f), equip.SpecialCost);
+					break;
+				default:
+					rule = Loc.Get(Localization.Weapon_SpecialForm_Strike);
+					break;
+			}
+
+			return rule + "\n" + Loc.Format(Localization.Weapon_StaminaGain, equip.StaminaGain);
 		}
 
 		private static string getFormLabel(AttackForm form)

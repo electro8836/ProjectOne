@@ -7,8 +7,6 @@ namespace ProjectOne.Skill
 	// 코드 스킬(ISkillBehavior) 생성 registry — 스킬 ID 와 실행 로직을 명시적으로 매핑한다.
 	// 리플렉션(Type.GetType by-name)을 대체 — 리네임/IL2CPP 스트리핑에 안전하고, 누락이 등록 시점에 드러난다.
 	// 등록 안 된 스킬은 null → SkillExecutor 가 데이터 스킬(테이블 효과) 경로로 처리한다.
-	//
-	// TODO — SkillDashAttack 은 대응하는 Skill ID 가 아직 테이블에 없어 매핑하지 못했다. 스킬 데이터가 채워지면 여기에 등록한다.
 	public static class SkillBehaviorRegistry
 	{
 		// registry 표는 "콜백 등록"이 아니라 "데이터 선언"이며 액션 조합은 메서드 그룹화가 불가능 → 인라인 델리게이트 사용.
@@ -17,6 +15,10 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_SummonSpark_Attack, () => new Skill_SummonSpark_Attack() },
 			{ EDT.Skill.Skill_Common_Charge, () => new SkillDash() },
 			{ EDT.Skill.Skill_Engrave_Overlord, () => new EngraveSmash() },
+
+			// 단검 특수기 — 질주(가까운 적에게 달려들어 평타) · 관통 돌진(경로의 적을 꿰뚫고 지나감)
+			{ EDT.Skill.Skill_Dagger_Sp_Rush, () => new SkillDash() },
+			{ EDT.Skill.Skill_Dagger_Sp_Pierce, () => new SkillDashAttack() },
 
 			// 타락한 왕 (월드진행 설계 6.5) — 페이즈별 행은 예고 시간만 다르다
 			{ EDT.Skill.Skill_Monster_FallenKing_Dash_P1, () => new BossDashSlash() },

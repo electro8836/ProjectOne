@@ -9,7 +9,7 @@ namespace ProjectOne.Items
 {
 	// 무기 행 검증 + 무기별 애니메이터 오버라이드 캐시 (스킬성장 설계 3장).
 	//
-	// 무기 행이 평타·장비 스킬·근접/원거리·애니메이터를 갖는다. 무기 교체 경로(Loadout.reapplyHero)가 완전 동기라
+	// 무기 행이 평타·특수기·근접/원거리·애니메이터를 갖는다. 무기 교체 경로(Loadout.reapplyHero)가 완전 동기라
 	// 오버라이드 컨트롤러는 부트에서 미리 잡아 두고 동기로 꺼내 쓴다.
 	public static class WeaponCatalog
 	{
@@ -34,21 +34,7 @@ namespace ProjectOne.Items
 					Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 기본공격이 없거나 Normal 분류가 아닙니다: {row.NormalAttackSkill}");
 				}
 
-				// 장비 스킬은 2티어부터 있고, 버튼이 아니라 조건으로 자동 발동한다 (스킬성장 설계 3.2)
-				if ((row.EquipSkill != EDT.Skill.None) != (row.Tier >= 2))
-				{
-					Debug.LogWarning($"[WeaponCatalog] 장비 스킬은 2티어 무기부터 있어야 합니다: {row.ID} (티어 {row.Tier}, {row.EquipSkill})");
-				}
-
-				if (row.EquipSkill != EDT.Skill.None)
-				{
-					Table_Skill.Row equip = Table_Skill.Get(row.EquipSkill);
-					if (equip == null || (equip.SkillCategory != SkillCategoryTypes.Active && equip.SkillCategory != SkillCategoryTypes.Passive)
-						|| ProjectOne.Skill.SkillContainer.IsDirectCastable(equip.CastingType) == true)
-					{
-						Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 장비 스킬이 없거나 자동 발동 스킬이 아닙니다: {row.EquipSkill}");
-					}
-				}
+				validateSpecial(row);
 
 				if (row.RangeType == WeaponRangeType.None)
 				{
@@ -113,6 +99,38 @@ namespace ProjectOne.Items
 			}
 
 			return controller;
+		}
+
+		// 특수기 — 형태에 맞는 수치가 있는가 (지침 4.2). 일격형 · 소모형은 특수기가, 강화형은 특수기나 강화 평타 중 하나가 있어야 한다.
+		private static void validateSpecial(Table_Equipment.Row row)
+		{
+			if (row.SpecialForm == SpecialForm.None)
+			{
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 에 특수기 형태가 없습니다.");
+				return;
+			}
+
+			if (row.SpecialForm == SpecialForm.Empower)
+			{
+				if ((row.SpecialSkill == EDT.Skill.None && row.EmpowerAttack == EDT.Skill.None) || row.SpecialDuration <= 0f)
+				{
+					Debug.LogError($"[WeaponCatalog] 강화형 무기 {row.ID} 에 특수기 · 강화 평타 또는 강화 시간이 없습니다.");
+				}
+			}
+			else if (Table_Skill.Get(row.SpecialSkill) == null)
+			{
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 특수기가 없습니다: {row.SpecialSkill}");
+			}
+
+			if (row.SpecialForm == SpecialForm.Consume && (row.SpecialTrigger == SpecialTrigger.None || row.SpecialChance <= 0f || row.SpecialCost <= 0f))
+			{
+				Debug.LogError($"[WeaponCatalog] 소모형 무기 {row.ID} 에 발동 조건 · 확률 · 소모량이 없습니다.");
+			}
+
+			if (row.SpecialForm != SpecialForm.Consume && row.StaminaGain <= 0f)
+			{
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 스태미나 회복량이 없습니다.");
+			}
 		}
 	}
 }

@@ -631,13 +631,11 @@ namespace ProjectOne.Skill
 			// 튕긴 투사체의 후속 적중은 온히트(적중 시 발동·흡혈)를 켜지 않는다 — 한 발이 연달아 발동을 일으키지 않게.
 			bool triggersOnHit = row.OnHitTrigger == true && _followUpHitDepth == 0;
 
-			// 공격의 사거리 태그(근접/원거리 보너스)와 집속 보너스(평타만) — 스킬성장 설계 3.4·12.2
+			// 공격의 사거리 태그(근접/원거리 보너스) — 스킬성장 설계 12.2
 			bool isNormal = isNormalAttackDamage(caster, skillId);
-			// 휘두른 평타가 직접 낸 타격 — 재타격·지속 피해는 빼고 본다 (장비 스킬의 발동 조건)
-			bool byNormalAttack = isNormal == true && _normalAttackDepth == 0 && _periodicTickDepth == 0;
 			ResolvedSkill resolved = caster.Resolve(skillId);
 			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
-			float extraBonus = (isNormal == true) ? BeamFocus.GetBonus(caster, target) : 0f;
+			float extraBonus = 0f;
 
 			// 재능 기선 제압 · 각인 현자의 스킬 피해 — 히어로와 히어로의 소환물이 주는 피해에 붙는다.
 			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
@@ -651,7 +649,7 @@ namespace ProjectOne.Skill
 				}
 			}
 
-			// 장비 스킬이 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 장비 스킬로 본다 —
+			// 특수기이 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 특수기로 본다 —
 			// 주인의 스탯으로 계산하고, 처치·적중 발동과 흡혈도 주인의 것이다 (스킬성장 설계 3.2).
 			UnitBase attacker = caster;
 			if (caster.Owner != null && resolved != null && resolved.IsValid == true && resolved.Row.Form != AttackForm.None)
@@ -659,15 +657,16 @@ namespace ProjectOne.Skill
 				attacker = caster.Owner;
 			}
 
-			// 무기 공격 종류 — 평타, 또는 히어로가 직접 낸 장착 무기의 장비 스킬(특수기)
+			// 무기 공격 종류 — 히어로가 직접 낸 특수기(특수기가 부여한 스킬 포함), 그 밖의 평타
+			bool isSpecial = caster == hero && hero.Stamina.IsSpecialSkill(skillId) == true;
 			DamageCalculator.AttackKind kind = DamageCalculator.AttackKind.None;
-			if (isNormal == true)
-			{
-				kind = DamageCalculator.AttackKind.Normal;
-			}
-			else if (caster == hero && hero.SkillResolver.IsWeaponSkill(skillId) == true)
+			if (isSpecial == true)
 			{
 				kind = DamageCalculator.AttackKind.Special;
+			}
+			else if (isNormal == true)
+			{
+				kind = DamageCalculator.AttackKind.Normal;
 			}
 
 			bool isPeriodic = _periodicTickDepth > 0;
@@ -733,7 +732,7 @@ namespace ProjectOne.Skill
 			// 처치 시 발동 — 이 피해가 막타였을 때 한 번. 수단(평타·스킬·지속 피해·연쇄)과 무관하다.
 			if (target.IsDead == true && attacker.SkillContainer != null && attacker.IsDead == false)
 			{
-				attacker.SkillContainer.TriggerOnKill(target.HitCenter, byNormalAttack);
+				attacker.SkillContainer.TriggerOnKill(target.HitCenter);
 			}
 
 			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [9])
@@ -753,11 +752,17 @@ namespace ProjectOne.Skill
 			{
 				// 발동될 스킬이 좌표 고정형이면 이 대상 자리에서 터진다.
 				Vector2 hitOrigin = target.HitCenter;
-				attacker.SkillContainer.TriggerOnHit(hitOrigin, byNormalAttack);
+				attacker.SkillContainer.TriggerOnHit(hitOrigin);
 				if (result.IsCritical == true)
 				{
-					attacker.SkillContainer.TriggerOnCrit(hitOrigin, byNormalAttack);
+					attacker.SkillContainer.TriggerOnCrit(hitOrigin);
 				}
+			}
+
+			// 소모형 특수기 "치명타 시" — 히어로가 직접 낸 평타의 치명타만 (지침 4.2)
+			if (result.IsCritical == true && caster == hero && isNormal == true && _normalAttackDepth == 0 && _periodicTickDepth == 0)
+			{
+				hero.Stamina.OnNormalCrit(skillId, target);
 			}
 
 			return true;
@@ -854,7 +859,7 @@ namespace ProjectOne.Skill
 			}
 		}
 
-		// 이 스킬 리졸브 사본에 실린 공용 스킬 모듈 값. 히어로의 평타·장비 스킬이 아니면 빈 값.
+		// 이 스킬 리졸브 사본에 실린 공용 스킬 모듈 값. 히어로의 평타·특수기이 아니면 빈 값.
 		static AttackModule getModule(UnitBase caster, EDT.Skill skillId)
 		{
 			ResolvedSkill resolved = caster.Resolve(skillId);

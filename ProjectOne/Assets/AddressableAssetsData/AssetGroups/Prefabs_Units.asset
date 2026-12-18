@@ -87,12 +87,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a8bc057e90af23c4cba58a1c451b55f3
-    m_Address: Prefab_Summon_StormSpirit
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Units
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bcff613c9dab2f843b5cbba4b28177d7
     m_Address: Prefab_BossMonster_01
     m_ReadOnly: 0

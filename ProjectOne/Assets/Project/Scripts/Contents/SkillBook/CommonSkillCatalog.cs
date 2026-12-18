@@ -130,7 +130,7 @@ namespace ProjectOne.SkillBooks
 			Dictionary<int, Table_Equipment.Row>.Enumerator w = Table_Equipment.All().GetEnumerator();
 			while (w.MoveNext() == true)
 			{
-				weaponSkills.Add(w.Current.Value.EquipSkill);
+				weaponSkills.Add(w.Current.Value.SpecialSkill);
 			}
 
 			HashSet<EDT.Skill> seen = new HashSet<EDT.Skill>();
@@ -155,7 +155,7 @@ namespace ProjectOne.SkillBooks
 				if (skill.SkillCategory == SkillCategoryTypes.Normal || skill.SkillCategory == SkillCategoryTypes.Ultimate
 					|| weaponSkills.Contains(row.SkillID) == true)
 				{
-					Debug.LogError($"[CommonSkillCatalog] 평타·장비 스킬은 공용 스킬이 될 수 없습니다: {row.ID} {row.SkillID} ({skill.SkillCategory})");
+					Debug.LogError($"[CommonSkillCatalog] 평타·특수기은 공용 스킬이 될 수 없습니다: {row.ID} {row.SkillID} ({skill.SkillCategory})");
 					continue;
 				}
 

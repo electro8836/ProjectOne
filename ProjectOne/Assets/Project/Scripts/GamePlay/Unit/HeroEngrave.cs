@@ -15,7 +15,7 @@ namespace ProjectOne.Unit
 	// 각인 액티브가 켜져 있는 동안의 규칙과 1단 · 2단 노드 (재능 설계 5.3 · 5.4). Hero 가 하나를 가지고 매 틱 돌린다.
 	//
 	//   투신(Champion)   평타 타수마다 맞은 적 주변에 충격
-	//   현자(Sage)       강화 중 장비 스킬의 공격이 메아리로 한 번 더 나간다
+	//   현자(Sage)       강화 중 특수기의 공격이 메아리로 한 번 더 나간다
 	//   그림자(Shadow)   평타 타수마다 맞은 적 쪽으로 대시
 	//   패왕(Overlord)   모으기 · 내려치기는 EngraveSmash 가 하고, 노드가 바꾸는 부분만 여기서 맡는다
 	//
@@ -146,7 +146,7 @@ namespace ProjectOne.Unit
 			clearVeil();
 		}
 
-		// 현자 — 쓸 수 있는 장비 스킬이 없으면 장비 스킬 모듈 보너스 대신 스킬 피해를 준다.
+		// 현자 — 쓸 수 있는 특수기이 없으면 특수기 모듈 보너스 대신 스킬 피해를 준다.
 		public float GetSkillDamageBonus()
 		{
 			if (_skill != EDT.Skill.Skill_Engrave_Sage || getWeaponSkill() != EDT.Skill.None)
@@ -272,7 +272,7 @@ namespace ProjectOne.Unit
 		private static EDT.Skill getWeaponSkill()
 		{
 			EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
-			return (weapon != null && weapon.Equipment != null) ? weapon.Equipment.EquipSkill : EDT.Skill.None;
+			return (weapon != null && weapon.Equipment != null) ? weapon.Equipment.SpecialSkill : EDT.Skill.None;
 		}
 
 		private static EDT.Skill findSkill(TalentDto dto)

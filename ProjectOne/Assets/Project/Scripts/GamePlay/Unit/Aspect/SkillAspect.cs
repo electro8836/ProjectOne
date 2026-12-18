@@ -11,7 +11,7 @@ namespace ProjectOne.Unit
 	// 히어로의 보유 스킬과 무기 애니메이터를 굽는 Aspect (스킬성장 설계 8.1).
 	//
 	//   장착 무기의 NormalAttackSkill   평타
-	//   장착 무기의 EquipSkill          장비 스킬 (1티어 무기는 없다)
+	//   장착 무기의 SpecialSkill        특수기 — 등록하지 않고 HeroStamina 가 평타 대신 · 조건 발동으로 쓴다
 	//   공용 스킬 슬롯의 연쇄 모듈      연쇄 모듈이 만들어 내는 공격 (설계 8.1)
 	//
 	// 공용 스킬 모듈 값과 레벨·승급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
@@ -19,12 +19,8 @@ namespace ProjectOne.Unit
 	{
 		public const string Source = "SkillBook";
 
-		// 장비 스킬의 출처 — SkillContainer 가 "평타에만 반응하는 스킬"을 이 출처로 가린다 (설계 3.2 자기 발동 금지).
-		public const string WeaponSource = "WeaponSkill";
-
-		// 마지막으로 적용한 무기와 그 장비 스킬 — 무기를 바꿨을 때만 쿨타임을 버린다(강화·승급 재적용은 이어 간다).
+		// 마지막으로 적용한 무기 — 무기를 바꿨을 때만 소환물을 버린다(강화·승급 재적용은 이어 간다).
 		private long _weaponUid;
-		private EDT.Skill _weaponSkill = EDT.Skill.None;
 
 		public HeroAspectStage Stage => HeroAspectStage.Skill;
 
@@ -43,12 +39,12 @@ namespace ProjectOne.Unit
 			// 애니메이터 오버라이드는 무기를 벗은 경우도 되돌려야 하므로 무기 판정보다 먼저 끝낸다.
 			applyAnimController(hero, weapon);
 
-			discardOldWeaponCooldown(hero, instance);
+			discardOldWeaponSummons(hero, instance);
+			hero.Stamina.SetWeapon(weapon);
 
 			if (weapon != null)
 			{
 				registerSkill(hero, weapon.NormalAttackSkill, Source);
-				registerSkill(hero, weapon.EquipSkill, WeaponSource);
 			}
 
 			registerSlots(hero, Account.Instance.Skills);
@@ -67,35 +63,26 @@ namespace ProjectOne.Unit
 			if (hero.Stats != null)
 			{
 				hero.Stats.RemoveAllFromSource(Source);
-				hero.Stats.RemoveAllFromSource(WeaponSource);
 			}
 
 			if (hero.SkillContainer != null)
 			{
 				hero.SkillContainer.RemoveAllFromSource(Source);
-				hero.SkillContainer.RemoveAllFromSource(WeaponSource);
 			}
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
-		// 무기를 바꿨으면 이전 장비 스킬의 남은 쿨타임과 불러 둔 소환물을 버린다 (설계 3.2).
-		private void discardOldWeaponCooldown(Hero hero, EquipmentInstance weapon)
+		// 무기를 바꿨으면 불러 둔 소환물을 버린다 (설계 3.2).
+		private void discardOldWeaponSummons(Hero hero, EquipmentInstance weapon)
 		{
 			long uid = (weapon != null) ? weapon.uid : 0;
-			if (uid != _weaponUid && hero.SkillContainer != null)
+			if (uid != _weaponUid && SummonManager.HasInstance == true)
 			{
-				hero.SkillContainer.DiscardRetainedCooldown(_weaponSkill);
-
-				// 히어로의 소환물은 장비 스킬이 부른 것뿐이다.
-				if (SummonManager.HasInstance == true)
-				{
-					SummonManager.Instance.ReleaseAllOf(hero);
-				}
+				SummonManager.Instance.ReleaseAllOf(hero);
 			}
 
 			_weaponUid = uid;
-			_weaponSkill = (weapon != null) ? weapon.Equipment.EquipSkill : EDT.Skill.None;
 		}
 
 		// 무기별 애니메이터 오버라이드 교체.
@@ -147,7 +134,7 @@ namespace ProjectOne.Unit
 		}
 
 		// 슬롯 4칸에 낀 연쇄 모듈만 스킬로 등록한다 — 연쇄 모듈이 만들어 내는 공격이다 (설계 8.1).
-		// 나머지 모듈은 스킬로 등록하지 않고 SkillResolver 가 평타·장비 스킬에 붙인다 (설계 12.6).
+		// 나머지 모듈은 스킬로 등록하지 않고 SkillResolver 가 평타·특수기에 붙인다 (설계 12.6).
 		private void registerSlots(Hero hero, SkillBook book)
 		{
 			for (int i = 0; i < SkillRules.SlotCount; i++)

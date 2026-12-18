@@ -408,19 +408,20 @@ namespace ProjectOne.Projectile
 				return;
 			}
 
+			SkillEffectApplier.EnterProjectileHit();
 			if (_data.hitRadius > 0f)
 			{
 				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale(), sizeScale());
-				return;
 			}
-
-			// 발사 시점에 잠근 대상이라 그 사이 무적이 됐을 수 있다 — 유도/포물선의 누수 지점이다.
-			if (_data.target != null && _data.target.IsTargetable == true)
+			else if (_data.target != null && _data.target.IsTargetable == true)
 			{
+				// 발사 시점에 잠근 대상이라 그 사이 무적이 됐을 수 있다 — 유도/포물선의 누수 지점이다.
 				_hitBuffer.Clear();
 				_hitBuffer.Add(_data.target);
 				SkillEffectApplier.Apply(_data.hitEffect, _data.caster, _data.skillId, _hitBuffer, 0, damageScale: damageScale());
 			}
+
+			SkillEffectApplier.ExitProjectileHit();
 		}
 
 		private float damageScale()

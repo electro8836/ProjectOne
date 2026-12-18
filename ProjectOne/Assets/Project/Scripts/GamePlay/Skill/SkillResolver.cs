@@ -31,7 +31,7 @@ namespace ProjectOne.Skill
 
 		private bool _collectedDirty = true;
 
-		// 공용 스킬 모듈 합 — 형태(AttackForm)별, 평타 / 장비 스킬 경로별 (스킬성장 설계 12장).
+		// 공용 스킬 모듈 합 — 형태(AttackForm)별, 평타 / 특수기 경로별 (스킬성장 설계 12장).
 		// 무기 교체·슬롯 변경·장착 모듈 성장 때 Invalidate 로 다시 모은다.
 		private const int FORM_COUNT = (int)AttackForm.Summon + 1;
 		private readonly AttackModule[] _normalModules = new AttackModule[FORM_COUNT];
@@ -44,10 +44,10 @@ namespace ProjectOne.Skill
 		private EDT.Skill _normalSkill;
 		private EDT.Skill _weaponSkill;
 
-		// 각인 현자의 강화 — 켜진 동안 장비 스킬의 공격이 메아리로 한 번 더 나간다 (재능 설계 5.3)
+		// 각인 현자의 강화 — 켜진 동안 특수기의 공격이 메아리로 한 번 더 나간다 (재능 설계 5.3)
 		private bool _weaponEcho;
 
-		// 무효화할 때마다 오른다 — 장비 스킬이 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
+		// 무효화할 때마다 오른다 — 특수기이 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
 		public int Version { get; private set; }
 
 		public void SetWeaponEcho(bool value)
@@ -61,7 +61,7 @@ namespace ProjectOne.Skill
 			Invalidate();
 		}
 
-		// 장비 스킬이 부른 소환물의 공격에 붙는 모듈 — 장비 스킬 경로의 그 형태 합 (스킬성장 설계 12.4)
+		// 특수기이 부른 소환물의 공격에 붙는 모듈 — 특수기 경로의 그 형태 합 (스킬성장 설계 12.4)
 		public AttackModule GetSummonModule(AttackForm form)
 		{
 			ensureCollected();
@@ -74,18 +74,6 @@ namespace ProjectOne.Skill
 			_cache.Clear();
 			_collectedDirty = true;
 			Version++;
-		}
-
-		// 장착 무기의 장비 스킬인가 — 무기 공격(특수기) 판정에 쓴다.
-		public bool IsWeaponSkill(EDT.Skill id)
-		{
-			if (id == EDT.Skill.None)
-			{
-				return false;
-			}
-
-			ensureCollected();
-			return id == _weaponSkill;
 		}
 
 		// 리졸브 결과를 얻는다. 데이터가 없으면 null.
@@ -123,7 +111,7 @@ namespace ProjectOne.Skill
 				return null;
 			}
 
-			// 이 공격에 붙는 공용 스킬 모듈 — 요청한 ID 가 장착 무기의 평타·장비 스킬일 때만 있다.
+			// 이 공격에 붙는 공용 스킬 모듈 — 요청한 ID 가 장착 무기의 평타·특수기일 때만 있다.
 			AttackModule module = findModule(requestedId, source.Form);
 
 			// 건드릴 모디파이어도 모듈도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
@@ -161,7 +149,7 @@ namespace ProjectOne.Skill
 			return resolved;
 		}
 
-		// 평타면 평타 경로, 장비 스킬이면 무기스킬 경로의 그 형태 합. 연쇄 모듈의 공격은 각인 피해 보너스만. 그 외 스킬은 빈 값.
+		// 평타면 평타 경로, 특수기이면 무기스킬 경로의 그 형태 합. 연쇄 모듈의 공격은 각인 피해 보너스만. 그 외 스킬은 빈 값.
 		private AttackModule findModule(EDT.Skill requestedId, AttackForm form)
 		{
 			if (_chainDamageRate > 0f && _chainSkills.Contains(requestedId) == true)
@@ -588,7 +576,7 @@ namespace ProjectOne.Skill
 
 			Table_Equipment.Row weapon = getWeapon();
 			_normalSkill = (weapon != null) ? weapon.NormalAttackSkill : EDT.Skill.None;
-			_weaponSkill = (weapon != null) ? weapon.EquipSkill : EDT.Skill.None;
+			_weaponSkill = (weapon != null) ? weapon.SpecialSkill : EDT.Skill.None;
 			if (weapon == null)
 			{
 				return;		// 붙을 공격이 없다 (설계 3.3)
