@@ -199,13 +199,13 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 드랍이 정리되지 않아 아직 보낼 수 없는 처치 가운데 상자를 연 것이 있는가.
-		// 상자 보상은 이미 가방에 있어, 서버가 모르는 채로 쓰면(강화·분해 등) 거절된다.
-		public bool HasBlockedBox()
+		// 드랍이 정리되지 않아 아직 보낼 수 없는 처치 가운데 이미 받은 보상(주운 드랍·연 상자)이 있는가.
+		// 그 보상은 이미 지갑·가방에 있어, 서버가 모르는 채로 쓰면(강화·분해 등) 거절된다.
+		public bool HasBlockedGrant()
 		{
 			for (int i = countResolved(); i < _kills.Count; i++)
 			{
-				if (_kills[i].dto.boxCount > 0)
+				if (_kills[i].dto.boxCount > 0 || _kills[i].dto.pickedMask != 0)
 				{
 					return true;
 				}

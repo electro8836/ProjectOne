@@ -998,8 +998,8 @@ namespace ProjectOne.Network
 			{
 				DropManager.Instance.CollectPickableRewardDrops();
 
-				// 가방이 가득 차 못 줍는 장비가 방금 연 상자를 막고 있으면 그 장비는 포기한다.
-				if (FieldKillLedger.Instance.HasBlockedBox() == true)
+				// 가방이 가득 차 못 줍는 장비가 이미 받은 재화·상자의 정산을 막고 있으면 그 장비는 포기한다.
+				if (FieldKillLedger.Instance.HasBlockedGrant() == true)
 				{
 					DropManager.Instance.DiscardRewardDrops();
 				}
