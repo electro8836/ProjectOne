@@ -114,6 +114,13 @@ namespace ProjectOne.Skill
 		public float MinHpRatio;
 	}
 
+	// RuneCooldown — 장착 룬 쿨을 FlatValue 초 줄이고, 무작위 ResetCount 개를 즉시 완료
+	public struct RuneCooldownParams
+	{
+		public float FlatValue;
+		public int ResetCount;
+	}
+
 	// Execute — 체력 비율이 HpThreshold 이하인 대상에게만 피해
 	public struct ExecuteParams
 	{
@@ -396,6 +403,25 @@ namespace ProjectOne.Skill
 			if (p.Ratio <= 0f)
 			{
 				logMissing(row, "Ratio");
+				return false;
+			}
+
+			return true;
+		}
+
+		public static bool TryParseRuneCooldown(Table_SkillEffect.Row row, out RuneCooldownParams p)
+		{
+			p = default(RuneCooldownParams);
+			if (row == null)
+			{
+				return false;
+			}
+
+			p.FlatValue = readFloat(row, "FlatValue", 0f);
+			p.ResetCount = readInt(row, "ResetCount", 0);
+			if (p.FlatValue <= 0f && p.ResetCount <= 0)
+			{
+				logMissing(row, "FlatValue");
 				return false;
 			}
 

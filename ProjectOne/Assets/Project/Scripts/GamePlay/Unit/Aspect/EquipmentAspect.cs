@@ -15,7 +15,7 @@ namespace ProjectOne.Unit
 	// Modifier 타입 옵션은 스탯 식에 들어가지 않고 스킬 리졸브 파이프라인으로 전달된다 — STEP 7.
 	public sealed class EquipmentAspect : IHeroAspect
 	{
-		const string Source = "Equipment";
+		public const string Source = "Equipment";
 
 		// 슬롯마다 새로 할당하지 않도록 재사용. Aspect 적용은 메인 스레드 단일 경로다.
 		private readonly List<EquipmentOptionCalculator.Resolved> _buffer = new List<EquipmentOptionCalculator.Resolved>(8);

@@ -66,6 +66,12 @@ namespace ProjectOne.Skill
 		// 캐스팅 중 이동/스킬 차단에 쓰는 차단 키
 		const string CastingKey = "Casting";
 
+		// 운명의 주사위 — 장비 효과 발동 확률 2배 버프
+		const EDT.Buff EquipChanceDoubleBuff = EDT.Buff.BUFF_Eq_DiceTrigger;
+
+		// 룬 쿨 감소 상한 — 1 에 닿으면 배속이 무한이 된다
+		const float MAX_RUNE_COOLDOWN_REDUCTION = 0.9f;
+
 		readonly UnitBase _owner;
 		readonly Dictionary<EDT.Skill, SkillRuntime> _byId = new Dictionary<EDT.Skill, SkillRuntime>();
 		readonly List<SkillRuntime> _ordered = new List<SkillRuntime>(8);
@@ -81,6 +87,21 @@ namespace ProjectOne.Skill
 		// 해제된 스킬의 쿨타임(Aura 는 다음 틱) 종료 시각(_clock 기준). 같은 스킬이 다시 등록되면 이어받는다.
 		// Aspect 재적용(강화·승급·마스터리 변경)은 해제 → 재등록이라, 이게 없으면 그때마다 쿨타임이 초기화된다.
 		readonly Dictionary<EDT.Skill, float> _retainedCooldownEnds = new Dictionary<EDT.Skill, float>();
+
+		// 룬 적중 발동 — 맞은 적 하나를 담는 목록 · 발동을 일으킨 피해 (RepeatHit 이 읽는다)
+		readonly List<UnitBase> _runeHitVictims = new List<UnitBase>(1);
+		int _lastTriggerDamage;
+
+		// 지금 실행 중인 발동이 예약하는 효과에 곱할 피해 배율 — 다음 룬 2배 (비술 유물).
+		// 지연 타격 · 장판 틱 · 메아리처럼 그 발동이 예약한 피해 전부가 받는다.
+		float _castDamageScale = 1f;
+		const float DOUBLE_RUNE_SCALE = 2f;
+
+		// 주변에 적이 없어 재확인만 기다리는 Aura — 준비는 끝났으므로 룬 쿨 효과의 대상이 아니다
+		readonly HashSet<EDT.Skill> _auraRetrying = new HashSet<EDT.Skill>();
+
+		// 쿨을 즉시 완료할 룬 후보 (비술 유물)
+		readonly List<SkillRuntime> _runeResetCandidates = new List<SkillRuntime>(8);
 
 		// Tick 누적 시간 — 보관한 쿨타임을 매 프레임 깎지 않고 종료 시각으로 비교하기 위한 기준
 		float _clock;
@@ -194,6 +215,7 @@ namespace ProjectOne.Skill
 
 			_byId.Remove(id);
 			_ordered.Remove(rt);
+			_auraRetrying.Remove(id);
 
 			float auraRemaining;
 			if (_auraTimers.TryGetValue(id, out auraRemaining) == true)
@@ -630,11 +652,17 @@ namespace ProjectOne.Skill
 					&& TargetResolver.ScanByType(row.ScanType, row.ApplyTarget, row.ScanRange, row.ScanParam, _owner).Count == 0)
 				{
 					_auraTimers[id] = SkillConstants.AURA_RETRY_INTERVAL;
+					_auraRetrying.Add(id);
 					continue;
 				}
 
-				_auraTimers[id] = interval;
+				bool isRune = isRuneSkill(rt);
+				_auraRetrying.Remove(id);
+				_auraTimers[id] = (isRune == true) ? interval / getRuneCooldownSpeed() : interval;
+				bool doubled = (isRune == true) && notifyRuneCast() == true;
+				_castDamageScale = (doubled == true) ? DOUBLE_RUNE_SCALE : 1f;
 				SkillExecutor.Execute(id, _owner, 1f);
+				_castDamageScale = 1f;
 				tryMirror(rt, false, Vector2.zero);
 			}
 		}
@@ -773,7 +801,7 @@ namespace ProjectOne.Skill
 			p.hasCenter = hasCenter;
 			p.lineDir = lineDir;
 			p.rescan = rescan;
-			p.damageScale = damageScale;
+			p.damageScale = damageScale * _castDamageScale;
 
 			if (delay <= 0f)
 			{
@@ -1213,6 +1241,118 @@ namespace ProjectOne.Skill
 			triggerByChance(SkillCastingTypes.OnEmpoweredHit, origin);
 		}
 
+		// 룬 공격이 적에게 피해를 줬을 때 — 맞은 대상마다 한 번 (비술 장비). 맞은 적과 그 피해를 발동 스킬에 넘긴다.
+		public void TriggerOnRuneHit(UnitBase target, int damage)
+		{
+			if (target == null)
+			{
+				return;
+			}
+
+			// 발동이 겹쳐 다시 불려도 바깥 발동의 대상 · 피해를 되돌려 놓는다.
+			int outerDamage = _lastTriggerDamage;
+			UnitBase outerTarget = (_runeHitVictims.Count > 0) ? _runeHitVictims[0] : null;
+			_lastTriggerDamage = damage;
+			_runeHitVictims.Clear();
+			_runeHitVictims.Add(target);
+			triggerByChance(SkillCastingTypes.OnRuneHit, target.HitCenter, _runeHitVictims);
+			_lastTriggerDamage = outerDamage;
+			_runeHitVictims.Clear();
+			if (outerTarget != null)
+			{
+				_runeHitVictims.Add(outerTarget);
+			}
+		}
+
+		// 지금 발동 중인 룬 적중 발동을 일으킨 피해 — RepeatHit 효과가 같은 양을 다시 넣는다.
+		public int LastTriggerDamage
+		{
+			get { return _lastTriggerDamage; }
+		}
+
+		// 룬이 발동하기 직전 — 다음 룬 2배를 쓰고, 장비 효과의 룬 발동(OnRune)을 굴린다. 2배를 썼으면 true.
+		bool notifyRuneCast()
+		{
+			Hero hero = _owner as Hero;
+			if (hero == null)
+			{
+				return false;
+			}
+
+			bool doubled = hero.Runes.OnRuneCast();
+			triggerByChance(SkillCastingTypes.OnRune, hero.HitCenter);
+			return doubled;
+		}
+
+		// 장착 룬의 쿨 · 주기 타이머를 seconds 초 줄인다 (비술 투구). 줄인 것이 있으면 true.
+		public bool ReduceRuneCooldowns(float seconds)
+		{
+			bool any = false;
+			for (int i = 0; i < _ordered.Count; i++)
+			{
+				SkillRuntime rt = _ordered[i];
+				if (isRuneSkill(rt) == false)
+				{
+					continue;
+				}
+
+				float timer;
+				if (_auraTimers.TryGetValue(rt.Id, out timer) == true)
+				{
+					if (timer > 0f && _auraRetrying.Contains(rt.Id) == false)
+					{
+						_auraTimers[rt.Id] = Mathf.Max(0f, timer - seconds);
+						any = true;
+					}
+				}
+				else if (rt.IsOnCooldown == true)
+				{
+					rt.ReduceCooldown(seconds);
+					any = true;
+				}
+			}
+
+			return any;
+		}
+
+		// 쿨 · 주기가 남은 장착 룬 하나를 골라 즉시 완료한다 (비술 유물). 고를 것이 없으면 false.
+		public bool ResetRandomRuneCooldown()
+		{
+			_runeResetCandidates.Clear();
+			for (int i = 0; i < _ordered.Count; i++)
+			{
+				SkillRuntime rt = _ordered[i];
+				if (isRuneSkill(rt) == false)
+				{
+					continue;
+				}
+
+				float timer;
+				bool waiting = (_auraTimers.TryGetValue(rt.Id, out timer) == true) ? timer > 0f && _auraRetrying.Contains(rt.Id) == false : rt.IsOnCooldown;
+				if (waiting == true)
+				{
+					_runeResetCandidates.Add(rt);
+				}
+			}
+
+			if (_runeResetCandidates.Count == 0)
+			{
+				return false;
+			}
+
+			SkillRuntime chosen = _runeResetCandidates[Random.Range(0, _runeResetCandidates.Count)];
+			if (_auraTimers.ContainsKey(chosen.Id) == true)
+			{
+				_auraTimers[chosen.Id] = 0f;
+			}
+			else
+			{
+				chosen.ReduceCooldown(chosen.RemainingCooldown);
+			}
+
+			return true;
+		}
+
 		// 사망 판정 때 쓸 수 있는 OnFatal 스킬(기사회생)이 있는가 — 있으면 호출자는 죽이지 않고 TryTriggerFatal 로 시전한다.
 		public bool CanTriggerFatal()
 		{
@@ -1324,31 +1464,28 @@ namespace ProjectOne.Skill
 			}
 		}
 
-		void triggerByChance(SkillCastingTypes type, Vector2 origin)
+		void triggerByChance(SkillCastingTypes type, Vector2 origin, List<UnitBase> victims = null)
 		{
 			if (_owner == null || _owner.IsDead == true)
 			{
 				return;
 			}
 
-			// 평타 기반 확률 발동(OnHit·OnSwingHit)만 발동 확률 증가와 추가 판정을 받는다.
+			// 평타 기반 확률 발동(OnHit·OnSwingHit)만 추가 판정을 받는다.
+			// 발동 확률 증가는 평타 기반 발동과, 룬 · 장비 효과의 모든 확률 발동에 붙는다 (빌드 지침 8.2).
 			bool isNormalTrigger = type == SkillCastingTypes.OnHit || type == SkillCastingTypes.OnSwingHit;
-			float chanceScale = 1f;
-			if (isNormalTrigger == true && _owner.Stats != null)
-			{
-				chanceScale += _owner.Stats.GetStat(Stat.Stat_TriggerChanceBonus);
-			}
+			float chanceBonus = (_owner.Stats != null) ? _owner.Stats.GetStat(Stat.Stat_TriggerChanceBonus) : 0f;
 
-			rollTriggers(type, origin, chanceScale);
+			rollTriggers(type, origin, isNormalTrigger, chanceBonus, victims);
 
 			// 추가 판정 — 같은 발동 조건으로 확률을 한 번 더 굴린다. 확률 증가와 곱으로 쌓인다.
 			if (isNormalTrigger == true && _owner.Stats != null && Random.value < _owner.Stats.GetStat(Stat.Stat_ExtraTriggerRate))
 			{
-				rollTriggers(type, origin, chanceScale);
+				rollTriggers(type, origin, isNormalTrigger, chanceBonus, victims);
 			}
 		}
 
-		void rollTriggers(SkillCastingTypes type, Vector2 origin, float chanceScale)
+		void rollTriggers(SkillCastingTypes type, Vector2 origin, bool isNormalTrigger, float chanceBonus, List<UnitBase> victims)
 		{
 			for (int i = 0; i < _ordered.Count; i++)
 			{
@@ -1359,15 +1496,69 @@ namespace ProjectOne.Skill
 				}
 
 				// 모든 확률은 0~1 배율이다 (설계 3.3)
-				if (Random.value >= rt.CastingParam * chanceScale)
+				if (Random.value >= rt.CastingParam * getChanceScale(rt, isNormalTrigger, chanceBonus))
 				{
 					continue;
 				}
 
-				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin);
-				rt.StartCooldown(1f);
+				bool isRune = isRuneSkill(rt);
+				bool doubled = (isRune == true) && notifyRuneCast() == true;
+				float outerScale = _castDamageScale;
+				_castDamageScale = (doubled == true) ? DOUBLE_RUNE_SCALE : 1f;
+				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin, victims);
+				rt.StartCooldown((isRune == true) ? getRuneCooldownSpeed() : 1f);
+
+				// 거울 파편 추가분은 2배를 받지 않는다 — 바깥 발동의 배율도 넘기지 않는다.
+				_castDamageScale = 1f;
 				tryMirror(rt, true, origin);
+				_castDamageScale = outerScale;
 			}
+		}
+
+		// 확률 발동 배율.
+		//   룬 · 장비 효과  (1 + 발동 확률 [+ 장비 효과 발동 확률]) × (운명의 주사위 2배) × 현자 통찰
+		//   그 밖          평타 기반 발동만 1 + 발동 확률
+		float getChanceScale(SkillRuntime rt, bool isNormalTrigger, float chanceBonus)
+		{
+			bool isRune = isRuneSkill(rt);
+			bool isEquipment = rt.Source == EquipmentAspect.Source;
+			Hero hero = _owner as Hero;
+			if ((isRune == false && isEquipment == false) || hero == null || hero.Stats == null)
+			{
+				return (isNormalTrigger == true) ? 1f + chanceBonus : 1f;
+			}
+
+			float scale = 1f + chanceBonus;
+			if (isEquipment == true)
+			{
+				scale += hero.Stats.GetStat(Stat.Stat_EquipTriggerChanceBonus);
+				if (hero.BuffContainer != null && hero.BuffContainer.Has(EquipChanceDoubleBuff) == true)
+				{
+					scale *= 2f;
+				}
+			}
+
+			return scale * hero.Engrave.InsightScale;
+		}
+
+		// 장착 룬 스킬인가 — 무기 평타도 같은 출처(RuneBook)로 등록되므로 평타는 뺀다.
+		static bool isRuneSkill(SkillRuntime rt)
+		{
+			return rt.Source == SkillAspect.Source && rt.IsNormal == false;
+		}
+
+		// 룬 쿨 · 주기 진행 배속 — 룬 가속(1 + 가속/100) ÷ (1 - 현자 룬 쿨 감소).
+		float getRuneCooldownSpeed()
+		{
+			Hero hero = _owner as Hero;
+			if (hero == null || hero.Stats == null)
+			{
+				return 1f;
+			}
+
+			float haste = 1f + hero.Stats.GetStat(Stat.Stat_RuneHaste) / 100f;
+			float reduction = Mathf.Clamp(hero.Engrave.RuneCooldownReduction, 0f, MAX_RUNE_COOLDOWN_REDUCTION);
+			return haste / (1f - reduction);
 		}
 
 		// 거울 파편 — 반응 · 주기 룬이 발동하면 확률로 한 번 더 발동한다. 추가분은 다시 굴리지 않는다 (빌드 지침 7.2).

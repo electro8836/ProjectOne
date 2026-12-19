@@ -344,6 +344,8 @@ namespace EDT {
         OnSpecialHit,
         OnFatal,
         OnEmpoweredHit,
+        OnRuneHit,
+        OnRune,
     }
 
     public enum SkillApplyTarget {
@@ -383,6 +385,8 @@ namespace EDT {
         BuffCheck,
         Shield,
         SelfHurt,
+        RuneCooldown,
+        RepeatHit,
     }
 
     public enum SkillEffectOrigin {
@@ -582,6 +586,13 @@ namespace EDT {
         BUFF_Engrave_Fury,
         BUFF_Rune_AfterglowMark,
         BUFF_Rune_FrostMark,
+        BUFF_Eq_FateRune,
+        BUFF_Eq_FateTrigger,
+        BUFF_Eq_ArcaneSurge,
+        BUFF_Eq_Corrode,
+        BUFF_Eq_Chrono,
+        BUFF_Eq_DiceTrigger,
+        BUFF_Eq_DiceRune,
     }
 
     public enum CodexCategory {
@@ -2487,6 +2498,19 @@ namespace EDT {
         BUFF_Rune_AfterglowMark_Desc,
         BUFF_Rune_FrostMark_Name,
         BUFF_Rune_FrostMark_Desc,
+        BUFF_Eq_FateRune_Name,
+        BUFF_Eq_FateTrigger_Name,
+        BUFF_Eq_ArcaneSurge_Name,
+        BUFF_Eq_Corrode_Name,
+        BUFF_Eq_Chrono_Name,
+        BUFF_Eq_DiceTrigger_Name,
+        BUFF_Eq_DiceRune_Name,
+        Stat_RuneDamageBonus_Name,
+        Stat_EquipTriggerChanceBonus_Name,
+        StatDetail_RuneDamageBonus_Base_DisplayFormat,
+        StatDetail_RuneDamageBonus_Add_DisplayFormat,
+        StatDetail_EquipTriggerChanceBonus_Base_DisplayFormat,
+        StatDetail_EquipTriggerChanceBonus_Add_DisplayFormat,
     }
 
     public enum Dungeon {
@@ -2809,6 +2833,24 @@ namespace EDT {
         Skill_Rune_Barrier_Burst,
         Skill_Rune_Bleed_Burst,
         Skill_Rune_Oath_Burst,
+        Skill_Eq_Helmet3_T2,
+        Skill_Eq_Helmet3_T3,
+        Skill_Eq_Helmet3_T4,
+        Skill_Eq_Armor3_T2,
+        Skill_Eq_Armor3_T3,
+        Skill_Eq_Armor3_T4,
+        Skill_Eq_Gloves3_T2,
+        Skill_Eq_Gloves3_T3,
+        Skill_Eq_Gloves3_T4,
+        Skill_Eq_Boots3_T2,
+        Skill_Eq_Boots3_T3,
+        Skill_Eq_Boots3_T4,
+        Skill_Eq_Amulet3_T2,
+        Skill_Eq_Amulet3_T3,
+        Skill_Eq_Amulet3_T4,
+        Skill_Eq_Relic3_T2,
+        Skill_Eq_Relic3_T3,
+        Skill_Eq_Relic3_T4,
     }
 
     public enum SkillEffect {
@@ -3111,6 +3153,37 @@ namespace EDT {
         SE_Rune_Explosion_Floor,
         SE_Rune_Frost_Mark,
         SE_Rune_FrostMark_DamageTaken,
+        SE_Eq_Helmet3_T2,
+        SE_Eq_Helmet3_T2_Rune,
+        SE_Eq_Helmet3_T2_Trigger,
+        SE_Eq_Helmet3_T2_Cooldown,
+        SE_Eq_Helmet3_T3,
+        SE_Eq_Helmet3_T3_Rune,
+        SE_Eq_Helmet3_T3_Trigger,
+        SE_Eq_Helmet3_T3_Cooldown,
+        SE_Eq_Helmet3_T4,
+        SE_Eq_Helmet3_T4_Rune,
+        SE_Eq_Helmet3_T4_Trigger,
+        SE_Eq_Helmet3_T4_Cooldown,
+        SE_Eq_Armor3_T2,
+        SE_Eq_Armor3_T3,
+        SE_Eq_Armor3_T4,
+        SE_Eq_Gloves3_T2,
+        SE_Eq_Gloves3_T3,
+        SE_Eq_Gloves3_T4,
+        SE_Eq_Boots3_T2,
+        SE_Eq_Boots3_T3,
+        SE_Eq_Boots3_T4,
+        SE_Eq_Amulet3_Repeat,
+        SE_Eq_Relic3,
+        SE_Eq_Relic3_Reset,
+        SE_Eq_Relic3_Trigger,
+        SE_Eq_Relic3_Rune,
+        SE_BUFF_Eq_FateRune_Stat,
+        SE_BUFF_Eq_FateTrigger_Stat,
+        SE_BUFF_Eq_ArcaneSurge_Stat,
+        SE_BUFF_Eq_Corrode_Stat,
+        SE_BUFF_Eq_Chrono_Stat,
     }
 
     public enum SkillModifier {
@@ -3200,6 +3273,8 @@ namespace EDT {
         Stat_BuffEffectBonus,
         Stat_BuffDurationBonus,
         Stat_SkillHitGuard,
+        Stat_RuneDamageBonus,
+        Stat_EquipTriggerChanceBonus,
     }
 
     public enum StatDetail {
@@ -3322,6 +3397,10 @@ namespace EDT {
         StatDetail_BuffDurationBonus_Add,
         StatDetail_SkillHitGuard_Base,
         StatDetail_SkillHitGuard_Add,
+        StatDetail_RuneDamageBonus_Base,
+        StatDetail_RuneDamageBonus_Add,
+        StatDetail_EquipTriggerChanceBonus_Base,
+        StatDetail_EquipTriggerChanceBonus_Add,
     }
 
     public enum Summon {

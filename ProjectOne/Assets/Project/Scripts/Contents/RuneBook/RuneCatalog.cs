@@ -19,11 +19,13 @@ namespace ProjectOne.RuneBooks
 		private static readonly Dictionary<int, List<Table_RuneLevel.Row>> _levelRows = new Dictionary<int, List<Table_RuneLevel.Row>>();
 		private static readonly Dictionary<int, List<Table_RuneModule.Row>> _moduleRows = new Dictionary<int, List<Table_RuneModule.Row>>();
 		private static readonly Dictionary<EDT.Skill, Table_Rune.Row> _bySkill = new Dictionary<EDT.Skill, Table_Rune.Row>();
+		private static readonly HashSet<EDT.Skill> _runeAttackSkills = new HashSet<EDT.Skill>();
 
 		private static readonly List<Table_RuneLevel.Row> _emptyLevel = new List<Table_RuneLevel.Row>();
 		private static readonly List<Table_RuneModule.Row> _emptyModule = new List<Table_RuneModule.Row>();
 
 		// 공명의 성배 — 같은 계열 룬이 이만큼 이상 장착되면 그 계열 효과가 오른다 (빌드 지침 7.2)
+		private const string RuneSkillPrefix = "Skill_Rune_";	// 룬 공격 스킬 이름 접두어
 		private const int ChaliceCount = 3;
 		private const int ChaliceAwakenCount = 4;	// 성배 각성 — 이만큼 이상이면 각성 값이 더해진다
 		private const EDT.Skill ChaliceSkill = EDT.Skill.Skill_Rune_Chalice;
@@ -36,8 +38,10 @@ namespace ProjectOne.RuneBooks
 			_levelRows.Clear();
 			_moduleRows.Clear();
 			_bySkill.Clear();
+			_runeAttackSkills.Clear();
 
 			buildRunes();
+			buildRuneAttackSkills();
 			buildLevelRows();
 			buildModuleRows();
 			checkStars();
@@ -125,6 +129,13 @@ namespace ProjectOne.RuneBooks
 			}
 
 			return false;
+		}
+
+		// 룬 공격인가 — 룬 스킬과 룬이 부르는 스킬(칼날 공격 · 각성 폭발 등, 이름이 Skill_Rune_ 로 시작)이 낸 피해.
+		// 무기 · 특수기 계열 룬이 바꾼 평타 · 특수기는 평타 · 특수기 출처라 해당하지 않는다 (설계 12.2).
+		public static bool IsRuneAttack(EDT.Skill skill)
+		{
+			return _runeAttackSkills.Contains(skill);
 		}
 
 		// 10성 각성 여부
@@ -306,6 +317,20 @@ namespace ProjectOne.RuneBooks
 			}
 
 			_all.Sort(compareId);
+		}
+
+		// 룬 공격 스킬 — 시작할 때 한 번 이름으로 모은다.
+		private static void buildRuneAttackSkills()
+		{
+			System.Array values = System.Enum.GetValues(typeof(EDT.Skill));
+			for (int i = 0; i < values.Length; i++)
+			{
+				EDT.Skill skill = (EDT.Skill)values.GetValue(i);
+				if (skill.ToString().StartsWith(RuneSkillPrefix, System.StringComparison.Ordinal) == true)
+				{
+					_runeAttackSkills.Add(skill);
+				}
+			}
 		}
 
 		// 검증 8·9번 — 강화도 모디파이어는 Add/Ratio 만(각성 행은 Append 도), 대상은 그 룬의 스킬과 그 스킬의 효과만.

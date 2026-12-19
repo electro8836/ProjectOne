@@ -11,6 +11,7 @@ using ProjectOne.Projectile;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
 using ProjectOne.Utils;
+using ProjectOne.RuneBooks;
 
 namespace ProjectOne.Skill
 {
@@ -91,7 +92,7 @@ namespace ProjectOne.Skill
 						succeeded = applyHeal(row, caster, skillId, targets);
 						break;
 					case SkillEffectTypes.Buff:
-						succeeded = applyBuff(row, caster, skillId, targets);
+						succeeded = applyBuff(row, caster, skillId, targets, damageScale);
 						break;
 					case SkillEffectTypes.StatChange:
 						succeeded = applyStatChange(row, caster, skillId, targets, buffOwner, valueScale);
@@ -138,7 +139,13 @@ namespace ProjectOne.Skill
 						succeeded = applyShield(row, targets);
 						break;
 					case SkillEffectTypes.SelfHurt:
-						succeeded = applySelfHurt(row, caster, skillId);
+						succeeded = applySelfHurt(row, caster, skillId, damageScale);
+						break;
+					case SkillEffectTypes.RuneCooldown:
+						succeeded = applyRuneCooldown(row, caster);
+						break;
+					case SkillEffectTypes.RepeatHit:
+						succeeded = applyRepeatHit(caster, skillId, targets);
 						break;
 					default:
 						Debug.LogError($"[SkillEffectApplier] 알 수 없는 EffectType — Effect:{row.ID} Type:{row.EffectType}");
@@ -666,6 +673,13 @@ namespace ProjectOne.Skill
 				moduleScale *= 1f + row.BleedBonus;
 			}
 
+			// 룬 공격 — 룬 피해량 스탯 (비술 장비). 다음 룬 2배는 SkillContainer 가 예약 효과의 배율에 싣는다
+			bool isRuneAttack = hero != null && RuneCatalog.IsRuneAttack(skillId) == true;
+			if (isRuneAttack == true)
+			{
+				moduleScale *= hero.Runes.RuneDamageScale;
+			}
+
 			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
 				kind, range, _projectileHitDepth > 0, isPeriodic);
 			if (result.IsAvoided == true)
@@ -733,6 +747,12 @@ namespace ProjectOne.Skill
 			if (triggersOnHit == true && hero != null && attacker == hero)
 			{
 				hero.Runes.OnDamageDealt(finalDamage);
+			}
+
+			// 룬 공격 적중 — 비술 장비 효과의 발동 (지속 피해 틱은 제외)
+			if (isRuneAttack == true && finalDamage > 0 && isPeriodic == false)
+			{
+				hero.Runes.OnRuneHit(target, finalDamage);
 			}
 
 			// 온히트 계열 발동 — 다단히트에는 TRUE 를 넣지 않는 것이 데이터 규약이다 (설계 5.7)
@@ -819,7 +839,8 @@ namespace ProjectOne.Skill
 
 		// 자기 체력을 깎고 피격으로 처리한다 (룬 피의 서약) — 막기 · 회피 판정 없이 들어간다.
 		// MinHpRatio 아래로는 깎지 않는다. 깎을 것이 없으면 피격도 아니다.
-		static bool applySelfHurt(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId)
+		// damageScale 은 이 발동의 피해 배율(다음 룬 2배 등) — 서약 각성 폭발이 받는다.
+		static bool applySelfHurt(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, float damageScale)
 		{
 			SelfHurtParams p;
 			Hero hero = caster as Hero;
@@ -843,8 +864,68 @@ namespace ProjectOne.Skill
 				hero.SkillContainer.TriggerOnDamaged(hero.HitCenter);
 			}
 
-			hero.Runes.OnSelfHurt(damage);
+			hero.Runes.OnSelfHurt(damage, damageScale);
 			return true;
+		}
+
+		// 장착 룬 쿨 감소 — 전부 FlatValue 초, 그리고 무작위 ResetCount 개를 즉시 완료 (비술 장비).
+		static bool applyRuneCooldown(Table_SkillEffect.Row row, UnitBase caster)
+		{
+			RuneCooldownParams p;
+			if (SkillEffectParams.TryParseRuneCooldown(row, out p) == false || caster.SkillContainer == null)
+			{
+				return false;
+			}
+
+			bool any = false;
+			if (p.FlatValue > 0f)
+			{
+				any = caster.SkillContainer.ReduceRuneCooldowns(p.FlatValue) == true || any;
+			}
+
+			for (int i = 0; i < p.ResetCount; i++)
+			{
+				any = caster.SkillContainer.ResetRandomRuneCooldown() == true || any;
+			}
+
+			return any;
+		}
+
+		// 방금 발동을 일으킨 피해를 같은 대상에게 한 번 더 (비술 목걸이). 추가분은 룬 공격이 아니라 다시 발동하지 않는다.
+		static bool applyRepeatHit(UnitBase caster, EDT.Skill skillId, List<UnitBase> targets)
+		{
+			int damage = (caster.SkillContainer != null) ? caster.SkillContainer.LastTriggerDamage : 0;
+			if (damage <= 0 || targets == null)
+			{
+				return false;
+			}
+
+			bool any = false;
+			for (int i = 0; i < targets.Count; i++)
+			{
+				UnitBase target = targets[i];
+				IDamageable damageable = target as IDamageable;
+				if (target == null || target.IsDead == true || target.IsInvincible == true || damageable == null)
+				{
+					continue;
+				}
+
+				DamageInfo info = default(DamageInfo);
+				info.Attacker = caster;
+				info.Damage = damage;
+				info.HitPoint = target.HitCenter;
+				info.SkillID = (int)skillId;
+				damageable.TakeDamage(info);
+				any = true;
+
+				// 처치 시 발동 — 이 추가 피해가 막타였을 때
+				if (target.IsDead == true && caster.SkillContainer != null && caster.IsDead == false)
+				{
+					caster.SkillContainer.TriggerOnKill(target.HitCenter);
+				}
+			}
+
+			return any;
 		}
 
 		// 시전자에게 버프가 있는지 — 있으면 성공으로 보고 연쇄를 실행한다 (조건 게이트).
@@ -977,13 +1058,17 @@ namespace ProjectOne.Skill
 			return true;
 		}
 
-		static bool applyBuff(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets)
+		// damageScale 은 이 발동의 피해 배율 — 룬이 건 버프만 지속 피해에 싣는다(다음 룬 2배).
+		// 메아리처럼 1 보다 작은 배율은 싣지 않는다 — 지속 피해는 메아리로 약해지지 않는다.
+		static bool applyBuff(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, float damageScale)
 		{
 			BuffParams p;
 			if (SkillEffectParams.TryParseBuff(row, out p) == false || targets.Count == 0)
 			{
 				return false;
 			}
+
+			float tickScale = (RuneCatalog.IsRuneAttack(skillId) == true) ? Mathf.Max(1f, damageScale) : 1f;
 
 			bool anyApplied = false;
 			for (int i = 0; i < targets.Count; i++)
@@ -1001,7 +1086,7 @@ namespace ProjectOne.Skill
 				}
 
 				int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
-				target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId, p.Ratio);
+				target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId, p.Ratio, tickScale);
 				anyApplied = true;
 
 				// 룬 각성 — 피의 송곳은 최대 중첩에서 터진다

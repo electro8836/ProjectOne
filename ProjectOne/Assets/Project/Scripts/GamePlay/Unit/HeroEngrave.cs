@@ -40,6 +40,8 @@ namespace ProjectOne.Unit
 
 		private float _breakScale = 1f;
 		private float _quadRate;
+		private float _insightScale = 1f;
+		private float _runeCooldownReduction;
 		private float _dominionRemaining;
 
 		// 연타가 낸 평타가 다시 연타를 굴리지 않게 막는다.
@@ -55,6 +57,18 @@ namespace ProjectOne.Unit
 		public float QuadRate
 		{
 			get { return _quadRate; }
+		}
+
+		// 현자 통찰 — 룬 · 장비 효과의 확률 발동 배율 (발동 확률 스탯을 더한 뒤 곱한다)
+		public float InsightScale
+		{
+			get { return _insightScale; }
+		}
+
+		// 현자 룬 쿨 감소 — 시작 노드와 2단계 노드 중 큰 값 (노드 설명의 값이 그 단계의 총량이다)
+		public float RuneCooldownReduction
+		{
+			get { return _runeCooldownReduction; }
 		}
 
 		public HeroEngrave(Hero hero)
@@ -79,6 +93,10 @@ namespace ProjectOne.Unit
 			Table_TalentNode.Row quad = TalentRules.FindRule(dto, TalentRuleType.DoubleToQuad);
 			_quadRate = (quad != null) ? quad.RuleVal_1 : 0f;
 
+			Table_TalentNode.Row insight = TalentRules.FindRule(dto, TalentRuleType.Insight);
+			_insightScale = (insight != null && insight.RuleVal_1 > 0f) ? insight.RuleVal_1 : 1f;
+			_runeCooldownReduction = maxRuleValue(dto, TalentRuleType.RuneCooldown);
+
 			_dominionRemaining = (_dominion != null) ? _dominion.RuleVal_2 : 0f;
 			clearFury();
 		}
@@ -86,6 +104,23 @@ namespace ProjectOne.Unit
 		public void Tick(float dt)
 		{
 			tickDominion(dt);
+		}
+
+		// 각인 노드 중 이 규칙의 RuleVal_1 최댓값
+		private static float maxRuleValue(TalentDto dto, TalentRuleType rule)
+		{
+			float max = 0f;
+			int count = (dto != null && dto.engraveNodes != null) ? dto.engraveNodes.Count : 0;
+			for (int i = 0; i < count; i++)
+			{
+				Table_TalentNode.Row row = Table_TalentNode.Get(dto.engraveNodes[i]);
+				if (row != null && row.RuleType == rule && row.RuleVal_1 > max)
+				{
+					max = row.RuleVal_1;
+				}
+			}
+
+			return max;
 		}
 
 		// 사망 — 쌓인 투지를 버린다.

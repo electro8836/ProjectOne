@@ -37,6 +37,15 @@ namespace ProjectOne.Buff
 		// 이 버프가 거는 StatChange 의 Value 에 곱해지는 배율. 부여한 SkillEffect 의 Ratio 에서 온다.
 		public float ValueScale { get; private set; }
 
+		// 이 인스턴스의 지속 피해에 곱해지는 배율 — 건 발동의 피해 배율(다음 룬 2배 등)
+		public float TickScale { get; private set; }
+
+		// 갱신으로 다시 걸렸을 때 — 지속 피해 배율을 새로 건 발동의 값으로 바꾼다.
+		public void SetTickScale(float tickScale)
+		{
+			TickScale = tickScale;
+		}
+
 		IntervalTimer _intervalTimer;
 		readonly List<StatModifier> _modHandles = new List<StatModifier>(2);
 		SkillEffect _effect01;
@@ -49,7 +58,7 @@ namespace ProjectOne.Buff
 			get { return _expired; }
 		}
 
-		public BuffRuntime(EDT.Buff id, UnitBase owner, UnitBase source, float duration, EDT.Skill sourceSkill, float valueScale = 1f)
+		public BuffRuntime(EDT.Buff id, UnitBase owner, UnitBase source, float duration, EDT.Skill sourceSkill, float valueScale = 1f, float tickScale = 1f)
 		{
 			Id = id;
 			Owner = owner;
@@ -59,6 +68,7 @@ namespace ProjectOne.Buff
 			RemainingDuration = IsInfinite ? 0f : duration;
 			Stack = 1;
 			ValueScale = valueScale;
+			TickScale = tickScale;
 			_blockKey = "Buff_" + id;
 
 			Table_Buff.Row row = Table_Buff.Get(id);
@@ -223,10 +233,10 @@ namespace ProjectOne.Buff
 			UnitBase caster = (Source != null) ? Source : Owner;
 
 			// 출혈 피해는 건 쪽의 Stat_BleedDamageBonus 만큼 커진다 (단검 깊은 상처).
-			float damageScale = 1f;
+			float damageScale = TickScale;
 			if (Id == SkillConstants.BLEED_BUFF && caster.Stats != null)
 			{
-				damageScale += caster.Stats.GetStat(Stat.Stat_BleedDamageBonus);
+				damageScale *= 1f + caster.Stats.GetStat(Stat.Stat_BleedDamageBonus);
 			}
 
 			// 자신을 넘겨 StatChange 모디파이어가 이 버프의 회수 목록에 등록되게 한다.
