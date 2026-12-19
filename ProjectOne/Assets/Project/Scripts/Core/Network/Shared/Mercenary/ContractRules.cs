@@ -20,9 +20,6 @@ namespace ProjectOne.Shared
 		// 걸 방 범위 — 클리어한 방이 있는 가장 깊은 층부터 아래로 이만큼 더 (계급 설계 4.5)
 		public const int FloorRange = 2;
 
-		// 수배 처치 정산 — 수배 몬스터가 나온 뒤 이보다 빨리 온 처치는 받지 않는다
-		public const int BountyMinKillSeconds = 3;
-
 		// ── 슬롯 ──────────────────────────────────────────────────────
 
 		public static int GetSlotCount(MercenaryDto dto)
@@ -652,7 +649,6 @@ namespace ProjectOne.Shared
 
 			dto.bountyRun.runId = -System.Math.Abs(dto.bountyRun.runId);
 			dto.bountyRun.slot = -1;
-			dto.bountyRun.startUnixMs = 0;
 		}
 
 		// ── 교체 ──────────────────────────────────────────────────────

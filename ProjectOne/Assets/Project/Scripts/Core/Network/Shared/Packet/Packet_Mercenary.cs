@@ -72,7 +72,7 @@ namespace ProjectOne.Shared
 		public int runId;
 	}
 
-	// 수배 몬스터 처치 — 서버가 런 · 최소 시간 · 정산된 출현 처치 수로 검증해 완료 처리한다.
+	// 수배 몬스터 처치 — 서버가 런 · 정산된 출현 처치 수로 검증해 완료 처리한다.
 	// 출현 처치가 아직 정산되지 않았으면 pending 으로 돌려준다 — 클라는 잠시 뒤 다시 보낸다.
 	[System.Serializable]
 	public class ContractBountySettleRequest

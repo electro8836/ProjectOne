@@ -44,7 +44,6 @@ namespace ProjectOne.Shared
 	{
 		public int runId;
 		public int slot;
-		public long startUnixMs;
 	}
 
 	// 의뢰 한 칸 (계급 설계 4장). contractId 0 은 걸 방이 없어 비어 있는 칸이다.

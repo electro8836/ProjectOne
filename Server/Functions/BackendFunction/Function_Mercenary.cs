@@ -308,7 +308,6 @@ namespace BackendFunction
 				mercenary.bountyRun = new ContractBountyRunDto();
 				mercenary.bountyRun.runId = lastRunId + 1;
 				mercenary.bountyRun.slot = req.slot;
-				mercenary.bountyRun.startUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
 				string saveErr = MercenaryOps.Save(mercenary);
 				if (saveErr != null)
@@ -327,7 +326,7 @@ namespace BackendFunction
 			}
 		}
 
-		// 수배 처치 — 런 · 최소 시간을 확인하고, 정산된 출현 처치 수가 목표량에 닿았으면 완료로 기록한다.
+		// 수배 처치 — 런을 확인하고, 정산된 출현 처치 수가 목표량에 닿았으면 완료로 기록한다.
 		// 아직 닿지 않았으면(바닥 드랍 정리 대기로 처치가 정산 전) pending 으로 돌려주고 런은 그대로 둔다.
 		public Stream ContractBountySettle()
 		{
@@ -342,12 +341,6 @@ namespace BackendFunction
 				if (run == null || run.runId <= 0 || run.runId != req.runId || ContractRules.IsValidSlot(mercenary, run.slot) == false)
 				{
 					return FuncResult.Error("invalid bounty run " + req.runId);
-				}
-
-				double elapsed = (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - run.startUnixMs) / 1000.0;
-				if (elapsed < ContractRules.BountyMinKillSeconds)
-				{
-					return FuncResult.Error("too fast: " + elapsed.ToString("F1") + "s");
 				}
 
 				ContractSlotDto slot = mercenary.contracts[run.slot];
@@ -466,10 +459,6 @@ namespace BackendFunction
 					if (trial == null || run.rank != rank)
 					{
 						rejectReason = "trial changed: run rank " + run.rank + ", rank " + rank;
-					}
-					else if (elapsed < MercenaryRules.TrialMinClearSeconds)
-					{
-						rejectReason = "too fast: " + elapsed.ToString("F1") + "s";
 					}
 					else if (trial.TimeLimit > 0 && elapsed > trial.TimeLimit + MercenaryRules.TrialSettleSlackSeconds)
 					{

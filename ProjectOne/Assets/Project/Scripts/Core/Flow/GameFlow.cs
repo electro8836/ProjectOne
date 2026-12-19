@@ -15,16 +15,27 @@ namespace ProjectOne.Flow
 		private IGameState _current;
 		private CancellationTokenSource _transitionCts;
 
+		// 플레이 · 앱 종료 중 — 매니저가 이미 내려가므로 새 전이를 시작하지 않는다.
+		private bool _isQuitting;
+
 		// 현재 활성 상태(전이 완료 전에는 진입 중인 상태를 가리킬 수 있음)
 		public IGameState CurrentState => _current;
 
-		protected GameFlow() { }
+		protected GameFlow()
+		{
+			Application.quitting += onQuitting;
+		}
+
+		private void onQuitting()
+		{
+			_isQuitting = true;
+		}
 
 		// 다음 상태로 전이.
 		// 각 상태가 EnterAsync 말미에서 이 메서드를 .Forget()으로 호출해 연쇄한다.
 		public async UniTask ChangeStateAsync(IGameState next)
 		{
-			if (next == null)
+			if (next == null || _isQuitting == true)
 			{
 				return;
 			}

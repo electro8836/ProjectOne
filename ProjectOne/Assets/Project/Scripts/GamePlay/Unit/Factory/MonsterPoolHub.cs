@@ -83,7 +83,7 @@ namespace ProjectOne.Unit
 			while (e.MoveNext())
 			{
 				Table_Monster.Row row = Table_Monster.Get(e.Current);
-				if (row != null && string.IsNullOrEmpty(row.PrefabPath) == false)
+				if (row != null && string.IsNullOrEmpty(row.PrefabPath) == false && ResourceManager.HasInstance == true)
 				{
 					ResourceManager.Instance.Release(row.PrefabPath);
 				}

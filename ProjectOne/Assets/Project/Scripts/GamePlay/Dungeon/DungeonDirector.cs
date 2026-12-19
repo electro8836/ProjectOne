@@ -681,9 +681,21 @@ namespace ProjectOne.Dungeon
 				MapManager.Instance.UnloadMap();
 			}
 
-			ProjectileManager.Instance.Clear();
-			VFXManager.Instance.Clear();
-			AudioManager.Instance.Clear();
+			// 플레이 종료(앱 종료) 중에는 영속 매니저가 이미 없다.
+			if (ProjectileManager.HasInstance == true)
+			{
+				ProjectileManager.Instance.Clear();
+			}
+
+			if (VFXManager.HasInstance == true)
+			{
+				VFXManager.Instance.Clear();
+			}
+
+			if (AudioManager.HasInstance == true)
+			{
+				AudioManager.Instance.Clear();
+			}
 		}
 
 		// 기준 히어로의 셀 변경 시에만 플로우필드 재베이크
