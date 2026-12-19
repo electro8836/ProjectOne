@@ -1413,12 +1413,6 @@ namespace ProjectOne.Skill
 				data.followUp = true;
 			}
 
-			// 평타 투사체 튕김 증가 (수리검 연환) — 평타 피해를 내는 투사체에만 붙는다.
-			if (caster.Stats != null && isNormalAttackDamage(caster, skillId) == true)
-			{
-				data.bounce += Mathf.RoundToInt(caster.Stats.GetStat(Stat.Stat_NormalAttackBounce));
-			}
-
 			ProjectileManager.Instance.Launch(projectile.PrefabPath, data);
 		}
 
@@ -1690,7 +1684,7 @@ namespace ProjectOne.Skill
 
 		// 평타 재타격 — 시전자의 평타를 모션 없이 한 번 더 친다(추가 평타·강타·막고 치기).
 		//
-		// 피해는 평타 스킬 ID 로 내므로 평타 피해량을 받는다(isNormalAttackDamage). 범위는 평타의 탐색 형태를
+		// 피해는 평타 스킬 ID 로 내므로 평타로 판정된다(isNormalAttackDamage). 범위는 평타의 탐색 형태를
 		// RangeRatio 만큼 키워 지금 다시 탐색하고, Circle 이면 같은 거리의 원형으로 바꾼다.
 		// 연쇄(ChainEffectIDs)는 이 재탐색 대상에게 건다 — 시전 시점 탐색 결과는 평타 범위와 무관하다.
 		static void applyNormalAttack(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, int depth)

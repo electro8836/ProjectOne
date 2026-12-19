@@ -414,7 +414,7 @@ namespace ProjectOne.Skill
 			// 콤보는 여기서 세지 않는다 — 평타가 실제로 적중했을 때
 			// SkillEffectApplier 가 NotifyNormalAttackHit 으로 알린다.
 
-			rt.StartCooldown(getCooldownSpeed(rt, useSpeed));
+			rt.StartCooldown(useSpeed);
 			return true;
 		}
 
@@ -701,7 +701,7 @@ namespace ProjectOne.Skill
 				if (ratio <= rt.CastingParam)
 				{
 					SkillExecutor.Execute(rt.Id, _owner, 1f);
-					rt.StartCooldown(getCooldownSpeed(rt, 1f));
+					rt.StartCooldown(1f);
 				}
 			}
 		}
@@ -1459,7 +1459,7 @@ namespace ProjectOne.Skill
 				if (_comboCount % period == 0)
 				{
 					SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin, victims);
-					rt.StartCooldown(getCooldownSpeed(rt, 1f));
+					rt.StartCooldown(1f);
 				}
 			}
 		}
@@ -1547,7 +1547,7 @@ namespace ProjectOne.Skill
 			return rt.Source == SkillAspect.Source && rt.IsNormal == false;
 		}
 
-		// 룬 쿨 · 주기 진행 배속 — 룬 가속(1 + 가속/100) ÷ (1 - 현자 룬 쿨 감소).
+		// 룬 쿨 · 주기 진행 배속 — 룬 가속(1 + 가속/100) ÷ (1 - 룬 쿨 감소). 감소는 룬 쿨 감소 스탯 + 현자.
 		float getRuneCooldownSpeed()
 		{
 			Hero hero = _owner as Hero;
@@ -1557,7 +1557,7 @@ namespace ProjectOne.Skill
 			}
 
 			float haste = 1f + hero.Stats.GetStat(Stat.Stat_RuneHaste) / 100f;
-			float reduction = Mathf.Clamp(hero.Engrave.RuneCooldownReduction, 0f, MAX_RUNE_COOLDOWN_REDUCTION);
+			float reduction = Mathf.Clamp(hero.Stats.GetStat(Stat.Stat_RuneCooldownReduction) + hero.Engrave.RuneCooldownReduction, 0f, MAX_RUNE_COOLDOWN_REDUCTION);
 			return haste / (1f - reduction);
 		}
 
@@ -1615,24 +1615,6 @@ namespace ProjectOne.Skill
 
 			// 회복량 = (최대 쿨타임 × Ratio) + FlatValue (설계 5.10)
 			rt.ReduceCooldown(rt.Cooldown * ratio + flatValue);
-		}
-
-		// 쿨타임 진행 배속 — 평타는 공속 그대로, 그 외 스킬은 스킬 재사용 대기시간 감소를 반영한다.
-		// 감소율 상한은 스탯 테이블(MaxValue)이 막으므로 1.0 에 닿지 않는다.
-		float getCooldownSpeed(SkillRuntime rt, float useSpeed)
-		{
-			if (rt.IsNormal == true || _owner == null || _owner.Stats == null)
-			{
-				return useSpeed;
-			}
-
-			float reduction = _owner.Stats.GetStat(Stat.Stat_SkillCooldownReduction);
-			if (reduction <= 0f || reduction >= 1f)
-			{
-				return useSpeed;
-			}
-
-			return useSpeed / (1f - reduction);
 		}
 
 		float getAtkSpeed()

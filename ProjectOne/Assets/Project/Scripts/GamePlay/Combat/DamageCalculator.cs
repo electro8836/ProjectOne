@@ -38,7 +38,7 @@ namespace ProjectOne.Combat
 		}
 
 		// scaleStat: 비례 기준 스탯 (Damage 효과의 ScaleStat). 기준 주체는 항상 시전자다.
-		// kind: 무기 공격 종류 — 평타 피해량/스킬 피해량, 근접/원거리 · 특수기 피해의 적용을 정한다.
+		// kind: 무기 공격 종류 — 근접/원거리 · 특수기 피해의 적용을 정한다.
 		// attackRange: 공격의 사거리 태그 — 근접/원거리 피해 보너스 판정. None 이면 장착 무기 기준으로 판정한다.
 		// isProjectile / isPeriodic: 투사체 적중 / 지속 피해 틱인가 — 맞는 쪽의 종류별 피해 감소에 쓴다.
 		public static Result Calculate(UnitBase attacker, UnitBase target, Stat scaleStat, float ratio, float flatValue, bool triggersOnHit, AttackKind kind,
@@ -71,8 +71,6 @@ namespace ProjectOne.Combat
 				damage *= BLOCK_DAMAGE_RATIO;
 			}
 
-			bool isNormalAttack = kind == AttackKind.Normal;
-
 			// [3] 치명타
 			if (Random.value < a.GetStat(Stat.Stat_CritRate))
 			{
@@ -80,13 +78,8 @@ namespace ProjectOne.Combat
 				damage *= a.GetStat(Stat.Stat_CritDamage);
 			}
 
-			// [3-1] 2배 피해 — 치명타와 독립된 판정이다. 스킬 피해는 스킬 전용 확률을 더해 한 번만 굴린다.
+			// [3-1] 2배 피해 — 치명타와 독립된 판정이다.
 			float doubleRate = a.GetStat(Stat.Stat_DoubleDamageRate);
-			if (isNormalAttack == false)
-			{
-				doubleRate += a.GetStat(Stat.Stat_SkillDoubleDamageRate);
-			}
-
 			if (Random.value < doubleRate)
 			{
 				damage *= 2f;
@@ -124,34 +117,12 @@ namespace ProjectOne.Combat
 			if (kind == AttackKind.Special)
 			{
 				bonus += a.GetStat(Stat.Stat_SpecialDamageBonus);
-			}
 
-			// 평타/스킬 보너스 — 평타는 평타 스킬과 그 평타를 다시 치는 효과, 그 외는 전부 스킬 피해다.
-			// 몬스터는 두 스탯을 쓰지 않으므로 이 항이 0이다.
-			if (isNormalAttack == true)
-			{
-				bonus += a.GetStat(Stat.Stat_NormalAttackDamageBonus);
-
-				// 출혈 중첩 비례 — 대상의 출혈 1중첩마다 평타 피해량을 더한다 (단검 상처 벌리기).
-				float perBleed = a.GetStat(Stat.Stat_NormalDamagePerBleedStack);
-				if (perBleed > 0f && target.BuffContainer != null)
+				// 공격 속도 상한 초과분 전환 — 상한을 넘어 버려진 공속에 전환율을 곱해 특수기 피해에 더한다 (지침 3.2).
+				float toSpecial = a.GetStat(Stat.Stat_AtkSpeedToSpecialDamage);
+				if (toSpecial > 0f)
 				{
-					bonus += perBleed * target.BuffContainer.GetStack(SkillConstants.BLEED_BUFF);
-				}
-			}
-			else
-			{
-				bonus += a.GetStat(Stat.Stat_SkillDamageBonus);
-
-				// 공격 속도 초과분 전환 — 100%를 넘는 공속에 전환율을 곱해 스킬 피해량에 더한다 (수리검 질풍).
-				float toSkill = a.GetStat(Stat.Stat_AtkSpeedToSkillDamage);
-				if (toSkill > 0f)
-				{
-					float overSpeed = a.GetStat(Stat.Stat_AtkSpeed) - 1f;
-					if (overSpeed > 0f)
-					{
-						bonus += overSpeed * toSkill;
-					}
+					bonus += a.GetAtkSpeedOverflow() * toSpecial;
 				}
 			}
 

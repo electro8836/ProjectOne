@@ -571,10 +571,6 @@ def dagger_icons():
 		slash(12, 27, 21, 6, 2.4, RED),
 		slash(18, 28, 27, 7, 2.4, RED),
 	]))
-	icons['Skill_Dagger_OpenWound'] = ('상처 벌리기', compose('Active', [
-		drop(13, 22, 6, RED),
-		arrow_up(25, 6, 4, 13, CREAM),
-	]))
 	icons['Skill_Dagger_Executioner'] = ('처형자', compose('Passive', [
 		skull(16, 15, 10, CREAM),
 	]))
@@ -690,16 +686,6 @@ def drone(cx, cy, s):
 	return im
 
 
-def turret(cx, cy, s):
-	im = new()
-	d = ImageDraw.Draw(im)
-	d.polygon([(u(cx - s), u(cy + s)), (u(cx + s), u(cy + s)), (u(cx + s * 0.6), u(cy + s * 0.3)), (u(cx - s * 0.6), u(cy + s * 0.3))], fill=GUN)
-	d.rectangle([u(cx), u(cy - s * 0.35), u(cx + s * 1.25), u(cy - s * 0.05)], fill=GUN_DARK)
-	d.ellipse([u(cx - s * 0.6), u(cy - s * 0.75), u(cx + s * 0.6), u(cy + s * 0.45)], fill=CREAM)
-	d.ellipse([u(cx - s * 0.2), u(cy - s * 0.35), u(cx + s * 0.2), u(cy + s * 0.05)], fill=RED)
-	return im
-
-
 def eye(cx, cy, w, h, color, iris):
 	im = new()
 	d = ImageDraw.Draw(im)
@@ -790,10 +776,6 @@ def great_sword_icons():
 		curved_arrow(16, 19, 11, 4.2, CREAM),
 		shield(13, 21, 5.5, GOLD),
 	]))
-	icons['Skill_GreatSword_Decisive'] = ('일도양단', compose('Passive', [
-		ring(16, 16, 11, 3, CREAM),
-		slash(4, 28, 28, 4, 2.6, RED),
-	]))
 	icons['Skill_GreatSword_GreatCleave'] = ('대참격', compose('Ultimate', [
 		crescent(12, 20, 17, 6.5, 200, 350, CREAM),
 		great_sword(20, 14, 0.5, 45, GOLD),
@@ -860,12 +842,6 @@ def shuriken_icons():
 		ring(20, 13, 5.5, 2, RED),
 		kunai(15, 18, 0.95, 45, CREAM),
 	]))
-	icons['Skill_Shuriken_Ricochet'] = ('연환', compose('Passive', [
-		crescent(16, 22, 9, 2.6, 200, 340, GOLD),
-		crescent(20, 12, 7, 2.2, 200, 340, GOLD),
-		shuriken(9, 21, 5.5, CREAM),
-		shuriken(25, 15, 4.5, CREAM),
-	]))
 	icons['Skill_Shuriken_Storm'] = ('폭풍 투척', compose('Ultimate', [
 		crescent(16, 16, 14.5, 3.6, 0, 100, CREAM),
 		crescent(16, 16, 14.5, 3.6, 120, 220, CREAM),
@@ -904,13 +880,6 @@ def rifle_icons():
 		bullet(16, 17, 1.0, 90),
 		bullet(23, 17, 1.0, 90),
 	]))
-	icons['Skill_Rifle_Drone'] = ('정찰 드론', compose('Active', [
-		drone(16, 17, 10.5),
-	]))
-	icons['Skill_Rifle_Firepower'] = ('화력 보강', compose('Passive', [
-		bullet(12, 18, 1.15, 90),
-		arrow_up(23, 5, 4, 14, GOLD),
-	]))
 	icons['Skill_Rifle_Bombardment'] = ('폭격 요청', compose('Active', [
 		burst(16, 25, 8, 3.5, 7, GOLD, 0),
 		bomb(10, 11, 3.6),
@@ -933,9 +902,6 @@ def rifle_icons():
 		link(9, 23, 23, 9, 3.2, GOLD),
 		drone(20, 10, 4.5),
 		crosshair(10, 22, 5, CREAM, RED),
-	]))
-	icons['Skill_Rifle_Turret'] = ('터렛', compose('Ultimate', [
-		turret(15, 17, 9),
 	]))
 	icons['Skill_Rifle_Deadeye'] = ('데드아이', compose('Ultimate', [
 		eye(16, 16, 13, 7.5, CREAM, RED),
