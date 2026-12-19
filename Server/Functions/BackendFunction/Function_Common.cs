@@ -102,6 +102,13 @@ namespace BackendFunction
 	// 재화 DTO 공용 조작 — 성장 비용 차감.
 	public static class CurrencyUtil
 	{
+		// 보유량 — 가진 적 없는 재화면 0.
+		public static int GetAmount(CurrencyDto currency, EDT.Currency type)
+		{
+			CurrencyAmountDto owned = find(currency, (int)type);
+			return (owned != null) ? owned.amount : 0;
+		}
+
 		// 전부 충분할 때만 차감하고 true — 부분 차감이 남지 않도록 검사를 먼저 끝낸다.
 		// 같은 재화가 두 번 나올 수 있어(ReqMainCurrency 와 ReqCurrency_1·2 가 같은 재화일 때) 재화별 합계로 검사한다.
 		public static bool TrySpendAll(CurrencyDto currency, List<CurrencyCost> costs)

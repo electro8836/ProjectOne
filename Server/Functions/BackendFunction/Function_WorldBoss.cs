@@ -9,9 +9,10 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 월드보스 (월드진행 설계 6장) — 입장 · 재소환(무료 입장 또는 소환석 차감 + 판 발급)과 판 정산(배수 보상 · 첫 처치).
+	// 월드보스 (월드진행 설계 6장) — 입장 · 재소환(입장 가능 확인 + 판 발급)과 판 정산(입장 차감 · 배수 보상 · 첫 처치).
 	//
-	// 판은 USER_FIELD 의 worldBossRun 하나다. 정산 전 판이 남아 있어도 다음 입장이 덮는다 — 그 판은 실패로 친다(무료 입장 · 소환석 유실).
+	// 입장(무료 입장 · 소환석)은 처치가 인정된 판만 차감한다 — 패배 · 시간 초과 · 포기는 아무것도 쓰지 않는다.
+	// 판은 USER_FIELD 의 worldBossRun 하나다. 정산 전 판이 남아 있어도 다음 입장이 덮는다.
 	public class WorldBossFunctions
 	{
 		public Stream WorldBossStart()
@@ -47,29 +48,15 @@ namespace BackendFunction
 					return FuncResult.Error("world boss locked " + boss.ID);
 				}
 
-				// 무료 입장 1회가 소환석 1개 몫이다 — 남았으면 쓰고 나머지만 소환석으로 낸다.
+				// 지금 처치하면 낼 수 있는지만 본다 — 차감은 처치를 인정한 정산에서 한다.
 				int today = ResetDay.FromUtc(DateTime.UtcNow);
-				bool free = WorldBossRules.IsFreeAvailable(field, boss.ID, today);
-				int stones = WorldBossRules.GetStoneCost(multiplier, free);
-
-				List<CurrencyCost> costs = new List<CurrencyCost>();
-				if (stones > 0)
+				int stones = WorldBossRules.GetStoneCost(multiplier, WorldBossRules.IsFreeAvailable(field, boss.ID, today));
+				if (CurrencyUtil.GetAmount(currency, EDT.Currency.WorldBossStone) < stones)
 				{
-					CurrencyCost stone = new CurrencyCost();
-					stone.currency = EDT.Currency.WorldBossStone;
-					stone.amount = stones;
-					costs.Add(stone);
-					if (CurrencyUtil.TrySpendAll(currency, costs) == false)
-					{
-						return FuncResult.Error("not enough world boss stone " + stones);
-					}
+					return FuncResult.Error("not enough world boss stone " + stones);
 				}
 
 				WorldBossDto record = WorldBossRules.GetBoss(field, boss.ID, true);
-				if (free == true)
-				{
-					record.freeDay = today;
-				}
 
 				field.worldBossRunCounter++;
 				WorldBossRunDto run = new WorldBossRunDto();
@@ -80,24 +67,16 @@ namespace BackendFunction
 				run.startUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 				field.worldBossRun = run;
 
-				List<TransactionValue> tx = new List<TransactionValue>();
-				tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
-				if (stones > 0)
+				string saveErr = saveField(field);
+				if (saveErr != null)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), MyData.ToParam(currency)));
-				}
-
-				var txResult = Backend.GameData.TransactionWriteV2(tx);
-				if (!txResult.IsSuccess())
-				{
-					return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
+					return FuncResult.Error(saveErr);
 				}
 
 				WorldBossStartResponse response = new WorldBossStartResponse();
 				response.success = true;
 				response.run = run;
 				response.boss = record;
-				response.spent = CurrencyUtil.ToSpentDto(costs);
 				return FuncResult.Json(response);
 			}
 			catch (Exception ex)
@@ -168,6 +147,24 @@ namespace BackendFunction
 					return FuncResult.Json(response);
 				}
 
+				// 입장 차감 — 무료 입장 1회가 소환석 1개 몫이다. 남았으면 쓰고 나머지만 소환석으로 낸다.
+				int today = ResetDay.FromUtc(DateTime.UtcNow);
+				bool free = WorldBossRules.IsFreeAvailable(field, boss.ID, today);
+				List<CurrencyCost> costs = new List<CurrencyCost>();
+				int stones = WorldBossRules.GetStoneCost(multiplier, free);
+				if (stones > 0)
+				{
+					CurrencyCost stone = new CurrencyCost();
+					stone.currency = EDT.Currency.WorldBossStone;
+					stone.amount = stones;
+					costs.Add(stone);
+				}
+
+				if (free == true)
+				{
+					record.freeDay = today;
+				}
+
 				bool firstKill = record.firstKilled == false;
 				List<FieldRoomDto> opened = new List<FieldRoomDto>();
 				if (firstKill == true)
@@ -188,7 +185,7 @@ namespace BackendFunction
 
 				TransactionValue codexTx = (CodexRules.AddKill(codex, boss.MonsterID, 1) == true) ? CodexOps.ToUpdate(codex) : null;
 
-				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, field, codexTx, out string grantErr);
+				FieldRewardResult granted = FieldRewardGrant.GrantRolled(rolled, costs, field, codexTx, out string grantErr);
 				if (granted == null)
 				{
 					return FuncResult.Error(grantErr);
@@ -199,6 +196,7 @@ namespace BackendFunction
 				response.rooms = opened.ToArray();
 				response.rewards = granted.rewards;
 				response.equipments = granted.equipments;
+				response.spent = CurrencyUtil.ToSpentDto(costs);
 				return FuncResult.Json(response);
 			}
 			catch (Exception ex)

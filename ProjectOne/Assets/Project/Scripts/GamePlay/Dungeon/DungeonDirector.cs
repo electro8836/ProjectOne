@@ -564,6 +564,7 @@ namespace ProjectOne.Dungeon
 				return WorldBossResultData.ForRejected();
 			}
 
+			WorldBossEntry.ApplySpent(resp.spent);
 			FieldProgress.SetWorldBoss(resp.boss);
 			if (resp.rooms != null)
 			{

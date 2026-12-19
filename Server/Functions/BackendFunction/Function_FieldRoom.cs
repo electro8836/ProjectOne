@@ -242,11 +242,12 @@ namespace BackendFunction
 		{
 			List<RolledReward> rolled = new List<RolledReward>();
 			RewardRoller.Roll(rewardGroupId, currencyBonusPermille, new ServerRandomSource(), rolled, null);
-			return GrantRolled(rolled, field, extraTx, out error);
+			return GrantRolled(rolled, null, field, extraTx, out error);
 		}
 
 		// 이미 굴린 보상을 지급한다 — 여러 그룹을 배수만큼 굴리는 월드보스 정산이 쓴다.
-		public static FieldRewardResult GrantRolled(List<RolledReward> rolled, FieldSessionDto field, TransactionValue extraTx, out string error)
+		// costs — 보상과 함께 차감할 재화(월드보스 입장 소환석). 모자라면 아무것도 저장하지 않고 null. 없으면 null.
+		public static FieldRewardResult GrantRolled(List<RolledReward> rolled, List<CurrencyCost> costs, FieldSessionDto field, TransactionValue extraTx, out string error)
 		{
 			error = null;
 
@@ -289,6 +290,12 @@ namespace BackendFunction
 			if (MyData.Load("USER_COSTUME", out CostumeDto costume, out string costumeErr) == false)
 			{
 				error = costumeErr;
+				return null;
+			}
+
+			if (costs != null && CurrencyUtil.TrySpendAll(currency, costs) == false)
+			{
+				error = "not enough currency";
 				return null;
 			}
 

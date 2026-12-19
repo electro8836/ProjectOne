@@ -12,7 +12,7 @@ namespace ProjectOne.Field
 {
 	// 월드보스 입장 · 재소환 (월드진행 설계 6.1 · 6.3) — 모험 탭 [도전] 과 아레나 결과창 [재소환] 이 같이 쓴다.
 	//
-	// 배수 선택 창을 띄우고, 고르면 서버에서 판을 받는다(무료 입장 또는 소환석 차감). 로그인하지 않았으면 로컬 판(runId 0)이다.
+	// 배수 선택 창을 띄우고, 고르면 서버에서 판을 받는다. 무료 입장 · 소환석은 처치한 정산에서 차감된다. 로그인하지 않았으면 로컬 판(runId 0)이다.
 	public static class WorldBossEntry
 	{
 		private const Localization StartFailedMessage = Localization.WorldBoss_EnterFailed;
@@ -57,7 +57,6 @@ namespace ProjectOne.Field
 				return null;
 			}
 
-			spendCurrencies(response.spent);
 			FieldProgress.SetWorldBoss(response.boss);
 			return response.run;
 		}
@@ -76,7 +75,8 @@ namespace ProjectOne.Field
 			}
 		}
 
-		private static void spendCurrencies(CurrencyAmountDto[] spent)
+		// 처치 정산에서 서버가 차감한 입장 비용을 로컬에도 반영한다.
+		public static void ApplySpent(CurrencyAmountDto[] spent)
 		{
 			if (spent == null)
 			{
