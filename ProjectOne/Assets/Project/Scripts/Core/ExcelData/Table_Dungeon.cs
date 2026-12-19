@@ -12,13 +12,6 @@ namespace EDT {
             public string Desc { get; set; } = string.Empty;
             public string Icon { get; set; } = string.Empty;
             public string Thumbnail { get; set; } = string.Empty;
-            public int DefaultEnterCount { get; set; } = 0;
-            public int MaxEnterCount { get; set; } = 0;
-            public Currency RevivalCostType { get; set; } = Currency.None;
-            public int RevivalCost { get; set; } = 0;
-            public float RevivalCostRatioStep { get; set; } = 0f;
-            public int MaxRevivalCount { get; set; } = 0;
-            public int TimeLimit { get; set; } = 0;
         }
 
         public const string Filename = "edt_dungeon.bytes";
@@ -46,13 +39,6 @@ namespace EDT {
                 row.Desc = reader.ReadString();
                 row.Icon = reader.ReadString();
                 row.Thumbnail = reader.ReadString();
-                row.DefaultEnterCount = reader.ReadInt32();
-                row.MaxEnterCount = reader.ReadInt32();
-                row.RevivalCostType = (Currency)reader.ReadInt32();
-                row.RevivalCost = reader.ReadInt32();
-                row.RevivalCostRatioStep = reader.ReadSingle();
-                row.MaxRevivalCount = reader.ReadInt32();
-                row.TimeLimit = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );
