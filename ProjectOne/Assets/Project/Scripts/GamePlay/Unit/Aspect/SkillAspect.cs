@@ -12,12 +12,16 @@ namespace ProjectOne.Unit
 	//
 	//   장착 무기의 NormalAttackSkill   평타
 	//   장착 무기의 SpecialSkill        특수기 — 등록하지 않고 HeroStamina 가 평타 대신 · 조건 발동으로 쓴다
-	//   룬 슬롯의 반응 · 주기 룬       룬이 스스로 발동하는 스킬 (설계 12.1)
+	//   룬 슬롯의 효과가 있는 룬 스킬  룬이 스스로 발동하는 스킬 (반응 · 주기, 특수기 계열 일부) (설계 12.1)
 	//
-	// 무기 계열 룬의 모듈 값과 강화도·성급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
+	// 무기 · 특수기 계열 룬의 모듈 값과 강화도·성급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
+	// 코드로 처리하는 룬 값(흡혈 · 거울)은 HeroRunes 에 넣는다.
 	public sealed class SkillAspect : IHeroAspect
 	{
 		public const string Source = "RuneBook";
+
+		// 회전 칼날이 부르는 소환물
+		private const EDT.Summon RuneSummon = EDT.Summon.Summon_Rune_Blade;
 
 		// 마지막으로 적용한 무기 — 무기를 바꿨을 때만 소환물을 버린다(강화·승급 재적용은 이어 간다).
 		private long _weaponUid;
@@ -48,6 +52,7 @@ namespace ProjectOne.Unit
 			}
 
 			registerSlots(hero, Account.Instance.Runes);
+			hero.Runes.Set(Account.Instance.Runes);
 		}
 
 		public void RemoveFrom(Hero hero)
@@ -68,6 +73,12 @@ namespace ProjectOne.Unit
 			if (hero.SkillContainer != null)
 			{
 				hero.SkillContainer.RemoveAllFromSource(Source);
+			}
+
+			// 룬이 부른 소환물(회전 칼날)은 스킬이 빠져도 남으므로 함께 거둔다 — 다시 등록되면 새로 부른다.
+			if (SummonManager.HasInstance == true)
+			{
+				SummonManager.Instance.Release(hero, RuneSummon);
 			}
 		}
 
@@ -133,8 +144,8 @@ namespace ProjectOne.Unit
 			return weapon;
 		}
 
-		// 슬롯에 낀 반응 · 주기 룬만 스킬로 등록한다 — 룬이 스스로 발동하는 공격이다 (설계 12.1).
-		// 무기 · 특수기 계열은 스킬로 등록하지 않고 SkillResolver 가 평타·특수기에 붙인다 (설계 12.6).
+		// 슬롯에 낀 룬 중 효과가 있는 스킬만 등록한다 — 룬이 스스로 발동하는 공격이다 (설계 12.1).
+		// 효과가 없는 룬(무기 계열 · 모듈형 특수기 계열 · 코드 처리 룬)은 SkillResolver · HeroRunes 가 맡는다 (설계 12.6).
 		private void registerSlots(Hero hero, RuneBook book)
 		{
 			for (int i = 0; i < RuneRules.SlotCount; i++)
@@ -152,7 +163,8 @@ namespace ProjectOne.Unit
 					continue;
 				}
 
-				if (row.Category != RuneCategory.Reaction && row.Category != RuneCategory.Periodic)
+				Table_Skill.Row skill = Table_Skill.Get(row.SkillID);
+				if (skill == null || (skill.EffectID_01 == EDT.SkillEffect.None && skill.EffectID_02 == EDT.SkillEffect.None))
 				{
 					continue;
 				}

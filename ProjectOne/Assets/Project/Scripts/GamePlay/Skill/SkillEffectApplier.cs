@@ -134,6 +134,12 @@ namespace ProjectOne.Skill
 						// 연쇄 중 하나만 고른다 — 성공으로 두면 연쇄 전부가 나가므로 여기서 직접 적용한다.
 						applyRandomOne(row, caster, skillId, scanned, depth);
 						break;
+					case SkillEffectTypes.Shield:
+						succeeded = applyShield(row, targets);
+						break;
+					case SkillEffectTypes.SelfHurt:
+						succeeded = applySelfHurt(row, caster, skillId);
+						break;
 					default:
 						Debug.LogError($"[SkillEffectApplier] 알 수 없는 EffectType — Effect:{row.ID} Type:{row.EffectType}");
 						break;
@@ -426,34 +432,17 @@ namespace ProjectOne.Skill
 				hitSwings++;
 			}
 
-			// 룬 연타 — 맞은 대상을 그 자리에서 한 번 더 때린다. 추가 타격은 온히트·콤보를 일으키지 않는다 (설계 12.4).
-			AttackModule module = getModule(caster, skillId);
-			if (module.extraHit > 0 && victims.Count > 0)
-			{
-				_followUpHitDepth++;
-				for (int extra = 0; extra < module.extraHit; extra++)
-				{
-					for (int i = 0; i < victims.Count; i++)
-					{
-						if (victims[i] != null && victims[i].IsDead == false)
-						{
-							dealDamage(caster, victims[i], skillId, row, p);
-						}
-					}
-				}
-
-				_followUpHitDepth--;
-			}
-
 			// 다단히트는 ①②의 예외 — 의도된 반복이다 (설계 5.8).
 			// HitInterval 은 고정값이며 공속의 영향을 받지 않는다.
 			// 2타 이후는 예약 큐가 대상 스냅샷을 그대로 물고 반복한다.
-			if (p.HitCount > 1 && p.HitInterval > 0f && caster.SkillContainer != null)
+			// 좌표 고정형의 다단히트는 장판이라 SkillExecutor 가 틱마다 그 자리를 다시 탐색하게 예약한다 — 여기서 반복하지 않는다.
+			bool repeats = p.HitCount > 1 && row.EffectOrigin != SkillEffectOrigin.Location;
+			if (repeats == true && p.HitInterval > 0f && caster.SkillContainer != null)
 			{
 				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.DamageHit,
 					p.HitInterval, p.HitInterval, p.HitCount - 1, 1, skillId, row.ID, targets);
 			}
-			else if (p.HitCount > 1)
+			else if (repeats == true)
 			{
 				// 간격이 0이면 예약할 이유가 없다 — 같은 프레임에 마저 때린다.
 				for (int hit = 1; hit < p.HitCount; hit++)
@@ -740,10 +729,10 @@ namespace ProjectOne.Skill
 				attacker.Vitals.ModifyHp(result.LifeOnHit);
 			}
 
-			// 룬 — 냉각 · 흡인 · 충격파 (설계 12.4)
-			if (resolved != null && resolved.IsValid == true && resolved.Module.IsEmpty == false)
+			// 룬 흡혈 송곳니 — 히어로의 적중이 준 피해의 일부 (흡혈과 같은 규칙으로 OnHitTrigger 가 TRUE 인 효과만)
+			if (triggersOnHit == true && hero != null && attacker == hero)
 			{
-				applyHitModules(caster, target, skillId, row, p, resolved.Module);
+				hero.Runes.OnDamageDealt(finalDamage);
 			}
 
 			// 온히트 계열 발동 — 다단히트에는 TRUE 를 넣지 않는 것이 데이터 규약이다 (설계 5.7)
@@ -761,6 +750,12 @@ namespace ProjectOne.Skill
 				if (attacker == hero)
 				{
 					hero.Engrave.OnHit();
+
+					// 룬 끓는 심장 — 강화형 특수기의 강화 중 평타 · 강화 평타가 맞힌 자리
+					if (hero.Stamina.IsEmpowered == true && (isNormal == true || isSpecial == true))
+					{
+						attacker.SkillContainer.TriggerOnEmpoweredHit(hitOrigin);
+					}
 				}
 			}
 
@@ -797,6 +792,60 @@ namespace ProjectOne.Skill
 			return Mathf.RoundToInt(damage * (1f - guard));
 		}
 
+		// 보호막 — 대상 히어로에게 최대 체력 비례 보호막을 두른다 (룬 수호 결계석). 히어로가 아니면 무시한다.
+		static bool applyShield(Table_SkillEffect.Row row, List<UnitBase> targets)
+		{
+			ShieldParams p;
+			if (SkillEffectParams.TryParseShield(row, out p) == false)
+			{
+				return false;
+			}
+
+			bool applied = false;
+			for (int i = 0; i < targets.Count; i++)
+			{
+				Hero hero = targets[i] as Hero;
+				if (hero == null || hero.IsDead == true || hero.Stats == null)
+				{
+					continue;
+				}
+
+				hero.Runes.SetShield(hero.Stats.GetStat(Stat.Stat_MaxHp) * p.Ratio, p.Duration, p.RefID);
+				applied = true;
+			}
+
+			return applied;
+		}
+
+		// 자기 체력을 깎고 피격으로 처리한다 (룬 피의 서약) — 막기 · 회피 판정 없이 들어간다.
+		// MinHpRatio 아래로는 깎지 않는다. 깎을 것이 없으면 피격도 아니다.
+		static bool applySelfHurt(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId)
+		{
+			SelfHurtParams p;
+			Hero hero = caster as Hero;
+			if (SkillEffectParams.TryParseSelfHurt(row, out p) == false || hero == null || hero.IsDead == true
+				|| hero.Vitals == null || hero.Stats == null)
+			{
+				return false;
+			}
+
+			float hp = hero.Vitals.Hp;
+			float floor = hero.Stats.GetStat(Stat.Stat_MaxHp) * p.MinHpRatio;
+			int damage = Mathf.FloorToInt(Mathf.Min(hp * p.Ratio, hp - floor));
+			if (damage <= 0)
+			{
+				return false;
+			}
+
+			hero.TakeSelfDamage(damage, skillId);
+			if (hero.SkillContainer != null)
+			{
+				hero.SkillContainer.TriggerOnDamaged(hero.HitCenter);
+			}
+
+			return true;
+		}
+
 		// 시전자에게 버프가 있는지 — 있으면 성공으로 보고 연쇄를 실행한다 (조건 게이트).
 		static bool applyBuffCheck(Table_SkillEffect.Row row, UnitBase caster)
 		{
@@ -822,78 +871,6 @@ namespace ProjectOne.Skill
 			{
 				Apply(chosen, caster, skillId, scanned, depth + 1);
 			}
-		}
-
-		// 충격파 중첩 깊이 — 퍼진 피해가 다시 퍼지지 않게 한다.
-		static int _splashDepth;
-		static readonly List<UnitBase> _splashTargets = new List<UnitBase>(8);
-		static readonly List<UnitBase> _singleTarget = new List<UnitBase>(1);
-
-		// 적중한 대상에게 붙는 룬 효과. 퍼진 피해는 후속 적중이라 온히트·콤보를 일으키지 않는다.
-		static void applyHitModules(UnitBase caster, UnitBase target, EDT.Skill skillId, Table_SkillEffect.Row row, in DamageParams p, in AttackModule module)
-		{
-			if (module.chill > 0f && target.IsDead == false && Random.value < module.chill)
-			{
-				_singleTarget.Clear();
-				_singleTarget.Add(target);
-				Apply(SkillConstants.CHILL_EFFECT, caster, skillId, _singleTarget, 0);
-				_singleTarget.Clear();
-			}
-
-			// 흡인 — 피격 넉백 대신 시전자 쪽으로 끌려온다. 시전자를 지나치지 않게 앞에서 멈춘다.
-			if (module.pull > 0f && target.IsDead == false && target.Mover != null && target.IsCrowdControlImmune == false)
-			{
-				Vector2 toCaster = caster.HitCenter - target.HitCenter;
-				float gap = toCaster.magnitude - target.Radius - caster.Radius;
-				float distance = Mathf.Min(module.pull, Mathf.Max(0f, gap));
-				if (distance > 0.01f)
-				{
-					target.Mover.Knockback(toCaster.normalized, distance, SkillConstants.PULL_DURATION);
-				}
-			}
-
-			if (module.splashRadius <= 0f || _splashDepth > 0)
-			{
-				return;
-			}
-
-			Vector2 center = target.HitCenter;
-			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, module.splashRadius, 0f, caster,
-				useOverride: true, centerOverride: center, facingOverride: Vector2.right);
-
-			_splashTargets.Clear();
-			for (int i = 0; i < scanned.Count; i++)
-			{
-				if (scanned[i] != target)
-				{
-					_splashTargets.Add(scanned[i]);
-				}
-			}
-
-			VFXManager.Instance.PlayOneShot(SkillConstants.SPLASH_VFX, new Vector3(center.x, center.y, target.transform.position.z));
-			if (_splashTargets.Count == 0)
-			{
-				return;
-			}
-
-			DamageParams splash = p;
-			splash.Ratio *= SkillConstants.SPLASH_DAMAGE_RATE;
-			splash.FlatValue *= SkillConstants.SPLASH_DAMAGE_RATE;
-
-			_splashDepth++;
-			_followUpHitDepth++;
-			for (int i = 0; i < _splashTargets.Count; i++)
-			{
-				UnitBase other = _splashTargets[i];
-				if (other != null && other.IsDead == false)
-				{
-					dealDamage(caster, other, skillId, row, splash);
-				}
-			}
-
-			_followUpHitDepth--;
-			_splashDepth--;
-			_splashTargets.Clear();
 		}
 
 		// 평타 피해인가 — 평타 스킬(SkillCategory=Normal)이 낸 피해만 평타다.
@@ -1165,23 +1142,12 @@ namespace ProjectOne.Skill
 			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
 			addModuleShots(module, ref p);
 
-			// 룬 — 사방 발사는 방향마다, 연사·메아리는 그 묶음을 늦게 한 번 더 쏜다 (설계 12.4).
+			// 룬 — 메아리는 그 묶음을 늦게 약하게 한 번 더 쏜다 (설계 12.4).
 			int swing = ++_swingSerial;
-			int directions = module.DirectionCount;
-			for (int d = 0; d < directions; d++)
+			fireVolley(row, caster, skillId, targets, projectile, p, 0f, 0f, 1f, swing);
+			for (int k = 1; k <= module.echo; k++)
 			{
-				float angle = AttackModule.BackShotAngle(d);
-				fireVolley(row, caster, skillId, targets, projectile, p, angle, 0f, 1f, swing);
-
-				for (int k = 1; k <= module.repeat; k++)
-				{
-					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.REPEAT_INTERVAL, 1f, swing);
-				}
-
-				for (int k = 1; k <= module.echo; k++)
-				{
-					fireVolley(row, caster, skillId, targets, projectile, p, angle, k * SkillConstants.ECHO_DELAY, SkillConstants.ECHO_DAMAGE_RATE, swing);
-				}
+				fireVolley(row, caster, skillId, targets, projectile, p, 0f, k * SkillConstants.ECHO_DELAY, SkillConstants.ECHO_DAMAGE_RATE, swing);
 			}
 
 			return true;
@@ -1260,20 +1226,14 @@ namespace ProjectOne.Skill
 			data.speedRate = (p.SpeedRate > 0f) ? p.SpeedRate : 1f;
 			data.pierce = projectile.Pierce;
 			data.bounce = projectile.Bounce;
-
-			data.prefabPath = projectile.PrefabPath;
 			data.damageScale = damageScale;
 			data.swingId = swing;
 
-			// 룬 모듈 — 거대화·장거리·관통·도탄·유도·분열·부메랑 (스킬성장 설계 12.4)
+			// 룬 모듈 — 거대화·관통·부메랑 (스킬성장 설계 12.4)
 			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
 			data.sizeScale = module.SizeScale;
-			data.speedRate *= module.SpeedScale;
-			data.rangeScale = module.RangeScale;
+			data.rangeScale = 1f;	// 검기가 아래에서 곱한다
 			data.pierce += module.pierce;
-			data.bounce += module.bounce;
-			data.homing = module.homing;
-			data.split = module.split;
 			data.returnCount = module.returnCount;
 
 			// 검기 — 타격이 함께 내는 투사체. 피해는 공격력 × 검기 배율이고 후속 적중이라 온히트·콤보를 일으키지 않는다.
@@ -1379,7 +1339,7 @@ namespace ProjectOne.Skill
 			}
 
 			int count = (p.Count > 0) ? p.Count : 1;
-			SummonManager.Instance.SpawnAsync(caster, p.RefID, count, p.Duration, p.Radius, center).Forget();
+			SummonManager.Instance.SpawnAsync(caster, p.RefID, count, p.Duration, p.Radius, (p.StatScale > 0f) ? p.StatScale : 1f, center).Forget();
 
 			// 프리팹 로드가 남아 있어도 "소환을 걸었다"는 성공이다 — ChainEffectIDs 가 이어져야 한다.
 			return true;

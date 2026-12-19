@@ -434,26 +434,29 @@ namespace ProjectOne.UI
 			_builder.Length = 0;
 			bool canLevel = owned.level < maxLevel;
 
+			// 공명의 성배 — 장착 중인 룬만 실제 전투와 같은 계열 배율을 곱해 보인다
+			RuneBook book = Account.Instance.Runes;
+			float categoryScale = (book.IndexOfSlot(row.ID) >= 0) ? RuneCatalog.GetCategoryScale(book, row.Category) : 1f;
+
 			IReadOnlyList<Table_RuneModule.Row> modules = RuneCatalog.GetModuleRows(row.ID);
 			for (int i = 0; i < modules.Count; i++)
 			{
 				Table_RuneModule.Row module = modules[i];
-				float value = RuneCatalog.GetModuleValue(module, owned.level, owned.star);
+				float value = RuneCatalog.GetModuleValue(module, owned.level, owned.star, categoryScale);
 				appendLine(getModuleLabel(module.Form, module.EffectType) + " " + formatModule(module.EffectType, value));
 				if (module.PerLevel != 0f && canLevel == true)
 				{
-					_builder.Append("  →  ").Append(formatModule(module.EffectType, RuneCatalog.GetModuleValue(module, owned.level + 1, owned.star)));
+					_builder.Append("  →  ").Append(formatModule(module.EffectType, RuneCatalog.GetModuleValue(module, owned.level + 1, owned.star, categoryScale)));
 				}
 			}
 
 			IReadOnlyList<Table_RuneLevel.Row> levels = RuneCatalog.GetLevelRows(row.ID);
 			for (int i = 0; i < levels.Count; i++)
 			{
-				float value = levels[i].BaseValue + RuneCatalog.GetLevelValue(levels[i], owned.level, owned.star);
-				appendLine(getModifierLabel(levels[i].ModifierID) + " " + formatPercent(value));
+				appendLine(getModifierLabel(levels[i].ModifierID) + " " + formatLevelValue(row, levels[i], owned.level, owned.star, categoryScale));
 				if (canLevel == true)
 				{
-					_builder.Append("  →  ").Append(formatPercent(levels[i].BaseValue + RuneCatalog.GetLevelValue(levels[i], owned.level + 1, owned.star)));
+					_builder.Append("  →  ").Append(formatLevelValue(row, levels[i], owned.level + 1, owned.star, categoryScale));
 				}
 			}
 
@@ -466,21 +469,46 @@ namespace ProjectOne.UI
 			return _builder.ToString();
 		}
 
+		// 모디파이어가 없는 행은 룬이 코드로 쓰는 값이다 (흡혈 비율 · 추가 발동 확률 · 계열 효과 증가).
 		private static string getModifierLabel(SkillModifier id)
 		{
 			Table_SkillModifier.Row modifier = Table_SkillModifier.Get(id);
 			if (modifier == null)
 			{
-				return string.Empty;
+				return Loc.Get(Localization.Rune_ParamEffect);
 			}
 
 			switch (modifier.ParamKey)
 			{
-				case "Ratio":			return Loc.Get(Localization.Rune_ParamRatio);
+				case "Ratio":
+					Table_SkillEffect.Row effect = Table_SkillEffect.Get(modifier.Scope_Effect);
+					if (effect != null && effect.EffectType == SkillEffectTypes.Shield)
+					{
+						return Loc.Get(Localization.Rune_ParamShield);
+					}
+
+					return Loc.Get(Localization.Rune_ParamRatio);
 				case "TriggerChance":	return Loc.Get(Localization.Rune_ParamChance);
+				case "TickInterval":	return Loc.Get(Localization.Rune_ParamInterval);
+				case "StatScale":		return Loc.Get(Localization.Rune_ParamPower);
 			}
 
 			return modifier.ParamKey;
+		}
+
+		// 강화도 값 — 발동 주기는 초, 나머지는 %. 주기는 스킬의 기본 주기에 더한다.
+		private static string formatLevelValue(Table_Rune.Row rune, Table_RuneLevel.Row level, int runeLevel, int star, float categoryScale)
+		{
+			float delta = RuneCatalog.GetLevelValue(level, runeLevel, star, categoryScale);
+			Table_SkillModifier.Row modifier = Table_SkillModifier.Get(level.ModifierID);
+			if (modifier != null && modifier.ParamKey == "TickInterval")
+			{
+				Table_Skill.Row skill = Table_Skill.Get(rune.SkillID);
+				float interval = ((skill != null) ? skill.CastingParam : 0f) + delta;
+				return interval.ToString("0.##") + "s";
+			}
+
+			return formatPercent(level.BaseValue + delta);
 		}
 
 		// 계수·확률 — %
@@ -489,10 +517,11 @@ namespace ProjectOne.UI
 			return (value * 100f).ToString("0.#") + "%";
 		}
 
-		// 무기 계열 룬이 장착 무기의 평타에 붙는가 (설계 12.4). 무기 계열이 아니면 언제나 적용된다.
+		// 무기 계열 룬이 장착 무기의 평타에, 특수기 계열 룬이 장착 무기의 특수기 형태에 붙는가 (설계 12.4).
+		// 그 밖의 계열은 언제나 적용된다.
 		private static bool appliesToWeapon(Table_Rune.Row row)
 		{
-			if (row.Category != RuneCategory.Weapon)
+			if (row.Category != RuneCategory.Weapon && row.Category != RuneCategory.Special)
 			{
 				return true;
 			}
@@ -501,6 +530,11 @@ namespace ProjectOne.UI
 			if (weapon == null || weapon.Equipment == null)
 			{
 				return false;
+			}
+
+			if (row.Category == RuneCategory.Special)
+			{
+				return RuneCatalog.MatchesSpecial(row, weapon.Equipment);
 			}
 
 			Table_Skill.Row normal = Table_Skill.Get(weapon.Equipment.NormalAttackSkill);
@@ -690,9 +724,22 @@ namespace ProjectOne.UI
 			return string.Empty;
 		}
 
-		// 무기 계열의 대상 — 모든 무기 / 투사체 / 근접. 그 밖의 계열은 대상 표기가 없다.
+		// 무기 계열의 대상(모든 평타 / 투사체 / 근접)과 특수기 계열의 대상(형태). 그 밖의 계열은 대상 표기가 없다.
 		private static string getTargetLabel(Table_Rune.Row row)
 		{
+			if (row.Category == RuneCategory.Special)
+			{
+				switch (row.Target)
+				{
+					case RuneTarget.All:		return Loc.Get(Localization.Rune_TargetSpecialAll);
+					case RuneTarget.Strike:		return Loc.Get(Localization.Rune_TargetStrike);
+					case RuneTarget.Empower:	return Loc.Get(Localization.Rune_TargetEmpower);
+					case RuneTarget.Consume:	return Loc.Get(Localization.Rune_TargetConsume);
+				}
+
+				return string.Empty;
+			}
+
 			if (row.Category != RuneCategory.Weapon)
 			{
 				return string.Empty;
@@ -737,34 +784,12 @@ namespace ProjectOne.UI
 					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamCount) : (form == AttackForm.Strike ? Loc.Get(Localization.Module_StrikeCount) : Loc.Get(Localization.Module_ShotCount));
 				case ModuleEffectType.Pierce:
 					return Loc.Get(Localization.Module_Pierce);
-				case ModuleEffectType.Bounce:
-					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamBounce) : Loc.Get(Localization.Module_Bounce);
-				case ModuleEffectType.RangeRate:
-					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamRange) : Loc.Get(Localization.Module_Range);
 				case ModuleEffectType.DamageRate:
 					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamDamage) : (form == AttackForm.Strike ? Loc.Get(Localization.Module_StrikeDamage) : Loc.Get(Localization.Module_ShotDamage));
-				case ModuleEffectType.SpeedRate:
-					return Loc.Get(Localization.Module_Speed);
-				case ModuleEffectType.SplashRadius:
-					return Loc.Get(Localization.Module_Splash);
-				case ModuleEffectType.Repeat:
-					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamRepeat) : Loc.Get(Localization.Module_Repeat);
 				case ModuleEffectType.Echo:
 					return Loc.Get(Localization.Module_Echo);
-				case ModuleEffectType.ExtraHit:
-					return Loc.Get(Localization.Module_ExtraHit);
-				case ModuleEffectType.BackShot:
-					return Loc.Get(Localization.Module_BackShot);
-				case ModuleEffectType.Split:
-					return form == AttackForm.Beam ? Loc.Get(Localization.Module_BeamSplit) : Loc.Get(Localization.Module_Split);
-				case ModuleEffectType.Homing:
-					return Loc.Get(Localization.Module_Homing);
 				case ModuleEffectType.Return:
 					return Loc.Get(Localization.Module_Return);
-				case ModuleEffectType.Pull:
-					return Loc.Get(Localization.Module_Pull);
-				case ModuleEffectType.Chill:
-					return Loc.Get(Localization.Module_Chill);
 				case ModuleEffectType.Wave:
 					return Loc.Get(Localization.Module_Wave);
 			}
@@ -777,15 +802,9 @@ namespace ProjectOne.UI
 		{
 			string sign = (value < 0f) ? "-" : "+";
 			float abs = Mathf.Abs(value);
-			if (type == ModuleEffectType.SizeRate || type == ModuleEffectType.RangeRate || type == ModuleEffectType.DamageRate || type == ModuleEffectType.SpeedRate
-				|| type == ModuleEffectType.Chill || type == ModuleEffectType.Wave)
+			if (type == ModuleEffectType.SizeRate || type == ModuleEffectType.DamageRate || type == ModuleEffectType.Wave)
 			{
 				return sign + (abs * 100f).ToString("0.#") + "%";
-			}
-
-			if (type == ModuleEffectType.SplashRadius || type == ModuleEffectType.Pull)
-			{
-				return sign + abs.ToString("0.0#");
 			}
 
 			return sign + Mathf.RoundToInt(abs).ToString();

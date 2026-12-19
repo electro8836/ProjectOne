@@ -3,6 +3,7 @@ using EDT;
 using UnityEngine;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
+using ProjectOne.RuneBooks;
 
 namespace ProjectOne.Skill
 {
@@ -634,6 +635,7 @@ namespace ProjectOne.Skill
 
 				_auraTimers[id] = interval;
 				SkillExecutor.Execute(id, _owner, 1f);
+				tryMirror(rt, false, Vector2.zero);
 			}
 		}
 
@@ -1205,6 +1207,12 @@ namespace ProjectOne.Skill
 			triggerByChance(SkillCastingTypes.OnSpecialHit, origin);
 		}
 
+		// 강화형 특수기의 강화 중 히어로의 공격이 적을 때렸을 때 — 맞은 대상마다 한 번 (룬 끓는 심장).
+		public void TriggerOnEmpoweredHit(Vector2 origin)
+		{
+			triggerByChance(SkillCastingTypes.OnEmpoweredHit, origin);
+		}
+
 		// 사망 판정 때 쓸 수 있는 OnFatal 스킬(기사회생)이 있는가 — 있으면 호출자는 죽이지 않고 TryTriggerFatal 로 시전한다.
 		public bool CanTriggerFatal()
 		{
@@ -1358,7 +1366,37 @@ namespace ProjectOne.Skill
 
 				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin);
 				rt.StartCooldown(1f);
+				tryMirror(rt, true, origin);
 			}
+		}
+
+		// 거울 파편 — 반응 · 주기 룬이 발동하면 확률로 한 번 더 발동한다. 추가분은 다시 굴리지 않는다 (빌드 지침 7.2).
+		void tryMirror(SkillRuntime rt, bool hasOrigin, Vector2 origin)
+		{
+			Hero hero = _owner as Hero;
+			if (hero == null || hero.Runes.MirrorChance <= 0f || rt.Source != SkillAspect.Source)
+			{
+				return;
+			}
+
+			Table_Rune.Row rune = RuneCatalog.GetBySkill(rt.Id);
+			if (rune == null || (rune.Category != RuneCategory.Reaction && rune.Category != RuneCategory.Periodic))
+			{
+				return;
+			}
+
+			if (Random.value >= hero.Runes.MirrorChance)
+			{
+				return;
+			}
+
+			if (hasOrigin == true)
+			{
+				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin);
+				return;
+			}
+
+			SkillExecutor.Execute(rt.Id, _owner, 1f);
 		}
 
 		// CooldownReduce 효과가 호출 — 대상이 쿨다운 중이 아니면 무시된다.

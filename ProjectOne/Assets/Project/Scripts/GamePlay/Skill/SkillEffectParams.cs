@@ -66,6 +66,7 @@ namespace ProjectOne.Skill
 		public int Count;
 		public float Duration;
 		public float Radius;
+		public float StatScale;		// 물려받는 스탯 배율 — 룬 강화도가 올린다
 	}
 
 	// Force — 밀기/당기기. 반드시 ChainEffectIDs 로 연결한다 (설계 5.6)
@@ -96,6 +97,21 @@ namespace ProjectOne.Skill
 	public struct BuffCheckParams
 	{
 		public EDT.Buff RefID;
+	}
+
+	// Shield — 최대 체력 비례 보호막. 막는 동안 RefID 버프를 보인다 (히어로만)
+	public struct ShieldParams
+	{
+		public float Ratio;
+		public float Duration;
+		public EDT.Buff RefID;
+	}
+
+	// SelfHurt — 현재 체력 비례로 자기 체력을 깎고 피격으로 처리한다. MinHpRatio 아래로는 깎지 않는다
+	public struct SelfHurtParams
+	{
+		public float Ratio;
+		public float MinHpRatio;
 	}
 
 	// Execute — 체력 비율이 HpThreshold 이하인 대상에게만 피해
@@ -283,6 +299,7 @@ namespace ProjectOne.Skill
 			p.Count = readInt(row, "Count", 1);
 			p.Duration = readFloat(row, "Duration", 0f);
 			p.Radius = readFloat(row, "Radius", 0f);
+			p.StatScale = readFloat(row, "StatScale", 1f);
 
 			if (p.Count < 1)
 			{
@@ -340,6 +357,45 @@ namespace ProjectOne.Skill
 			if (p.RefID == EDT.Buff.None)
 			{
 				logMissing(row, "RefID");
+				return false;
+			}
+
+			return true;
+		}
+
+		public static bool TryParseShield(Table_SkillEffect.Row row, out ShieldParams p)
+		{
+			p = default(ShieldParams);
+			if (row == null)
+			{
+				return false;
+			}
+
+			p.Ratio = readFloat(row, "Ratio", 0f);
+			p.Duration = readFloat(row, "Duration", 0f);
+			p.RefID = readEnum(row, "RefID", EDT.Buff.None);
+			if (p.Ratio <= 0f || p.Duration <= 0f)
+			{
+				logMissing(row, "Ratio/Duration");
+				return false;
+			}
+
+			return true;
+		}
+
+		public static bool TryParseSelfHurt(Table_SkillEffect.Row row, out SelfHurtParams p)
+		{
+			p = default(SelfHurtParams);
+			if (row == null)
+			{
+				return false;
+			}
+
+			p.Ratio = readFloat(row, "Ratio", 0f);
+			p.MinHpRatio = readFloat(row, "MinHpRatio", 0f);
+			if (p.Ratio <= 0f)
+			{
+				logMissing(row, "Ratio");
 				return false;
 			}
 

@@ -33,6 +33,9 @@ namespace ProjectOne.Unit
 		// 소환 시 받은 SkillEffect.Radius — ScanRange=0 인 스킬이 이 값을 상속한다 (설계 3.5).
 		private float _spawnRadius;
 
+		// 소환 시 받은 SkillEffect.StatScale — 물려받는 스탯 배율에 곱한다.
+		private float _statScale = 1f;
+
 		// 주인 스탯 버전 — 달라졌을 때만 상속을 다시 건다.
 		private int _ownerStatVersion = -1;
 
@@ -98,13 +101,14 @@ namespace ProjectOne.Unit
 			_homeParent = transform.parent;
 		}
 
-		// 스폰마다 주입 — 주인 / 수명 / 반경. 풀 재사용이므로 매번 덮어써야 한다.
-		public void SetSpawnContext(UnitBase owner, float duration, float radius)
+		// 스폰마다 주입 — 주인 / 수명 / 반경 / 스탯 배율. 풀 재사용이므로 매번 덮어써야 한다.
+		public void SetSpawnContext(UnitBase owner, float duration, float radius, float statScale)
 		{
 			_owner = owner;
 			_lifeRemaining = duration;
 			_hasLifetime = duration > 0f;
 			_spawnRadius = radius;
+			_statScale = statScale;
 
 			// 반경 상속이 바뀌면 지난 스폰의 사본은 무효다.
 			_resolveCache.Clear();
@@ -245,8 +249,8 @@ namespace ProjectOne.Unit
 
 			_ownerStatVersion = version;
 
-			applyInherit(_row.InheritStatType_1, _row.InheritStatRatio_1);
-			applyInherit(_row.InheritStatType_2, _row.InheritStatRatio_2);
+			applyInherit(_row.InheritStatType_1, _row.InheritStatRatio_1 * _statScale);
+			applyInherit(_row.InheritStatType_2, _row.InheritStatRatio_2 * _statScale);
 
 			// 주인의 소환물 치명타 계승(소총 전술 연동) 비율로 치명타 확률·피해량을 따라간다.
 			// 계승이 0이면 Base 도 0이 된다 — 확률 0, 피해량은 스탯 하한(MinValue)으로 소환물 기본값과 같다.

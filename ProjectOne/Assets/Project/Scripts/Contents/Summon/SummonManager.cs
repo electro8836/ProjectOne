@@ -40,7 +40,7 @@ namespace ProjectOne.Summons
 
 		// 소환 요청. 프리팹 로드가 끼어 있으므로 비동기다.
 		// count 는 SkillEffect 의 P2(Count) — 한 번에 여러 마리를 부르는 경우가 있다.
-		public async UniTask SpawnAsync(UnitBase owner, EDT.Summon summonId, int count, float duration, float radius,
+		public async UniTask SpawnAsync(UnitBase owner, EDT.Summon summonId, int count, float duration, float radius, float statScale,
 			Vector3 center, CancellationToken ct = default(CancellationToken))
 		{
 			if (owner == null || summonId == EDT.Summon.None || count <= 0)
@@ -80,7 +80,7 @@ namespace ProjectOne.Summons
 					break;
 				}
 
-				SummonUnit unit = pool.Spawn(owner, center, duration, radius);
+				SummonUnit unit = pool.Spawn(owner, center, duration, radius, statScale);
 				if (unit == null)
 				{
 					break;
@@ -102,14 +102,7 @@ namespace ProjectOne.Summons
 					continue;
 				}
 
-				SummonPool pool = SummonPoolHub.Instance.GetPool(e.Current.Key.summonId);
-				List<SummonUnit> list = e.Current.Value;
-				for (int i = 0; i < list.Count; i++)
-				{
-					despawn(pool, list[i]);
-				}
-
-				list.Clear();
+				despawnAll(e.Current.Key.summonId, e.Current.Value);
 				removeKeys.Add(e.Current.Key);
 			}
 
@@ -117,6 +110,35 @@ namespace ProjectOne.Summons
 			{
 				_byOwner.Remove(removeKeys[i]);
 			}
+		}
+
+		// 주인의 한 종류 소환물만 거둔다 — 그 소환물을 부른 스킬이 빠질 때(룬 해제).
+		public void Release(UnitBase owner, EDT.Summon summonId)
+		{
+			Key key;
+			key.owner = owner;
+			key.summonId = summonId;
+
+			List<SummonUnit> list;
+			if (_byOwner.TryGetValue(key, out list) == false)
+			{
+				return;
+			}
+
+			despawnAll(summonId, list);
+			_byOwner.Remove(key);
+		}
+
+		// 한 종류 소환물 목록을 모두 풀로 돌려보내고 비운다.
+		private void despawnAll(EDT.Summon summonId, List<SummonUnit> list)
+		{
+			SummonPool pool = SummonPoolHub.Instance.GetPool(summonId);
+			for (int i = 0; i < list.Count; i++)
+			{
+				despawn(pool, list[i]);
+			}
+
+			list.Clear();
 		}
 
 		public void ReleaseAll()

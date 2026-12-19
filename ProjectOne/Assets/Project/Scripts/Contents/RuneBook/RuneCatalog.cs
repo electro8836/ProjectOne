@@ -8,8 +8,8 @@ namespace ProjectOne.RuneBooks
 	// 룬 정적 조회 캐시 + 데이터 검증 (스킬성장 설계 4·8·11·12장).
 	//
 	//   전체 목록            ID 오름차순 — 룬 화면의 "테이블 순" 기준
-	//   룬 → 강화도 증가 행   RuneLevel
-	//   룬 → 모듈 행          RuneModule (무기 계열이 평타 리졸브 사본에 붙이는 값, 설계 12.7)
+	//   룬 → 강화도 증가 행   RuneLevel (모디파이어가 없는 행은 룬이 코드로 쓰는 값 — 흡혈 · 거울 · 성배)
+	//   룬 → 모듈 행          RuneModule (무기 · 특수기 계열이 평타 · 특수기 리졸브 사본에 붙이는 값, 설계 12.7)
 	//
 	// SkillModifierCatalog 이후에 Build() 되어야 한다 — 강화도 모디파이어의 대상을 검증한다.
 	public static class RuneCatalog
@@ -17,15 +17,23 @@ namespace ProjectOne.RuneBooks
 		private static readonly List<Table_Rune.Row> _all = new List<Table_Rune.Row>();
 		private static readonly Dictionary<int, List<Table_RuneLevel.Row>> _levelRows = new Dictionary<int, List<Table_RuneLevel.Row>>();
 		private static readonly Dictionary<int, List<Table_RuneModule.Row>> _moduleRows = new Dictionary<int, List<Table_RuneModule.Row>>();
+		private static readonly Dictionary<EDT.Skill, Table_Rune.Row> _bySkill = new Dictionary<EDT.Skill, Table_Rune.Row>();
 
 		private static readonly List<Table_RuneLevel.Row> _emptyLevel = new List<Table_RuneLevel.Row>();
 		private static readonly List<Table_RuneModule.Row> _emptyModule = new List<Table_RuneModule.Row>();
+
+		// 공명의 성배 — 같은 계열 룬이 이만큼 이상 장착되면 그 계열 효과가 오른다 (빌드 지침 7.2)
+		private const int ChaliceCount = 3;
+		private const EDT.Skill ChaliceSkill = EDT.Skill.Skill_Rune_Chalice;
+		private const int CategoryCount = (int)RuneCategory.Link + 1;
+		private static readonly int[] _categoryCounts = new int[CategoryCount];
 
 		public static void Build()
 		{
 			_all.Clear();
 			_levelRows.Clear();
 			_moduleRows.Clear();
+			_bySkill.Clear();
 
 			buildRunes();
 			buildLevelRows();
@@ -45,6 +53,13 @@ namespace ProjectOne.RuneBooks
 		public static Table_Rune.Row Get(int id)
 		{
 			return Table_Rune.Get(id);
+		}
+
+		// 이 스킬을 가진 룬. 룬 스킬이 아니면 null.
+		public static Table_Rune.Row GetBySkill(EDT.Skill skill)
+		{
+			Table_Rune.Row row;
+			return _bySkill.TryGetValue(skill, out row) == true ? row : null;
 		}
 
 		// 룬의 실제 스킬 행 — 이름 · 설명 · 아이콘. 없으면 null.
@@ -91,18 +106,89 @@ namespace ProjectOne.RuneBooks
 			return false;
 		}
 
-		// 강화도 · 성급이 반영된 모듈 값 (설계 12.7) — 값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 | 1)
-		public static float GetModuleValue(Table_RuneModule.Row row, int level, int star)
+		// 특수기 계열 룬이 이 무기의 특수기에 붙는가 — 대상이 전부이거나 특수기 형태가 같으면 붙는다.
+		public static bool MatchesSpecial(Table_Rune.Row row, Table_Equipment.Row weapon)
+		{
+			if (row == null || row.Category != RuneCategory.Special || weapon == null || weapon.SpecialForm == SpecialForm.None)
+			{
+				return false;
+			}
+
+			switch (row.Target)
+			{
+				case RuneTarget.All:		return true;
+				case RuneTarget.Strike:		return weapon.SpecialForm == SpecialForm.Strike;
+				case RuneTarget.Empower:	return weapon.SpecialForm == SpecialForm.Empower;
+				case RuneTarget.Consume:	return weapon.SpecialForm == SpecialForm.Consume;
+			}
+
+			return false;
+		}
+
+		// 강화도 · 성급이 반영된 모듈 값 (설계 12.7) — 값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 × 계열 배율 | 1)
+		public static float GetModuleValue(Table_RuneModule.Row row, int level, int star, float categoryScale = 1f)
 		{
 			float value = row.Value + row.PerLevel * (level - 1);
-			return (row.Scaled == true) ? value * Shared.RuneRules.GetValueScale(star) : value;
+			return (row.Scaled == true) ? value * Shared.RuneRules.GetValueScale(star) * categoryScale : value;
 		}
 
 		// 강화도 · 성급이 기본값에 더하는 양 — 추가 = BaseValue × (배율 - 1) + PerLevel × (강화도 - 1) × 배율
-		public static float GetLevelValue(Table_RuneLevel.Row row, int level, int star)
+		// 배율 = 성급 배율 × 계열 배율(공명의 성배)
+		public static float GetLevelValue(Table_RuneLevel.Row row, int level, int star, float categoryScale = 1f)
 		{
-			float scale = Shared.RuneRules.GetValueScale(star);
+			float scale = Shared.RuneRules.GetValueScale(star) * categoryScale;
 			return row.BaseValue * (scale - 1f) + row.PerLevel * (level - 1) * scale;
+		}
+
+		// 룬이 코드로 쓰는 값 — 모디파이어가 없는 강화도 행의 합. 값 = BaseValue + 추가
+		public static float GetHookValue(int id, int level, int star, float categoryScale = 1f)
+		{
+			float sum = 0f;
+			IReadOnlyList<Table_RuneLevel.Row> rows = GetLevelRows(id);
+			for (int i = 0; i < rows.Count; i++)
+			{
+				if (rows[i].ModifierID == SkillModifier.None)
+				{
+					sum += rows[i].BaseValue + GetLevelValue(rows[i], level, star, categoryScale);
+				}
+			}
+
+			return sum;
+		}
+
+		// 계열 배율 — 공명의 성배를 끼고 같은 계열 룬을 ChaliceCount 개 이상 끼면 1 + 성배 값, 아니면 1.
+		// 슬롯이 바뀔 때만 부르므로 매번 세어도 된다.
+		public static float GetCategoryScale(RuneBook book, RuneCategory category)
+		{
+			if (category == RuneCategory.None || category == RuneCategory.Link)
+			{
+				return 1f;
+			}
+
+			System.Array.Clear(_categoryCounts, 0, CategoryCount);
+			Shared.OwnedRuneDto chalice = null;
+			for (int slot = 0; slot < Shared.RuneRules.SlotCount; slot++)
+			{
+				Shared.OwnedRuneDto owned = book.Find(book.GetSlot(slot));
+				Table_Rune.Row row = (owned != null) ? Get(owned.runeId) : null;
+				if (row == null)
+				{
+					continue;
+				}
+
+				_categoryCounts[(int)row.Category]++;
+				if (row.SkillID == ChaliceSkill)
+				{
+					chalice = owned;
+				}
+			}
+
+			if (chalice == null || _categoryCounts[(int)category] < ChaliceCount)
+			{
+				return 1f;
+			}
+
+			return 1f + GetHookValue(chalice.runeId, chalice.level, chalice.star);
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
@@ -161,7 +247,14 @@ namespace ProjectOne.RuneBooks
 					continue;
 				}
 
+				if (_bySkill.ContainsKey(row.SkillID) == true)
+				{
+					Debug.LogError($"[RuneCatalog] 룬 {row.ID} 의 스킬 {row.SkillID} 가 다른 룬과 겹칩니다.");
+					continue;
+				}
+
 				_all.Add(row);
+				_bySkill.Add(row.SkillID, row);
 			}
 
 			_all.Sort(compareId);
@@ -181,23 +274,27 @@ namespace ProjectOne.RuneBooks
 					continue;
 				}
 
-				BakedModifier mod = SkillModifierCatalog.Get(row.ModifierID);
-				if (mod == null)
+				// 모디파이어가 비어 있으면 룬이 코드로 쓰는 값이다 — 검증할 대상이 없다.
+				if (row.ModifierID != SkillModifier.None)
 				{
-					Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 모디파이어가 없습니다: {row.ModifierID}");
-					continue;
-				}
+					BakedModifier mod = SkillModifierCatalog.Get(row.ModifierID);
+					if (mod == null)
+					{
+						Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 모디파이어가 없습니다: {row.ModifierID}");
+						continue;
+					}
 
-				if (mod.op != ModifierOperator.Add && mod.op != ModifierOperator.Ratio)
-				{
-					Debug.LogError($"[RuneCatalog] 강화도 모디파이어는 Add·Ratio 만 가능합니다: {row.ID} {row.ModifierID} ({mod.op})");
-					continue;
-				}
+					if (mod.op != ModifierOperator.Add && mod.op != ModifierOperator.Ratio)
+					{
+						Debug.LogError($"[RuneCatalog] 강화도 모디파이어는 Add·Ratio 만 가능합니다: {row.ID} {row.ModifierID} ({mod.op})");
+						continue;
+					}
 
-				if (targetsOwnSkill(owner.SkillID, mod) == false)
-				{
-					Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 모디파이어가 다른 스킬을 건드립니다: {row.ModifierID}");
-					continue;
+					if (targetsOwnSkill(owner.SkillID, mod) == false)
+					{
+						Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 모디파이어가 다른 스킬을 건드립니다: {row.ModifierID}");
+						continue;
+					}
 				}
 
 				List<Table_RuneLevel.Row> list;
@@ -211,7 +308,7 @@ namespace ProjectOne.RuneBooks
 			}
 		}
 
-		// 모듈 행 — 무기 계열 룬만, 형태 · 효과 종류가 채워져 있어야 한다.
+		// 모듈 행 — 무기 · 특수기 계열 룬만, 형태 · 효과 종류가 채워져 있어야 한다.
 		private static void buildModuleRows()
 		{
 			Dictionary<int, Table_RuneModule.Row>.Enumerator e = Table_RuneModule.All().GetEnumerator();
@@ -225,9 +322,9 @@ namespace ProjectOne.RuneBooks
 					continue;
 				}
 
-				if (owner.Category != RuneCategory.Weapon)
+				if (owner.Category != RuneCategory.Weapon && owner.Category != RuneCategory.Special)
 				{
-					Debug.LogError($"[RuneCatalog] RuneModule {row.ID} 은 무기 계열 룬에만 붙습니다: {row.RuneID} ({owner.Category})");
+					Debug.LogError($"[RuneCatalog] RuneModule {row.ID} 은 무기 · 특수기 계열 룬에만 붙습니다: {row.RuneID} ({owner.Category})");
 					continue;
 				}
 

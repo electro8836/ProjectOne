@@ -153,8 +153,8 @@ namespace ProjectOne.Skill
 			return default(AttackModule);
 		}
 
-		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기·사거리, 폭발 반경 (설계 12.4).
-		// 투사체 크기·개수·관통·튕김과 광선 갈래·꺾임, 잔상 타격은 발사·실행 시점에 Module 값을 읽는다.
+		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기, 폭발 반경 (설계 12.4).
+		// 투사체 크기·개수·관통과 광선 갈래, 잔상 타격은 발사·실행 시점에 Module 값을 읽는다.
 		public static void ApplyModule(ResolvedSkill resolved, AttackModule module)
 		{
 			resolved.Module = module;
@@ -171,7 +171,6 @@ namespace ProjectOne.Skill
 
 				case AttackForm.Beam:
 					resolved.Row.ScanParam *= module.SizeScale;
-					resolved.Row.ScanRange *= 1f + module.rangeRate;
 					break;
 
 				// 지점에서 터지는 공격의 피격 반경은 ScanParam 이다 (EffectOrigin=Location).
@@ -532,10 +531,10 @@ namespace ProjectOne.Skill
 			_collectedDirty = false;
 		}
 
-		// [3] 무기 계열 룬 — 슬롯에 낀 룬의 모듈 행을 형태별로 더해 평타에 붙인다 (설계 12.1 · 12.7).
-		//   값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 | 1)
+		// [3] 무기 · 특수기 계열 룬 — 슬롯에 낀 룬의 모듈 행을 형태별로 더해 평타 · 특수기에 붙인다 (설계 12.1 · 12.7).
+		//   값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 × 계열 배율 | 1)
 		// 같은 효과 종류끼리 더해 두면, 공격에 적용될 때 다른 종류끼리는 자연히 곱해진다 (설계 12.5).
-		// 특수기 경로(_weaponModules)에 붙는 특수기 계열 룬은 아직 없다.
+		// 특수기 계열은 대상(특수기 형태)이 장착 무기와 맞을 때만 특수기 경로(_weaponModules)에 붙는다.
 		private void collectModules()
 		{
 			System.Array.Clear(_normalModules, 0, FORM_COUNT);
@@ -559,21 +558,28 @@ namespace ProjectOne.Skill
 				}
 
 				Table_Rune.Row row = RuneCatalog.Get(owned.runeId);
-				if (row == null || row.Category != RuneCategory.Weapon)
+				if (row == null)
+				{
+					continue;
+				}
+
+				bool isSpecial = row.Category == RuneCategory.Special;
+				if (row.Category != RuneCategory.Weapon && (isSpecial == false || RuneCatalog.MatchesSpecial(row, weapon) == false))
 				{
 					continue;
 				}
 
 				// 룬 하나의 값을 먼저 합친다.
+				float categoryScale = RuneCatalog.GetCategoryScale(book, row.Category);
 				System.Array.Clear(_oneModule, 0, FORM_COUNT);
 				IReadOnlyList<Table_RuneModule.Row> modules = RuneCatalog.GetModuleRows(owned.runeId);
 				for (int i = 0; i < modules.Count; i++)
 				{
 					Table_RuneModule.Row module = modules[i];
-					_oneModule[(int)module.Form].Add(module.EffectType, RuneCatalog.GetModuleValue(module, owned.level, owned.star));
+					_oneModule[(int)module.Form].Add(module.EffectType, RuneCatalog.GetModuleValue(module, owned.level, owned.star, categoryScale));
 				}
 
-				addModule(_normalModules);
+				addModule((isSpecial == true) ? _weaponModules : _normalModules);
 			}
 		}
 
@@ -598,8 +604,9 @@ namespace ProjectOne.Skill
 		}
 
 		// [3] 룬 — 슬롯에 낀 룬의 강화도 · 성급 모디파이어 (스킬성장 설계 8.2~8.4).
-		//   RuneLevel   추가 = BaseValue × (성급 배율 - 1) + PerLevel × (강화도 - 1) × 성급 배율
+		//   RuneLevel   추가 = BaseValue × (배율 - 1) + PerLevel × (강화도 - 1) × 배율, 배율 = 성급 배율 × 계열 배율
 		// 대상이 그 룬의 스킬 자신과 그 효과뿐임은 RuneCatalog 가 부팅 때 걸러 두었다.
+		// 모디파이어가 없는 행은 룬이 코드로 쓰는 값이라 HeroRunes 가 읽는다.
 		private void collectFromRunes()
 		{
 			RuneBook book = Account.Instance.Runes;
@@ -611,10 +618,17 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
+				Table_Rune.Row row = RuneCatalog.Get(owned.runeId);
+				float categoryScale = (row != null) ? RuneCatalog.GetCategoryScale(book, row.Category) : 1f;
 				IReadOnlyList<Table_RuneLevel.Row> levels = RuneCatalog.GetLevelRows(owned.runeId);
 				for (int i = 0; i < levels.Count; i++)
 				{
-					float value = RuneCatalog.GetLevelValue(levels[i], owned.level, owned.star);
+					if (levels[i].ModifierID == EDT.SkillModifier.None)
+					{
+						continue;
+					}
+
+					float value = RuneCatalog.GetLevelValue(levels[i], owned.level, owned.star, categoryScale);
 					if (value != 0f)
 					{
 						addModifier(levels[i].ModifierID, value);

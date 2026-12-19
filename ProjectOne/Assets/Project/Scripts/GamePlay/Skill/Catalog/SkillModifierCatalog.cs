@@ -250,6 +250,7 @@ namespace ProjectOne.Skill
 				case SkillCastingTypes.OnKill:
 				case SkillCastingTypes.OnSpecial:
 				case SkillCastingTypes.OnSpecialHit:
+				case SkillCastingTypes.OnEmpoweredHit:
 					return paramKey == "TriggerChance";
 			}
 

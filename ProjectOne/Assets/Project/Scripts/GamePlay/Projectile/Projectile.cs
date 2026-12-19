@@ -70,11 +70,7 @@ namespace ProjectOne.Projectile
 		private float _activeLifeTime;
 		private float _activeMaxDistance;
 
-		// 룬 유도 · 분열 · 부메랑 상태
-		private TrajectoryBase _trajectoryBase;
-		private UnitBase _homingTarget;
-		private float _homingTimer;
-		private bool _hasSplit;
+		// 룬 부메랑 상태
 		private int _returnLeft;
 		private bool _returning;
 		private Vector2 _lastFacing;
@@ -95,9 +91,6 @@ namespace ProjectOne.Projectile
 		// 관통을 시작할 때 이미 겹쳐 있는 적 — 진입 이벤트가 다시 오지 않으므로 한 번 직접 찾는다.
 		private static readonly List<Collider2D> _overlaps = new List<Collider2D>(16);
 
-		// 분열 갈래가 서로 같은 적을 쫓지 않게 하는 임시 목록
-		private static readonly List<UnitBase> _splitExclude = new List<UnitBase>(4);
-
 		private void Awake()
 		{
 			_trajectory = GetComponent<ITrajectory>();
@@ -110,7 +103,6 @@ namespace ProjectOne.Projectile
 
 			_homing = _trajectory as Trajectory_Homing;
 			_parabolic = _trajectory as Trajectory_Parabolic;
-			_trajectoryBase = _trajectory as TrajectoryBase;
 			_baseScale = transform.localScale;
 			_collider = GetComponent<Collider2D>();
 		}
@@ -140,8 +132,6 @@ namespace ProjectOne.Projectile
 				tickReturn();
 				return;
 			}
-
-			steer(Time.deltaTime);
 
 			Vector3 pos = transform.position;
 			Vector2 facing;
@@ -258,52 +248,6 @@ namespace ProjectOne.Projectile
 			_stuckUnit = null;
 		}
 
-		// 룬 유도 — 직선 발사체는 가까운 적 쪽으로 꺾고, 유도 발사체는 대상을 잃으면 다음 적으로 갈아탄다.
-		// 대상 탐색은 HOMING_RESCAN_INTERVAL 마다 한 번만 한다.
-		private void steer(float deltaTime)
-		{
-			if (_data.homing <= 0f || _data.caster == null || _parabolic != null || _homingPierce == true)
-			{
-				return;
-			}
-
-			_homingTimer -= deltaTime;
-			Vector2 pos = transform.position;
-			if (_homing != null)
-			{
-				UnitBase current = _homing.Target;
-				bool lost = _homing.IsTargetLost == true || current == null || current.IsDead == true;
-				if (lost == true && _homingTimer <= 0f)
-				{
-					_homingTimer = SkillConstants.HOMING_RESCAN_INTERVAL;
-					UnitBase next = TargetResolver.FindNearestEnemy(_data.caster, pos, SkillConstants.HOMING_RANGE, _bouncedUnits);
-					if (next != null)
-					{
-						_homing.Retarget(next, pos);
-					}
-				}
-
-				return;
-			}
-
-			if (_trajectoryBase == null)
-			{
-				return;
-			}
-
-			bool invalid = _homingTarget == null || _homingTarget.IsDead == true || _homingTarget.IsTargetable == false;
-			if (invalid == true || _homingTimer <= 0f)
-			{
-				_homingTimer = SkillConstants.HOMING_RESCAN_INTERVAL;
-				_homingTarget = TargetResolver.FindNearestEnemy(_data.caster, pos, SkillConstants.HOMING_RANGE, _bouncedUnits);
-			}
-
-			if (_homingTarget != null)
-			{
-				_trajectoryBase.SteerTowards((Vector2)_homingTarget.HitCenter - pos, _data.homing * Mathf.Deg2Rad * deltaTime);
-			}
-		}
-
 		// 부메랑 — 시전자에게 닿으면 사라진다. 돌아오는 길에 닿는 적은 한 번씩 다시 맞는다.
 		private void tickReturn()
 		{
@@ -346,56 +290,6 @@ namespace ProjectOne.Projectile
 			{
 				_lifeCoroutine = StartCoroutine(lifetimeRoutine());
 			}
-		}
-
-		// 분열 — 첫 적중 지점에서 진행 방향 양쪽으로 작은 탄을 낸다. 갈래는 다시 갈라지지 않는다.
-		// 유도 발사체는 방향 대신 맞은 적을 뺀 가까운 적을 하나씩 쫓는다 (없으면 그 갈래는 나가지 않는다).
-		private void trySplit(UnitBase hitUnit)
-		{
-			if (_data.split <= 0 || _hasSplit == true || string.IsNullOrEmpty(_data.prefabPath) == true)
-			{
-				return;
-			}
-
-			_hasSplit = true;
-			Vector2 forward = (_lastFacing.sqrMagnitude > 1E-06f) ? _lastFacing : new Vector2(_data.direction.x, _data.direction.y);
-			Vector2 pos = transform.position;
-			_splitExclude.Clear();
-			_splitExclude.Add(hitUnit);
-
-			for (int i = 0; i < _data.split; i++)
-			{
-				float angle = (_data.split == 1) ? 0f : -SkillConstants.SPLIT_ANGLE + i * (2f * SkillConstants.SPLIT_ANGLE / (_data.split - 1));
-				Vector2 dir = Quaternion.Euler(0f, 0f, angle) * forward;
-
-				ProjectileData child = _data;
-				child.split = 0;
-				child.returnCount = 0;
-				child.bounce = 0;
-				child.pierce = 0;
-				child.followUp = true;
-				child.ignoreUnit = hitUnit;
-				child.damageScale = ((_data.damageScale > 0f) ? _data.damageScale : 1f) * SkillConstants.SPLIT_DAMAGE_RATE;
-				child.sizeScale = ((_data.sizeScale > 0f) ? _data.sizeScale : 1f) * SkillConstants.SPLIT_SIZE_SCALE;
-				child.startPos = transform.position;
-				child.direction = new Vector3(dir.x, dir.y, 0f);
-
-				if (_homing != null)
-				{
-					UnitBase next = TargetResolver.FindNearestEnemy(_data.caster, pos, SkillConstants.HOMING_RANGE, _splitExclude);
-					if (next == null)
-					{
-						continue;
-					}
-
-					_splitExclude.Add(next);
-					child.target = next;
-				}
-
-				ProjectileManager.Instance.Launch(_data.prefabPath, child);
-			}
-
-			_splitExclude.Clear();
 		}
 
 		// 궤적 종료 지점 피격판정. hitRadius>0 이면 그 위치 원형 범위에, 아니면 잠금된 타겟에 단일 적용.
@@ -484,10 +378,6 @@ namespace ProjectOne.Projectile
 				// 이미 한 번 튕긴 뒤의 적중은 후속 적중이다.
 				bool followUp = _bouncedUnits.Count > 0;
 				applyHit(unit, followUp);
-				if (followUp == false)
-				{
-					trySplit(unit);
-				}
 
 				// 유도는 타겟만 맞힌다 — 튕김이 남았으면 가까운 다음 적으로 갈아타고, 없으면 관통하거나 소멸한다.
 				if (_homing != null)
@@ -666,17 +556,10 @@ namespace ProjectOne.Projectile
 			_hitCount = 0;
 			_bounceLeft = data.bounce;
 			_bouncedUnits.Clear();
-			if (data.ignoreUnit != null)
-			{
-				_bouncedUnits.Add(data.ignoreUnit);
-			}
 
 			float rangeScale = (data.rangeScale > 0f) ? data.rangeScale : 1f;
 			_activeLifeTime = _lifeTime * rangeScale;
 			_activeMaxDistance = _maxDistance * rangeScale;
-			_homingTarget = null;
-			_homingTimer = 0f;
-			_hasSplit = false;
 			_returnLeft = data.returnCount;
 			_returning = false;
 			_lastFacing = new Vector2(data.direction.x, data.direction.y);
@@ -699,8 +582,7 @@ namespace ProjectOne.Projectile
 				_trajectory.OnLaunch(data, speed, _activeMaxDistance, _activeLifeTime);
 			}
 
-			// 분열 갈래는 맞은 자리에서 바로 갈라져 나간다 — 소환 대기를 거치지 않는다.
-			if (_summonBack > 0f && data.ignoreUnit == null)
+			if (_summonBack > 0f)
 			{
 				beginSummon();
 			}
@@ -740,7 +622,6 @@ namespace ProjectOne.Projectile
 
 			_data = default;
 			_bouncedUnits.Clear();
-			_homingTarget = null;
 			_stuckUnit = null;
 		}
 

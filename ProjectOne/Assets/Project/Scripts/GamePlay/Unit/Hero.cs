@@ -1,6 +1,7 @@
 using EDT;
 using UnityEngine;
 using ProjectOne.Combat;
+using ProjectOne.Event;
 using ProjectOne.Items;
 using ProjectOne.Skill;
 using ProjectOne.UserData;
@@ -24,6 +25,14 @@ namespace ProjectOne.Unit
 		public HeroEngrave Engrave
 		{
 			get { return _engrave; }
+		}
+
+		// 코드로 처리하는 룬 효과(흡혈 · 거울 · 보호막). 값은 SkillAspect 가 넣는다.
+		private HeroRunes _runes;
+
+		public HeroRunes Runes
+		{
+			get { return _runes; }
 		}
 
 		// 스태미나와 특수기. 무기는 SkillAspect 가 넣는다.
@@ -69,6 +78,7 @@ namespace ProjectOne.Unit
 			_weapon = this.GetComponent<HeroWeapon>();
 			_engrave = new HeroEngrave(this);
 			_stamina = new HeroStamina(this);
+			_runes = new HeroRunes(this);
 			_healthBar = this.GetComponentInChildren<UnitHealthBar>(true);
 		}
 
@@ -87,6 +97,7 @@ namespace ProjectOne.Unit
 			{
 				_engrave.Tick(dt);
 				_stamina.Tick(dt);
+				_runes.Tick(dt);
 				if (_healthBar != null)
 				{
 					_healthBar.SetBreakRatio(_stamina.DisplayRatio);
@@ -113,6 +124,7 @@ namespace ProjectOne.Unit
 			base.Die();
 			_engrave.OnDied();
 			_stamina.OnDied();
+			_runes.OnDied();
 
 			if (_weapon != null)
 			{
@@ -152,12 +164,15 @@ namespace ProjectOne.Unit
 
 		public void TakeDamage(in DamageInfo info)
 		{
-			HandleHit(info);
+			// 보호막이 먼저 막는다 (룬 수호 결계석) — 피해 숫자는 실제로 깎인 체력으로 낸다
+			int remaining = Mathf.RoundToInt(_runes.AbsorbShield(info.Damage));
+			DamageInfo hit = info;
+			hit.Damage = remaining;
+			HandleHit(hit);
+			float damage = remaining;
 
 			if (_vitals != null)
 			{
-				float damage = info.Damage;
-
 				bool revive = false;
 
 				if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _skillContainer != null && _skillContainer.CanTriggerFatal() == true)
@@ -178,6 +193,19 @@ namespace ProjectOne.Unit
 					Die();
 				}
 			}
+		}
+
+		// 자기 체력을 깎는다 (룬 피의 서약) — 보호막 · 막기 · 회피 · 넉백 없이 체력에서 바로 깎고 피해 숫자만 낸다.
+		// 피격 발동은 호출자가 낸다. 죽을 만큼은 깎지 않는 것이 호출자의 책임이다.
+		public void TakeSelfDamage(int damage, EDT.Skill skillId)
+		{
+			if (IsDead == true || _vitals == null || damage <= 0)
+			{
+				return;
+			}
+
+			EventManager.Instance.Publish(new DamageTakenEvent(this, this, damage, (int)skillId, false));
+			_vitals.ModifyHp(-damage);
 		}
 	}
 }

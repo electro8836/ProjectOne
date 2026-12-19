@@ -51,7 +51,7 @@ namespace ProjectOne.Unit
 			return component;
 		}
 
-		public SummonUnit Spawn(UnitBase owner, Vector3 pos, float duration, float radius)
+		public SummonUnit Spawn(UnitBase owner, Vector3 pos, float duration, float radius, float statScale)
 		{
 			SummonUnit fromPool = GetFromPool();
 			if (fromPool == null)
@@ -65,7 +65,7 @@ namespace ProjectOne.Unit
 			}
 
 			fromPool.OnSpawnReset(pos);
-			fromPool.SetSpawnContext(owner, duration, radius);
+			fromPool.SetSpawnContext(owner, duration, radius, statScale);
 			fromPool.OnActivate();
 			return fromPool;
 		}
