@@ -36,7 +36,7 @@ namespace ProjectOne.Utils
 			Play(start, end, width, z, 0f);
 		}
 
-		// delay 초 뒤에 그린다 — 공용 스킬 연사·메아리가 같은 줄을 늦게 다시 긋는다.
+		// delay 초 뒤에 그린다 — 룬 연사·메아리가 같은 줄을 늦게 다시 긋는다.
 		public void Play(Vector2 start, Vector2 end, float width, float z, float delay)
 		{
 			Vector2 delta = end - start;

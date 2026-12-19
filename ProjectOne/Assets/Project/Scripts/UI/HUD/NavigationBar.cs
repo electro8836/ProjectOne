@@ -23,7 +23,7 @@ namespace ProjectOne.UI
 			UIScreenId.Shop,
 			UIScreenId.Equipment,
 			UIScreenId.World,
-			UIScreenId.Skill,
+			UIScreenId.Rune,
 			UIScreenId.Craft
 		};
 

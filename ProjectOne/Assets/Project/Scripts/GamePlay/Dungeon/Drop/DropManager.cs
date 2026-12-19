@@ -18,7 +18,7 @@ namespace ProjectOne.Dungeon
 	// 세 종류를 스폰한다.
 	//   HealOrb  — 몬스터 사망 위치에 확률로
 	//   Item     — 처치 보상(RewardGranter.Roll 결과)을 실어 사망 위치 주변에 산포
-	//   BuffRune — 히어로 주변에 랜덤 간격으로
+	//   CombatOrb — 히어로 주변에 랜덤 간격으로
 	//
 	// **보상 지급은 여기가 아니라 DropObject 가 한다.** 여기서는 굴려 둔 결과를 실어 보내기만 하고,
 	// 히어로가 획득 범위에 들어온 순간 DropObject 가 인벤에 넣는다.
@@ -29,7 +29,7 @@ namespace ProjectOne.Dungeon
 
 		// 프리팹 주소 — 씬 직렬화로 숨는 것을 막기 위해 코드 상수로 고정한다.
 		private const string HealOrbAddress = "Prefab_HealOrb";
-		private const string BuffRuneAddress = "Prefab_BuffRune";
+		private const string CombatOrbAddress = "Prefab_CombatOrb";
 		private const string DropItemAddress = "Prefab_DropItem";
 		private const string BossGimmickAddress = "Prefab_BossGimmickCore";
 
@@ -40,13 +40,13 @@ namespace ProjectOne.Dungeon
 		// 몬스터 처치 시 회복 오브가 등장할 확률
 		private const float HealOrbChance = 0.15f;
 
-		// 버프룬 생성 간격 범위(초)
-		private const float RuneIntervalMin = 5f;
-		private const float RuneIntervalMax = 10f;
+		// 전투 오브 생성 간격 범위(초)
+		private const float OrbIntervalMin = 5f;
+		private const float OrbIntervalMax = 10f;
 
-		// 버프룬이 히어로로부터 떨어져 생성될 거리 범위(유닛)
-		private const float RuneSpawnDistMin = 2f;
-		private const float RuneSpawnDistMax = 4f;
+		// 전투 오브가 히어로로부터 떨어져 생성될 거리 범위(유닛)
+		private const float OrbSpawnDistMin = 2f;
+		private const float OrbSpawnDistMax = 4f;
 
 		[Header("풀 용량")]
 		[SerializeField] private int _defaultPoolCapacity = 16;
@@ -57,8 +57,8 @@ namespace ProjectOne.Dungeon
 		private readonly Dictionary<DropObjectType, DropObjectPool> _pools = new Dictionary<DropObjectType, DropObjectPool>();
 		private readonly Dictionary<DropObjectType, string> _poolPaths = new Dictionary<DropObjectType, string>();
 
-		// 다음 버프룬 생성까지 남은 시간. 풀이 준비되기 전에는 카운트다운하지 않는다.
-		private float _runeTimer;
+		// 다음 전투 오브 생성까지 남은 시간. 풀이 준비되기 전에는 카운트다운하지 않는다.
+		private float _orbTimer;
 
 		// 보상 1건을 담아 넘기기 위한 재사용 버퍼 — 스폰은 메인 스레드 단일 경로다.
 		private readonly List<GrantedReward> _single = new List<GrantedReward>(1);
@@ -93,11 +93,11 @@ namespace ProjectOne.Dungeon
 			clearPools();
 
 			await createPoolAsync(DropObjectType.HealOrb, HealOrbAddress, ct);
-			await createPoolAsync(DropObjectType.BuffRune, BuffRuneAddress, ct);
+			await createPoolAsync(DropObjectType.CombatOrb, CombatOrbAddress, ct);
 			await createPoolAsync(DropObjectType.Item, DropItemAddress, ct);
 			await createPoolAsync(DropObjectType.BossGimmick, BossGimmickAddress, ct);
 
-			resetRuneTimer();
+			resetOrbTimer();
 		}
 
 		// 던전 종료 시 호출 — 풀 일괄 정리.
@@ -248,7 +248,7 @@ namespace ProjectOne.Dungeon
 		}
 
 		// 필드에서 방이 지워질 때 — 그 영역에 남은 드랍을 정리한다.
-		// 보상 드랍은 이미 번 것이라 획득 처리하고, 회복 오브·버프룬은 그냥 거둔다. 파훼 코어는 보스전 전용이라 건드리지 않는다.
+		// 보상 드랍은 이미 번 것이라 획득 처리하고, 회복 오브·전투 오브는 그냥 거둔다. 파훼 코어는 보스전 전용이라 건드리지 않는다.
 		public void ClearInRect(Vector2 min, Vector2 max)
 		{
 			Dictionary<DropObjectType, DropObjectPool>.Enumerator e = _pools.GetEnumerator();
@@ -346,24 +346,24 @@ namespace ProjectOne.Dungeon
 
 		private void Update()
 		{
-			tickRuneSpawn();
+			tickOrbSpawn();
 		}
 
-		// 히어로 주변에 랜덤 간격으로 버프룬을 놓는다. 풀이 없으면 아무 일도 하지 않는다.
-		private void tickRuneSpawn()
+		// 히어로 주변에 랜덤 간격으로 전투 오브를 놓는다. 풀이 없으면 아무 일도 하지 않는다.
+		private void tickOrbSpawn()
 		{
-			if (_pools.ContainsKey(DropObjectType.BuffRune) == false)
+			if (_pools.ContainsKey(DropObjectType.CombatOrb) == false)
 			{
 				return;
 			}
 
-			_runeTimer -= Time.deltaTime;
-			if (_runeTimer > 0f)
+			_orbTimer -= Time.deltaTime;
+			if (_orbTimer > 0f)
 			{
 				return;
 			}
 
-			resetRuneTimer();
+			resetOrbTimer();
 
 			UnitBase hero = findAliveHero();
 			if (hero == null)
@@ -371,12 +371,12 @@ namespace ProjectOne.Dungeon
 				return;		// 히어로가 없거나 죽은 동안은 건너뛴다 — 다음 간격에 다시 시도한다
 			}
 
-			spawnDrop(DropObjectType.BuffRune, randomNear(hero.HitCenter));
+			spawnDrop(DropObjectType.CombatOrb, randomNear(hero.HitCenter));
 		}
 
-		private void resetRuneTimer()
+		private void resetOrbTimer()
 		{
-			_runeTimer = Random.Range(RuneIntervalMin, RuneIntervalMax);
+			_orbTimer = Random.Range(OrbIntervalMin, OrbIntervalMax);
 		}
 
 		private static UnitBase findAliveHero()
@@ -471,11 +471,11 @@ namespace ProjectOne.Dungeon
 			return _defaultPoolCapacity;
 		}
 
-		// 중심에서 RuneSpawnDist 범위의 랜덤 방향/거리 — 히어로 발밑에 겹쳐 뜨지 않게 한다.
+		// 중심에서 OrbSpawnDist 범위의 랜덤 방향/거리 — 히어로 발밑에 겹쳐 뜨지 않게 한다.
 		private static Vector2 randomNear(Vector2 center)
 		{
 			float angle = Random.Range(0f, Mathf.PI * 2f);
-			float dist = Random.Range(RuneSpawnDistMin, RuneSpawnDistMax);
+			float dist = Random.Range(OrbSpawnDistMin, OrbSpawnDistMax);
 			return new Vector2(center.x + Mathf.Cos(angle) * dist, center.y + Mathf.Sin(angle) * dist);
 		}
 

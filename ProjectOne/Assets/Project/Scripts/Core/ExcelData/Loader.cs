@@ -150,72 +150,6 @@ namespace EDT {
             }
             #endregion
 
-            #region Table - CommonSkill
-            {
-                CurrentFile = Table_CommonSkill.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_CommonSkill._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - CommonSkillGrade
-            {
-                CurrentFile = Table_CommonSkillGrade.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_CommonSkillGrade._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - CommonSkillLevel
-            {
-                CurrentFile = Table_CommonSkillLevel.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_CommonSkillLevel._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - CommonSkillGradeBonus
-            {
-                CurrentFile = Table_CommonSkillGradeBonus.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_CommonSkillGradeBonus._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - CommonSkillSummon
-            {
-                CurrentFile = Table_CommonSkillSummon.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_CommonSkillSummon._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - CommonSkillModule
-            {
-                CurrentFile = Table_CommonSkillModule.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_CommonSkillModule._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
             #region Table - Consumable
             {
                 CurrentFile = Table_Consumable.Filename;
@@ -815,6 +749,72 @@ namespace EDT {
                 CurrentFile = Table_RewardItemPool.Filename;
                 reader = open_file_functor( CurrentFile );
                 if( Load( reader, Table_RewardItemPool._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - Rune
+            {
+                CurrentFile = Table_Rune.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_Rune._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RuneGrade
+            {
+                CurrentFile = Table_RuneGrade.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RuneGrade._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RuneStar
+            {
+                CurrentFile = Table_RuneStar.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RuneStar._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RuneLevelCost
+            {
+                CurrentFile = Table_RuneLevelCost.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RuneLevelCost._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RuneLevel
+            {
+                CurrentFile = Table_RuneLevel.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RuneLevel._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - RuneModule
+            {
+                CurrentFile = Table_RuneModule.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_RuneModule._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

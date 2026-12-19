@@ -54,7 +54,7 @@ namespace ProjectOne.Skill
 			// 발동 시점에 시전자 기준으로 범위를 다시 탐색한다 (캐스팅형)
 			public bool rescan;
 
-			// 공용 스킬 메아리 · 분열의 피해 배율, 사방 발사 방향(도) — 0 이하 배율은 1로 본다
+			// 룬 메아리 · 분열의 피해 배율, 사방 발사 방향(도) — 0 이하 배율은 1로 본다
 			public float damageScale;
 			public float angle;
 
@@ -736,7 +736,7 @@ namespace ProjectOne.Skill
 			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false, 1f);
 		}
 
-		// 피해 배율을 실어 보내는 예약 — 공용 스킬 메아리 · 분열 갈래처럼 같은 효과를 약하게 다시 낼 때.
+		// 피해 배율을 실어 보내는 예약 — 룬 메아리 · 분열 갈래처럼 같은 효과를 약하게 다시 낼 때.
 		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale)
 		{
 			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false, damageScale);

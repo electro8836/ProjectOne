@@ -5887,6 +5887,134 @@
     "NpcSpawn.RoomID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "MercenaryRank.RuneSlot": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Rune.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Rune.SkillID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Rune.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Rune.Category": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Rune.Target": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneGrade.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneGrade.Grade": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneGrade.SummonWeight": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneGrade.BattlePower": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneGrade.BattlePowerPerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneGrade.BattlePowerPerStar": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneStar.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneStar.PromoteStone": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneStar.PromoteCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneStar.ValueScale": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevelCost.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevelCost.MaxLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevelCost.LevelUpCost": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevelCost.LevelUpCostStep": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevel.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevel.RuneID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevel.ModifierID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevel.BaseValue": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneLevel.PerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.RuneID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.Form": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.EffectType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.Value": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.PerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.Scaled": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

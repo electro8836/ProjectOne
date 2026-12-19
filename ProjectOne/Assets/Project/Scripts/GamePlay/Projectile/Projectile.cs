@@ -38,7 +38,7 @@ namespace ProjectOne.Projectile
 		// 유도 발사체가 관통을 시작한 뒤 더 날아가는 거리 (사거리 배율을 곱한다)
 		private const float HOMING_PIERCE_DISTANCE = 3f;
 
-		// 직선 발사체의 튕김(공용 스킬 도탄) 탐색 반경 — 유도 발사체보다 멀리 날아가므로 넓게 본다.
+		// 직선 발사체의 튕김(룬 도탄) 탐색 반경 — 유도 발사체보다 멀리 날아가므로 넓게 본다.
 		private const float DIRECT_BOUNCE_RANGE = 3f;
 
 		private PoolBase<Projectile> _ownerPool;
@@ -66,11 +66,11 @@ namespace ProjectOne.Projectile
 		private Vector3 _activeScale;
 		private float _launchSpeed;
 
-		// 이번 발사의 수명·사거리 — 프리팹 값에 공용 스킬 장거리 배율을 곱한 것
+		// 이번 발사의 수명·사거리 — 프리팹 값에 룬 장거리 배율을 곱한 것
 		private float _activeLifeTime;
 		private float _activeMaxDistance;
 
-		// 공용 스킬 유도 · 분열 · 부메랑 상태
+		// 룬 유도 · 분열 · 부메랑 상태
 		private TrajectoryBase _trajectoryBase;
 		private UnitBase _homingTarget;
 		private float _homingTimer;
@@ -258,7 +258,7 @@ namespace ProjectOne.Projectile
 			_stuckUnit = null;
 		}
 
-		// 공용 스킬 유도 — 직선 발사체는 가까운 적 쪽으로 꺾고, 유도 발사체는 대상을 잃으면 다음 적으로 갈아탄다.
+		// 룬 유도 — 직선 발사체는 가까운 적 쪽으로 꺾고, 유도 발사체는 대상을 잃으면 다음 적으로 갈아탄다.
 		// 대상 탐색은 HOMING_RESCAN_INTERVAL 마다 한 번만 한다.
 		private void steer(float deltaTime)
 		{

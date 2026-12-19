@@ -151,6 +151,10 @@ namespace ProjectOne.UI
 			{
 				await UIManager.Instance.OpenIdleModeAsync(ct);
 			}
+			else if (result == MenuPopupResult.RuneShop)
+			{
+				await UIManager.Instance.ShowRuneSummonPopupAsync(ct);
+			}
 		}
 	}
 }

@@ -116,7 +116,7 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
-			// 보상 드랍만 대상 — 회복 오브·버프룬은 제자리에 머물고, 몬스터/투사체는 null 로 자연 제외
+			// 보상 드랍만 대상 — 회복 오브·전투 오브는 제자리에 머물고, 몬스터/투사체는 null 로 자연 제외
 			RewardDrop drop = other.GetComponent<RewardDrop>();
 			if (drop == null)
 			{

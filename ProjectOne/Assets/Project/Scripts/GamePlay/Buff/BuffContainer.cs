@@ -50,7 +50,7 @@ namespace ProjectOne.Buff
 				return false;
 			}
 
-			return blocksAction == true || row.ID == EDT.Buff.BUFF_Module_Chill;
+			return blocksAction == true || row.ID == EDT.Buff.BUFF_Rune_Frost;
 		}
 
 		// duration / stackMax 는 부여하는 SkillEffect 가 정한다 (설계 8.3).

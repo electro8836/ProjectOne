@@ -69,7 +69,7 @@ namespace BackendFunction
 					return FuncResult.Error(curErr);
 				}
 
-				// 신규 출석 보상에 펫·코스튬·공용 스킬이 있을 수 있다.
+				// 신규 출석 보상에 펫·코스튬·룬이 있을 수 있다.
 				if (MyData.Load("USER_PET", out PetDto pet, out string petErr) == false)
 				{
 					return FuncResult.Error(petErr);
@@ -80,14 +80,14 @@ namespace BackendFunction
 					return FuncResult.Error(costumeErr);
 				}
 
-				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				if (MyData.Load("USER_RUNE", out RuneDto rune, out string runeErr) == false)
 				{
-					return FuncResult.Error(skillErr);
+					return FuncResult.Error(runeErr);
 				}
 
 				// 출석 보상은 고정값이다 — 보너스를 곱하지 않는다(0‰).
 				RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
-				applier.Skill = skill;
+				applier.Runes = rune;
 
 				ServerRandomSource rng = new ServerRandomSource();
 				List<RolledReward> rolled = new List<RolledReward>();
@@ -124,9 +124,9 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), toParam(costume)));
 				}
 
-				if (applier.SkillChanged == true)
+				if (applier.RuneChanged == true)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), toParam(skill)));
+					tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), toParam(rune)));
 				}
 
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
@@ -138,7 +138,7 @@ namespace BackendFunction
 				// 펫은 보유만으로 스탯이 붙는다.
 				if (applier.PetChanged == true)
 				{
-					RankOps.Refresh(null, inventory, null, skill, pet, costume);
+					RankOps.Refresh(null, inventory, null, rune, pet, costume);
 				}
 
 				DailyBonusClaimResponse response = new DailyBonusClaimResponse();

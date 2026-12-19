@@ -22,7 +22,8 @@ namespace ProjectOne.UI
 		Pet,
 		Codex,
 		Setting,
-		Idle
+		Idle,
+		RuneShop
 	}
 
 	// 메인 메뉴 팝업(UIPrefab_MenuPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Menu/MenuPopup.uxml.
@@ -57,6 +58,7 @@ namespace ProjectOne.UI
 			root.Q<Button>("costume").clicked += onCostumeClicked;
 			root.Q<Button>("pet").clicked += onPetClicked;
 			root.Q<Button>("codex").clicked += onCodexClicked;
+			root.Q<Button>("rune-shop").clicked += onRuneShopClicked;
 		}
 
 		public async UniTask<MenuPopupResult> ShowAsync(CancellationToken ct)
@@ -113,6 +115,12 @@ namespace ProjectOne.UI
 		private void onCodexClicked()
 		{
 			_result = MenuPopupResult.Codex;
+			Close();
+		}
+
+		private void onRuneShopClicked()
+		{
+			_result = MenuPopupResult.RuneShop;
 			Close();
 		}
 

@@ -7,7 +7,7 @@
 	{
 		None,
 		HealOrb,
-		BuffRune,
+		CombatOrb,
 		Item,
 		BossGimmick,
 	}

@@ -29,13 +29,13 @@ namespace ProjectOne.Skill
 		// 체력 비율이 이 값 이하인 대상에게 Stat_LowHpTargetDamageBonus 가 붙는다 (단검 처형자)
 		public const float LOW_HP_TARGET_RATIO = 0.5f;
 
-		// 공용 스킬 다중 발사 — 원래 부채꼴이 없는 공격에 갈래를 벌리는 간격(도) (스킬성장 설계 12.4)
+		// 룬 다중 발사 — 원래 부채꼴이 없는 공격에 갈래를 벌리는 간격(도) (스킬성장 설계 12.4)
 		public const float MODULE_SPREAD_ANGLE = 12f;
 
-		// 공용 스킬 다중 발사 — 타격의 잔상 타격이 원래 타격 뒤에 따라붙는 간격(초)
+		// 룬 다중 발사 — 타격의 잔상 타격이 원래 타격 뒤에 따라붙는 간격(초)
 		public const float AFTERIMAGE_INTERVAL = 0.12f;
 
-		// 공용 스킬 모듈 고정값 (스킬성장 설계 12.4, 가안)
+		// 룬 모듈 고정값 (스킬성장 설계 12.4, 가안)
 		public const float SPLASH_DAMAGE_RATE = 0.5f;		// 충격파 — 주변에 퍼지는 피해 비율
 		public const float REPEAT_INTERVAL = 0.12f;			// 연사 — 반복 간격(초)
 		public const float ECHO_DELAY = 0.5f;				// 메아리 — 반복 간격(초)
@@ -48,9 +48,9 @@ namespace ProjectOne.Skill
 		public const float HOMING_RANGE = 5f;				// 유도 — 따라갈 적을 찾는 반경
 		public const float HOMING_RESCAN_INTERVAL = 0.15f;	// 유도 — 대상 재탐색 간격(초)
 		public const float PULL_DURATION = 0.15f;			// 흡인 — 끌려오는 시간(초)
-		public const EDT.SkillEffect CHILL_EFFECT = EDT.SkillEffect.SE_Module_Chill_Buff;
-		public const EDT.SkillEffect WAVE_EFFECT = EDT.SkillEffect.SE_Module_SwordWave_Projectile;
-		public const EDT.Projectile WAVE_PROJECTILE = EDT.Projectile.PJT_Module_SwordWave;
+		public const EDT.SkillEffect CHILL_EFFECT = EDT.SkillEffect.SE_Rune_Frost_Buff;
+		public const EDT.SkillEffect WAVE_EFFECT = EDT.SkillEffect.SE_Rune_SwordWave_Projectile;
+		public const EDT.Projectile WAVE_PROJECTILE = EDT.Projectile.PJT_Rune_SwordWave;
 		public const float WAVE_RANGE_SCALE = 0.25f;		// 검기 — 투사체 프리팹 사거리 대비 비율
 		public const string SPLASH_VFX = "PixelFx_crit-hit";
 	}

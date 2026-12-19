@@ -16,7 +16,7 @@ MonoBehaviour:
   m_GUID: 4078d5fd7a9395644a832aeb1ad820f7
   m_SerializeEntries:
   - m_GUID: 0338ee0305bc58e498d94f854ad1ee1a
-    m_Address: UIPrefab_SkillToolkit
+    m_Address: UIPrefab_RuneToolkit
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
@@ -119,6 +119,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4abdac3d5f94ea348bf708145621e685
     m_Address: UIPrefab_IdleMode
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c8d65ae2c441fd4f85c0a2709dde9cc
+    m_Address: UIPrefab_RuneSummonPopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

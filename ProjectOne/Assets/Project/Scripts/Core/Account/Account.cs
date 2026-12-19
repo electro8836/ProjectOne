@@ -6,20 +6,20 @@ using ProjectOne.Mercenaries;
 using ProjectOne.Pets;
 using ProjectOne.Quests;
 using ProjectOne.Shared;
-using ProjectOne.SkillBooks;
+using ProjectOne.RuneBooks;
 using ProjectOne.Talents;
 using ProjectOne.Utils;
 
 namespace ProjectOne.UserData
 {
-	// 유저 계정 — 도메인 모델(Inventory/Loadout/SkillBook 등)을 소유하는 단일 진입점.
+	// 유저 계정 — 도메인 모델(Inventory/Loadout/RuneBook 등)을 소유하는 단일 진입점.
 	// 스스로 로드하지 않고 DataLoadState 가 도메인별 Set 으로 DTO 를 주입한다(서버 수신 대비).
 	public sealed class Account : Singleton<Account>
 	{
 		public Inventory Inventory { get; private set; }
 		public Loadout Loadout { get; private set; }
 		public CharacterProgress Character { get; private set; }
-		public SkillBook Skills { get; private set; }
+		public RuneBook Runes { get; private set; }
 		public QuestBook Quests { get; private set; }
 		public CostumeBook Costume { get; private set; }
 		public PetBook Pet { get; private set; }
@@ -35,7 +35,7 @@ namespace ProjectOne.UserData
 			Inventory = new Inventory(null);
 			Loadout = new Loadout(null);
 			Character = new CharacterProgress(null);
-			Skills = new SkillBook(null);
+			Runes = new RuneBook(null);
 			Quests = new QuestBook(null);
 			Costume = new CostumeBook(null);
 			Pet = new PetBook(null);
@@ -65,9 +65,9 @@ namespace ProjectOne.UserData
 			Character = new CharacterProgress(data);
 		}
 
-		public void SetSkills(SkillDto data)
+		public void SetRunes(RuneDto data)
 		{
-			Skills = new SkillBook(data);
+			Runes = new RuneBook(data);
 		}
 
 		public void SetQuests(QuestDto data)

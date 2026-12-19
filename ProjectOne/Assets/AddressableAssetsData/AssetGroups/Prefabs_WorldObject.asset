@@ -28,7 +28,7 @@ MonoBehaviour:
     - Prefabs_WorldObject
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c7efd03f5c8e82b45b2d7312f6e4a58e
-    m_Address: Prefab_BuffRune
+    m_Address: Prefab_CombatOrb
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_WorldObject

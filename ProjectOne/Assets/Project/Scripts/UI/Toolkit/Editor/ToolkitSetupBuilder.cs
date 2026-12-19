@@ -30,7 +30,7 @@ namespace ProjectOne.Editor
 				return;
 			}
 
-			buildSkill();
+			buildRune();
 			buildViews();
 
 			AssetDatabase.SaveAssets();
@@ -155,6 +155,7 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_MailSlotPopup.prefab", typeof(UI.MailSlotPopup), PopupsDir + "Mail/MailSlotPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_AccountPopup.prefab", typeof(UI.AccountPopup), PopupsDir + "Account/AccountPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_SettingsPopup.prefab", typeof(UI.SettingsPopup), PopupsDir + "Settings/SettingsPopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_RuneSummonPopup.prefab", typeof(UI.RuneSummonPopup), PopupsDir + "RuneSummon/RuneSummonPopup.uxml", false, false);
 			buildOpenSource();
 			buildView(PopupDir + "UIPrefab_NicknamePopup.prefab", typeof(UI.NicknamePopup), PopupsDir + "Account/NicknamePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_RankingPopup.prefab", typeof(UI.RankingPopup), PopupsDir + "Ranking/RankingPopup.uxml", false, false);
@@ -265,17 +266,17 @@ namespace ProjectOne.Editor
 			savePrefab(go, prefabPath);
 		}
 
-		private static void buildSkill()
+		private static void buildRune()
 		{
-			GameObject go = new GameObject("UIPrefab_SkillToolkit");
-			UI.SkillToolkitUI view = go.AddComponent<UI.SkillToolkitUI>();
+			GameObject go = new GameObject("UIPrefab_RuneToolkit");
+			UI.RuneToolkitUI view = go.AddComponent<UI.RuneToolkitUI>();
 			SerializedObject so = new SerializedObject(view);
-			so.FindProperty("_layout").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Skill/SkillScreen.uxml");
-			so.FindProperty("_skillRowTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Skill/SkillRow.uxml");
+			so.FindProperty("_layout").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Rune/RuneScreen.uxml");
+			so.FindProperty("_runeRowTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Rune/RuneRow.uxml");
 			so.FindProperty("_gradeColors").objectReferenceValue = loadGradeColors();
 			so.ApplyModifiedPropertiesWithoutUndo();
 
-			savePrefab(go, "Assets/Project/Prefabs/UI/Window/UIPrefab_SkillToolkit.prefab");
+			savePrefab(go, "Assets/Project/Prefabs/UI/Window/UIPrefab_RuneToolkit.prefab");
 		}
 
 		private static UI.ItemGradeColorTable loadGradeColors()

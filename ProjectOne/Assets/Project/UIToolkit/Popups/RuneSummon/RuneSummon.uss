@@ -1,0 +1,62 @@
+/* 룬 상점(소환) 팝업 — 틀은 공용 확인 팝업(CommonPopup.uss)을 그대로 쓰고 안내 판 · 소환 버튼만 더한다. */
+
+.theme-violet .rune-summon__box {
+	min-height: 0;
+	justify-content: flex-start;
+}
+
+.theme-violet .rune-summon__desc {
+	font-size: 40px;
+}
+
+.rune-summon__info {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 28px;
+}
+
+.rune-summon__chance {
+	min-width: 200px;
+}
+
+/* 소환 버튼 — 위 이름, 아래 아이콘 x 금액 (룬 화면 강화·승급 버튼과 같은 결) */
+.theme-violet .rune-summon__button {
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 112px;
+	background-image: url("../../Violet/btn_active_large.png");
+}
+
+.rune-summon__label {
+	margin: 0;
+	padding: 0;
+	font-size: 36px;
+	color: #FFFFFF;
+}
+
+.rune-summon__cost {
+	flex-direction: row;
+	align-items: center;
+	margin-top: 2px;
+}
+
+.rune-summon__icon {
+	width: 40px;
+	height: 40px;
+	margin-right: 8px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.rune-summon__amount {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #FFFFFF;
+}
+
+/* 재화 부족 — 비용을 빨갛게 */
+.rune-summon__amount--short {
+	color: #FF6A6A;
+}

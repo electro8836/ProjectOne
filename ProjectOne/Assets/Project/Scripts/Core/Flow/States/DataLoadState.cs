@@ -341,9 +341,9 @@ namespace ProjectOne.Flow
 					Account.Instance.SetCharacter(data.character);
 				}
 
-				if (data.skill != null)
+				if (data.rune != null)
 				{
-					Account.Instance.SetSkills(data.skill);
+					Account.Instance.SetRunes(data.rune);
 				}
 
 				if (data.quest != null)

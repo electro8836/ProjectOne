@@ -48,12 +48,12 @@ namespace ProjectOne.Boot
 			public int amount;
 		}
 
-		// 공용 스킬 1종의 개발 상태. 등급이 None 이면 CommonSkill 의 시작 등급을 쓴다.
+		// 룬 1종의 개발 상태. 성급이 0 이면 1성.
 		[System.Serializable]
-		public struct DevSkill
+		public struct DevRune
 		{
-			public int skillId;
-			public ItemGradeType grade;
+			public int runeId;
+			public int star;
 			public int level;
 			public int count;
 		}
@@ -113,11 +113,11 @@ namespace ProjectOne.Boot
 		[Header("캐릭터 레벨 (0 = 저장 데이터 그대로)")]
 		[SerializeField] private int _characterLevel;
 
-		[Header("공용 스킬 보유 (공용 스킬 ID + 등급 + 레벨 + 중복 수량)")]
-		[SerializeField] private List<DevSkill> _skills = new List<DevSkill>();
+		[Header("룬 보유 (룬 ID + 성급 + 강화도 + 중복 수량)")]
+		[SerializeField] private List<DevRune> _runes = new List<DevRune>();
 
-		[Header("공용 스킬 슬롯 4칸 (공용 스킬 ID, 0 = 빈 칸)")]
-		[SerializeField] private int[] _skillSlots = new int[SkillRules.SlotCount];
+		[Header("룬 슬롯 (룬 ID, 0 = 빈 칸)")]
+		[SerializeField] private int[] _runeSlots = new int[RuneRules.SlotCount];
 
 		[Header("코스튬 보유 ID 목록")]
 		[SerializeField] private List<int> _ownedCostumes = new List<int>();
@@ -215,7 +215,7 @@ namespace ProjectOne.Boot
 				Account.Instance.SetCharacter(buildCharacter());
 			}
 
-			Account.Instance.SetSkills(buildSkills());
+			Account.Instance.SetRunes(buildRunes());
 			Account.Instance.SetCostume(buildCostume());
 			Account.Instance.SetPet(buildPet());
 			Account.Instance.SetCurrency(buildCurrency());
@@ -405,46 +405,35 @@ namespace ProjectOne.Boot
 			return dto;
 		}
 
-		// 테이블에 없는 스킬·중복은 버리고, 등급·레벨은 그 스킬이 가질 수 있는 범위로 맞춘다.
-		private SkillDto buildSkills()
+		// 테이블에 없는 룬·중복은 버리고, 성급·강화도는 가질 수 있는 범위로 맞춘다.
+		private RuneDto buildRunes()
 		{
-			SkillDto dto = new SkillDto();
-			for (int i = 0; i < _skills.Count; i++)
+			RuneDto dto = new RuneDto();
+			for (int i = 0; i < _runes.Count; i++)
 			{
-				DevSkill src = _skills[i];
-				Table_CommonSkill.Row row = SkillRules.Get(src.skillId);
-				if (row == null || SkillRules.Find(dto, src.skillId) != null)
+				DevRune src = _runes[i];
+				if (RuneRules.Get(src.runeId) == null || RuneRules.Find(dto, src.runeId) != null)
 				{
-					Debug.LogWarning("[DevTester] 공용 스킬이 없거나 중복 — 건너뜁니다: " + src.skillId);
+					Debug.LogWarning("[DevTester] 룬이 없거나 중복 — 건너뜁니다: " + src.runeId);
 					continue;
 				}
 
-				ItemGradeType grade = src.grade == ItemGradeType.None ? row.Grade : src.grade;
-				if (grade < row.Grade)
-				{
-					grade = row.Grade;
-				}
-
-				if (grade > row.MaxGrade)
-				{
-					grade = row.MaxGrade;
-				}
-
-				int maxLevel = SkillRules.GetMaxLevel(grade);
-				OwnedSkillDto owned = new OwnedSkillDto();
-				owned.skillId = src.skillId;
-				owned.grade = (int)grade;
+				int star = Mathf.Clamp(src.star, 1, RuneRules.MaxStar);
+				int maxLevel = RuneRules.GetMaxLevel(star);
+				OwnedRuneDto owned = new OwnedRuneDto();
+				owned.runeId = src.runeId;
+				owned.star = star;
 				owned.level = Mathf.Clamp(src.level, 1, maxLevel > 0 ? maxLevel : 1);
 				owned.count = src.count > 0 ? src.count : 0;
 				dto.owned.Add(owned);
 			}
 
-			for (int i = 0; i < SkillRules.SlotCount; i++)
+			for (int i = 0; i < RuneRules.SlotCount; i++)
 			{
-				int id = (_skillSlots != null && i < _skillSlots.Length) ? _skillSlots[i] : 0;
-				if (id != 0 && (SkillRules.Find(dto, id) == null || dto.slots.Contains(id) == true))
+				int id = (_runeSlots != null && i < _runeSlots.Length) ? _runeSlots[i] : 0;
+				if (id != 0 && (RuneRules.Find(dto, id) == null || dto.slots.Contains(id) == true))
 				{
-					Debug.LogWarning("[DevTester] 보유하지 않았거나 앞 칸과 중복된 스킬 — " + i + "번 칸을 비웁니다: " + id);
+					Debug.LogWarning("[DevTester] 보유하지 않았거나 앞 칸과 중복된 룬 — " + i + "번 칸을 비웁니다: " + id);
 					id = 0;
 				}
 

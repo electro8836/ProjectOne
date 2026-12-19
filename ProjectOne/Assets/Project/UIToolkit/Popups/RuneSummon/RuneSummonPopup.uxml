@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Common/CommonPopup.uss" />
+	<Style src="RuneSummon.uss" />
+
+	<!-- 룬 상점(소환) — 제목 · 안내 + 보유 소환권 + 확률 보기 · 1회 / 10회 소환 버튼(소환권이 모자라면 다이아) -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window">
+			<ui:VisualElement class="px-wood popup__head item-head common-popup__head">
+				<ui:Label text="#Rune_Shop" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="px-inset common-popup__desc-box rune-summon__box">
+				<ui:Label text="#Rune_SummonDesc" class="common-popup__desc rune-summon__desc" />
+				<ui:VisualElement class="rune-summon__info">
+					<ui:VisualElement class="cost">
+						<ui:VisualElement name="ticket-icon" class="cost__icon" picking-mode="Ignore" />
+						<ui:Label name="ticket-count" text="" class="cost__count" />
+					</ui:VisualElement>
+					<ui:Button name="chance" text="#Rune_SummonRates" class="btn btn--small rune-summon__chance" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__buttons">
+				<ui:Button name="summon-1" text="" class="btn popup__button rune-summon__button">
+					<ui:Label name="label" text="" class="rune-summon__label" picking-mode="Ignore" />
+					<ui:VisualElement class="rune-summon__cost" picking-mode="Ignore">
+						<ui:VisualElement name="icon" class="rune-summon__icon" picking-mode="Ignore" />
+						<ui:Label name="amount" text="" class="rune-summon__amount" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:Button>
+				<ui:Button name="summon-10" text="" class="btn popup__button rune-summon__button">
+					<ui:Label name="label" text="" class="rune-summon__label" picking-mode="Ignore" />
+					<ui:VisualElement class="rune-summon__cost" picking-mode="Ignore">
+						<ui:VisualElement name="icon" class="rune-summon__icon" picking-mode="Ignore" />
+						<ui:Label name="amount" text="" class="rune-summon__amount" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:Button>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

@@ -95,9 +95,9 @@ namespace BackendFunction
 					return FuncResult.Error(costumeErr);
 				}
 
-				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				if (MyData.Load("USER_RUNE", out RuneDto rune, out string runeErr) == false)
 				{
-					return FuncResult.Error(skillErr);
+					return FuncResult.Error(runeErr);
 				}
 
 				PostType postType = toPostType(req.postType);
@@ -150,7 +150,7 @@ namespace BackendFunction
 				}
 
 				RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
-				applier.Skill = skill;
+				applier.Runes = rune;
 				applier.ApplyAll(rolled);
 
 				List<TransactionValue> tx = new List<TransactionValue>();
@@ -167,9 +167,9 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), MyData.ToParam(costume)));
 				}
 
-				if (applier.SkillChanged == true)
+				if (applier.RuneChanged == true)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), MyData.ToParam(skill)));
+					tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), MyData.ToParam(rune)));
 				}
 
 				var txResult = Backend.GameData.TransactionWriteV2(tx);

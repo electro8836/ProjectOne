@@ -16,9 +16,6 @@ namespace ProjectOne.Shared
 		// 상자를 한 번에 열 수 있는 최대 개수. 나온 장비를 전부 분해하는 오픈은 이 제한을 받지 않는다.
 		public const int BoxOpenBatchMax = 25;
 
-		// 스킬 소환을 한 번에 할 수 있는 최대 횟수 (상점 설계 6.2).
-		public const int SkillSummonBatchMax = 100;
-
 		// 판매 기간 시각 형식 — 한국 시간(UTC+9) 기준 (상점 설계 4.3).
 		private const string SaleTimeFormat = "yyyy-MM-dd HH:mm";
 
@@ -144,7 +141,7 @@ namespace ProjectOne.Shared
 		}
 
 		// 수집품(펫·코스튬) 상품이면 그 아이템 ID 를 돌려준다 — 보유 중이면 살 수 없다.
-		// 보상 그룹의 유효한 Item 행 중 첫 수집품을 본다. 공용 스킬은 중복 획득이 승급 재료라 막지 않는다.
+		// 보상 그룹의 유효한 Item 행 중 첫 수집품을 본다. 룬은 중복 획득이 승급 재료라 막지 않는다.
 		public static bool TryGetCollectible(Table_ShopGoods.Row row, out int itemId)
 		{
 			itemId = 0;
@@ -158,7 +155,7 @@ namespace ProjectOne.Shared
 			{
 				RewardTable.RewardEntry entry = entries[i];
 				if (entry.isValid == true && entry.row.RewardType == RewardType.Item && CollectionRules.IsCollection(entry.itemId) == true
-					&& CollectionRules.IsSkill(entry.itemId) == false)
+					&& CollectionRules.IsRune(entry.itemId) == false)
 				{
 					itemId = entry.itemId;
 					return true;

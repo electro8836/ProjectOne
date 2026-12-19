@@ -1,7 +1,7 @@
 using EDT;
 using UnityEngine;
 using ProjectOne.Items;
-using ProjectOne.SkillBooks;
+using ProjectOne.RuneBooks;
 using ProjectOne.Shared;
 using ProjectOne.Summons;
 using ProjectOne.UserData;
@@ -12,12 +12,12 @@ namespace ProjectOne.Unit
 	//
 	//   장착 무기의 NormalAttackSkill   평타
 	//   장착 무기의 SpecialSkill        특수기 — 등록하지 않고 HeroStamina 가 평타 대신 · 조건 발동으로 쓴다
-	//   공용 스킬 슬롯의 연쇄 모듈      연쇄 모듈이 만들어 내는 공격 (설계 8.1)
+	//   룬 슬롯의 반응 · 주기 룬       룬이 스스로 발동하는 스킬 (설계 12.1)
 	//
-	// 공용 스킬 모듈 값과 레벨·승급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
+	// 무기 계열 룬의 모듈 값과 강화도·성급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
 	public sealed class SkillAspect : IHeroAspect
 	{
-		public const string Source = "SkillBook";
+		public const string Source = "RuneBook";
 
 		// 마지막으로 적용한 무기 — 무기를 바꿨을 때만 소환물을 버린다(강화·승급 재적용은 이어 간다).
 		private long _weaponUid;
@@ -47,7 +47,7 @@ namespace ProjectOne.Unit
 				registerSkill(hero, weapon.NormalAttackSkill, Source);
 			}
 
-			registerSlots(hero, Account.Instance.Skills);
+			registerSlots(hero, Account.Instance.Runes);
 		}
 
 		public void RemoveFrom(Hero hero)
@@ -133,11 +133,11 @@ namespace ProjectOne.Unit
 			return weapon;
 		}
 
-		// 슬롯 4칸에 낀 연쇄 모듈만 스킬로 등록한다 — 연쇄 모듈이 만들어 내는 공격이다 (설계 8.1).
-		// 나머지 모듈은 스킬로 등록하지 않고 SkillResolver 가 평타·특수기에 붙인다 (설계 12.6).
-		private void registerSlots(Hero hero, SkillBook book)
+		// 슬롯에 낀 반응 · 주기 룬만 스킬로 등록한다 — 룬이 스스로 발동하는 공격이다 (설계 12.1).
+		// 무기 · 특수기 계열은 스킬로 등록하지 않고 SkillResolver 가 평타·특수기에 붙인다 (설계 12.6).
+		private void registerSlots(Hero hero, RuneBook book)
 		{
-			for (int i = 0; i < SkillRules.SlotCount; i++)
+			for (int i = 0; i < RuneRules.SlotCount; i++)
 			{
 				int id = book.GetSlot(i);
 				if (id == 0)
@@ -145,14 +145,14 @@ namespace ProjectOne.Unit
 					continue;
 				}
 
-				Table_CommonSkill.Row row = CommonSkillCatalog.Get(id);
+				Table_Rune.Row row = RuneCatalog.Get(id);
 				if (row == null)
 				{
-					Debug.LogWarning($"[SkillAspect] 테이블에 없는 공용 스킬이 슬롯에 있습니다 — 등록하지 않음: slot:{i} id:{id}");
+					Debug.LogWarning($"[SkillAspect] 테이블에 없는 룬이 슬롯에 있습니다 — 등록하지 않음: slot:{i} id:{id}");
 					continue;
 				}
 
-				if (row.Category != ModuleCategory.Chain)
+				if (row.Category != RuneCategory.Reaction && row.Category != RuneCategory.Periodic)
 				{
 					continue;
 				}

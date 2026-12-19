@@ -30,7 +30,7 @@ namespace ProjectOne.Shared
 		public LoadoutDto loadout;
 		public CostumeDto costume;
 		public CharacterDto character;
-		public SkillDto skill;
+		public RuneDto rune;
 		public QuestDto quest;
 		public PetDto pet;
 		public DailyBonusDto dailyBonus;

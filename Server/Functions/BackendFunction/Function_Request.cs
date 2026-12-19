@@ -45,6 +45,8 @@ namespace BackendFunction
 				case FunctionName.WorldBossStart:
 				case FunctionName.WorldBossSettle:
 				case FunctionName.CodexClaim:
+				case FunctionName.RuneSummon:
+				case FunctionName.RunePromote:
 					return true;
 			}
 

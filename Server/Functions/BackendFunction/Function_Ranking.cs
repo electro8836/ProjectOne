@@ -37,7 +37,7 @@ namespace BackendFunction
 		// 이미 읽은 DTO 는 넘기고 없는 것은 null 로 준다 — 없는 것만 서버에서 읽는다.
 		// 본래 행동은 이미 저장된 뒤라, 실패해도 호출한 펑션은 성공이다. 원인만 돌려준다(성공이면 null).
 		// 어긋난 값은 다음 갱신 때 다시 맞춰진다.
-		public static string Refresh(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, CostumeDto costume, MercenaryDto mercenary = null, CodexDto codex = null, TalentDto talent = null)
+		public static string Refresh(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, RuneDto rune, PetDto pet, CostumeDto costume, MercenaryDto mercenary = null, CodexDto codex = null, TalentDto talent = null)
 		{
 			try
 			{
@@ -47,7 +47,7 @@ namespace BackendFunction
 					return "rank: " + err;
 				}
 
-				preloadMissing(loadout, inventory, character, skill, pet, costume, mercenary, codex, talent);
+				preloadMissing(loadout, inventory, character, rune, pet, costume, mercenary, codex, talent);
 
 				if (loadout == null && MyData.Load("USER_LOADOUT", out loadout, out err) == false)
 				{
@@ -64,7 +64,7 @@ namespace BackendFunction
 					return "rank: " + err;
 				}
 
-				if (skill == null && MyData.Load("USER_SKILL", out skill, out err) == false)
+				if (rune == null && MyData.Load("USER_RUNE", out rune, out err) == false)
 				{
 					return "rank: " + err;
 				}
@@ -94,7 +94,7 @@ namespace BackendFunction
 					return "rank: " + err;
 				}
 
-				int power = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet, mercenary, codex, talent);
+				int power = BattlePowerRules.Calculate(loadout, inventory, character, rune, pet, mercenary, codex, talent);
 
 				// 점수가 먼저다 — 최고 전투력이 프로필에도 실린다. 점수 저장이 실패해도 프로필은 쓴다.
 				int best;
@@ -173,7 +173,7 @@ namespace BackendFunction
 			if (MyData.Load("USER_LOADOUT", out LoadoutDto loadout, out err) == false
 				|| MyData.Load("USER_INVENTORY", out InventoryDto inventory, out err) == false
 				|| MyData.Load("USER_CHARACTER", out CharacterDto character, out err) == false
-				|| MyData.Load("USER_SKILL", out SkillDto skill, out err) == false
+				|| MyData.Load("USER_RUNE", out RuneDto rune, out err) == false
 				|| MyData.Load("USER_PET", out PetDto pet, out err) == false
 				|| MyData.Load("USER_MERCENARY", out MercenaryDto mercenary, out err) == false
 				|| CodexOps.Load(out CodexDto codex, out err) == false
@@ -182,7 +182,7 @@ namespace BackendFunction
 				return false;
 			}
 
-			best = BattlePowerRules.Calculate(loadout, inventory, character, skill, pet, mercenary, codex, talent);
+			best = BattlePowerRules.Calculate(loadout, inventory, character, rune, pet, mercenary, codex, talent);
 
 			var getResult = Backend.GameData.GetMyData(RankTable, new Where());
 			if (!getResult.IsSuccess())
@@ -207,13 +207,13 @@ namespace BackendFunction
 		// ── 내부 ──────────────────────────────────────────────────────
 
 		// 넘겨받지 않은 DTO 와 랭킹 · 프로필 행을 한 번에 읽어 둔다.
-		private static void preloadMissing(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, CostumeDto costume, MercenaryDto mercenary, CodexDto codex, TalentDto talent)
+		private static void preloadMissing(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, RuneDto rune, PetDto pet, CostumeDto costume, MercenaryDto mercenary, CodexDto codex, TalentDto talent)
 		{
 			List<string> tables = new List<string>();
 			addMissing(tables, loadout, "USER_LOADOUT");
 			addMissing(tables, inventory, "USER_INVENTORY");
 			addMissing(tables, character, "USER_CHARACTER");
-			addMissing(tables, skill, "USER_SKILL");
+			addMissing(tables, rune, "USER_RUNE");
 			addMissing(tables, pet, "USER_PET");
 			addMissing(tables, costume, "USER_COSTUME");
 			addMissing(tables, mercenary, "USER_MERCENARY");

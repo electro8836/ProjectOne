@@ -128,7 +128,7 @@ namespace ProjectOne.UserData
 			}
 		}
 
-		// 캐릭터 레벨업·공용 스킬(슬롯·레벨·등급)이 바뀌었을 때 활성 Hero 를 다시 굽는다.
+		// 캐릭터 레벨업·룬(슬롯·강화도·성급)이 바뀌었을 때 활성 Hero 를 다시 굽는다.
 		// 히어로 참조를 들고 있는 곳이 여기뿐이라 진입점을 함께 둔다.
 		public void ReapplyHero()
 		{
@@ -228,7 +228,7 @@ namespace ProjectOne.UserData
 				HeroAspectRegistry.Instance.Reapply(hero, SkillAspect.Source);
 				HeroAspectRegistry.Instance.Reapply(hero, AvatarSource);
 
-				// SkillBook 출처가 아닌 스킬(장비 SkillGrant 등)의 사이클 값도 다시 읽어야 한다.
+				// RuneBook 출처가 아닌 스킬(장비 SkillGrant 등)의 사이클 값도 다시 읽어야 한다.
 				if (hero.SkillContainer != null)
 				{
 					hero.SkillContainer.RefreshFromResolve();

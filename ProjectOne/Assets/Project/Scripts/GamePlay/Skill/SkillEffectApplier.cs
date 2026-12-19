@@ -48,7 +48,7 @@ namespace ProjectOne.Skill
 		// hasCenter/center 는 좌표 고정형(EffectOrigin=Location) 전용 — 연출을 대상마다가 아니라 그 좌표에서 1회 낸다.
 		// buffOwner 는 버프가 부여한 효과일 때만 넘어온다 — StatChange 모디파이어 회수를 버프 수명에 맡긴다.
 		// valueScale 은 버프가 전달하는 수치 배율이다 — StatChange 의 Value 에만 곱한다.
-		// centerScale 은 좌표 고정형 연출의 크기 배율이다 — 공용 스킬이 범위를 키우면 폭발 그림도 함께 커진다.
+		// centerScale 은 좌표 고정형 연출의 크기 배율이다 — 룬이 범위를 키우면 폭발 그림도 함께 커진다.
 		// centerAngle 은 좌표 고정형 연출의 방향(도)이다 — 직선을 따라 터지는 그림을 그 직선에 맞춘다.
 		// damageScale 은 평타 재타격(NormalAttack)이 전달하는 피해 배율이다 — Damage 의 Ratio·FlatValue 에만 곱한다.
 		public static void Apply(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> scanned, int depth,
@@ -426,7 +426,7 @@ namespace ProjectOne.Skill
 				hitSwings++;
 			}
 
-			// 공용 스킬 연타 — 맞은 대상을 그 자리에서 한 번 더 때린다. 추가 타격은 온히트·콤보를 일으키지 않는다 (설계 12.4).
+			// 룬 연타 — 맞은 대상을 그 자리에서 한 번 더 때린다. 추가 타격은 온히트·콤보를 일으키지 않는다 (설계 12.4).
 			AttackModule module = getModule(caster, skillId);
 			if (module.extraHit > 0 && victims.Count > 0)
 			{
@@ -740,7 +740,7 @@ namespace ProjectOne.Skill
 				attacker.Vitals.ModifyHp(result.LifeOnHit);
 			}
 
-			// 공용 스킬 — 냉각 · 흡인 · 충격파 (설계 12.4)
+			// 룬 — 냉각 · 흡인 · 충격파 (설계 12.4)
 			if (resolved != null && resolved.IsValid == true && resolved.Module.IsEmpty == false)
 			{
 				applyHitModules(caster, target, skillId, row, p, resolved.Module);
@@ -829,7 +829,7 @@ namespace ProjectOne.Skill
 		static readonly List<UnitBase> _splashTargets = new List<UnitBase>(8);
 		static readonly List<UnitBase> _singleTarget = new List<UnitBase>(1);
 
-		// 적중한 대상에게 붙는 공용 스킬 효과. 퍼진 피해는 후속 적중이라 온히트·콤보를 일으키지 않는다.
+		// 적중한 대상에게 붙는 룬 효과. 퍼진 피해는 후속 적중이라 온히트·콤보를 일으키지 않는다.
 		static void applyHitModules(UnitBase caster, UnitBase target, EDT.Skill skillId, Table_SkillEffect.Row row, in DamageParams p, in AttackModule module)
 		{
 			if (module.chill > 0f && target.IsDead == false && Random.value < module.chill)
@@ -899,7 +899,7 @@ namespace ProjectOne.Skill
 		// 평타 피해인가 — 평타 스킬(SkillCategory=Normal)이 낸 피해만 평타다.
 		// 평타를 다시 치는 효과(NormalAttack)는 평타 스킬 ID 로 피해를 내므로 여기서 함께 평타로 잡힌다.
 		// 소환물의 평타는 주인의 스킬이 만든 피해라 스킬 피해로 본다.
-		// 공용 스킬 다중 발사 — 추가 갈래는 원래 발과 함께 부채꼴로 나간다 (스킬성장 설계 12.4).
+		// 룬 다중 발사 — 추가 갈래는 원래 발과 함께 부채꼴로 나간다 (스킬성장 설계 12.4).
 		// 원래 부채꼴이 없는 공격(Angle 0)은 기본 간격으로 벌린다.
 		static void addModuleShots(in AttackModule module, ref ProjectileParams p)
 		{
@@ -915,7 +915,7 @@ namespace ProjectOne.Skill
 			}
 		}
 
-		// 이 스킬 리졸브 사본에 실린 공용 스킬 모듈 값. 히어로의 평타·특수기가 아니면 빈 값.
+		// 이 스킬 리졸브 사본에 실린 룬 모듈 값. 히어로의 평타·특수기가 아니면 빈 값.
 		static AttackModule getModule(UnitBase caster, EDT.Skill skillId)
 		{
 			ResolvedSkill resolved = caster.Resolve(skillId);
@@ -1165,7 +1165,7 @@ namespace ProjectOne.Skill
 			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
 			addModuleShots(module, ref p);
 
-			// 공용 스킬 — 사방 발사는 방향마다, 연사·메아리는 그 묶음을 늦게 한 번 더 쏜다 (설계 12.4).
+			// 룬 — 사방 발사는 방향마다, 연사·메아리는 그 묶음을 늦게 한 번 더 쏜다 (설계 12.4).
 			int swing = ++_swingSerial;
 			int directions = module.DirectionCount;
 			for (int d = 0; d < directions; d++)
@@ -1265,7 +1265,7 @@ namespace ProjectOne.Skill
 			data.damageScale = damageScale;
 			data.swingId = swing;
 
-			// 공용 스킬 모듈 — 거대화·장거리·관통·도탄·유도·분열·부메랑 (스킬성장 설계 12.4)
+			// 룬 모듈 — 거대화·장거리·관통·도탄·유도·분열·부메랑 (스킬성장 설계 12.4)
 			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
 			data.sizeScale = module.SizeScale;
 			data.speedRate *= module.SpeedScale;

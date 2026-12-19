@@ -136,7 +136,7 @@ namespace ProjectOne.Unit
 			{
 				RewardDrop drop = _hits[i].GetComponent<RewardDrop>();
 
-				// 회복 오브·버프룬은 흡입 대상이 아니다. 이미 누군가 가져간 드랍도 건너뛴다 —
+				// 회복 오브·전투 오브는 흡입 대상이 아니다. 이미 누군가 가져간 드랍도 건너뛴다 —
 				// 히어로 자석이 먼저 물었거나(IsClaimed), 펫이 이미 물어 끌고 오는 중이다.
 				if (drop == null || drop.IsClaimed == true)
 				{

@@ -296,12 +296,12 @@ namespace ProjectOne.Event
 		{
 		}
 
-		// 공용 스킬 변경 알림 (지급·슬롯·레벨업·승급). Id 는 바뀐 공용 스킬(CommonSkill.ID), 슬롯 비우기면 0.
-		public readonly struct SkillBookChangeEvent
+		// 룬 변경 알림 (지급·슬롯·강화·성급 승급·소환). Id 는 바뀐 룬(Rune.ID), 슬롯 비우기 · 소환이면 0.
+		public readonly struct RuneBookChangeEvent
 		{
 			public readonly int Id;
 
-			public SkillBookChangeEvent(int id)
+			public RuneBookChangeEvent(int id)
 			{
 				this.Id = id;
 			}

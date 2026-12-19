@@ -32,7 +32,6 @@ namespace ProjectOne.UI
 
 		public event Action<int> OnTabChanged;
 		public event Action<int> OnBuyClicked;
-		public event Action<int, int> OnSummonClicked;	// (goodsId, 소환 버튼 인덱스)
 		public event Action OnSalePeriodChanged;	// 지금 탭의 상품이 판매를 시작하거나 끝냈다 — 목록을 다시 그린다
 
 		private readonly ShopPresenter _presenter = new ShopPresenter();
@@ -215,7 +214,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 구매 직후 그 상품의 남은 횟수 표시만 갱신한다. 스킬 소환 칸은 소환권 보유량을 따르므로 소환권을 사도 같이 갱신한다.
+		// 구매 직후 그 상품의 남은 횟수 표시만 갱신한다.
 		public void RefreshGoods(int goodsId)
 		{
 			Dictionary<ShopCellKind, CellPool>.Enumerator e = _pools.GetEnumerator();
@@ -224,8 +223,7 @@ namespace ProjectOne.UI
 				List<ShopProductCell> cells = e.Current.Value.cells;
 				for (int i = 0; i < cells.Count; i++)
 				{
-					bool target = cells[i].GoodsId == goodsId || cells[i].Kind == ShopCellKind.Summon;
-					if (target == true && cells[i].Root.resolvedStyle.display == DisplayStyle.Flex)
+					if (cells[i].GoodsId == goodsId && cells[i].Root.resolvedStyle.display == DisplayStyle.Flex)
 					{
 						cells[i].RefreshPurchaseLimit();
 					}
@@ -254,9 +252,6 @@ namespace ProjectOne.UI
 				case GoodsType.InventorySlot:
 				case GoodsType.StashSlot:
 					return ShopCellKind.Expand;
-
-				case GoodsType.SkillSummon:
-					return ShopCellKind.Summon;
 			}
 
 			return ShopCellKind.Single;
@@ -369,7 +364,6 @@ namespace ProjectOne.UI
 
 			ShopProductCell cell = new ShopProductCell(kind, _gradeColors, _icons, GetDestroyToken());
 			cell.OnBuyClicked += onCellBuyClicked;
-			cell.OnSummonClicked += onCellSummonClicked;
 			pool.cells.Add(cell);
 			pool.cursor++;
 			return cell;
@@ -437,14 +431,6 @@ namespace ProjectOne.UI
 			if (OnBuyClicked != null)
 			{
 				OnBuyClicked.Invoke(goodsId);
-			}
-		}
-
-		private void onCellSummonClicked(int goodsId, int buttonIndex)
-		{
-			if (OnSummonClicked != null)
-			{
-				OnSummonClicked.Invoke(goodsId, buttonIndex);
 			}
 		}
 

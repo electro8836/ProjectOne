@@ -6,7 +6,7 @@ using EDT;
 using ProjectOne.Dungeon;
 using ProjectOne.Field;
 using ProjectOne.Shared;
-using ProjectOne.SkillBooks;
+using ProjectOne.RuneBooks;
 using ProjectOne.Talents;
 using ProjectOne.UserData;
 using ProjectOne.Utils;
@@ -31,7 +31,7 @@ namespace ProjectOne.Network
 		private bool _questProgressFlushing;
 
 		// 스킬트리 저장 전송 중인 트리 — 실패하면 다시 dirty 로 되돌린다. null 이면 전송 중이 아니다.
-		private bool _skillSlotsInFlight;
+		private bool _runeSlotsInFlight;
 		private bool _talentInFlight;
 
 		// 정산을 실은 요청이 응답을 기다리는 중 — 정산은 한 번에 하나만 싣는다.
@@ -350,61 +350,72 @@ namespace ProjectOne.Network
 			}
 		}
 
-		// ── 공용 스킬 ─────────────────────────────────────────────────────
+		// ── 룬 ────────────────────────────────────────────────────────────
 
-		// 바뀐 스킬 슬롯의 최종 상태를 저장한다(스킬 화면 닫기·앱 일시정지/종료 트리거).
-		// 서버는 서버 보유 목록으로 검증한다 — 필드에서 주운 스킬일 수 있어 배치를 먼저 보낸다.
-		public void FlushSkillSlotsIfDirty()
+		// 바뀐 룬 슬롯의 최종 상태를 저장한다(룬 화면 닫기·앱 일시정지/종료 트리거).
+		// 서버는 서버 보유 목록으로 검증한다 — 필드에서 주운 룬일 수 있어 배치를 먼저 보낸다.
+		public void FlushRuneSlotsIfDirty()
 		{
-			if (IsLoggedIn == false || _skillSlotsInFlight == true)
+			if (IsLoggedIn == false || _runeSlotsInFlight == true)
 			{
 				return;
 			}
 
-			SkillBook book = Account.Instance.Skills;
+			RuneBook book = Account.Instance.Runes;
 			if (book.IsSlotDirty == false)
 			{
 				return;
 			}
 
-			SaveSkillSlotsRequest request = new SaveSkillSlotsRequest();
+			SaveRuneSlotsRequest request = new SaveRuneSlotsRequest();
 			request.slots = book.TakeDirtySlots();
-			_skillSlotsInFlight = true;
-			_caller.Invoke<SaveSkillSlotsRequest, SaveSkillSlotsResponse>(FunctionName.SaveSkillSlots, request, onSkillSlotsFlushed, false, true, takeFieldSettle(true));
+			_runeSlotsInFlight = true;
+			_caller.Invoke<SaveRuneSlotsRequest, SaveRuneSlotsResponse>(FunctionName.SaveRuneSlots, request, onRuneSlotsFlushed, false, true, takeFieldSettle(true));
 		}
 
 		// 실패하면 다시 dirty 로 표시해 다음 트리거에 재전송한다 — 필드 배치가 정산되면 통과한다.
-		private void onSkillSlotsFlushed(bool success, SaveSkillSlotsResponse data, string error)
+		private void onRuneSlotsFlushed(bool success, SaveRuneSlotsResponse data, string error)
 		{
 			if (success == false)
 			{
-				Debug.LogWarning($"[NetworkManager] 스킬 슬롯 저장 실패 — 다음에 재전송: {error}");
-				Account.Instance.Skills.RestoreDirtySlots();
+				Debug.LogWarning($"[NetworkManager] 룬 슬롯 저장 실패 — 다음에 재전송: {error}");
+				Account.Instance.Runes.RestoreDirtySlots();
 			}
 
-			_skillSlotsInFlight = false;
+			_runeSlotsInFlight = false;
 		}
 
-		// 공용 스킬 레벨업 묶음 — SkillLevelUpBatcher 가 보낸다.
-		public void RequestSkillLevelUp(SkillLevelUpRequest request, ResponseCallback<SkillGrowthResponse> callback)
+		// 룬 강화 묶음 — RuneLevelUpBatcher 가 보낸다.
+		public void RequestRuneLevelUp(RuneLevelUpRequest request, ResponseCallback<RuneGrowthResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
 				return;
 			}
 
-			_caller.Invoke<SkillLevelUpRequest, SkillGrowthResponse>(FunctionName.SkillLevelUp, request, callback, false, true, takeFieldSettle(true));
+			_caller.Invoke<RuneLevelUpRequest, RuneGrowthResponse>(FunctionName.RuneLevelUp, request, callback, false, true, takeFieldSettle(true));
 		}
 
-		// 공용 스킬 승급 — 수량을 소모하므로 묶지 않고, 서버 응답을 받은 뒤 반영한다.
-		public void RequestSkillPromote(SkillPromoteRequest request, ResponseCallback<SkillGrowthResponse> callback)
+		// 룬 성급 승급 — 수량을 소모하므로 묶지 않고, 서버 응답을 받은 뒤 반영한다.
+		public void RequestRunePromote(RunePromoteRequest request, ResponseCallback<RuneGrowthResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
 				return;
 			}
 
-			_caller.Invoke<SkillPromoteRequest, SkillGrowthResponse>(FunctionName.SkillPromote, request, callback, true, true, takeFieldSettle(true));
+			_caller.Invoke<RunePromoteRequest, RuneGrowthResponse>(FunctionName.RunePromote, request, callback, true, true, takeFieldSettle(true));
+		}
+
+		// 룬 소환 — 재화를 쓰고 추첨은 서버가 한다. 응답을 받은 뒤 반영한다.
+		public void RequestRuneSummon(RuneSummonRequest request, ResponseCallback<RuneSummonResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			_caller.Invoke<RuneSummonRequest, RuneSummonResponse>(FunctionName.RuneSummon, request, callback, true, true, takeFieldSettle(true));
 		}
 
 		// 스택 아이템 차감(파괴) — 로컬은 이미 뺐다. 묶음 전송은 ItemSpendSender 가 한다(딤 없음).

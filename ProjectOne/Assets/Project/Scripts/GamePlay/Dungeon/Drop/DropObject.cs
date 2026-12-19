@@ -9,7 +9,7 @@ namespace ProjectOne.Dungeon
 	// 히어로가 접촉(트리거)하면 파생의 효과를 적용하고 풀로 반환된다.
 	// 프리팹 요구사항: isTrigger CircleCollider2D + Kinematic Rigidbody2D.
 	//
-	// 종류별 차이는 전부 파생이 갖는다 — HealOrb(회복) / BuffRune(버프·수명) / RewardDrop(보상·흡입).
+	// 종류별 차이는 전부 파생이 갖는다 — HealOrb(회복) / CombatOrb(버프·수명) / RewardDrop(보상·흡입).
 	public abstract class DropObject : MonoBehaviour, IPoolable
 	{
 		[Header("수명")]

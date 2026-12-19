@@ -20,7 +20,7 @@ using ProjectOne.Quests;
 using ProjectOne.Reward;
 using ProjectOne.Shop;
 using ProjectOne.Skill;
-using ProjectOne.SkillBooks;
+using ProjectOne.RuneBooks;
 using ProjectOne.Unit.Stats;
 
 namespace ProjectOne.Flow
@@ -58,7 +58,7 @@ namespace ProjectOne.Flow
 			EquipmentCatalog.Build();
 			WeaponCatalog.Build();
 			SkillModifierCatalog.Build();
-			CommonSkillCatalog.Build();	// SkillModifierCatalog 이후여야 한다 — 레벨·승급 모디파이어의 대상을 검증한다
+			RuneCatalog.Build();	// SkillModifierCatalog 이후여야 한다 — 강화도 모디파이어의 대상을 검증한다
 			MonsterCatalog.Build();
 			CostumeCatalog.Build();
 			PetCatalog.Build();

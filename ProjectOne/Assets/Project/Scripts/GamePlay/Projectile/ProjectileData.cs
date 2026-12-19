@@ -19,8 +19,8 @@ namespace ProjectOne.Projectile
 		public float speedRate;       // 프리팹 속도에 곱할 배율 (0 이하면 1로 취급)
 		public int pierce;            // 추가 관통 수. 총 적중 = pierce + 1 (0=첫 적중에 소멸)
 		public int bounce;            // 튕김 수 — 적중 후 가까운 다음 적으로 다시 날아간다 (0=튕기지 않음)
-		public float sizeScale;       // 크기 배율 — 공용 스킬 거대화 (0 이하면 1로 취급)
-		public float rangeScale;      // 수명·사거리 배율 — 공용 스킬 장거리 (0 이하면 1로 취급)
+		public float sizeScale;       // 크기 배율 — 룬 거대화 (0 이하면 1로 취급)
+		public float rangeScale;      // 수명·사거리 배율 — 룬 장거리 (0 이하면 1로 취급)
 		public float damageScale;     // 적중 피해 배율 — 분열 갈래·메아리 (0 이하면 1로 취급)
 		public float homing;          // 유도 선회 각(도/초) — 0 이면 유도하지 않는다
 		public int split;             // 첫 적중 때 갈라지는 갈래 수

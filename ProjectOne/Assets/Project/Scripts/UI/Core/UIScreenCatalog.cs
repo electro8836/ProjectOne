@@ -15,7 +15,7 @@ namespace ProjectOne.UI
 		Shop,
 		Equipment,
 		World,
-		Skill,
+		Rune,
 		Quest,
 		Settings,
 		Craft
@@ -32,7 +32,7 @@ namespace ProjectOne.UI
 			{ UIScreenId.Shop,			"UIPrefab_Shop" },
 			{ UIScreenId.Equipment,		"UIPrefab_EquipmentToolkit" },
 			{ UIScreenId.World,			"UIPrefab_WorldScreen" },
-			{ UIScreenId.Skill,			"UIPrefab_SkillToolkit" },
+			{ UIScreenId.Rune,			"UIPrefab_RuneToolkit" },
 			{ UIScreenId.Quest,			"UIPrefab_Quest" },
 			{ UIScreenId.Craft,			"UIPrefab_CraftInfo" },
 			{ UIScreenId.Settings,		"UIPrefab_Settings" }
@@ -63,7 +63,7 @@ namespace ProjectOne.UI
 					return UIScreenId.Craft;
 
 				case EDT.NpcType.SkillMaster:
-					return UIScreenId.Skill;
+					return UIScreenId.Rune;
 
 				case EDT.NpcType.MercenaryCaptain:
 					return UIScreenId.World;

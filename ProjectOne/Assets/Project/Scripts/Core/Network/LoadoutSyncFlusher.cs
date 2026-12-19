@@ -1,6 +1,6 @@
 using UnityEngine;
 using ProjectOne.Pets;
-using ProjectOne.SkillBooks;
+using ProjectOne.RuneBooks;
 using ProjectOne.Upgrade;
 
 namespace ProjectOne.Network
@@ -45,13 +45,13 @@ namespace ProjectOne.Network
 			NetworkManager.Instance.FlushLoadoutIfDirty();
 			NetworkManager.Instance.FlushStashIfDirty();
 			NetworkManager.Instance.FlushLockIfDirty();
-			NetworkManager.Instance.FlushSkillSlotsIfDirty();
+			NetworkManager.Instance.FlushRuneSlotsIfDirty();
 			NetworkManager.Instance.FlushTalentIfDirty();
 			NetworkManager.Instance.FlushAppearanceIfDirty();
 			NetworkManager.Instance.FlushQuestProgressIfDirty();
 			EnhanceBatcher.Instance.Flush();
 			PetEnhanceBatcher.Instance.Flush();
-			SkillLevelUpBatcher.Instance.Flush();
+			RuneLevelUpBatcher.Instance.Flush();
 		}
 	}
 }

@@ -109,12 +109,14 @@ namespace BackendFunction
 					return new FieldSettlement().FieldSettle();
 				case FunctionName.FieldSessionRotate:
 					return new FieldSettlement().FieldSessionRotate();
-				case FunctionName.SaveSkillSlots:
-					return new SkillFunctions().SaveSkillSlots();
-				case FunctionName.SkillLevelUp:
-					return new SkillFunctions().SkillLevelUp();
-				case FunctionName.SkillPromote:
-					return new SkillFunctions().SkillPromote();
+				case FunctionName.SaveRuneSlots:
+					return new RuneFunctions().SaveRuneSlots();
+				case FunctionName.RuneLevelUp:
+					return new RuneFunctions().RuneLevelUp();
+				case FunctionName.RunePromote:
+					return new RuneFunctions().RunePromote();
+				case FunctionName.RuneSummon:
+					return new RuneFunctions().RuneSummon();
 				case FunctionName.ShopBuy:
 					return new ShopFunctions().ShopBuy();
 				case FunctionName.ItemSpend:

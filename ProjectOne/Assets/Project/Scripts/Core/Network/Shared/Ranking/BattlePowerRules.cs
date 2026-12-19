@@ -6,7 +6,7 @@ namespace ProjectOne.Shared
 {
 	// 전투력 계산 — 저장 데이터(DTO)와 테이블만으로 계산한다. 서버가 랭킹 점수를 매기는 데 쓴다.
 	//
-	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + 특수기 점수 + Σ(장착 공용 스킬 점수) + Σ(재능 스킬 노드 점수)
+	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + 특수기 점수 + Σ(장착 룬 점수) + Σ(재능 스킬 노드 점수)
 	// 스탯 합성: (Base + ΣAdd) × (1 + ΣRatio) × (1 + ΣAmp) → Table_Stat Min/Max 클램프 1회.
 	// Percent 스탯은 기본값 초과분만 점수화한다.
 	//
@@ -18,7 +18,7 @@ namespace ProjectOne.Shared
 	//   4. 용병 계급   현재 계급의 옵션                           (MercenaryAspect)
 	//   5. 도감        받은 완성 보너스의 옵션                    (CodexAspect)
 	//   6. 재능        공용 보드 수치 노드의 옵션
-	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 공용 스킬은 장착한 4칸만 등급·레벨 점수로 센다(SkillRules.GetBattlePower).
+	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 룬은 장착한 칸만 태생 등급·강화도·성급 점수로 센다(RuneRules.GetBattlePower).
 	public static class BattlePowerRules
 	{
 		// 스탯 하나의 레이어 누적.
@@ -52,7 +52,7 @@ namespace ProjectOne.Shared
 
 		private static bool _built;
 
-		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, SkillDto skill, PetDto pet, MercenaryDto mercenary, CodexDto codex, TalentDto talent)
+		public static int Calculate(LoadoutDto loadout, InventoryDto inventory, CharacterDto character, RuneDto rune, PetDto pet, MercenaryDto mercenary, CodexDto codex, TalentDto talent)
 		{
 			ensureBuilt();
 
@@ -69,7 +69,7 @@ namespace ProjectOne.Shared
 			applyTalent(buckets, talent);
 
 			float total = sumStats(buckets) + sumOptions(skills) + GetWeaponSkillPower(weapon != null ? weapon.itemId : 0)
-				+ SumEquippedSkills(skill) + TalentRules.SumBattlePower(talent);
+				+ SumEquippedRunes(rune) + TalentRules.SumBattlePower(talent);
 			if (total < 0f)
 			{
 				total = 0f;
@@ -92,24 +92,24 @@ namespace ProjectOne.Shared
 			return (weapon != null) ? weapon.SpecialBattlePower : 0;
 		}
 
-		// 슬롯에 장착한 공용 스킬의 점수 합 (전투력 설계 3.4). 화면 전투력도 같은 함수를 쓴다.
-		public static int SumEquippedSkills(SkillDto skill)
+		// 슬롯에 장착한 룬의 점수 합 (전투력 설계 3.4). 화면 전투력도 같은 함수를 쓴다.
+		public static int SumEquippedRunes(RuneDto rune)
 		{
-			if (skill == null || skill.slots == null)
+			if (rune == null || rune.slots == null)
 			{
 				return 0;
 			}
 
 			int sum = 0;
-			for (int i = 0; i < skill.slots.Count; i++)
+			for (int i = 0; i < rune.slots.Count; i++)
 			{
-				OwnedSkillDto owned = SkillRules.Find(skill, skill.slots[i]);
+				OwnedRuneDto owned = RuneRules.Find(rune, rune.slots[i]);
 				if (owned == null)
 				{
 					continue;
 				}
 
-				sum += SkillRules.GetBattlePower((ItemGradeType)owned.grade, owned.level);
+				sum += RuneRules.GetBattlePower(owned.runeId, owned.level, owned.star);
 			}
 
 			return sum;

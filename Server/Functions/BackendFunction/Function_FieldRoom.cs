@@ -132,7 +132,7 @@ namespace BackendFunction
 	// 필드 보상 그룹 지급 — 굴려서 지급하고 USER_FIELD 와 함께 원자 저장한다.
 	public static class FieldRewardGrant
 	{
-		// 실패하면 null. 상자에는 장비·수집품(펫·코스튬)·공용 스킬이 섞일 수 있다 — 필드보스 정산과 같은 묶음을 싣는다.
+		// 실패하면 null. 상자에는 장비·수집품(펫·코스튬)·룬이 섞일 수 있다 — 필드보스 정산과 같은 묶음을 싣는다.
 		public static FieldRewardResult Grant(int rewardGroupId, FieldSessionDto field, out string error)
 		{
 			return Grant(rewardGroupId, 0, field, out error);
@@ -181,9 +181,9 @@ namespace BackendFunction
 				return null;
 			}
 
-			if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+			if (MyData.Load("USER_RUNE", out RuneDto rune, out string runeErr) == false)
 			{
-				error = skillErr;
+				error = runeErr;
 				return null;
 			}
 
@@ -201,7 +201,7 @@ namespace BackendFunction
 
 			RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 			applier.AutoDecompose = true;
-			applier.Skill = skill;
+			applier.Runes = rune;
 			applier.ApplyAll(rolled);
 
 			List<TransactionValue> tx = new List<TransactionValue>();
@@ -219,9 +219,9 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), MyData.ToParam(costume)));
 			}
 
-			if (applier.SkillChanged == true)
+			if (applier.RuneChanged == true)
 			{
-				tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), MyData.ToParam(skill)));
+				tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), MyData.ToParam(rune)));
 			}
 
 			if (extraTx != null)
@@ -239,7 +239,7 @@ namespace BackendFunction
 			// 펫을 얻었으면 전투력이 바뀐다.
 			if (applier.PetChanged == true)
 			{
-				RankOps.Refresh(loadout, inventory, character, skill, pet, costume);
+				RankOps.Refresh(loadout, inventory, character, rune, pet, costume);
 			}
 
 			FieldRewardResult result = new FieldRewardResult();

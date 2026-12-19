@@ -22,7 +22,7 @@ namespace ProjectOne.Combat
 		// 근접 · 원거리 피해는 무기 공격에만, 특수기 피해는 특수기에만 붙는다 (지침 3.2).
 		public enum AttackKind
 		{
-			None,		// 무기 공격이 아닌 피해 (공용 스킬 · 장비 효과 · 소환물 등)
+			None,		// 무기 공격이 아닌 피해 (룬 · 장비 효과 · 소환물 등)
 			Normal,		// 평타 — 몬스터는 기본 공격
 			Special,	// 특수기 — 장착 무기의 특수기와 그것이 부여한 스킬
 		}

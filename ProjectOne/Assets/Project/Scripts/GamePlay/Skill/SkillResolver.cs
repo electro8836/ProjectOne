@@ -4,14 +4,14 @@ using EDT;
 using UnityEngine;
 using ProjectOne.Items;
 using ProjectOne.Shared;
-using ProjectOne.SkillBooks;
+using ProjectOne.RuneBooks;
 using ProjectOne.UserData;
 
 namespace ProjectOne.Skill
 {
 	// 스킬 리졸브 파이프라인 (설계 11.1) — 히어로 1명이 소유하는 캐시.
 	//
-	// 모디파이어의 출처는 장비와 공용 스킬 성장(레벨·승급), 각인 노드이고 모두 계정에 있으므로, 유닛별로 하나만 있으면 된다.
+	// 모디파이어의 출처는 장비와 룬 성장(레벨·승급), 각인 노드이고 모두 계정에 있으므로, 유닛별로 하나만 있으면 된다.
 	// 몬스터·소환물은 모디파이어 출처가 없어 리졸브하지 않는다 — UnitBase 가 테이블 패스스루를 돌려준다.
 	//
 	// 캐시 무효화 조건은 설계 11.4 를 따른다. 스탯 캐시(StatContainer 의 dirty)와는 별개다 —
@@ -31,7 +31,7 @@ namespace ProjectOne.Skill
 
 		private bool _collectedDirty = true;
 
-		// 공용 스킬 모듈 합 — 형태(AttackForm)별, 평타 / 특수기 경로별 (스킬성장 설계 12장).
+		// 룬 모듈 합 — 형태(AttackForm)별, 평타 / 특수기 경로별 (스킬성장 설계 12장).
 		// 무기 교체·슬롯 변경·장착 모듈 성장 때 Invalidate 로 다시 모은다.
 		private const int FORM_COUNT = (int)AttackForm.Summon + 1;
 		private readonly AttackModule[] _normalModules = new AttackModule[FORM_COUNT];
@@ -94,7 +94,7 @@ namespace ProjectOne.Skill
 				return null;
 			}
 
-			// 이 공격에 붙는 공용 스킬 모듈 — 요청한 ID 가 장착 무기의 평타·특수기일 때만 있다.
+			// 이 공격에 붙는 룬 모듈 — 요청한 ID 가 장착 무기의 평타·특수기일 때만 있다.
 			AttackModule module = findModule(requestedId, source.Form);
 
 			// 건드릴 모디파이어도 모듈도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
@@ -120,7 +120,7 @@ namespace ProjectOne.Skill
 			applyOperator(resolved, ModifierOperator.Set);
 			applyAccumulated(resolved);
 
-			// [7] 공용 스킬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
+			// [7] 룬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
 			ApplyModule(resolved, module);
 
 			// 검기는 타격을 투사체로도 내보낸다 — 그 투사체에는 같은 경로의 투사체 형태 모듈이 붙는다 (설계 12.3).
@@ -527,14 +527,15 @@ namespace ProjectOne.Skill
 
 			_collected.Clear();
 			collectFromEquipment();
-			collectFromCommonSkills();
+			collectFromRunes();
 			collectModules();
 			_collectedDirty = false;
 		}
 
-		// [3] 공용 스킬 모듈 — 슬롯에 낀 모듈의 현재 등급 이하 행을 형태별로 더한다 (설계 12.7).
-		//   값 = Value + PerLevel × (Level - 1)
+		// [3] 무기 계열 룬 — 슬롯에 낀 룬의 모듈 행을 형태별로 더해 평타에 붙인다 (설계 12.1 · 12.7).
+		//   값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 | 1)
 		// 같은 효과 종류끼리 더해 두면, 공격에 적용될 때 다른 종류끼리는 자연히 곱해진다 (설계 12.5).
+		// 특수기 경로(_weaponModules)에 붙는 특수기 계열 룬은 아직 없다.
 		private void collectModules()
 		{
 			System.Array.Clear(_normalModules, 0, FORM_COUNT);
@@ -548,45 +549,31 @@ namespace ProjectOne.Skill
 				return;		// 붙을 공격이 없다 (설계 3.3)
 			}
 
-			SkillBook book = Account.Instance.Skills;
-			for (int slot = 0; slot < SkillRules.SlotCount; slot++)
+			RuneBook book = Account.Instance.Runes;
+			for (int slot = 0; slot < RuneRules.SlotCount; slot++)
 			{
-				OwnedSkillDto owned = book.Find(book.GetSlot(slot));
+				OwnedRuneDto owned = book.Find(book.GetSlot(slot));
 				if (owned == null)
 				{
 					continue;
 				}
 
-				Table_CommonSkill.Row row = CommonSkillCatalog.Get(owned.skillId);
-				if (row == null)
+				Table_Rune.Row row = RuneCatalog.Get(owned.runeId);
+				if (row == null || row.Category != RuneCategory.Weapon)
 				{
 					continue;
 				}
 
-				// 모듈 하나의 값을 먼저 합친다.
+				// 룬 하나의 값을 먼저 합친다.
 				System.Array.Clear(_oneModule, 0, FORM_COUNT);
-				IReadOnlyList<Table_CommonSkillModule.Row> modules = CommonSkillCatalog.GetModuleRows(owned.skillId);
+				IReadOnlyList<Table_RuneModule.Row> modules = RuneCatalog.GetModuleRows(owned.runeId);
 				for (int i = 0; i < modules.Count; i++)
 				{
-					Table_CommonSkillModule.Row module = modules[i];
-					if ((int)module.Grade > owned.grade)
-					{
-						break;
-					}
-
-					float value = module.Value + module.PerLevel * (owned.level - 1);
-					_oneModule[(int)module.Form].Add(module.EffectType, value);
+					Table_RuneModule.Row module = modules[i];
+					_oneModule[(int)module.Form].Add(module.EffectType, RuneCatalog.GetModuleValue(module, owned.level, owned.star));
 				}
 
-				if (row.Path != ModulePath.Weapon)
-				{
-					addModule(_normalModules);
-				}
-
-				if (row.Path != ModulePath.Normal)
-				{
-					addModule(_weaponModules);
-				}
+				addModule(_normalModules);
 			}
 		}
 
@@ -610,40 +597,28 @@ namespace ProjectOne.Skill
 			return weapon.Equipment;
 		}
 
-		// [3] 공용 스킬 — 슬롯에 낀 스킬의 레벨·승급 모디파이어 (스킬성장 설계 8.2~8.4).
-		//   레벨   CommonSkillLevel        값 = PerLevel × (Level - 1)
-		//   승급   CommonSkillGradeBonus   값 = Value, 현재 등급 이하 누적
-		// 대상이 그 스킬 자신과 그 효과뿐임은 CommonSkillCatalog 가 부팅 때 걸러 두었다.
-		private void collectFromCommonSkills()
+		// [3] 룬 — 슬롯에 낀 룬의 강화도 · 성급 모디파이어 (스킬성장 설계 8.2~8.4).
+		//   RuneLevel   추가 = BaseValue × (성급 배율 - 1) + PerLevel × (강화도 - 1) × 성급 배율
+		// 대상이 그 룬의 스킬 자신과 그 효과뿐임은 RuneCatalog 가 부팅 때 걸러 두었다.
+		private void collectFromRunes()
 		{
-			SkillBook book = Account.Instance.Skills;
-			for (int slot = 0; slot < SkillRules.SlotCount; slot++)
+			RuneBook book = Account.Instance.Runes;
+			for (int slot = 0; slot < RuneRules.SlotCount; slot++)
 			{
-				OwnedSkillDto owned = book.Find(book.GetSlot(slot));
+				OwnedRuneDto owned = book.Find(book.GetSlot(slot));
 				if (owned == null)
 				{
 					continue;
 				}
 
-				IReadOnlyList<Table_CommonSkillLevel.Row> levels = CommonSkillCatalog.GetLevelRows(owned.skillId);
+				IReadOnlyList<Table_RuneLevel.Row> levels = RuneCatalog.GetLevelRows(owned.runeId);
 				for (int i = 0; i < levels.Count; i++)
 				{
-					float value = levels[i].PerLevel * (owned.level - 1);
+					float value = RuneCatalog.GetLevelValue(levels[i], owned.level, owned.star);
 					if (value != 0f)
 					{
 						addModifier(levels[i].ModifierID, value);
 					}
-				}
-
-				IReadOnlyList<Table_CommonSkillGradeBonus.Row> grades = CommonSkillCatalog.GetGradeRows(owned.skillId);
-				for (int i = 0; i < grades.Count; i++)
-				{
-					if ((int)grades[i].Grade > owned.grade)
-					{
-						break;
-					}
-
-					addModifier(grades[i].ModifierID, grades[i].Value);
 				}
 			}
 		}

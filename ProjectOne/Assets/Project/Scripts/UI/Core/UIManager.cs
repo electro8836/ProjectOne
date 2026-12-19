@@ -2305,13 +2305,19 @@ namespace ProjectOne.UI
 			return showBoxRewardPopupAsync(rewardGroupId, false, ct);
 		}
 
-		// 스킬 소환 확률표 — 상자 확률표와 같은 팝업이다.
-		public UniTask ShowSkillSummonChancePopupAsync(CancellationToken ct)
+		// 룬 소환 확률표 — 상자 확률표와 같은 팝업이다.
+		public UniTask ShowRuneSummonChancePopupAsync(CancellationToken ct)
 		{
 			return showBoxRewardPopupAsync(0, true, ct);
 		}
 
-		private async UniTask showBoxRewardPopupAsync(int rewardGroupId, bool skillSummon, CancellationToken ct)
+		// 룬 상점(소환) — 룬 화면의 소환 버튼과 메인 메뉴의 룬 상점 버튼이 연다.
+		public UniTask ShowRuneSummonPopupAsync(CancellationToken ct)
+		{
+			return ShowPopupAsync<RuneSummonPopup, NoResult, NoResult>(UIPopupId.RuneSummon, default, ct);
+		}
+
+		private async UniTask showBoxRewardPopupAsync(int rewardGroupId, bool runeSummon, CancellationToken ct)
 		{
 			_popupCts?.Cancel();
 			_popupCts?.Dispose();
@@ -2332,9 +2338,9 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			if (skillSummon == true)
+			if (runeSummon == true)
 			{
-				await popup.ShowSkillSummonAsync(_popupCts.Token);
+				await popup.ShowRuneSummonAsync(_popupCts.Token);
 			}
 			else
 			{

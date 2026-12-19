@@ -36,7 +36,7 @@ namespace BackendFunction
 		// TODO — 서버 스탯 계산이 생기면 장비·마스터리·펫 이론 최대치로 교체한다.
 		private const int MaxBonusPermille = 1000;
 
-		// 정산이 읽는 행 — 한꺼번에 읽는다. 펫 · 코스튬 · 공용 스킬은 드물게 쓰여 나왔을 때만 따로 읽는다.
+		// 정산이 읽는 행 — 한꺼번에 읽는다. 펫 · 코스튬 · 룬은 드물게 쓰여 나왔을 때만 따로 읽는다.
 		private static readonly List<string> _settleTables = new List<string>
 		{
 			"USER_FIELD", "USER_INVENTORY", "USER_CURRENCY", "USER_CHARACTER",
@@ -317,7 +317,7 @@ namespace BackendFunction
 			// 정산이 이미 읽은 데이터 — 랭킹 갱신이 다시 읽지 않게 넘긴다. 읽지 않은 것은 null.
 			public InventoryDto inventory;
 			public CharacterDto character;
-			public SkillDto skill;
+			public RuneDto rune;
 			public PetDto pet;
 			public CostumeDto costume;
 			public MercenaryDto mercenary;
@@ -332,7 +332,7 @@ namespace BackendFunction
 
 			public void RefreshRank()
 			{
-				RankOps.Refresh(null, inventory, character, skill, pet, costume, mercenary, codex, talent);
+				RankOps.Refresh(null, inventory, character, rune, pet, costume, mercenary, codex, talent);
 			}
 		}
 
@@ -450,7 +450,7 @@ namespace BackendFunction
 			RewardApplier applier = new RewardApplier(inventory, currency);
 			applier.AutoDecompose = true;
 
-			SkillDto skill = null;
+			RuneDto rune = null;
 			PetDto pet = null;
 			CostumeDto costume = null;
 
@@ -489,17 +489,17 @@ namespace BackendFunction
 
 				for (int g = 0; g < grants.Count; g++)
 				{
-					// 공용 스킬·수집품은 드물게 나온다 — 나온 배치에서만 읽는다.
+					// 룬·수집품은 드물게 나온다 — 나온 배치에서만 읽는다.
 					if (grants[g].type == RewardType.Item && CollectionRules.IsCollection(grants[g].itemId) == true)
 					{
-						if (CollectionRules.IsSkill(grants[g].itemId) == true)
+						if (CollectionRules.IsRune(grants[g].itemId) == true)
 						{
-							if (skill == null && MyData.Load("USER_SKILL", out skill, out string skillErr) == false)
+							if (rune == null && MyData.Load("USER_RUNE", out rune, out string runeErr) == false)
 							{
-								return new SettleResult(SettleStatus.Error, skillErr);
+								return new SettleResult(SettleStatus.Error, runeErr);
 							}
 
-							applier.Skill = skill;
+							applier.Runes = rune;
 						}
 						else if (applier.HasCollections == false)
 						{
@@ -550,7 +550,7 @@ namespace BackendFunction
 			result.rankChanged = RankOps.LevelKey(character) != levelKeyBefore || applier.PetChanged == true;
 			result.inventory = inventory;
 			result.character = character;
-			result.skill = skill;
+			result.rune = rune;
 			result.pet = pet;
 			result.costume = costume;
 			result.mercenary = mercenary;
@@ -569,9 +569,9 @@ namespace BackendFunction
 				result.dataTx.Add(TransactionValue.SetUpdate("USER_CURRENCY", new Where(), toParam(currency)));
 			}
 
-			if (applier.SkillChanged == true)
+			if (applier.RuneChanged == true)
 			{
-				result.dataTx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), toParam(skill)));
+				result.dataTx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), toParam(rune)));
 			}
 
 			if (applier.PetChanged == true)

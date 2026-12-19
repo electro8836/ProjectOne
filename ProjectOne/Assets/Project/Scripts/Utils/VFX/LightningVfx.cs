@@ -20,7 +20,7 @@ namespace ProjectOne.Utils
 		private const float JITTER = 0.16f;				// 마디가 옆으로 튀는 최대 폭
 		private const int MAX_POINTS = 24;
 
-		// 동시에 긋는 줄기 상한 — 개수를 늘리는 공용 스킬이 겹치면 수백 줄이 된다. 넘치면 그림만 생략하고 피해는 그대로 들어간다.
+		// 동시에 긋는 줄기 상한 — 개수를 늘리는 룬이 겹치면 수백 줄이 된다. 넘치면 그림만 생략하고 피해는 그대로 들어간다.
 		private const int MAX_ACTIVE = 60;
 
 		public static readonly Color DEFAULT_COLOR = new Color(1f, 0.78f, 0.16f, 1f);

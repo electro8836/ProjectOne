@@ -107,9 +107,9 @@ namespace BackendFunction
 					return FuncResult.Error(characterErr);
 				}
 
-				if (MyData.Load("USER_SKILL", out SkillDto skill, out string skillErr) == false)
+				if (MyData.Load("USER_RUNE", out RuneDto rune, out string runeErr) == false)
 				{
-					return FuncResult.Error(skillErr);
+					return FuncResult.Error(runeErr);
 				}
 
 				if (HeroPassOps.Load(out HeroPassDto heroPass, out string heroPassErr) == false)
@@ -141,7 +141,7 @@ namespace BackendFunction
 
 				RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 				applier.AutoDecompose = true;
-				applier.Skill = skill;
+				applier.Runes = rune;
 				applier.ApplyAll(rolled);
 
 				// 히어로패스 활동 — 필드보스는 배치에서 빠지므로 여기서 센다.
@@ -165,9 +165,9 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), MyData.ToParam(costume)));
 				}
 
-				if (applier.SkillChanged == true)
+				if (applier.RuneChanged == true)
 				{
-					tx.Add(TransactionValue.SetUpdate("USER_SKILL", new Where(), MyData.ToParam(skill)));
+					tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), MyData.ToParam(rune)));
 				}
 
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
@@ -179,7 +179,7 @@ namespace BackendFunction
 				// 레벨이 올랐거나 펫을 얻었으면 전투력이 바뀐다.
 				if (applier.PetChanged == true || RankOps.LevelKey(character) != levelKeyBefore)
 				{
-					RankOps.Refresh(loadout, inventory, character, skill, pet, costume);
+					RankOps.Refresh(loadout, inventory, character, rune, pet, costume);
 				}
 
 				FieldBossKillResponse response = new FieldBossKillResponse();

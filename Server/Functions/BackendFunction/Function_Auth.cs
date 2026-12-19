@@ -19,7 +19,7 @@ namespace BackendFunction
 		private static readonly List<string> _loginTables = new List<string>
 		{
 			InfoTable, "USER_CURRENCY", "USER_INVENTORY", "USER_LOADOUT", "USER_COSTUME",
-			"USER_CHARACTER", "USER_SKILL", "USER_QUEST", "USER_PET", "USER_DAILYBONUS",
+			"USER_CHARACTER", "USER_RUNE", "USER_QUEST", "USER_PET", "USER_DAILYBONUS",
 			"USER_SHOP", "USER_MERCENARY", CodexOps.Table, TalentOps.Table, "USER_HEROPASS",
 			"USER_FIELD", RankOps.RankTable, RankOps.ProfileTable
 		};
@@ -113,12 +113,12 @@ namespace BackendFunction
 
 				response.character = JsonConvert.DeserializeObject<CharacterDto>(characterJson);
 
-				if (ensureDomainRow("USER_SKILL", JsonConvert.SerializeObject(new SkillDto()), out string skillJson, out string skillErr) == false)
+				if (ensureDomainRow("USER_RUNE", JsonConvert.SerializeObject(new RuneDto()), out string runeJson, out string runeErr) == false)
 				{
-					return FuncResult.Error(skillErr);
+					return FuncResult.Error(runeErr);
 				}
 
-				response.skill = JsonConvert.DeserializeObject<SkillDto>(skillJson);
+				response.rune = JsonConvert.DeserializeObject<RuneDto>(runeJson);
 
 				if (ensureDomainRow("USER_QUEST", JsonConvert.SerializeObject(new QuestDto()), out string questJson, out string questErr) == false)
 				{
@@ -257,7 +257,7 @@ namespace BackendFunction
 				// 신규 계정은 가입 경로를 늘리지 않도록 건너뛴다 — 첫 장착·강화나 랭킹 조회 때 올라간다.
 				if (isNewAccount == false)
 				{
-					RankOps.Refresh(response.loadout, response.inventory, response.character, response.skill, response.pet, response.costume, response.mercenary, response.codex, response.talent);
+					RankOps.Refresh(response.loadout, response.inventory, response.character, response.rune, response.pet, response.costume, response.mercenary, response.codex, response.talent);
 				}
 
 				// 5. 닉네임 — 없으면 Player + 8자리 숫자로 부여. 실패해도 로그인은 막지 않고 원인만 error 로 알린다(다음 로그인에 재시도).

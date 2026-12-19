@@ -73,10 +73,10 @@ namespace ProjectOne.UI
 			await waitCloseAsync(ct);
 		}
 
-		// 스킬 소환 확률 — 같은 표에 소환 등급별 공용 스킬을 그린다.
-		public async UniTask ShowSkillSummonAsync(CancellationToken ct)
+		// 룬 소환 확률 — 같은 표에 태생 등급별 룬을 그린다.
+		public async UniTask ShowRuneSummonAsync(CancellationToken ct)
 		{
-			await _presenter.ShowSkillSummonAsync(ct);
+			await _presenter.ShowRuneSummonAsync(ct);
 			await waitCloseAsync(ct);
 		}
 

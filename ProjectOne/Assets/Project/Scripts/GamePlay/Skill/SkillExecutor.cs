@@ -276,7 +276,7 @@ namespace ProjectOne.Skill
 					}
 				}
 
-				// 공용 스킬 다중 발사 — 타격은 같은 대상에게 잔상 타격이 뒤따른다. 메아리는 늦게 약하게 한 번 더 (스킬성장 설계 12.4).
+				// 룬 다중 발사 — 타격은 같은 대상에게 잔상 타격이 뒤따른다. 메아리는 늦게 약하게 한 번 더 (스킬성장 설계 12.4).
 				if (row.Form == AttackForm.Strike)
 				{
 					for (int k = 1; k <= module.count; k++)
@@ -330,7 +330,7 @@ namespace ProjectOne.Skill
 					caster.SkillContainer.SetCastCenter(center);
 					caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, null, center, lineDir);
 
-					// 공용 스킬 메아리 — 같은 자리에서 늦게 약하게 한 번 더 터진다 (스킬성장 설계 12.4).
+					// 룬 메아리 — 같은 자리에서 늦게 약하게 한 번 더 터진다 (스킬성장 설계 12.4).
 					for (int k = 1; k <= module.echo; k++)
 					{
 						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, null, center, lineDir,
@@ -373,7 +373,7 @@ namespace ProjectOne.Skill
 			_scanPool.Push(list);
 		}
 
-		// 공용 스킬 사방 발사 — 타격 범위를 뒤·양옆으로 돌려 한 번 더 탐색해 대상에 더한다 (같은 적은 한 번만).
+		// 룬 사방 발사 — 타격 범위를 뒤·양옆으로 돌려 한 번 더 탐색해 대상에 더한다 (같은 적은 한 번만).
 		static void addBackStrikeTargets(Table_Skill.Row row, UnitBase caster, in AttackModule module, List<UnitBase> scanned)
 		{
 			Vector2 facing = getFacing(caster);
@@ -503,7 +503,7 @@ namespace ProjectOne.Skill
 				dir = (toNext.sqrMagnitude > 1e-6f) ? toNext.normalized : dir;
 			}
 
-			// 공용 스킬 분열 — 마지막 줄 끝에서 짧은 갈래가 양쪽으로 뻗는다. 갈래는 꺾이거나 반복되지 않는다.
+			// 룬 분열 — 마지막 줄 끝에서 짧은 갈래가 양쪽으로 뻗는다. 갈래는 꺾이거나 반복되지 않는다.
 			if (module.split > 0)
 			{
 				splitBeam(resolved, caster, start + dir * length, dir, length * SkillConstants.SPLIT_BEAM_LENGTH_RATE, extraDelay, actionTime, module.split);

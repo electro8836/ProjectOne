@@ -255,7 +255,7 @@ namespace ProjectOne.Unit
 		{
 			ComposeBase(unit, 0, 1, StatContainerFactory.ForCharacter(UserData.Account.Instance.Character.Level), faction);
 
-			// 보유 스킬(평타 + 특수기 + 공용 스킬 슬롯)은 SkillAspect 가 등록한다.
+			// 보유 스킬(평타 + 특수기 + 룬 슬롯)은 SkillAspect 가 등록한다.
 			// Aspect 는 CreateHeroAsync 의 ApplyAll 에서 돌기 때문에 여기서는 아무것도 하지 않는다.
 
 			if (autoControl == true)
