@@ -534,7 +534,7 @@ namespace ProjectOne.Skill
 			if (pattern != null && SkillEffectParams.TryParseDamage(pattern, out p) == true && p.HitCount > 1 && p.HitInterval > 0f)
 			{
 				ticks = p.HitCount;
-				interval = p.HitInterval;
+				interval = p.HitInterval * SkillEffectApplier.GetTickIntervalScale(caster, resolved.Id);
 			}
 
 			for (int t = 0; t < ticks; t++)

@@ -82,6 +82,13 @@ namespace ProjectOne.Buff
 			IsDebuff = row.IsDebuff;
 			PlaysDebuffMotion = row.DebuffMotion;
 			TickInterval = row.TickInterval;
+
+			// 틱 간격 감소 (재능 유틸) — 룬 · 장비 효과가 건 주기형 버프(지속 피해 등)만
+			if (TickInterval > 0f)
+			{
+				TickInterval *= SkillEffectApplier.GetTickIntervalScale(source, sourceSkill);
+			}
+
 			_effect01 = row.EffectID_01;
 			_effect02 = row.EffectID_02;
 			_blockFlags = row.BlockFlags;

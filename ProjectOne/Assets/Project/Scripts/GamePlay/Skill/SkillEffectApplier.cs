@@ -673,6 +673,12 @@ namespace ProjectOne.Skill
 				moduleScale *= 1f + row.BleedBonus;
 			}
 
+			// 지속 피해 증가 (재능 유틸) — 룬 · 장비 효과가 건 지속 피해 틱만
+			if (isPeriodic == true && hero != null && hero.Stats != null && IsRuneOrGearSkill(caster, skillId) == true)
+			{
+				moduleScale *= 1f + hero.Stats.GetStat(Stat.Stat_PeriodicDamageBonus);
+			}
+
 			// 룬 공격 — 룬 피해량 스탯 (비술 장비). 다음 룬 2배는 SkillContainer 가 예약 효과의 배율에 싣는다
 			bool isRuneAttack = hero != null && RuneCatalog.IsRuneAttack(skillId) == true;
 			if (isRuneAttack == true)
@@ -866,6 +872,42 @@ namespace ProjectOne.Skill
 
 			hero.Runes.OnSelfHurt(damage, damageScale);
 			return true;
+		}
+
+		// 룬 · 장비 효과인가 — 재능 유틸 스탯 6종이 붙는 범위 (빌드 지침 6장). 히어로(와 그 소환물)의 것만.
+		// 스탯은 각 호출 지점이 시전자 기준으로 읽는다 — 소환물은 유틸 스탯을 물려받지 않아 지속 피해 외에는 붙지 않는다.
+		// 룬은 룬 공격 스킬(이름 접두), 장비 효과는 출처 Equipment 로 등록된 스킬이다.
+		public static bool IsRuneOrGearSkill(UnitBase caster, EDT.Skill skillId)
+		{
+			if (caster == null)
+			{
+				return false;
+			}
+
+			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
+			if (hero == null)
+			{
+				return false;
+			}
+
+			if (RuneCatalog.IsRuneAttack(skillId) == true)
+			{
+				return true;
+			}
+
+			SkillRuntime rt = (hero.SkillContainer != null) ? hero.SkillContainer.GetRuntime(skillId) : null;
+			return rt != null && rt.Source == EquipmentAspect.Source;
+		}
+
+		// 틱 간격 배율 (재능 유틸) — 룬 · 장비 효과의 지속 피해 · 장판 틱. 감소 상한은 스탯 테이블(MaxValue)이 막는다.
+		public static float GetTickIntervalScale(UnitBase caster, EDT.Skill skillId)
+		{
+			if (caster == null || caster.Stats == null || IsRuneOrGearSkill(caster, skillId) == false)
+			{
+				return 1f;
+			}
+
+			return 1f - Mathf.Clamp01(caster.Stats.GetStat(Stat.Stat_TickIntervalReduction));
 		}
 
 		// 장착 룬 쿨 감소 — 전부 FlatValue 초, 그리고 무작위 ResetCount 개를 즉시 완료 (비술 장비).
@@ -1070,6 +1112,10 @@ namespace ProjectOne.Skill
 
 			float tickScale = (RuneCatalog.IsRuneAttack(skillId) == true) ? Mathf.Max(1f, damageScale) : 1f;
 
+			float buffEffectScale;
+			float buffDurationScale;
+			getBuffScales(caster, skillId, p.RefID, out buffEffectScale, out buffDurationScale);
+
 			bool anyApplied = false;
 			for (int i = 0; i < targets.Count; i++)
 			{
@@ -1086,7 +1132,7 @@ namespace ProjectOne.Skill
 				}
 
 				int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
-				target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId, p.Ratio, tickScale);
+				target.BuffContainer.Apply(p.RefID, p.Duration * buffDurationScale, stackMax, caster, skillId, p.Ratio * buffEffectScale, tickScale);
 				anyApplied = true;
 
 				// 룬 각성 — 피의 송곳은 최대 중첩에서 터진다
@@ -1109,6 +1155,9 @@ namespace ProjectOne.Skill
 			}
 
 			int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
+			float buffEffectScale;
+			float buffDurationScale;
+			getBuffScales(caster, skillId, p.RefID, out buffEffectScale, out buffDurationScale);
 			bool anyApplied = false;
 			for (int i = 0; i < targets.Count; i++)
 			{
@@ -1126,13 +1175,28 @@ namespace ProjectOne.Skill
 
 				for (int n = 0; n < count; n++)
 				{
-					target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId);
+					target.BuffContainer.Apply(p.RefID, p.Duration * buffDurationScale, stackMax, caster, skillId, buffEffectScale);
 				}
 
 				anyApplied = true;
 			}
 
 			return anyApplied;
+		}
+
+		// 버프 효과량 · 지속 시간 (재능 유틸) — 룬 · 장비 효과가 거는 이로운 버프만 (1 + 스탯), 그 밖은 1.
+		static void getBuffScales(UnitBase caster, EDT.Skill skillId, EDT.Buff buffId, out float effectScale, out float durationScale)
+		{
+			effectScale = 1f;
+			durationScale = 1f;
+			Table_Buff.Row buffRow = Table_Buff.Get(buffId);
+			if (buffRow == null || buffRow.IsDebuff == true || caster.Stats == null || IsRuneOrGearSkill(caster, skillId) == false)
+			{
+				return;
+			}
+
+			effectScale = 1f + caster.Stats.GetStat(Stat.Stat_BuffEffectBonus);
+			durationScale = 1f + caster.Stats.GetStat(Stat.Stat_BuffDurationBonus);
 		}
 
 		// 출혈 최대 중첩은 시전자의 Stat_BleedStackMaxBonus 만큼 늘어난다 (단검 깊은 상처).
@@ -1326,6 +1390,14 @@ namespace ProjectOne.Skill
 			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
 			data.sizeScale = module.SizeScale;
 			data.rangeScale = 1f;	// 검기가 아래에서 곱한다
+
+			// 투사체 속도 · 크기 (재능 유틸) — 룬 · 장비 효과의 투사체만
+			if (caster.Stats != null && IsRuneOrGearSkill(caster, skillId) == true)
+			{
+				data.speedRate *= 1f + caster.Stats.GetStat(Stat.Stat_ProjectileSpeedBonus);
+				data.sizeScale *= 1f + caster.Stats.GetStat(Stat.Stat_ProjectileSizeBonus);
+			}
+
 			data.pierce += module.pierce;
 			data.returnCount = module.returnCount;
 			data.pierceDamage = module.pierceDamage;
