@@ -127,7 +127,7 @@ namespace ProjectOne.Unit
 		}
 
 		// 히어로의 공격이 적에게 적중했다(온히트가 켜진 피해만). 위압을 굴린다.
-		public void OnHit(UnitBase target)
+		public void OnHit()
 		{
 			if (_roar == null || Random.value >= _roar.RuleVal_1)
 			{

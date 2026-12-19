@@ -678,7 +678,7 @@ namespace ProjectOne.Skill
 			}
 
 			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
-				kind, range, _projectileHitDepth > 0, isPeriodic, 0f);
+				kind, range, _projectileHitDepth > 0, isPeriodic);
 			if (result.IsAvoided == true)
 			{
 				// 무효화는 TakeDamage 를 타지 않아 DamageTakenEvent 가 나가지 않는다 — 여기서 따로 알린다.
@@ -760,7 +760,7 @@ namespace ProjectOne.Skill
 				// 각인 위압 — 히어로의 적중에만
 				if (attacker == hero)
 				{
-					hero.Engrave.OnHit(target);
+					hero.Engrave.OnHit();
 				}
 			}
 

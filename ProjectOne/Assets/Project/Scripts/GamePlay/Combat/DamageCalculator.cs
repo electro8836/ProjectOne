@@ -41,9 +41,8 @@ namespace ProjectOne.Combat
 		// kind: 무기 공격 종류 — 평타 피해량/스킬 피해량, 근접/원거리 · 특수기 피해의 적용을 정한다.
 		// attackRange: 공격의 사거리 태그 — 근접/원거리 피해 보너스 판정. None 이면 장착 무기 기준으로 판정한다.
 		// isProjectile / isPeriodic: 투사체 적중 / 지속 피해 틱인가 — 맞는 쪽의 종류별 피해 감소에 쓴다.
-		// extraBonus: 피해 보너스 레이어에 더할 값 (집속 등 공격 상황에 따른 보너스).
 		public static Result Calculate(UnitBase attacker, UnitBase target, Stat scaleStat, float ratio, float flatValue, bool triggersOnHit, AttackKind kind,
-			AttackRange attackRange, bool isProjectile, bool isPeriodic, float extraBonus)
+			AttackRange attackRange, bool isProjectile, bool isPeriodic)
 		{
 			Result r = default(Result);
 			if (attacker == null || target == null || attacker.Stats == null || target.Stats == null)
@@ -106,7 +105,7 @@ namespace ProjectOne.Combat
 			// 근접/원거리는 공격의 사거리 태그가 결정한다 (설계 10.4, 스킬성장 설계 12.2).
 			// 태그가 없는 공격은 장착 무기 행의 Equipment.RangeType 을 따른다.
 			// 몬스터는 두 스탯을 쓰지 않으므로 이 항이 0이다.
-			float bonus = a.GetStat(Stat.Stat_DamageBonus) + extraBonus;
+			float bonus = a.GetStat(Stat.Stat_DamageBonus);
 			if (kind != AttackKind.None)
 			{
 				bool melee = (attackRange == AttackRange.Melee) || (attackRange == AttackRange.None && attacker.RangeType == WeaponRangeType.Melee);
