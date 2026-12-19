@@ -107,6 +107,33 @@ namespace ProjectOne.Shared
 		public FieldRoomDto[] rooms;			// 클리어한 방과 새로 열린 방
 	}
 
+	// 층 보스 재도전 시작 — 첫 처치한 보스 방에서 갱신일마다 1회. [도전] 을 누를 때 그날의 횟수를 쓴다 (월드진행 설계 5.4).
+	[System.Serializable]
+	public class FieldBossRetryStartRequest
+	{
+		public int roomId;
+	}
+
+	[System.Serializable]
+	public class FieldBossRetryStartResponse : ServerResponse
+	{
+		public int resetDay;				// 횟수를 쓴 갱신일
+	}
+
+	// 층 보스 재도전 승리 — 시작한 재도전의 보상(FieldRoom.RetryRewardGroupID)을 한 번 준다.
+	[System.Serializable]
+	public class FieldBossRetryRequest
+	{
+		public int roomId;
+	}
+
+	[System.Serializable]
+	public class FieldBossRetryResponse : ServerResponse
+	{
+		public GrantedRewardDto[] rewards;
+		public EquipmentInstanceDto[] equipments;
+	}
+
 	// 층 완주 보상 — 층의 모든 방을 클리어했으면 층마다 1회(Field.CompleteRewardGroupID).
 	[System.Serializable]
 	public class FieldFloorRewardRequest

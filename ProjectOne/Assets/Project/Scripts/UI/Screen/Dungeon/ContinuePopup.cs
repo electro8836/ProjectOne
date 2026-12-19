@@ -55,6 +55,17 @@ namespace ProjectOne.UI
 			return data;
 		}
 
+		// 층 보스 재도전 패배 — 게이지는 그대로 그 방에서 부활하고, 그날의 재도전은 쓴 것으로 친다 (월드진행 설계 4.5 · 5.4).
+		public static ContinuePopupData ForBossRetryDefeat()
+		{
+			ContinuePopupData data = new ContinuePopupData();
+			data.title = Loc.Get(Localization.Continue_EncounterTitle);
+			data.desc = Loc.Get(Localization.Continue_BossRetryDesc);
+			data.showRevive = true;
+			data.autoReviveSeconds = FieldReviveSeconds;
+			return data;
+		}
+
 		// 제단 판 중 사망 — 판은 실패로 끝나고 제단 방 입구에서 부활한다 (월드진행 설계 10.2).
 		public static ContinuePopupData ForAltarDefeat()
 		{

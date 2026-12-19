@@ -1069,6 +1069,32 @@ namespace ProjectOne.Network
 			_caller.Invoke<FieldRoomClearRequest, FieldRoomClearResponse>(FunctionName.FieldRoomClear, request, callback, false, true, settle);
 		}
 
+		// 층 보스 재도전 시작 — 그날의 횟수를 쓴다. 갱신일마다 보스 방별 1회.
+		public void RequestFieldBossRetryStart(int roomId, ResponseCallback<FieldBossRetryStartResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FieldBossRetryStartRequest request = new FieldBossRetryStartRequest();
+			request.roomId = roomId;
+			_caller.Invoke<FieldBossRetryStartRequest, FieldBossRetryStartResponse>(FunctionName.FieldBossRetryStart, request, callback, true);
+		}
+
+		// 층 보스 재도전 승리 — 시작한 재도전의 보상.
+		public void RequestFieldBossRetry(int roomId, ResponseCallback<FieldBossRetryResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			FieldBossRetryRequest request = new FieldBossRetryRequest();
+			request.roomId = roomId;
+			_caller.Invoke<FieldBossRetryRequest, FieldBossRetryResponse>(FunctionName.FieldBossRetry, request, callback, false, true, takeFieldSettle(false));
+		}
+
 		// 층 완주 보상 — 층의 모든 방을 클리어했으면 층마다 1회.
 		public void RequestFieldFloorReward(int fieldId, ResponseCallback<FieldFloorRewardResponse> callback)
 		{

@@ -6023,6 +6023,10 @@
     "RuneModule.Awaken": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "FieldRoom.RetryRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

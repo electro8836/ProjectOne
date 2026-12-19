@@ -55,6 +55,7 @@ namespace ProjectOne.Field
 
 		// 서버 요청이 실패하면 이만큼 뒤에 다시 시도한다
 		private const float RetrySeconds = 3f;
+		private const int MaxRetryClaimTries = 2;	// 층 보스 재도전 정산을 다시 보내는 최대 횟수
 
 		// 방 이동 조작감 값 — 플레이 중 인스펙터에서 바꿔 볼 수 있다.
 		[SerializeField] private FieldMoveTuning _moveTuning = new FieldMoveTuning();
@@ -107,6 +108,12 @@ namespace ProjectOne.Field
 		private float _encounterSpawnAt;
 		private float _encounterEndAt;
 		private int _encounterWave;
+		private bool _bossRetry;		// 진행 중인 조우가 첫 처치한 층 보스의 재도전인가 (월드진행 설계 5.4)
+		private bool _retryStarting;	// 재도전 시작 요청의 응답을 기다린다 — 그동안 방 이동 · 순간이동을 막는다
+		private int _retryRoomId;		// 재도전 시작 · 승리 정산을 요청한 방
+		private int _retryClaimTries;	// 재도전 승리 정산을 다시 보낸 횟수
+		private bool _retryClaiming;	// 재도전 승리 정산 중 — 끝날 때까지 방 이동 · 순간이동을 막아 층을 옮기다 정산이 끊기지 않게 한다
+		private float _retryStartedAt;	// 재도전 조우를 연 시각(realtime) — 최소 전투 시간이 지난 뒤에 승리를 정산한다
 
 		private bool _transitioning;
 		private bool _handlingDeath;
@@ -247,13 +254,13 @@ namespace ProjectOne.Field
 
 		// ── 외부 진입점 (HUD) ─────────────────────────────────────────
 
-		// [도전] 을 누를 수 있는가 — 층 보스 방에서 공략 처치 수를 채웠고 조우·이동 중 아님 (설계 4.2)
+		// [도전] 을 누를 수 있는가 — 층 보스 방에서 공략 처치 수를 채웠거나, 첫 처치한 층 보스를 오늘 다시 잡을 수 있고, 조우·이동 중 아님 (설계 4.2 · 5.4)
 		public bool CanChallenge
 		{
-			get { return canStartEncounter() == true && IsFloorBossRoom(_current.Data) == true; }
+			get { return (canStartEncounter() == true && IsFloorBossRoom(_current.Data) == true) || canStartBossRetry() == true; }
 		}
 
-		// [도전] — 층 보스 조우 시작 (설계 4.2·5.1)
+		// [도전] — 층 보스 조우 시작 (설계 4.2·5.1). 첫 처치한 방이면 재도전이다 — 누를 때 그날의 횟수를 쓴다 (설계 5.4).
 		public void StartChallenge()
 		{
 			if (CanChallenge == false)
@@ -261,7 +268,68 @@ namespace ProjectOne.Field
 				return;
 			}
 
+			if (FieldProgress.GetState(_current.Data.ID) != FieldRoomState.Cleared)
+			{
+				beginEncounter();
+				return;
+			}
+
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				FieldProgress.StartBossRetry(_current.Data, ProjectOne.Utils.DailyReset.GetResetDay());
+				_bossRetry = true;
+				_retryStartedAt = Time.realtimeSinceStartup;
+				beginEncounter();
+				return;
+			}
+
+			_retryStarting = true;
+			_retryRoomId = _current.Data.ID;
+			NetworkManager.Instance.RequestFieldBossRetryStart(_retryRoomId, onBossRetryStartResponse);
+		}
+
+		private void onBossRetryStartResponse(bool success, FieldBossRetryStartResponse data, string error)
+		{
+			if (this == null)
+			{
+				return;
+			}
+
+			_retryStarting = false;
+			if (success == false || data == null)
+			{
+				// 서버가 이미 쓴 횟수라고 거절하면(앞 요청의 응답만 잃은 경우 등) 기기에도 오늘 쓴 것으로 남겨 [도전] 을 거둔다.
+				Debug.LogWarning($"[FieldDirector] 층 보스 재도전 시작 실패: {error}");
+				if (error != null && error.Contains(FieldRoomRules.BossRetryUnavailableError) == true)
+				{
+					FieldProgress.StartBossRetry(Table_FieldRoom.Get(_retryRoomId), ProjectOne.Utils.DailyReset.GetResetDay());
+				}
+
+				return;
+			}
+
+			// 횟수는 서버가 이미 썼다. 응답을 기다리는 사이 쓰러졌거나 방을 벗어났으면 조우를 열지 않는다.
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(_retryRoomId);
+			FieldProgress.StartBossRetry(room, data.resetDay);
+			if (_current == null || _current.Data.ID != _retryRoomId || _handlingDeath == true || _transitioning == true || isLockedDown() == true)
+			{
+				return;
+			}
+
+			_bossRetry = true;
+			_retryStartedAt = Time.realtimeSinceStartup;
 			beginEncounter();
+		}
+
+		// 재도전을 시작할 수 있는가 — 첫 처치한 층 보스 방에서 오늘 횟수가 남았고 조우·이동·사망 처리 중이 아니며 통로에 들어가 있지 않다
+		private bool canStartBossRetry()
+		{
+			if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true || _corridorDoor != null)
+			{
+				return false;
+			}
+
+			return IsFloorBossRoom(_current.Data) == true && FieldProgress.CanRetryBoss(_current.Data) == true;
 		}
 
 		// 공략 중인 방인가 — 클리어 전 방(제단 방 제외)
@@ -1229,6 +1297,12 @@ namespace ProjectOne.Field
 			_clearRequesting = true;
 			DropManager.Instance.CollectAllRewardDrops();
 
+			if (_bossRetry == true)
+			{
+				winBossRetry();
+				return;
+			}
+
 			if (NetworkManager.Instance.IsLoggedIn == false)
 			{
 				Table_FieldRoom.Row room = _current.Data;
@@ -1274,6 +1348,84 @@ namespace ProjectOne.Field
 			endEncounter();
 		}
 
+		// 재도전 승리 — 조우는 바로 끝내고 정산은 따로 보낸다. 정산을 기다리는 동안 쓰러져도 이긴 판의 보상은 받는다.
+		private void winBossRetry()
+		{
+			_retryRoomId = _current.Data.ID;
+			_retryClaimTries = 0;
+			_retryClaiming = true;
+			endEncounter();
+			claimBossRetryAsync(_destroyCt).Forget();
+		}
+
+		// 서버는 시작하고 최소 전투 시간이 지나지 않은 승리를 받지 않는다 — 빨리 잡았으면 남은 시간만큼 기다렸다가 정산한다.
+		// 로그인하지 않았으면 기기에서 바로 준다.
+		private async UniTaskVoid claimBossRetryAsync(CancellationToken ct)
+		{
+			float wait = _retryStartedAt + FieldRoomRules.MinBossRetrySeconds + 1f - Time.realtimeSinceStartup;
+			if (wait > 0f)
+			{
+				await UniTask.Delay(TimeSpan.FromSeconds(wait), DelayType.Realtime, PlayerLoopTiming.Update, ct);
+			}
+
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(_retryRoomId);
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				if (FieldProgress.ClaimBossRetry(room) == true)
+				{
+					_granted.Clear();
+					RewardGranter.Grant(room.RetryRewardGroupID, RewardContext.DungeonClear, _granted);
+				}
+
+				endBossRetryClaim();
+				return;
+			}
+
+			NetworkManager.Instance.RequestFieldBossRetry(_retryRoomId, onBossRetryResponse);
+		}
+
+		private void endBossRetryClaim()
+		{
+			_retryClaiming = false;
+			refreshDoors();
+		}
+
+		// 재도전 정산이 실패하면 몇 번만 다시 보낸다 — 횟수는 시작 때 이미 썼으니 통신 실패로 보상을 잃지 않게 한다.
+		// 서버가 보상 수령을 기록하므로 다시 보내도 두 번 받지 않는다. 보상을 이미 받았거나 이틀이 지난 판이면 계속 실패하므로 그만둔다.
+		private void onBossRetryResponse(bool success, FieldBossRetryResponse data, string error)
+		{
+			if (this == null)
+			{
+				return;
+			}
+
+			if (success == false || data == null)
+			{
+				Debug.LogWarning($"[FieldDirector] 층 보스 재도전 정산 실패: {error}");
+				if (_retryClaimTries < MaxRetryClaimTries)
+				{
+					_retryClaimTries++;
+					resendBossRetryAsync(_destroyCt).Forget();
+					return;
+				}
+
+				endBossRetryClaim();
+				return;
+			}
+
+			_granted.Clear();
+			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, true);
+			FieldProgress.ClaimBossRetry(Table_FieldRoom.Get(_retryRoomId));
+			endBossRetryClaim();
+		}
+
+		private async UniTaskVoid resendBossRetryAsync(CancellationToken ct)
+		{
+			await UniTask.Delay(TimeSpan.FromSeconds(RetrySeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+			NetworkManager.Instance.RequestFieldBossRetry(_retryRoomId, onBossRetryResponse);
+		}
+
 		private async UniTaskVoid retryClearAsync(CancellationToken ct)
 		{
 			await UniTask.Delay(TimeSpan.FromSeconds(RetrySeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
@@ -1288,6 +1440,7 @@ namespace ProjectOne.Field
 		{
 			_clearRequesting = false;
 			_encounterRunning = false;
+			_bossRetry = false;
 			_encounter = null;
 			_nextSpawnAt = Time.time + _moveTuning.ClearQuietSeconds;
 			refreshDoors();
@@ -1324,14 +1477,19 @@ namespace ProjectOne.Field
 		private async UniTaskVoid handleDeathAsync(CancellationToken ct)
 		{
 			bool encounter = _encounterRunning;
+			bool bossRetry = _bossRetry;
 			Table_FieldRoom.Row room = _current.Data;
 			bool clearing = isClearing(room);
 
 			// 공략을 처음부터 하는 것은 클라만 한다. 사냥 중 사망(게이지 -20%)은 다음 정산에 실어 서버도 깎는다.
-			FieldProgress.ApplyFail(room);
-			if (clearing == false && NetworkManager.Instance.IsLoggedIn == true)
+			// 층 보스 재도전 패배는 사냥 중 사망이 아니다 — 게이지를 깎지 않고 그 방에서 부활한다 (설계 4.5).
+			if (bossRetry == false)
 			{
-				FieldKillLedger.Instance.RecordDeath(room.ID);
+				FieldProgress.ApplyFail(room);
+				if (clearing == false && NetworkManager.Instance.IsLoggedIn == true)
+				{
+					FieldKillLedger.Instance.RecordDeath(room.ID);
+				}
 			}
 
 			// 연출은 timeScale 1 에서 돈다 — 0 이면 사망 애니메이션도 카메라 줌도 멈춘다.
@@ -1340,7 +1498,20 @@ namespace ProjectOne.Field
 			// 방치 모드에서는 누를 사람이 없다 — 묻지 않고 부활해 사냥을 이어 간다.
 			if (UIManager.Instance.IsIdleMode == false)
 			{
-				ContinuePopupData data = (clearing == true) ? ContinuePopupData.ForClearDefeat(encounter) : ContinuePopupData.ForFieldDeath();
+				ContinuePopupData data;
+				if (bossRetry == true)
+				{
+					data = ContinuePopupData.ForBossRetryDefeat();
+				}
+				else if (clearing == true)
+				{
+					data = ContinuePopupData.ForClearDefeat(encounter);
+				}
+				else
+				{
+					data = ContinuePopupData.ForFieldDeath();
+				}
+
 				await ContinuePopup.ShowPausedAsync(data, ct);
 			}
 
@@ -1349,6 +1520,7 @@ namespace ProjectOne.Field
 			{
 				_clearRequesting = false;
 				_encounterRunning = false;
+				_bossRetry = false;
 				_encounter = null;
 				EventManager.Instance.Publish(new FieldEncounterChangedEvent(false));
 			}

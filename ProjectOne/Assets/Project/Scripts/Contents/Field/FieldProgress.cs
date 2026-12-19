@@ -52,6 +52,11 @@ namespace ProjectOne.Field
 					state.worldBosses.AddRange(server.worldBosses);
 				}
 
+				if (server.bossRetries != null)
+				{
+					state.bossRetries.AddRange(server.bossRetries);
+				}
+
 				state.huntRoomId = server.huntRoomId;
 			}
 
@@ -188,6 +193,37 @@ namespace ProjectOne.Field
 
 			saveLocal();
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+			return true;
+		}
+
+		// 오늘 그 층 보스를 다시 잡을 수 있는가 (월드진행 설계 5.4)
+		public static bool CanRetryBoss(Table_FieldRoom.Row room)
+		{
+			return FieldRoomRules.CanRetryBoss(getState(), room, ProjectOne.Utils.DailyReset.GetResetDay());
+		}
+
+		// 재도전을 시작한다(그날의 횟수를 쓴다) — 로그인 상태면 서버가 받아들인 갱신일로, 아니면 오늘로.
+		public static bool StartBossRetry(Table_FieldRoom.Row room, int resetDay)
+		{
+			if (FieldRoomRules.TryStartBossRetry(getState(), room, resetDay, System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) == false)
+			{
+				return false;
+			}
+
+			saveLocal();
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+			return true;
+		}
+
+		// 시작한 재도전의 보상을 받았다고 표시한다. 받을 수 없으면 false.
+		public static bool ClaimBossRetry(Table_FieldRoom.Row room)
+		{
+			if (FieldRoomRules.TryClaimBossRetry(getState(), room, ProjectOne.Utils.DailyReset.GetResetDay(), System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) == false)
+			{
+				return false;
+			}
+
+			saveLocal();
 			return true;
 		}
 

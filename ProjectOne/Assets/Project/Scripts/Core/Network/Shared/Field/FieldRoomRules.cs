@@ -168,6 +168,78 @@ namespace ProjectOne.Shared
 			return found;
 		}
 
+		// 층 보스 재도전 — 첫 처치한 보스 방에서 갱신일마다 1회. [도전] 을 누를 때 횟수를 쓴다 (월드진행 설계 5.4).
+		public static bool CanRetryBoss(FieldSessionDto dto, Table_FieldRoom.Row room, int resetDay)
+		{
+			if (room == null || room.RetryRewardGroupID <= 0 || GetState(dto, room.ID) != FieldRoomState.Cleared)
+			{
+				return false;
+			}
+
+			FieldBossRetryDto retry = findBossRetry(dto, room.ID);
+			return retry == null || retry.resetDay != resetDay;
+		}
+
+		// 층 보스 재도전 승리로 인정하는 최소 전투 시간
+		public const int MinBossRetrySeconds = 10;
+
+		// 재도전 시작 거절(오늘 이미 썼거나 재도전할 수 없는 방) 오류 문구 — 클라가 이 문구로 기기에도 사용을 기록한다
+		public const string BossRetryUnavailableError = "boss retry not available";
+
+		// 재도전을 시작한다 — 그날의 횟수를 쓴다. 쓸 수 없으면 false.
+		public static bool TryStartBossRetry(FieldSessionDto dto, Table_FieldRoom.Row room, int resetDay, long nowUnixMs)
+		{
+			if (CanRetryBoss(dto, room, resetDay) == false)
+			{
+				return false;
+			}
+
+			FieldBossRetryDto retry = findBossRetry(dto, room.ID);
+			if (retry == null)
+			{
+				retry = new FieldBossRetryDto();
+				retry.roomId = room.ID;
+				dto.bossRetries.Add(retry);
+			}
+
+			retry.resetDay = resetDay;
+			retry.startUnixMs = nowUnixMs;
+			retry.rewarded = false;
+			return true;
+		}
+
+		// 시작한 재도전의 승리 — 보상을 한 번만 받게 표시한다. 자정을 넘겨 이긴 판도 받는다(시작한 날의 다음 날까지).
+		// 시작하고 최소 전투 시간이 지나지 않은 승리는 받지 않는다.
+		public static bool TryClaimBossRetry(FieldSessionDto dto, Table_FieldRoom.Row room, int resetDay, long nowUnixMs)
+		{
+			FieldBossRetryDto retry = (room != null) ? findBossRetry(dto, room.ID) : null;
+			if (retry == null || retry.rewarded == true || resetDay - retry.resetDay < 0 || resetDay - retry.resetDay > 1)
+			{
+				return false;
+			}
+
+			if (nowUnixMs - retry.startUnixMs < MinBossRetrySeconds * 1000L)
+			{
+				return false;
+			}
+
+			retry.rewarded = true;
+			return true;
+		}
+
+		private static FieldBossRetryDto findBossRetry(FieldSessionDto dto, int roomId)
+		{
+			for (int i = 0; i < dto.bossRetries.Count; i++)
+			{
+				if (dto.bossRetries[i].roomId == roomId)
+				{
+					return dto.bossRetries[i];
+				}
+			}
+
+			return null;
+		}
+
 		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(월드진행 설계 6장).
 		public static bool IsWorldCleared(FieldSessionDto dto, int worldId)
 		{
@@ -186,6 +258,8 @@ namespace ProjectOne.Shared
 		// ── 진행 상태 ─────────────────────────────────────────────────
 
 		// 월드 1의 첫 층은 처음부터 시작 방이 열려 있다.
+		// 앞 층의 최종 방을 이미 클리어했으면 다음 층 시작 방을 연다 — 그 층이 생기기 전에 앞 층을 깬 진행도 따라온다.
+		// 월드보스를 이미 첫 처치했으면 다음 월드를 연다 — 그 월드의 층이 생기기 전에 잡은 진행도 따라온다.
 		// 제단 방은 이웃 방이 이미 클리어돼 있으면 연다 — 그 방이 생기기 전에 이웃을 클리어한 진행도 따라온다.
 		public static void EnsureDefaults(FieldSessionDto dto)
 		{
@@ -196,6 +270,22 @@ namespace ProjectOne.Shared
 				if (row.WorldID == 1 && row.Order == 1)
 				{
 					openRoom(dto, FindStartRoom(row.ID));
+				}
+
+				Table_FieldRoom.Row final = FindFinalRoom(row.ID);
+				Table_Field.Row next = FindNextField(row);
+				if (final != null && next != null && GetState(dto, final.ID) == FieldRoomState.Cleared)
+				{
+					openRoom(dto, FindStartRoom(next.ID));
+				}
+			}
+
+			for (int i = 0; i < dto.worldBosses.Count; i++)
+			{
+				Table_WorldBoss.Row boss = Table_WorldBoss.Get(dto.worldBosses[i].bossId);
+				if (boss != null && dto.worldBosses[i].firstKilled == true)
+				{
+					OpenWorld(dto, boss.WorldID + 1);
 				}
 			}
 

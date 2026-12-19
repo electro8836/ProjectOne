@@ -235,7 +235,8 @@ namespace ProjectOne.UI
 				_gaugeText.text = Loc.Format(Localization.Hud_RewardGauge, percent);
 			}
 
-			_gate.EnableInClassList("field-gate--shown", false);
+			// 첫 처치한 층 보스 방 — 오늘 재도전이 남았으면 [도전] 을 보인다 (월드진행 설계 5.4).
+			_gate.EnableInClassList("field-gate--shown", director.CanChallenge == true);
 		}
 
 		// 공략 중 — 남은 몬스터 수. 다 잡으면 수호자 조우 중 / 층 보스 도전 가능을 보인다.

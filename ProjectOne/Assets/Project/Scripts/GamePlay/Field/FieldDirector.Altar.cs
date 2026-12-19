@@ -180,7 +180,7 @@ namespace ProjectOne.Field
 
 		private bool isLockedDown()
 		{
-			return _encounterRunning == true || _altarRunning == true || _altarStarting == true;
+			return _encounterRunning == true || _altarRunning == true || _altarStarting == true || _retryStarting == true || _retryClaiming == true;
 		}
 
 		// 제단 판 중이면 단계 레벨, 아니면 방 레벨

@@ -8,7 +8,7 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 필드 방 진행 (월드진행 설계 4·5장) — 수호자 조우 승리(최초 클리어), 층 완주 보상.
+	// 필드 방 진행 (월드진행 설계 4·5장) — 수호자 조우 승리(최초 클리어), 층 보스 재도전, 층 완주 보상.
 	//
 	// 공략 처치 수 · 방 게이지 · 게이지 상자(바인딩 보상)는 배치 정산이 검증된 처치로만 쌓는다. 클리어 요청은
 	// 아직 정산되지 않은 처치 · 사냥 중 사망을 실어 그 몫만 먼저 반영한 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
@@ -56,6 +56,99 @@ namespace BackendFunction
 				response.rewards = granted.rewards;
 				response.equipments = granted.equipments;
 				response.rooms = changed.ToArray();
+				return FuncResult.Json(response);
+			}
+			catch (Exception ex)
+			{
+				return FuncResult.Error("Server Error: " + ex.ToString());
+			}
+		}
+
+		// 층 보스 재도전 시작 — 첫 처치한 보스 방에서 갱신일마다 1회. [도전] 을 누를 때 그날의 횟수를 쓴다 (월드진행 설계 5.4).
+		public Stream FieldBossRetryStart()
+		{
+			try
+			{
+				if (GameData.EnsureLoaded(out string loadErr) == false)
+				{
+					return FuncResult.Error(loadErr);
+				}
+
+				FieldBossRetryStartRequest req = parse<FieldBossRetryStartRequest>();
+				Table_FieldRoom.Row room = (req != null) ? Table_FieldRoom.Get(req.roomId) : null;
+				if (room == null)
+				{
+					return FuncResult.Error("invalid room");
+				}
+
+				if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
+				{
+					return FuncResult.Error(fieldErr);
+				}
+
+				FieldRoomRules.EnsureDefaults(field);
+				int today = ResetDay.FromUtc(DateTime.UtcNow);
+				if (FieldRoomRules.TryStartBossRetry(field, room, today, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) == false)
+				{
+					return FuncResult.Error(FieldRoomRules.BossRetryUnavailableError + " " + req.roomId);
+				}
+
+				var update = Backend.GameData.Update("USER_FIELD", new Where(), MyData.ToParam(field));
+				if (!update.IsSuccess())
+				{
+					return FuncResult.Error("USER_FIELD update failed: " + update.GetErrorCode());
+				}
+
+				FieldBossRetryStartResponse response = new FieldBossRetryStartResponse();
+				response.success = true;
+				response.resetDay = today;
+				return FuncResult.Json(response);
+			}
+			catch (Exception ex)
+			{
+				return FuncResult.Error("Server Error: " + ex.ToString());
+			}
+		}
+
+		// 층 보스 재도전 승리 — 시작한 재도전의 보상을 한 번 준다.
+		public Stream FieldBossRetry()
+		{
+			try
+			{
+				if (GameData.EnsureLoaded(out string loadErr) == false)
+				{
+					return FuncResult.Error(loadErr);
+				}
+
+				FieldBossRetryRequest req = parse<FieldBossRetryRequest>();
+				Table_FieldRoom.Row room = (req != null) ? Table_FieldRoom.Get(req.roomId) : null;
+				if (room == null)
+				{
+					return FuncResult.Error("invalid room");
+				}
+
+				if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
+				{
+					return FuncResult.Error(fieldErr);
+				}
+
+				FieldRoomRules.EnsureDefaults(field);
+				int today = ResetDay.FromUtc(DateTime.UtcNow);
+				if (FieldRoomRules.TryClaimBossRetry(field, room, today, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) == false)
+				{
+					return FuncResult.Error("boss retry not started " + req.roomId);
+				}
+
+				FieldRewardResult granted = FieldRewardGrant.Grant(room.RetryRewardGroupID, field, out string grantErr);
+				if (granted == null)
+				{
+					return FuncResult.Error(grantErr);
+				}
+
+				FieldBossRetryResponse response = new FieldBossRetryResponse();
+				response.success = true;
+				response.rewards = granted.rewards;
+				response.equipments = granted.equipments;
 				return FuncResult.Json(response);
 			}
 			catch (Exception ex)
