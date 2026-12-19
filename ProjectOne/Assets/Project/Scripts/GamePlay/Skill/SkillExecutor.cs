@@ -266,10 +266,7 @@ namespace ProjectOne.Skill
 
 				if (row.Form == AttackForm.Area)
 				{
-					for (int k = 1; k <= module.echo; k++)
-					{
-						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, scanned, SkillConstants.ECHO_DAMAGE_RATE);
-					}
+					scheduleEchoes(caster, resolved.Id, effect.ID, scanned, delay, module, 1f);
 				}
 
 				// 룬 다중 발사 — 타격은 같은 대상에게 잔상 타격이 뒤따른다. 메아리는 늦게 약하게 한 번 더 (스킬성장 설계 12.4).
@@ -280,10 +277,7 @@ namespace ProjectOne.Skill
 						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.AFTERIMAGE_INTERVAL, resolved.Id, effect.ID, scanned);
 					}
 
-					for (int k = 1; k <= module.echo; k++)
-					{
-						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, scanned, SkillConstants.ECHO_DAMAGE_RATE);
-					}
+					scheduleEchoes(caster, resolved.Id, effect.ID, scanned, delay, module, 1f);
 
 					// 검기 — 첫 피해 효과와 같은 순간에 검기 투사체를 낸다.
 					if (module.wave > 0f && effect.EffectType == SkillEffectTypes.Damage && waveFired == false)
@@ -329,7 +323,7 @@ namespace ProjectOne.Skill
 					// 룬 메아리 — 같은 자리에서 늦게 약하게 한 번 더 터진다 (스킬성장 설계 12.4). 장판이면 장판째 한 번 더.
 					for (int k = 1; k <= module.echo; k++)
 					{
-						scheduleGroundTicks(resolved, caster, effect, delay + k * SkillConstants.ECHO_DELAY, center, lineDir, SkillConstants.ECHO_DAMAGE_RATE);
+						scheduleGroundTicks(resolved, caster, effect, delay + k * SkillConstants.ECHO_DELAY, center, lineDir, module.EchoRate);
 					}
 				}
 			}
@@ -351,6 +345,52 @@ namespace ProjectOne.Skill
 
 		// 탐색 결과 사본 풀 — scheduleEffects 는 온히트 발동으로 재진입하므로 하나를 공유하지 않는다.
 		static readonly Stack<List<UnitBase>> _scanPool = new Stack<List<UnitBase>>(4);
+
+		// 룬 메아리 — 같은 대상에게 늦게 약하게 한 번 더 (스킬성장 설계 12.4). 공명석 각성이면 맞은 적 주변으로 퍼진다.
+		static void scheduleEchoes(UnitBase caster, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float delay, in AttackModule module, float damageScale)
+		{
+			if (module.echo <= 0)
+			{
+				return;
+			}
+
+			List<UnitBase> echoTargets = (module.echoSpread > 0f) ? spreadTargets(targets, caster, module.echoSpread) : targets;
+			for (int k = 1; k <= module.echo; k++)
+			{
+				caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, skillId, effectId, echoTargets, damageScale * module.EchoRate);
+			}
+
+			if (echoTargets != targets)
+			{
+				returnScanList(echoTargets);
+			}
+		}
+
+		// 대상들과, 각 대상 주변 radius 안의 적 — 빌려 준 목록이므로 쓴 뒤 returnScanList 로 돌려준다.
+		static List<UnitBase> spreadTargets(List<UnitBase> targets, UnitBase caster, float radius)
+		{
+			List<UnitBase> result = rentScanList();
+			result.AddRange(targets);
+			for (int i = 0; i < targets.Count; i++)
+			{
+				if (targets[i] == null)
+				{
+					continue;
+				}
+
+				List<UnitBase> near = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius, 0f, caster,
+					useOverride: true, centerOverride: targets[i].HitCenter, facingOverride: Vector2.right);
+				for (int j = 0; j < near.Count; j++)
+				{
+					if (result.Contains(near[j]) == false)
+					{
+						result.Add(near[j]);
+					}
+				}
+			}
+
+			return result;
+		}
 
 		static List<UnitBase> rentScanList()
 		{
@@ -443,7 +483,7 @@ namespace ProjectOne.Skill
 			}
 
 			playBeam(start, start + dir * length, row.ScanParam, z, module);
-			scheduleBeamEffects(resolved, caster, extraDelay, actionTime, module.echo, 1f);
+			scheduleBeamEffects(resolved, caster, extraDelay, actionTime, module, 1f);
 			for (int i = 0; i < _beamHits.Count; i++)
 			{
 				_beamHitAll.Add(_beamHits[i]);
@@ -461,7 +501,7 @@ namespace ProjectOne.Skill
 		}
 
 		// 맞힌 적에게 효과를 예약한다. 메아리는 약하게 늦게 한 번 더.
-		static void scheduleBeamEffects(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime, int echo, float damageScale)
+		static void scheduleBeamEffects(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime, in AttackModule module, float damageScale)
 		{
 			if (_beamHits.Count == 0)
 			{
@@ -478,24 +518,20 @@ namespace ProjectOne.Skill
 
 				float delay = extraDelay + actionTime * effect.EffectTime;
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, _beamHits, damageScale);
-
-				for (int k = 1; k <= echo; k++)
-				{
-					caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, resolved.Id, effect.ID, _beamHits,
-						damageScale * SkillConstants.ECHO_DAMAGE_RATE);
-				}
+				scheduleEchoes(caster, resolved.Id, effect.ID, _beamHits, delay, module, damageScale);
 			}
 		}
 
 		// 좌표 고정 효과를 예약한다. 다단히트 피해면 장판 — 틱마다 그 자리를 다시 탐색한다 (룬 잔향의 바닥).
 		// 첫 틱은 delay 에, 이후는 HitInterval 간격으로 HitCount 번까지.
+		// 피해가 아닌 좌표 고정 효과(장판 위 표식)는 같은 스킬의 장판 피해 틱을 따른다.
 		static void scheduleGroundTicks(ResolvedSkill resolved, UnitBase caster, Table_SkillEffect.Row effect, float delay, Vector2 center, Vector2 lineDir, float damageScale)
 		{
 			int ticks = 1;
 			float interval = 0f;
+			Table_SkillEffect.Row pattern = (effect.EffectType == SkillEffectTypes.Damage) ? effect : findGroundDamage(resolved);
 			DamageParams p;
-			if (effect.EffectType == SkillEffectTypes.Damage && SkillEffectParams.TryParseDamage(effect, out p) == true
-				&& p.HitCount > 1 && p.HitInterval > 0f)
+			if (pattern != null && SkillEffectParams.TryParseDamage(pattern, out p) == true && p.HitCount > 1 && p.HitInterval > 0f)
 			{
 				ticks = p.HitCount;
 				interval = p.HitInterval;
@@ -505,6 +541,21 @@ namespace ProjectOne.Skill
 			{
 				caster.SkillContainer.ScheduleEffect(delay + t * interval, resolved.Id, effect.ID, null, center, lineDir, damageScale);
 			}
+		}
+
+		// 스킬의 첫 좌표 고정 피해 효과 — 없으면 null.
+		static Table_SkillEffect.Row findGroundDamage(ResolvedSkill resolved)
+		{
+			for (int i = 0; i < resolved.Effects.Count; i++)
+			{
+				Table_SkillEffect.Row effect = resolved.Effects[i];
+				if (effect.EffectOrigin == SkillEffectOrigin.Location && effect.EffectType == SkillEffectTypes.Damage)
+				{
+					return effect;
+				}
+			}
+
+			return null;
 		}
 
 		static bool isSelfEffect(Table_SkillEffect.Row effect)

@@ -95,9 +95,10 @@ namespace ProjectOne.Unit
 			if (_empowerRemaining > 0f)
 			{
 				_empowerRemaining -= dt;
-				if (_empowerRemaining < 0f)
+				if (_empowerRemaining <= 0f)
 				{
 					_empowerRemaining = 0f;
+					_hero.Runes.OnEmpowerEnd();		// 룬 끓는 심장 각성
 				}
 			}
 		}

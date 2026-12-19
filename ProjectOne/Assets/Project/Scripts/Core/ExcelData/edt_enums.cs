@@ -458,6 +458,11 @@ namespace EDT {
         Echo,
         Return,
         Wave,
+        PierceDamage,
+        ReturnDamage,
+        WavePierce,
+        EchoDamage,
+        EchoSpread,
     }
 
     public enum StatCategory {
@@ -575,6 +580,8 @@ namespace EDT {
         BUFF_Talent_Surge,
         BUFF_Engrave_Crush,
         BUFF_Engrave_Fury,
+        BUFF_Rune_AfterglowMark,
+        BUFF_Rune_FrostMark,
     }
 
     public enum CodexCategory {
@@ -2447,6 +2454,39 @@ namespace EDT {
         Skill_Rune_Blades_Attack_Name,
         BUFF_Rune_Barrier_Name,
         BUFF_Rune_Barrier_Desc,
+        Rune_Awaken,
+        Skill_Rune_Giant_Awaken,
+        Skill_Rune_Pierce_Awaken,
+        Skill_Rune_Boomerang_Awaken,
+        Skill_Rune_Multishot_Awaken,
+        Skill_Rune_SwordWave_Awaken,
+        Skill_Rune_Echo_Awaken,
+        Skill_Rune_Resonance_Awaken,
+        Skill_Rune_Seal_Awaken,
+        Skill_Rune_Heart_Awaken,
+        Skill_Rune_Afterglow_Awaken,
+        Skill_Rune_Thunder_Awaken,
+        Skill_Rune_Explosion_Awaken,
+        Skill_Rune_Bleed_Awaken,
+        Skill_Rune_Thorns_Awaken,
+        Skill_Rune_CorpseBlast_Awaken,
+        Skill_Rune_BlockBurst_Awaken,
+        Skill_Rune_Fang_Awaken,
+        Skill_Rune_Frost_Awaken,
+        Skill_Rune_Barrier_Awaken,
+        Skill_Rune_Oath_Awaken,
+        Skill_Rune_Blades_Awaken,
+        Skill_Rune_Meteor_Awaken,
+        Skill_Rune_Mirror_Awaken,
+        Skill_Rune_Chalice_Awaken,
+        Skill_Rune_Heart_Burst_Name,
+        Skill_Rune_Barrier_Burst_Name,
+        Skill_Rune_Bleed_Burst_Name,
+        Skill_Rune_Oath_Burst_Name,
+        BUFF_Rune_AfterglowMark_Name,
+        BUFF_Rune_AfterglowMark_Desc,
+        BUFF_Rune_FrostMark_Name,
+        BUFF_Rune_FrostMark_Desc,
     }
 
     public enum Dungeon {
@@ -2765,6 +2805,10 @@ namespace EDT {
         Skill_Rune_Meteor,
         Skill_Rune_Mirror,
         Skill_Rune_Chalice,
+        Skill_Rune_Heart_Burst,
+        Skill_Rune_Barrier_Burst,
+        Skill_Rune_Bleed_Burst,
+        Skill_Rune_Oath_Burst,
     }
 
     public enum SkillEffect {
@@ -3058,6 +3102,15 @@ namespace EDT {
         SE_Rune_Blades_Summon,
         SE_Rune_Blades_Damage,
         SE_Rune_Meteor_Damage,
+        SE_Rune_Heart_Burst_Damage,
+        SE_Rune_Barrier_Burst_Damage,
+        SE_Rune_Bleed_Burst_Damage,
+        SE_Rune_Oath_Burst_Damage,
+        SE_Rune_Afterglow_Mark,
+        SE_Rune_AfterglowMark_DamageTaken,
+        SE_Rune_Explosion_Floor,
+        SE_Rune_Frost_Mark,
+        SE_Rune_FrostMark_DamageTaken,
     }
 
     public enum SkillModifier {
@@ -3078,6 +3131,17 @@ namespace EDT {
         SKM_Rune_Oath_Interval,
         SKM_Rune_Blades_Scale,
         SKM_Rune_Meteor_Ratio,
+        SKM_Rune_Afterglow_AwakenMark,
+        SKM_Rune_Thunder_AwakenHit,
+        SKM_Rune_Thunder_AwakenInterval,
+        SKM_Rune_Explosion_AwakenFloor,
+        SKM_Rune_Thorns_AwakenChance,
+        SKM_Rune_CorpseBlast_AwakenRadius,
+        SKM_Rune_BlockBurst_AwakenHit,
+        SKM_Rune_BlockBurst_AwakenInterval,
+        SKM_Rune_Frost_AwakenMark,
+        SKM_Rune_Blades_AwakenCount,
+        SKM_Rune_Meteor_AwakenTarget,
     }
 
     public enum Stat {

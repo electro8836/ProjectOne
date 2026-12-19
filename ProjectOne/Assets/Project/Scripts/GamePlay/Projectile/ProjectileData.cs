@@ -23,6 +23,8 @@ namespace ProjectOne.Projectile
 		public float rangeScale;      // 수명·사거리 배율 — 검기 (0 이하면 1로 취급)
 		public float damageScale;     // 적중 피해 배율 — 메아리·검기 (0 이하면 1로 취급)
 		public int returnCount;       // 사라질 때 시전자에게 돌아오는 횟수 (부메랑)
+		public float pierceDamage;    // 관통한 적 수 × 이 값만큼 피해 증가 (룬 꿰뚫는 촉 각성)
+		public float returnDamage;    // 돌아오는 적중의 피해 증가 (룬 되돌이 날 각성)
 		public bool followUp;         // 후속 적중 — 온히트·평타 적중 통지를 일으키지 않는다 (검기)
 		public int swingId;           // 이 발을 낸 공격의 번호 — 한 공격의 여러 발이 맞아도 평타 1타로 센다 (0=발마다 센다)
 

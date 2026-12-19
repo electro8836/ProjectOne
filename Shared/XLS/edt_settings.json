@@ -6015,6 +6015,14 @@
     "RuneModule.Scaled": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "RuneLevel.Awaken": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneModule.Awaken": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

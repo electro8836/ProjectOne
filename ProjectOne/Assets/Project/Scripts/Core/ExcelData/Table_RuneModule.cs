@@ -14,6 +14,7 @@ namespace EDT {
             public float Value { get; set; } = 0f;
             public float PerLevel { get; set; } = 0f;
             public bool Scaled { get; set; } = false;
+            public bool Awaken { get; set; } = false;
         }
 
         public const string Filename = "edt_runemodule.bytes";
@@ -43,6 +44,7 @@ namespace EDT {
                 row.Value = reader.ReadSingle();
                 row.PerLevel = reader.ReadSingle();
                 row.Scaled = reader.ReadBoolean();
+                row.Awaken = reader.ReadBoolean();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

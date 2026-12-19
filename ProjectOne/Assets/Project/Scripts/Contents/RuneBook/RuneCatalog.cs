@@ -10,6 +10,7 @@ namespace ProjectOne.RuneBooks
 	//   전체 목록            ID 오름차순 — 룬 화면의 "테이블 순" 기준
 	//   룬 → 강화도 증가 행   RuneLevel (모디파이어가 없는 행은 룬이 코드로 쓰는 값 — 흡혈 · 거울 · 성배)
 	//   룬 → 모듈 행          RuneModule (무기 · 특수기 계열이 평타 · 특수기 리졸브 사본에 붙이는 값, 설계 12.7)
+	//   각성 행(Awaken)       10성에서만 붙는 고정값 — 강화도 · 성급 · 계열 배율을 받지 않는다 (빌드 지침 7.2)
 	//
 	// SkillModifierCatalog 이후에 Build() 되어야 한다 — 강화도 모디파이어의 대상을 검증한다.
 	public static class RuneCatalog
@@ -24,6 +25,7 @@ namespace ProjectOne.RuneBooks
 
 		// 공명의 성배 — 같은 계열 룬이 이만큼 이상 장착되면 그 계열 효과가 오른다 (빌드 지침 7.2)
 		private const int ChaliceCount = 3;
+		private const int ChaliceAwakenCount = 4;	// 성배 각성 — 이만큼 이상이면 각성 값이 더해진다
 		private const EDT.Skill ChaliceSkill = EDT.Skill.Skill_Rune_Chalice;
 		private const int CategoryCount = (int)RuneCategory.Link + 1;
 		private static readonly int[] _categoryCounts = new int[CategoryCount];
@@ -125,17 +127,35 @@ namespace ProjectOne.RuneBooks
 			return false;
 		}
 
+		// 10성 각성 여부
+		public static bool IsAwakened(int star)
+		{
+			return star >= Shared.RuneRules.MaxStar;
+		}
+
 		// 강화도 · 성급이 반영된 모듈 값 (설계 12.7) — 값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 × 계열 배율 | 1)
+		// 각성 행은 10성일 때 Value 그대로, 아니면 0.
 		public static float GetModuleValue(Table_RuneModule.Row row, int level, int star, float categoryScale = 1f)
 		{
+			if (row.Awaken == true)
+			{
+				return (IsAwakened(star) == true) ? row.Value : 0f;
+			}
+
 			float value = row.Value + row.PerLevel * (level - 1);
 			return (row.Scaled == true) ? value * Shared.RuneRules.GetValueScale(star) * categoryScale : value;
 		}
 
 		// 강화도 · 성급이 기본값에 더하는 양 — 추가 = BaseValue × (배율 - 1) + PerLevel × (강화도 - 1) × 배율
 		// 배율 = 성급 배율 × 계열 배율(공명의 성배)
+		// 각성 행은 10성일 때 BaseValue 그대로(기본값에 더하는 고정량), 아니면 0.
 		public static float GetLevelValue(Table_RuneLevel.Row row, int level, int star, float categoryScale = 1f)
 		{
+			if (row.Awaken == true)
+			{
+				return (IsAwakened(star) == true) ? row.BaseValue : 0f;
+			}
+
 			float scale = Shared.RuneRules.GetValueScale(star) * categoryScale;
 			return row.BaseValue * (scale - 1f) + row.PerLevel * (level - 1) * scale;
 		}
@@ -147,9 +167,30 @@ namespace ProjectOne.RuneBooks
 			IReadOnlyList<Table_RuneLevel.Row> rows = GetLevelRows(id);
 			for (int i = 0; i < rows.Count; i++)
 			{
-				if (rows[i].ModifierID == SkillModifier.None)
+				if (rows[i].ModifierID == SkillModifier.None && rows[i].Awaken == false)
 				{
 					sum += rows[i].BaseValue + GetLevelValue(rows[i], level, star, categoryScale);
+				}
+			}
+
+			return sum;
+		}
+
+		// 룬이 코드로 쓰는 각성 값 — 모디파이어가 없는 각성 행의 합. 10성이 아니면 0.
+		public static float GetAwakenValue(int id, int star)
+		{
+			if (IsAwakened(star) == false)
+			{
+				return 0f;
+			}
+
+			float sum = 0f;
+			IReadOnlyList<Table_RuneLevel.Row> rows = GetLevelRows(id);
+			for (int i = 0; i < rows.Count; i++)
+			{
+				if (rows[i].ModifierID == SkillModifier.None && rows[i].Awaken == true)
+				{
+					sum += rows[i].BaseValue;
 				}
 			}
 
@@ -183,12 +224,19 @@ namespace ProjectOne.RuneBooks
 				}
 			}
 
-			if (chalice == null || _categoryCounts[(int)category] < ChaliceCount)
+			int count = _categoryCounts[(int)category];
+			if (chalice == null || count < ChaliceCount)
 			{
 				return 1f;
 			}
 
-			return 1f + GetHookValue(chalice.runeId, chalice.level, chalice.star);
+			float value = GetHookValue(chalice.runeId, chalice.level, chalice.star);
+			if (count >= ChaliceAwakenCount)
+			{
+				value += GetAwakenValue(chalice.runeId, chalice.star);
+			}
+
+			return 1f + value;
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
@@ -260,7 +308,7 @@ namespace ProjectOne.RuneBooks
 			_all.Sort(compareId);
 		}
 
-		// 검증 8·9번 — 강화도 모디파이어는 Add/Ratio 만, 대상은 그 룬의 스킬과 그 스킬의 효과만.
+		// 검증 8·9번 — 강화도 모디파이어는 Add/Ratio 만(각성 행은 Append 도), 대상은 그 룬의 스킬과 그 스킬의 효과만.
 		private static void buildLevelRows()
 		{
 			Dictionary<int, Table_RuneLevel.Row>.Enumerator e = Table_RuneLevel.All().GetEnumerator();
@@ -284,9 +332,11 @@ namespace ProjectOne.RuneBooks
 						continue;
 					}
 
-					if (mod.op != ModifierOperator.Add && mod.op != ModifierOperator.Ratio)
+					// 각성 행은 효과를 덧붙이는 Append 도 쓴다 (불 장판 · 표식).
+					bool appendOk = row.Awaken == true && mod.op == ModifierOperator.Append;
+					if (mod.op != ModifierOperator.Add && mod.op != ModifierOperator.Ratio && appendOk == false)
 					{
-						Debug.LogError($"[RuneCatalog] 강화도 모디파이어는 Add·Ratio 만 가능합니다: {row.ID} {row.ModifierID} ({mod.op})");
+						Debug.LogError($"[RuneCatalog] 강화도 모디파이어는 Add·Ratio(각성 행은 Append 도) 만 가능합니다: {row.ID} {row.ModifierID} ({mod.op})");
 						continue;
 					}
 

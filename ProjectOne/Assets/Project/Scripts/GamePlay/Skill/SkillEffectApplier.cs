@@ -843,6 +843,7 @@ namespace ProjectOne.Skill
 				hero.SkillContainer.TriggerOnDamaged(hero.HitCenter);
 			}
 
+			hero.Runes.OnSelfHurt(damage);
 			return true;
 		}
 
@@ -999,8 +1000,15 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
-				target.BuffContainer.Apply(p.RefID, p.Duration, resolveStackMax(p.RefID, p.StackMax, caster), caster, skillId, p.Ratio);
+				int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
+				target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId, p.Ratio);
 				anyApplied = true;
+
+				// 룬 각성 — 피의 송곳은 최대 중첩에서 터진다
+				if (caster is Hero hero)
+				{
+					hero.Runes.OnBuffApplied(target, p.RefID, stackMax, skillId);
+				}
 			}
 
 			return anyApplied;
@@ -1147,7 +1155,7 @@ namespace ProjectOne.Skill
 			fireVolley(row, caster, skillId, targets, projectile, p, 0f, 0f, 1f, swing);
 			for (int k = 1; k <= module.echo; k++)
 			{
-				fireVolley(row, caster, skillId, targets, projectile, p, 0f, k * SkillConstants.ECHO_DELAY, SkillConstants.ECHO_DAMAGE_RATE, swing);
+				fireVolley(row, caster, skillId, targets, projectile, p, 0f, k * SkillConstants.ECHO_DELAY, module.EchoRate, swing);
 			}
 
 			return true;
@@ -1235,12 +1243,16 @@ namespace ProjectOne.Skill
 			data.rangeScale = 1f;	// 검기가 아래에서 곱한다
 			data.pierce += module.pierce;
 			data.returnCount = module.returnCount;
+			data.pierceDamage = module.pierceDamage;
+			data.returnDamage = module.returnDamage;
 
 			// 검기 — 타격이 함께 내는 투사체. 피해는 공격력 × 검기 배율이고 후속 적중이라 온히트·콤보를 일으키지 않는다.
 			if (p.RefID == SkillConstants.WAVE_PROJECTILE)
 			{
 				data.rangeScale *= SkillConstants.WAVE_RANGE_SCALE;
-				data.damageScale *= getModule(caster, skillId).wave;
+				AttackModule waveModule = getModule(caster, skillId);
+				data.damageScale *= waveModule.wave;
+				data.pierce += waveModule.wavePierce;
 				data.followUp = true;
 			}
 

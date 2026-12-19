@@ -12,6 +12,7 @@ namespace EDT {
             public SkillModifier ModifierID { get; set; } = SkillModifier.None;
             public float BaseValue { get; set; } = 0f;
             public float PerLevel { get; set; } = 0f;
+            public bool Awaken { get; set; } = false;
         }
 
         public const string Filename = "edt_runelevel.bytes";
@@ -39,6 +40,7 @@ namespace EDT {
                 row.ModifierID = (SkillModifier)reader.ReadInt32();
                 row.BaseValue = reader.ReadSingle();
                 row.PerLevel = reader.ReadSingle();
+                row.Awaken = reader.ReadBoolean();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

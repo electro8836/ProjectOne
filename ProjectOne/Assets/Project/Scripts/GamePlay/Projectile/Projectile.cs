@@ -318,9 +318,16 @@ namespace ProjectOne.Projectile
 			SkillEffectApplier.ExitProjectileHit();
 		}
 
+		// 기본 배율 × 관통 가산(이미 뚫은 적 수) × 돌아오는 길 가산 — 둘 다 룬 각성이다.
 		private float damageScale()
 		{
-			return (_data.damageScale > 0f) ? _data.damageScale : 1f;
+			float scale = (_data.damageScale > 0f) ? _data.damageScale : 1f;
+			if (_returning == true)
+			{
+				return scale * (1f + _data.returnDamage);
+			}
+
+			return scale * (1f + _data.pierceDamage * _hitCount);
 		}
 
 		private float sizeScale()
@@ -505,8 +512,8 @@ namespace ProjectOne.Projectile
 		private void hitWhilePiercing(UnitBase unit)
 		{
 			_bouncedUnits.Add(unit);
+			applyHit(unit, _hasBounced);	// 관통 피해 가산은 이미 뚫은 적 수로 센다 — 증가보다 먼저
 			_hitCount++;
-			applyHit(unit, _hasBounced);
 			if (_hitCount > _data.pierce)
 			{
 				endByHit(unit);

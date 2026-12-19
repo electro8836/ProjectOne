@@ -32,6 +32,8 @@ namespace ProjectOne.UI
 
 		private const int SORT_MODE_COUNT = 2;
 		private const string SORT_MODE_PREF_KEY = "SkillSortMode";
+		private const string AWAKEN_ON_COLOR = "#FFD54A";		// 각성한 룬의 각성 줄
+		private const string AWAKEN_OFF_COLOR = "#8A8A8A";	// 아직 각성 전
 
 		private SortModes _sortMode = SortModes.Grade;
 
@@ -399,6 +401,7 @@ namespace ProjectOne.UI
 			data.categoryLabel = target.Length > 0 ? getCategoryLabel(row.Category) + " · " + target : getCategoryLabel(row.Category);
 			data.gradeText = gradeText(grade);
 			data.description = (skillRow != null) ? Loc.Get(skillRow.Desc) : string.Empty;		// 모듈은 효과 행이 없다 — 설명문 + 아래 모듈 수치 줄
+			data.description += buildAwakenText(row, owned);
 			data.isOwned = owned != null;
 			data.isEquipped = slotIndex >= 0;
 			data.canEquip = locked == false;
@@ -442,6 +445,11 @@ namespace ProjectOne.UI
 			for (int i = 0; i < modules.Count; i++)
 			{
 				Table_RuneModule.Row module = modules[i];
+				if (module.Awaken == true)
+				{
+					continue;		// 각성 값은 설명의 각성 줄이 보인다
+				}
+
 				float value = RuneCatalog.GetModuleValue(module, owned.level, owned.star, categoryScale);
 				appendLine(getModuleLabel(module.Form, module.EffectType) + " " + formatModule(module.EffectType, value));
 				if (module.PerLevel != 0f && canLevel == true)
@@ -453,6 +461,11 @@ namespace ProjectOne.UI
 			IReadOnlyList<Table_RuneLevel.Row> levels = RuneCatalog.GetLevelRows(row.ID);
 			for (int i = 0; i < levels.Count; i++)
 			{
+				if (levels[i].Awaken == true)
+				{
+					continue;
+				}
+
 				appendLine(getModifierLabel(levels[i].ModifierID) + " " + formatLevelValue(row, levels[i], owned.level, owned.star, categoryScale));
 				if (canLevel == true)
 				{
@@ -494,6 +507,20 @@ namespace ProjectOne.UI
 			}
 
 			return modifier.ParamKey;
+		}
+
+		// 10성 각성 줄 — 각성 전에는 흐리게, 각성하면 강조색으로 (빌드 지침 7.2).
+		private static string buildAwakenText(Table_Rune.Row row, OwnedRuneDto owned)
+		{
+			Localization key;
+			if (System.Enum.TryParse(row.SkillID + "_Awaken", false, out key) == false)
+			{
+				return string.Empty;
+			}
+
+			bool awakened = owned != null && RuneCatalog.IsAwakened(owned.star) == true;
+			string color = (awakened == true) ? AWAKEN_ON_COLOR : AWAKEN_OFF_COLOR;
+			return "\n\n<color=" + color + ">" + Loc.Get(Localization.Rune_Awaken) + " · " + Loc.Get(key) + "</color>";
 		}
 
 		// 강화도 값 — 발동 주기는 초, 나머지는 %. 주기는 스킬의 기본 주기에 더한다.

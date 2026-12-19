@@ -14,6 +14,13 @@ namespace ProjectOne.Skill
 		public int returnCount;		// 부메랑 — 돌아오는 횟수
 		public float wave;			// 검기 — 공격력 대비 검기 피해 배율 (0 이면 검기 없음)
 
+		// 10성 각성 (빌드 지침 7.2)
+		public float pierceDamage;	// 꿰뚫는 촉 — 관통한 적 수 × 이 값만큼 피해 증가
+		public float returnDamage;	// 되돌이 날 — 돌아오는 적중의 피해 증가
+		public int wavePierce;		// 검기의 날 — 검기 투사체 추가 관통
+		public float echoDamage;	// 메아리 종 — 메아리 피해 배율 증가
+		public float echoSpread;	// 공명석 — 메아리가 맞은 적 주변 이 반경으로 퍼진다
+
 		// 대가가 깎을 수 있는 피해의 하한 — 피해 배율 합이 이 아래로 내려가지 않는다 (12.5)
 		private const float MIN_DAMAGE_SCALE = 0.2f;
 
@@ -21,7 +28,8 @@ namespace ProjectOne.Skill
 		{
 			get
 			{
-				return sizeRate == 0f && count == 0 && pierce == 0 && damageRate == 0f && echo == 0 && returnCount == 0 && wave == 0f;
+				return sizeRate == 0f && count == 0 && pierce == 0 && damageRate == 0f && echo == 0 && returnCount == 0 && wave == 0f
+					&& pierceDamage == 0f && returnDamage == 0f && wavePierce == 0 && echoDamage == 0f && echoSpread == 0f;
 			}
 		}
 
@@ -35,6 +43,12 @@ namespace ProjectOne.Skill
 			get { return (1f + damageRate < MIN_DAMAGE_SCALE) ? MIN_DAMAGE_SCALE : 1f + damageRate; }
 		}
 
+		// 메아리 한 번의 피해 배율
+		public float EchoRate
+		{
+			get { return SkillConstants.ECHO_DAMAGE_RATE + echoDamage; }
+		}
+
 		public void Add(in AttackModule other)
 		{
 			sizeRate += other.sizeRate;
@@ -44,6 +58,11 @@ namespace ProjectOne.Skill
 			echo += other.echo;
 			returnCount += other.returnCount;
 			wave += other.wave;
+			pierceDamage += other.pierceDamage;
+			returnDamage += other.returnDamage;
+			wavePierce += other.wavePierce;
+			echoDamage += other.echoDamage;
+			echoSpread += other.echoSpread;
 		}
 
 		public void Add(EDT.ModuleEffectType type, float value)
@@ -70,6 +89,21 @@ namespace ProjectOne.Skill
 					break;
 				case EDT.ModuleEffectType.Wave:
 					wave += value;
+					break;
+				case EDT.ModuleEffectType.PierceDamage:
+					pierceDamage += value;
+					break;
+				case EDT.ModuleEffectType.ReturnDamage:
+					returnDamage += value;
+					break;
+				case EDT.ModuleEffectType.WavePierce:
+					wavePierce += (int)value;
+					break;
+				case EDT.ModuleEffectType.EchoDamage:
+					echoDamage += value;
+					break;
+				case EDT.ModuleEffectType.EchoSpread:
+					echoSpread += value;
 					break;
 			}
 		}
