@@ -80,8 +80,9 @@ namespace ProjectOne.UI
 
 		// 분류 탭 아래 세부 선택(분할 막대). 재료·유물은 세부 선택이 없다. 방어구·장신구의 0번은 전체.
 		private static readonly Localization[] SUBS_NONE = new Localization[0];
-		private static readonly Localization[] SUBS_WEAPON = { Localization.WeaponType_GreatSword, Localization.WeaponType_Blade, Localization.WeaponType_Dagger, Localization.WeaponType_Crossbow };
-		private static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.GreatSword, WeaponType.Blade, WeaponType.Dagger, WeaponType.Crossbow };
+		// 무기 종류 — 장비 트리 팝업의 종류 탭도 함께 쓴다
+		internal static readonly Localization[] SUBS_WEAPON = { Localization.WeaponType_GreatSword, Localization.WeaponType_Blade, Localization.WeaponType_Dagger, Localization.WeaponType_Crossbow };
+		internal static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.GreatSword, WeaponType.Blade, WeaponType.Dagger, WeaponType.Crossbow };
 		private static readonly Localization[] SUBS_ARMOR = { Localization.Common_All, Localization.EquipSlot_Helmet, Localization.EquipSlot_Armor, Localization.EquipSlot_Gloves, Localization.EquipSlot_Boots };
 		private static readonly EquipSlotTypes[] SUB_ARMOR_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Helmet, EquipSlotTypes.Armor, EquipSlotTypes.Gloves, EquipSlotTypes.Boots };
 		private static readonly Localization[] SUBS_ACCESSORY = { Localization.Common_All, Localization.EquipSlot_Ring, Localization.EquipSlot_Amulet };
@@ -114,6 +115,7 @@ namespace ProjectOne.UI
 			view.OnForgeCountMaxClicked += onForgeCountMaxClicked;
 			view.OnForgeCellClicked += onForgeCellClicked;
 			view.OnMaterialListClicked += onMaterialListClicked;
+			view.OnTreeClicked += onTreeClicked;
 		}
 
 		private void disposeForge()
@@ -126,6 +128,7 @@ namespace ProjectOne.UI
 			view.OnForgeCountMaxClicked -= onForgeCountMaxClicked;
 			view.OnForgeCellClicked -= onForgeCellClicked;
 			view.OnMaterialListClicked -= onMaterialListClicked;
+			view.OnTreeClicked -= onTreeClicked;
 		}
 
 		// ── 입력 ──────────────────────────────────────────────────────
@@ -163,6 +166,23 @@ namespace ProjectOne.UI
 		private async UniTaskVoid showMaterialListAsync()
 		{
 			int recipeId = await UIManager.Instance.ShowMaterialListPopupAsync(view.GetDestroyToken());
+			if (recipeId != 0)
+			{
+				selectRecipe(recipeId);
+			}
+		}
+
+		// 장비 트리 팝업 — 고른 제작법의 장비 트리를 먼저 보이고, [제작하러 가기] 로 닫히면 그 제작법으로 넘어간다.
+		private void onTreeClicked()
+		{
+			showTreeAsync().Forget();
+		}
+
+		private async UniTaskVoid showTreeAsync()
+		{
+			Table_ForgeRecipe.Row current = Table_ForgeRecipe.Get(_selectedRecipeId);
+			int startItemId = (current != null) ? current.ResultItemID : 0;
+			int recipeId = await UIManager.Instance.ShowCraftTreePopupAsync(startItemId, view.GetDestroyToken());
 			if (recipeId != 0)
 			{
 				selectRecipe(recipeId);
@@ -656,12 +676,18 @@ namespace ProjectOne.UI
 				return null;
 			}
 
+			return findBestOwned(recipe.SourceItemID);
+		}
+
+		// 가진 그 장비 중 가장 좋은 하나 — 장착 중인 것 → 등급 → 강화 → 품질. 없으면 null. 장비 트리 팝업도 함께 쓴다.
+		internal static EquipmentInstance findBestOwned(int itemId)
+		{
 			IReadOnlyList<EquipmentInstance> all = Account.Instance.Inventory.GetAllEquipments();
 			EquipmentInstance best = null;
 			for (int i = 0; i < all.Count; i++)
 			{
 				EquipmentInstance candidate = all[i];
-				if (candidate.itemId != recipe.SourceItemID)
+				if (candidate.itemId != itemId)
 				{
 					continue;
 				}
@@ -712,7 +738,8 @@ namespace ProjectOne.UI
 			return (item != null) ? item.Grade : ItemGradeType.Normal;
 		}
 
-		private static RecipeState getState(Table_ForgeRecipe.Row recipe, EquipmentInstance source)
+		// 상태 알약 판정 — 장비 트리 팝업의 칸 상태도 같은 판정을 쓴다
+		internal static RecipeState getState(Table_ForgeRecipe.Row recipe, EquipmentInstance source)
 		{
 			ForgeBlock block = ForgeService.GetBlock(recipe, source, 1);
 			if (block == ForgeBlock.NoSource)

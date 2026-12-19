@@ -42,6 +42,11 @@
 					<ui:VisualElement class="forge-material-button__icon" picking-mode="Ignore" />
 					<ui:Label text="#Common_Material" class="forge-material-button__text" picking-mode="Ignore" />
 				</ui:Button>
+				<!-- 장비 트리 팝업 — 결과 칸 왼쪽 위 둥근 버튼(재료 버튼과 마주 본다). 조합법을 안 골라도 보인다 -->
+				<ui:Button name="forge-tree-button" text="" class="btn forge-material-button forge-tree-button">
+					<ui:VisualElement class="forge-material-button__icon forge-tree-button__icon" picking-mode="Ignore" />
+					<ui:Label text="#CraftTree_Button" class="forge-material-button__text" picking-mode="Ignore" />
+				</ui:Button>
 				<ui:Label name="forge-result-name" text="" class="forge-name forge-name--result" />
 				<ui:VisualElement class="forge-trunk" picking-mode="Ignore" />
 				<!-- 재료 칸은 CraftUI 가 만든다. forge-branch 는 칸 위를 잇는 가로선 -->

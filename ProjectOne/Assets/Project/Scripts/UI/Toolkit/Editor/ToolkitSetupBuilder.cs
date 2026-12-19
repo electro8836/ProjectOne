@@ -171,6 +171,7 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_EquipmentPopup.prefab", typeof(UI.ItemInfoPopup), PopupsDir + "ItemInfo/EquipmentPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_CurrencyListPopup.prefab", typeof(UI.CurrencyListPopup), PopupsDir + "Currency/CurrencyListPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_MaterialListPopup.prefab", typeof(UI.MaterialListPopup), PopupsDir + "Material/MaterialListPopup.uxml", true, false);
+			buildView(PopupDir + "UIPrefab_CraftTreePopup.prefab", typeof(UI.CraftTreePopup), PopupsDir + "CraftTree/CraftTreePopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_FieldAltarPopup.prefab", typeof(UI.FieldAltarPopup), PopupsDir + "Field/FieldAltarPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_RoomInfoPopup.prefab", typeof(UI.RoomInfoPopup), PopupsDir + "Field/RoomInfoPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_ContinuePopup.prefab", typeof(UI.ContinuePopup), PopupsDir + "Dungeon/ContinuePopup.uxml", false, false);

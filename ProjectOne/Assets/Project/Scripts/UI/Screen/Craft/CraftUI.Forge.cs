@@ -57,6 +57,7 @@ namespace ProjectOne.UI
 		public event Action<int> OnForgeCountStepClicked;	// 조합 수량 -1 / +1
 		public event Action OnForgeCountMaxClicked;
 		public event Action OnMaterialListClicked;
+		public event Action OnTreeClicked;
 		public event Action<ItemCellView> OnForgeCellClicked;
 		public event Action<int> OnReforgeStoneClicked;	// 재련 칸 양옆 — REFORGE_PROTECT / REFORGE_STONE	// 트리의 칸 — 무엇인지는 칸의 Tag(FORGE_TAG_* · 재료 itemId · 재화)로 가린다
 
@@ -110,6 +111,7 @@ namespace ProjectOne.UI
 			_forgeMats = root.Q("forge-mats");
 			_forgeBranch = root.Q("forge-branch");
 			root.Q<Button>("forge-material-button").clicked += onMaterialListClicked;
+			root.Q<Button>("forge-tree-button").clicked += onTreeClicked;
 
 			_forgeCount = root.Q("forge-count");
 			_forgeCountText = root.Q<Label>("forge-count-text");
@@ -656,6 +658,11 @@ namespace ProjectOne.UI
 		private void onMaterialListClicked()
 		{
 			if (OnMaterialListClicked != null) { OnMaterialListClicked.Invoke(); }
+		}
+
+		private void onTreeClicked()
+		{
+			if (OnTreeClicked != null) { OnTreeClicked.Invoke(); }
 		}
 	}
 }

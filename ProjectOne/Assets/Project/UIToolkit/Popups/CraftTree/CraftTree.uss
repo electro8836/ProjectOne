@@ -1,0 +1,290 @@
+/* 장비 트리 팝업 — 분류 · 종류 탭, 범례, 티어 줄 트리, 말풍선 카드 (빌드컨셉 지침 8.8). */
+
+.craft-tree {
+	width: 1000px;
+}
+
+.craft-tree .item-head {
+	margin-bottom: 30px;
+}
+
+/* ── 큰 분류 — 어두운 홈 하나에 고른 칸만 보라 ── */
+
+.tree-seg {
+	flex-direction: row;
+	height: 84px;
+	padding: 6px;
+	border-radius: 18px;
+	background-color: #1B1A22;
+}
+
+.tree-seg__item {
+	flex-grow: 1;
+	flex-basis: 0;
+	margin: 0;
+	border-width: 0;
+	border-radius: 14px;
+	background-color: rgba(0, 0, 0, 0);
+	font-size: 36px;
+	-unity-font-style: bold;
+	color: #8A86A8;
+}
+
+.tree-seg__item--on {
+	background-color: #7A5CF0;
+	color: #FFFFFF;
+}
+
+/* ── 종류 탭 — 칸마다 테두리 상자, 고른 칸만 보라 ── */
+
+.tree-kinds {
+	flex-direction: row;
+	height: 80px;
+	margin-top: 18px;
+	padding-bottom: 6px;
+	border-bottom-width: 3px;
+	border-color: #7A5CF0;
+}
+
+.tree-kind {
+	flex-grow: 1;
+	flex-basis: 0;
+	margin: 0 5px;
+	border-width: 3px;
+	border-color: #3A3460;
+	border-radius: 12px;
+	background-color: #2B2648;
+	font-size: 32px;
+	-unity-font-style: bold;
+	color: #A8A2CC;
+}
+
+.tree-kind--on {
+	border-color: #B8A8FF;
+	background-color: #7A5CF0;
+	color: #FFFFFF;
+}
+
+/* ── 트리 상자 ── */
+
+.tree-box {
+	margin-top: 18px;
+	padding: 18px 20px 10px 20px;
+	border-radius: 18px;
+	background-color: #26272C;
+}
+
+.tree-legend {
+	flex-direction: row;
+	justify-content: space-between;
+	padding: 0 20px;
+	height: 50px;
+	align-items: center;
+}
+
+.tree-legend__item {
+	flex-direction: row;
+	align-items: center;
+}
+
+.tree-legend__mark {
+	width: 28px;
+	height: 28px;
+	margin-right: 10px;
+	border-width: 4px;
+	border-radius: 8px;
+}
+
+.tree-legend__mark--owned { border-color: #5CC8D8; }
+.tree-legend__mark--ready { border-color: #5CC85A; }
+.tree-legend__mark--short { border-color: #6F6A90; }
+.tree-legend__mark--locked { border-color: #45434F; }
+
+.tree-legend__text {
+	font-size: 28px;
+	color: #B8B4D0;
+	-unity-text-outline-width: 0;
+}
+
+/* 트리 영역 — 줄 · 칸 · 카드는 절대 위치로 놓는다(CraftTreePopup 이 좌표를 계산) */
+.tree-area {
+	height: 1160px;
+	margin-top: 10px;
+}
+
+.tree-lines,
+.tree-nodes {
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+/* 티어 줄 — 왼쪽 글자 + 가로 점선 대신 옅은 선 */
+.tree-row {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background-color: rgba(255, 255, 255, 0.06);
+}
+
+.tree-row__label {
+	position: absolute;
+	left: 0;
+	top: -22px;
+	font-size: 30px;
+	-unity-font-style: bold;
+	color: #8A86A8;
+	-unity-text-outline-width: 0;
+}
+
+/* ── 칸 ── */
+
+.tree-node {
+	position: absolute;
+	width: 150px;
+	align-items: center;
+}
+
+.tree-node .item-cell {
+	width: 130px;
+	height: 130px;
+	border-width: 6px;
+	border-color: #6F6A90;
+	border-radius: 24px;
+}
+
+.tree-node__name {
+	margin-top: 6px;
+	width: 220px;
+	-unity-text-align: upper-center;
+	white-space: normal;
+	font-size: 26px;
+	color: #E6E2FF;
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
+.tree-node__check {
+	position: absolute;
+	right: 0;
+	top: -10px;
+	width: 50px;
+	height: 50px;
+	border-radius: 25px;
+	background-color: #3EBE5A;
+	border-width: 4px;
+	border-color: #FFFFFF;
+	background-image: url("../HeroPass/icon_check.png");
+	-unity-background-scale-mode: scale-to-fit;
+	display: none;
+}
+
+.tree-node--owned .item-cell { border-color: #5CC8D8; }
+.tree-node--owned .tree-node__check { display: flex; }
+.tree-node--ready .item-cell { border-color: #5CC85A; }
+.tree-node--locked .item-cell { border-color: #45434F; }
+.tree-node--locked .item-cell__icon { opacity: 0.35; }
+.tree-node--locked .tree-node__name { color: #77748C; }
+
+.tree-node--selected .item-cell { border-color: #FFD447; }
+.tree-node--selected .tree-node__name { color: #FFD447; }
+
+/* ── 말풍선 카드 ── */
+
+.tree-card {
+	position: absolute;
+	width: 560px;
+	padding: 24px 26px 26px 26px;
+	border-width: 5px;
+	border-color: #FFD447;
+	border-radius: 22px;
+	background-color: #2C2A3A;
+	display: none;
+}
+
+.tree-card--shown {
+	display: flex;
+}
+
+.tree-card__name {
+	font-size: 38px;
+	-unity-font-style: bold;
+	color: #FFFFFF;
+}
+
+.tree-card__tier {
+	margin-top: 4px;
+	font-size: 26px;
+	color: #A8A2CC;
+	-unity-text-outline-width: 0;
+}
+
+.tree-card__effect {
+	margin-top: 12px;
+	white-space: normal;
+	font-size: 28px;
+	color: #B8A8FF;
+	-unity-text-outline-width: 0;
+}
+
+.tree-card__mats {
+	flex-direction: row;
+	flex-wrap: wrap;
+	margin-top: 16px;
+}
+
+.tree-mat {
+	width: 100px;
+	margin: 0 4px 10px 0;
+	align-items: center;
+}
+
+.tree-mat .item-cell {
+	width: 92px;
+	height: 92px;
+	border-width: 4px;
+	border-color: #6F6A90;
+	border-radius: 18px;
+}
+
+.tree-mat--short .item-cell {
+	border-color: #E05555;
+}
+
+.theme-violet .tree-mat .item-cell__count {
+	bottom: 4px;
+	font-size: 24px;
+}
+
+.theme-violet .tree-mat--short .item-cell__count {
+	color: #FF7070;
+}
+
+/* 긴 이름은 칸 폭에서 말줄임 */
+.tree-mat__name {
+	margin-top: 2px;
+	width: 96px;
+	-unity-text-align: upper-center;
+	font-size: 20px;
+	color: #B8B4D0;
+	-unity-text-outline-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tree-card__buttons {
+	flex-direction: row;
+	margin-top: 10px;
+}
+
+.tree-card__button {
+	flex-grow: 1;
+	flex-basis: 0;
+	height: 92px;
+	margin: 0 6px;
+	font-size: 32px;
+}

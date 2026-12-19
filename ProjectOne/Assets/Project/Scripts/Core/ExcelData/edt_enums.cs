@@ -2630,6 +2630,11 @@ namespace EDT {
         WorldBoss_2_Name,
         WorldBoss_3_Name,
         Continue_BossRetryDesc,
+        CraftTree_Title,
+        CraftTree_Button,
+        CraftTree_Owned,
+        CraftTree_Info,
+        CraftTree_GoCraft,
     }
 
     public enum Dungeon {

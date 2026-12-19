@@ -84,6 +84,7 @@ namespace ProjectOne.UI
 
 		// 보유 재료 팝업 — 제작 화면에서 열고, '조합하기' 로 닫히면 고른 제작법을 돌려준다.
 		private CancellationTokenSource _materialListCts;
+		private CancellationTokenSource _craftTreeCts;
 
 		// 퀘스트 목록 팝업도 마찬가지다. 보상 칸을 누르면 장비·소모품 팝업이나 설명 툴팁이 뜨는데,
 		// 그것들이 _popupCts 를 취소하면 목록 팝업 자신이 닫혀 버린다.
@@ -753,6 +754,7 @@ namespace ProjectOne.UI
 			cancelToolkitPopups();
 			cancelPopup(ref _currencyListCts);
 			cancelPopup(ref _materialListCts);
+			cancelPopup(ref _craftTreeCts);
 			cancelPopup(ref _questListCts);
 			cancelPopup(ref _dailyBonusCts);
 			cancelPopup(ref _heroPassCts);
@@ -1483,6 +1485,7 @@ namespace ProjectOne.UI
 		private const string STAT_POPUP_ADDRESS = "UIPrefab_StatPopup";
 		private const string CURRENCY_LIST_POPUP_ADDRESS = "UIPrefab_CurrencyListPopup";
 		private const string MATERIAL_LIST_POPUP_ADDRESS = "UIPrefab_MaterialListPopup";
+		private const string CRAFT_TREE_POPUP_ADDRESS = "UIPrefab_CraftTreePopup";
 		private const string MENU_POPUP_ADDRESS = "UIPrefab_MenuPopup";
 		private const string QUEST_LIST_POPUP_ADDRESS = "UIPrefab_QuestListPopup";
 		private const string DAILY_BONUS_POPUP_ADDRESS = "UIPrefab_DailyBonusPopup";
@@ -1756,6 +1759,40 @@ namespace ProjectOne.UI
 			if (ResourceManager.HasInstance)
 			{
 				ResourceManager.Instance.Release(MATERIAL_LIST_POPUP_ADDRESS);
+			}
+
+			return recipeId;
+		}
+
+		// 장비 트리 팝업을 팝업 층에 열고 닫힘을 기다린다. startItemId 장비가 있는 트리를 먼저 보인다.
+		// [제작하러 가기] 로 닫으면 그 제작법 ID, 아니면 0.
+		public async UniTask<int> ShowCraftTreePopupAsync(int startItemId, CancellationToken ct)
+		{
+			_craftTreeCts?.Cancel();
+			_craftTreeCts?.Dispose();
+			_craftTreeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+
+			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(CRAFT_TREE_POPUP_ADDRESS, _craftTreeCts.Token);
+			if (prefab == null)
+			{
+				return 0;
+			}
+
+			GameObject go = spawnPopup(prefab);
+			CraftTreePopup popup = go.GetComponent<CraftTreePopup>();
+			if (popup == null)
+			{
+				Destroy(go);
+				ResourceManager.Instance.Release(CRAFT_TREE_POPUP_ADDRESS);
+				return 0;
+			}
+
+			int recipeId = await popup.ShowAsync(startItemId, _craftTreeCts.Token);
+			Destroy(go);
+
+			if (ResourceManager.HasInstance)
+			{
+				ResourceManager.Instance.Release(CRAFT_TREE_POPUP_ADDRESS);
 			}
 
 			return recipeId;

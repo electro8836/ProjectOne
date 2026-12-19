@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="CraftTree.uss" />
+
+	<!-- 장비 트리 — 위: [무기 | 방어구 | 장신구] · 종류 탭, 아래: 범례 + 티어 줄 트리. 칸을 누르면 그 옆에 말풍선 카드(빌드컨셉 지침 8.8) -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window craft-tree">
+			<ui:VisualElement class="px-wood popup__head item-head">
+				<ui:Label text="#CraftTree_Title" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__body">
+				<!-- 큰 분류 — 순서는 CraftTreePopupPresenter 의 GROUP_* 와 같다 -->
+				<ui:VisualElement class="tree-seg">
+					<ui:Button name="group-0" text="#Costume_Weapon" class="tree-seg__item" />
+					<ui:Button name="group-1" text="#Craft_Armor" class="tree-seg__item" />
+					<ui:Button name="group-2" text="#Craft_Accessory" class="tree-seg__item" />
+				</ui:VisualElement>
+				<!-- 종류 탭 — 칸 수 · 글자는 CraftTreePopup 이 분류마다 채운다 -->
+				<ui:VisualElement name="kinds" class="tree-kinds" />
+
+				<ui:VisualElement class="tree-box">
+					<ui:VisualElement class="tree-legend" picking-mode="Ignore">
+						<ui:VisualElement class="tree-legend__item"><ui:VisualElement class="tree-legend__mark tree-legend__mark--owned" /><ui:Label text="#CraftTree_Owned" class="tree-legend__text" /></ui:VisualElement>
+						<ui:VisualElement class="tree-legend__item"><ui:VisualElement class="tree-legend__mark tree-legend__mark--ready" /><ui:Label text="#Craft_StateReady" class="tree-legend__text" /></ui:VisualElement>
+						<ui:VisualElement class="tree-legend__item"><ui:VisualElement class="tree-legend__mark tree-legend__mark--short" /><ui:Label text="#Craft_StateShort" class="tree-legend__text" /></ui:VisualElement>
+						<ui:VisualElement class="tree-legend__item"><ui:VisualElement class="tree-legend__mark tree-legend__mark--locked" /><ui:Label text="#Common_LockedState" class="tree-legend__text" /></ui:VisualElement>
+					</ui:VisualElement>
+
+					<!-- 트리 — 티어 줄 · 연결선 · 칸 · 카드는 CraftTreePopup 이 만든다 -->
+					<ui:VisualElement name="tree" class="tree-area">
+						<ui:VisualElement name="tree-lines" class="tree-lines" picking-mode="Ignore" />
+						<ui:VisualElement name="tree-nodes" class="tree-nodes" picking-mode="Ignore" />
+
+						<ui:VisualElement name="card" class="tree-card">
+							<ui:Label name="card-name" text="" class="tree-card__name" />
+							<ui:Label name="card-tier" text="" class="tree-card__tier" />
+							<ui:Label name="card-effect" text="" class="tree-card__effect" />
+							<ui:VisualElement name="card-mats" class="tree-card__mats" />
+							<ui:VisualElement class="tree-card__buttons">
+								<ui:Button name="card-info" text="#CraftTree_Info" class="btn btn--blue tree-card__button" />
+								<ui:Button name="card-go" text="#CraftTree_GoCraft" class="btn btn--green tree-card__button" />
+							</ui:VisualElement>
+						</ui:VisualElement>
+					</ui:VisualElement>
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

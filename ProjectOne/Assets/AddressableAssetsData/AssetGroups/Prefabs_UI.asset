@@ -279,6 +279,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bdb0a58c5f213f04b802e0e5c517b2e5
+    m_Address: UIPrefab_CraftTreePopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bdc40af17fab9f04baf5fae54c27812f
     m_Address: UIPrefab_LevelUpMessage
     m_ReadOnly: 0

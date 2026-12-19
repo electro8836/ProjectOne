@@ -879,6 +879,16 @@
 	text-shadow: 0 2px 0 #0A0814;
 }
 
+/* 장비 트리 버튼 — 재료 버튼과 같은 모양, 왼쪽 위 */
+.theme-violet .btn.forge-tree-button {
+	right: auto;
+	left: 40px;
+}
+
+.forge-tree-button__icon {
+	background-image: url("../../Violet/sloticon_weapon.png");
+}
+
 /* 조합법을 안 골라도 보인다 */
 .forge-stage--empty .forge-material-button {
 	visibility: visible;
