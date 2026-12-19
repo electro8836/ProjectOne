@@ -14,9 +14,6 @@ namespace ProjectOne.Shared
 		// 무료 입장 1회가 대신하는 소환석 수 (6.2).
 		public const int FreeStoneValue = 1;
 
-		// 서버가 처치로 인정하는 최소 경과 시간(초) — 입장 직후 정산을 막는다.
-		public const int MinClearSeconds = 30;
-
 		// 제한 시간에 더해 주는 여유(초) — 로딩 · 결과 연출 · 통신 지연 몫.
 		public const int SettleSlackSeconds = 30;
 
@@ -66,15 +63,10 @@ namespace ProjectOne.Shared
 			return boss != null && FieldRoomRules.IsWorldCleared(dto, boss.WorldID);
 		}
 
-		// 처치로 인정하는가 — 승리했고, 경과 시간이 최소 시간 이상 · 제한 시간(+여유) 이하다.
+		// 처치로 인정하는가 — 승리했고, 경과 시간이 제한 시간(+여유) 이하다. 빨리 잡은 판은 막지 않는다.
 		public static bool IsSuccess(Table_WorldBossMultiplier.Row multiplier, bool victory, long elapsedMs)
 		{
 			if (victory == false || multiplier == null)
-			{
-				return false;
-			}
-
-			if (elapsedMs < MinClearSeconds * 1000L)
 			{
 				return false;
 			}
