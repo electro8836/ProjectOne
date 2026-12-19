@@ -269,22 +269,9 @@ namespace ProjectOne.Skill
 					scheduleEchoes(caster, resolved.Id, effect.ID, scanned, delay, module, 1f);
 				}
 
-				// 룬 다중 발사 — 타격은 같은 대상에게 잔상 타격이 뒤따른다. 메아리는 늦게 약하게 한 번 더 (스킬성장 설계 12.4).
 				if (row.Form == AttackForm.Strike)
 				{
-					for (int k = 1; k <= module.count; k++)
-					{
-						caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.AFTERIMAGE_INTERVAL, resolved.Id, effect.ID, scanned);
-					}
-
-					scheduleEchoes(caster, resolved.Id, effect.ID, scanned, delay, module, 1f);
-
-					// 검기 — 첫 피해 효과와 같은 순간에 검기 투사체를 낸다.
-					if (module.wave > 0f && effect.EffectType == SkillEffectTypes.Damage && waveFired == false)
-					{
-						waveFired = true;
-						caster.SkillContainer.ScheduleEffect(delay, resolved.Id, SkillConstants.WAVE_EFFECT, scanned);
-					}
+					scheduleStrikeModules(resolved, caster, effect, scanned, delay, ref waveFired);
 				}
 			}
 
@@ -345,6 +332,30 @@ namespace ProjectOne.Skill
 
 		// 탐색 결과 사본 풀 — scheduleEffects 는 온히트 발동으로 재진입하므로 하나를 공유하지 않는다.
 		static readonly Stack<List<UnitBase>> _scanPool = new Stack<List<UnitBase>>(4);
+
+		// 타격 형태의 룬 모듈 — 같은 대상에게 잔상 타격이 뒤따르고, 메아리는 늦게 약하게 한 번 더, 검기는 첫 피해 효과와 같은 순간에 나간다 (스킬성장 설계 12.4).
+		// 효과를 직접 내는 코드 스킬(절단 · 성광)도 효과를 낸 뒤 delay 0 으로 불러 같은 모듈을 받는다.
+		public static void ScheduleStrikeModules(ResolvedSkill resolved, UnitBase caster, Table_SkillEffect.Row effect, List<UnitBase> targets, ref bool waveFired)
+		{
+			scheduleStrikeModules(resolved, caster, effect, targets, 0f, ref waveFired);
+		}
+
+		static void scheduleStrikeModules(ResolvedSkill resolved, UnitBase caster, Table_SkillEffect.Row effect, List<UnitBase> targets, float delay, ref bool waveFired)
+		{
+			AttackModule module = resolved.Module;
+			for (int k = 1; k <= module.count; k++)
+			{
+				caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.AFTERIMAGE_INTERVAL, resolved.Id, effect.ID, targets);
+			}
+
+			scheduleEchoes(caster, resolved.Id, effect.ID, targets, delay, module, 1f);
+
+			if (module.wave > 0f && effect.EffectType == SkillEffectTypes.Damage && waveFired == false)
+			{
+				waveFired = true;
+				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, SkillConstants.WAVE_EFFECT, targets);
+			}
+		}
 
 		// 룬 메아리 — 같은 대상에게 늦게 약하게 한 번 더 (스킬성장 설계 12.4). 공명석 각성이면 맞은 적 주변으로 퍼진다.
 		static void scheduleEchoes(UnitBase caster, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float delay, in AttackModule module, float damageScale)
@@ -525,16 +536,29 @@ namespace ProjectOne.Skill
 		// 좌표 고정 효과를 예약한다. 다단히트 피해면 장판 — 틱마다 그 자리를 다시 탐색한다 (룬 잔향의 바닥).
 		// 첫 틱은 delay 에, 이후는 HitInterval 간격으로 HitCount 번까지.
 		// 피해가 아닌 좌표 고정 효과(장판 위 표식)는 같은 스킬의 장판 피해 틱을 따른다.
+		// 유지 시간이 있는 평타 재타격은 균열 — 유지 시간 동안 시전 때 공속의 평타 주기마다 친다.
 		static void scheduleGroundTicks(ResolvedSkill resolved, UnitBase caster, Table_SkillEffect.Row effect, float delay, Vector2 center, Vector2 lineDir, float damageScale)
 		{
 			int ticks = 1;
 			float interval = 0f;
-			Table_SkillEffect.Row pattern = (effect.EffectType == SkillEffectTypes.Damage) ? effect : findGroundDamage(resolved);
-			DamageParams p;
-			if (pattern != null && SkillEffectParams.TryParseDamage(pattern, out p) == true && p.HitCount > 1 && p.HitInterval > 0f)
+			NormalAttackParams np;
+			if (effect.EffectType == SkillEffectTypes.NormalAttack && SkillEffectParams.TryParseNormalAttack(effect, out np) == true && np.Duration > 0f)
 			{
-				ticks = p.HitCount;
-				interval = p.HitInterval * SkillEffectApplier.GetTickIntervalScale(caster, resolved.Id);
+				interval = caster.SkillContainer.GetBasicAttackCycle();
+				if (interval > 0f)
+				{
+					ticks = Mathf.Max(1, Mathf.CeilToInt(np.Duration / interval));
+				}
+			}
+			else
+			{
+				Table_SkillEffect.Row pattern = (effect.EffectType == SkillEffectTypes.Damage) ? effect : findGroundDamage(resolved);
+				DamageParams p;
+				if (pattern != null && SkillEffectParams.TryParseDamage(pattern, out p) == true && p.HitCount > 1 && p.HitInterval > 0f)
+				{
+					ticks = p.HitCount;
+					interval = p.HitInterval * SkillEffectApplier.GetTickIntervalScale(caster, resolved.Id);
+				}
 			}
 
 			for (int t = 0; t < ticks; t++)

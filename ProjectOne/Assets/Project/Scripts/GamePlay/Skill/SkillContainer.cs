@@ -505,6 +505,20 @@ namespace ProjectOne.Skill
 			return rt.Source == "Special";
 		}
 
+		// 평타 한 번의 주기(초) — 지금 공속 기준. 평타가 없으면 0.
+		public float GetBasicAttackCycle()
+		{
+			for (int i = 0; i < _ordered.Count; i++)
+			{
+				if (_ordered[i].IsNormal == true)
+				{
+					return _ordered[i].GetCycleTime(getAtkSpeed());
+				}
+			}
+
+			return 0f;
+		}
+
 		// 보유 스킬 중 평타 — 배열 순서가 아니라 SkillCategory 로 판정한다 (설계 3장·몬스터 3장)
 		public EDT.Skill GetBasicAttack()
 		{

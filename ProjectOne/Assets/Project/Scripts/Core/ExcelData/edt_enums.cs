@@ -2970,6 +2970,7 @@ namespace EDT {
         SE_Crossbow_Sp_Explosive,
         SE_Crossbow_Sp_Explosive_Damage,
         SE_Crossbow_Sp_Overdrive,
+        SE_Crossbow_Sp_Overdrive_Cap,
         SE_Crossbow_Sp_Armor,
         SE_Crossbow_Sp_Armor_Damage,
         SE_Crossbow_Sp_Afterglow,

@@ -123,7 +123,7 @@ namespace ProjectOne.Skill
 					case SkillEffectTypes.NormalAttack:
 						// 연쇄는 이 효과가 실제로 때린 대상에게 걸어야 해서 applyNormalAttack 이 직접 처리한다.
 						// 여기서 succeeded 를 세우면 시전 시점 탐색 결과로 연쇄가 한 번 더 나간다.
-						applyNormalAttack(row, caster, skillId, depth);
+						applyNormalAttack(row, caster, skillId, targets, depth, damageScale);
 						break;
 					case SkillEffectTypes.SkillGrant:
 						succeeded = applySkillGrant(row, caster, skillId);
@@ -1687,7 +1687,9 @@ namespace ProjectOne.Skill
 		// 피해는 평타 스킬 ID 로 내므로 평타로 판정된다(isNormalAttackDamage). 범위는 평타의 탐색 형태를
 		// RangeRatio 만큼 키워 지금 다시 탐색하고, Circle 이면 같은 거리의 원형으로 바꾼다.
 		// 연쇄(ChainEffectIDs)는 이 재탐색 대상에게 건다 — 시전 시점 탐색 결과는 평타 범위와 무관하다.
-		static void applyNormalAttack(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, int depth)
+		// 좌표 고정(Location)이면 다시 탐색하지 않고 그 자리에서 탐색한 대상(균열 안의 적)에게 평타 판정을 낸다.
+		// 들어온 배율(메아리 · 다음 룬 2배 등)은 평타 피해 배율에 곱한다.
+		static void applyNormalAttack(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int depth, float damageScale)
 		{
 			NormalAttackParams p;
 			if (SkillEffectParams.TryParseNormalAttack(row, out p) == false || caster.SkillContainer == null)
@@ -1712,7 +1714,15 @@ namespace ProjectOne.Skill
 
 			// TargetResolver 버퍼는 다음 탐색에 덮어써진다 — 효과마다 다시 쓰므로 깊이별 버퍼에 복사해 둔다.
 			List<UnitBase> hits = rentNormalAttackBuffer(_normalAttackDepth);
-			hits.AddRange(TargetResolver.ScanByType(scanType, basicRow.ApplyTarget, basicRow.ScanRange * p.RangeRatio, basicRow.ScanParam, caster));
+			if (row.EffectOrigin == SkillEffectOrigin.Location)
+			{
+				hits.AddRange(targets);
+			}
+			else
+			{
+				hits.AddRange(TargetResolver.ScanByType(scanType, basicRow.ApplyTarget, basicRow.ScanRange * p.RangeRatio, basicRow.ScanParam, caster));
+			}
+
 			if (hits.Count == 0)
 			{
 				return;
@@ -1722,7 +1732,7 @@ namespace ProjectOne.Skill
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				Table_SkillEffect.Row effect = resolved.Effects[i];
-				Apply(effect.ID, caster, basic, hits, depth + 1, damageScale: p.Ratio);
+				Apply(effect.ID, caster, basic, hits, depth + 1, damageScale: p.Ratio * damageScale);
 			}
 
 			_normalAttackDepth--;

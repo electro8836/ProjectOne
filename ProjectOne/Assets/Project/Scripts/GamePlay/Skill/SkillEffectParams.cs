@@ -144,6 +144,7 @@ namespace ProjectOne.Skill
 		public float Ratio;
 		public float RangeRatio;
 		public bool Circle;
+		public float Duration;	// 좌표 고정(Location)일 때 그 자리를 유지하는 시간 — 그동안 평타 주기마다 다시 친다
 	}
 
 	// SkillGrant — 다른 스킬 등록. Duration 0 = 부여한 스킬과 수명을 같이한다
@@ -506,6 +507,7 @@ namespace ProjectOne.Skill
 			p.Ratio = readFloat(row, "Ratio", 1f);
 			p.RangeRatio = readFloat(row, "RangeRatio", 1f);
 			p.Circle = readBool(row, "Circle", false);
+			p.Duration = readFloat(row, "Duration", 0f);
 
 			if (p.RangeRatio <= 0f)
 			{

@@ -365,6 +365,34 @@ public class UnitMover : MonoBehaviour
 		_passGate = pass;
 	}
 
+	// 이 자리(콜라이더 중심)가 벽 · 문에 걸리지 않는가 — 돌진 착지 판정용
+	public bool IsWallFreeAt(Vector2 center)
+	{
+		return (ResolveWalls(center) - center).sqrMagnitude <= 1e-6f;
+	}
+
+	// 이 자리(콜라이더 중심)에서 막는 유닛(정예 · 보스)과 겹치는가 — 돌진 착지 판정용
+	public bool IsBlockedByUnitAt(Vector2 center)
+	{
+		List<UnitBase> cands = QueryNeighbors(center);
+		for (int i = 0; i < cands.Count; i++)
+		{
+			UnitBase u = cands[i];
+			if (u == null || u.BlocksMovement == false || u.IsDead == true || u.transform == transform)
+			{
+				continue;
+			}
+
+			float min = _unitRadius * _blockRadiusMul + u.CachedRadius;
+			if ((u.CachedPos - center).sqrMagnitude < min * min)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	public void SetMoveEnabled(bool enabled)
 	{
 		_moveEnabled = enabled;

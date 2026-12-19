@@ -158,6 +158,7 @@ import * as holy_heal_aoe from "./holy/heal-aoe.js";
 import * as holy_holy_pillar from "./holy/holy-pillar.js";
 import * as holy_resurrection from "./holy/resurrection.js";
 import * as holy_smite from "./holy/smite.js";
+import * as holy_light_column from "./holy/light-column.js";
 import * as holy_sunburst from "./holy/sunburst.js";
 import * as shadow_black_hole from "./shadow/black-hole.js";
 import * as shadow_curse from "./shadow/curse.js";
@@ -418,6 +419,7 @@ export const effects = {
   "holy/holy-pillar": holy_holy_pillar,
   "holy/resurrection": holy_resurrection,
   "holy/smite": holy_smite,
+  "holy/light-column": holy_light_column,
   "holy/sunburst": holy_sunburst,
   "shadow/black-hole": shadow_black_hole,
   "shadow/curse": shadow_curse,

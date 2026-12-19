@@ -1,0 +1,380 @@
+{
+ "frames": [
+  {
+   "filename": "light-column 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 1",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 2",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 3",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 4",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 5",
+   "frame": {
+    "x": 400,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 6",
+   "frame": {
+    "x": 0,
+    "y": 168,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 7",
+   "frame": {
+    "x": 80,
+    "y": 168,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 8",
+   "frame": {
+    "x": 160,
+    "y": 168,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 9",
+   "frame": {
+    "x": 240,
+    "y": 168,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 10",
+   "frame": {
+    "x": 320,
+    "y": 168,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 11",
+   "frame": {
+    "x": 400,
+    "y": 168,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 12",
+   "frame": {
+    "x": 0,
+    "y": 336,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 13",
+   "frame": {
+    "x": 80,
+    "y": 336,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  },
+  {
+   "filename": "light-column 14",
+   "frame": {
+    "x": 160,
+    "y": 336,
+    "w": 80,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 168
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "light-column.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 480,
+   "h": 504
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "light-column",
+    "from": 0,
+    "to": 14,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "holy/light-column",
+   "name": "Light column",
+   "fps": 24,
+   "loop": false,
+   "frames": 15,
+   "frameSize": [
+    80,
+    168
+   ],
+   "pivot": [
+    40,
+    156
+   ],
+   "columns": 6,
+   "randomRotation": false,
+   "source": {
+    "id": "holy/light-column",
+    "version": "0.3.0",
+    "fps": 24,
+    "seed": null,
+    "opts": null,
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 0
+   }
+  }
+ }
+}
