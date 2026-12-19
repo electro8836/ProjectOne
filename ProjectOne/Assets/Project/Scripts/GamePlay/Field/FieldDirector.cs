@@ -1113,8 +1113,8 @@ namespace ProjectOne.Field
 				rng = FieldBoxRules.CreateRandom(ledger.Seed, killIndex, room.ID, ordinal);
 			}
 
-			// 배율은 저장된 재능과 오늘의 방 변이로 정한다 — 게이지와 무관하다.
-			int permille = TalentRules.ApplyBoxReward(Account.Instance.Talent.Settled, RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room)));
+			// 배율은 오늘의 방 변이로 정한다 — 게이지와 무관하다.
+			int permille = RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room));
 			FieldProgress.TryClaimBound(room);
 
 			_granted.Clear();

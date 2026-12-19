@@ -3,7 +3,7 @@ using EDT;
 
 namespace ProjectOne.Shared
 {
-	// 노드 하나를 지금 어떻게 보여 줄지 (재능 설계 8.4).
+	// 노드 하나를 지금 어떻게 보여 줄지 (재능 설계 6.4).
 	public enum TalentNodeState
 	{
 		Locked,			// 이어지지 않았거나 포인트가 모자라다
@@ -15,12 +15,10 @@ namespace ProjectOne.Shared
 	// 재능 규칙 — 포인트 계산 · 노드 활성화 조건 · 최종 상태 검증. 클라·서버 공용 (재능 설계 2~5장).
 	//
 	// 선행 관계는 중앙에서 바깥으로만 이어지므로, 노드마다 "선행 중 하나가 활성인가"만 보면 시작 노드까지의 연결이 보장된다.
+	// 각인 계열의 시작 노드는 포인트 없이 계열을 고를 때 함께 찍힌다 (4.1).
 	public static class TalentRules
 	{
-		// 계열을 고르면 바로 주는 각인 포인트 — 첫 노드 + 1단 (5.5)
-		public const int BaseEngravePoint = 2;
-
-		private static readonly Dictionary<int, int> _mainNodes = new Dictionary<int, int>();	// EngraveLine → 첫 노드 ID
+		private static readonly Dictionary<int, int> _lineStartNodes = new Dictionary<int, int>();	// EngraveLine → 시작 노드 ID
 		private static int _startNode;
 		private static bool _built;
 
@@ -49,10 +47,10 @@ namespace ProjectOne.Shared
 			return characterLevel - GetSpent((dto != null) ? dto.nodes : null);
 		}
 
-		// 각인 포인트 총량 = 기본 2 + 클리어한 각인 포인트 퀘스트 수 (5.5)
+		// 각인 포인트 총량 = 클리어한 각인 포인트 퀘스트 수 (4.2)
 		public static int GetEngravePoint(int clearedQuestId)
 		{
-			int point = BaseEngravePoint;
+			int point = 0;
 			Dictionary<int, Table_TalentEngravePoint.Row>.Enumerator e = Table_TalentEngravePoint.All().GetEnumerator();
 			while (e.MoveNext() == true)
 			{
@@ -82,12 +80,12 @@ namespace ProjectOne.Shared
 			}
 		}
 
-		// 그 계열의 첫 노드 ID. 없는 계열이면 0.
-		public static int GetMainNode(EngraveLine line)
+		// 그 계열의 시작 노드 ID. 없는 계열이면 0.
+		public static int GetLineStartNode(EngraveLine line)
 		{
 			ensureBuilt();
 			int id;
-			return _mainNodes.TryGetValue((int)line, out id) == true ? id : 0;
+			return _lineStartNodes.TryGetValue((int)line, out id) == true ? id : 0;
 		}
 
 		// 저장 목록에 있거나 시작 노드면 활성이다.
@@ -124,7 +122,7 @@ namespace ProjectOne.Shared
 			bool engrave = row.Board == TalentBoard.Engrave;
 			if (engrave == true)
 			{
-				// 각인 첫 노드는 계열을 고를 때 함께 찍힌다 — 따로 활성화하지 않는다.
+				// 각인 시작 노드는 계열을 고를 때 함께 찍힌다 — 따로 활성화하지 않는다.
 				if (dto.line == (int)EngraveLine.None)
 				{
 					return TalentNodeState.Locked;
@@ -160,36 +158,13 @@ namespace ProjectOne.Shared
 			return (row != null) ? row : findRule(dto.engraveNodes, rule);
 		}
 
-		// 스킬 노드의 정액 전투력 합 (9.4). 수치 노드는 올린 스탯이 스탯 점수로 들어가므로 0 이다.
+		// 핵심 · 각인 노드의 정액 전투력 합 (7.4). 스탯 노드 · 각인 시작 노드는 올린 스탯이 스탯 점수로 들어가므로 0 이다.
 		public static int SumBattlePower(TalentDto dto)
 		{
 			return (dto != null) ? sumBattlePower(dto.nodes) + sumBattlePower(dto.engraveNodes) : 0;
 		}
 
-		// 빠른 개척 — 방 게이지 증가량 보너스(‰)
-		public static int GetGaugeBonusPermille(TalentDto dto)
-		{
-			return toPermille(FindRule(dto, TalentRuleType.RoomGaugeSpeed));
-		}
-
-		// 알뜰한 사냥 — 방 게이지 보상 수량 배율(‰)에 곱한다. 방 변이 배율과 함께 쓴다.
-		public static int ApplyBoxReward(TalentDto dto, int countPermille)
-		{
-			return Permille.Apply(countPermille, toPermille(FindRule(dto, TalentRuleType.RoomGaugeReward)));
-		}
-
-		// 정예 추적 — 정예 처치의 골드·경험치 보너스(‰). 스탯 보너스까지 더한 최종 획득량에 곱한다.
-		public static int ApplyEliteBonus(TalentDto dto, MonsterType monsterType, int bonusPermille)
-		{
-			if (monsterType != MonsterType.Elite)
-			{
-				return bonusPermille;
-			}
-
-			return Permille.Apply(1000 + bonusPermille, toPermille(FindRule(dto, TalentRuleType.EliteReward))) - 1000;
-		}
-
-		// ── 최종 상태 검증 (10장) ─────────────────────────────────────
+		// ── 최종 상태 검증 (8장) ──────────────────────────────────────
 
 		// 저장하려는 최종 상태가 규칙에 맞는가. 어긋나면 이유를 error 에 담는다 — 서버가 거절 응답에 그대로 쓴다.
 		// 각인 해금 여부는 퀘스트 규칙(QuestRules.IsUnlocked)이 맡으므로 호출자가 따로 본다.
@@ -218,16 +193,16 @@ namespace ProjectOne.Shared
 				return count == 0;
 			}
 
-			int mainNode = GetMainNode((EngraveLine)dto.line);
-			if (mainNode == 0)
+			int startNode = GetLineStartNode((EngraveLine)dto.line);
+			if (startNode == 0)
 			{
 				error = "engrave line invalid";
 				return false;
 			}
 
-			if (count == 0 || dto.engraveNodes.Contains(mainNode) == false)
+			if (count == 0 || dto.engraveNodes.Contains(startNode) == false)
 			{
-				error = "engrave main node missing";
+				error = "engrave start node missing";
 				return false;
 			}
 
@@ -308,18 +283,12 @@ namespace ProjectOne.Shared
 			return sum;
 		}
 
-		// 규칙 값(비율)을 정수 퍼밀로 — 클라·서버가 같은 정수로 정산한다.
-		private static int toPermille(Table_TalentNode.Row row)
-		{
-			return (row != null) ? (int)System.Math.Round((double)row.RuleVal_1 * 1000.0) : 0;
-		}
-
 		private static List<int> getNodes(TalentDto dto, TalentBoard board)
 		{
 			return (board == TalentBoard.Engrave) ? dto.engraveNodes : dto.nodes;
 		}
 
-		// 선행 노드 중 하나라도 활성인가. 선행이 없는 노드(각인 첫 노드)는 이어진 것으로 본다.
+		// 선행 노드 중 하나라도 활성인가. 선행이 없는 노드(각인 시작 노드)는 이어진 것으로 본다.
 		private static bool isConnected(List<int> nodes, Table_TalentNode.Row row)
 		{
 			if (row.PrevNodeIDs == null || row.PrevNodeIDs.Length == 0)
@@ -395,9 +364,9 @@ namespace ProjectOne.Shared
 				{
 					_startNode = row.ID;
 				}
-				else if (row.NodeType == TalentNodeType.EngraveMain)
+				else if (row.NodeType == TalentNodeType.EngraveStart)
 				{
-					_mainNodes[(int)row.Line] = row.ID;
+					_lineStartNodes[(int)row.Line] = row.ID;
 				}
 			}
 

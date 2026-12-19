@@ -869,7 +869,7 @@ namespace ProjectOne.Network
 		// ── 재능 ──────────────────────────────────────────────────────────
 
 		// 바뀐 재능의 최종 상태를 저장한다(재능 화면 닫기·앱 일시정지/종료 트리거).
-		// 수확 노드가 정산 값을 바꾸므로 미정산 처치를 먼저 보내고, 드랍이 남은 처치는 게이지 몫만 함께 싣는다.
+		// 서버가 레벨로 포인트를 검증하므로 미정산 처치를 함께 실어 레벨을 먼저 따라오게 한다.
 		public void FlushTalentIfDirty()
 		{
 			if (IsLoggedIn == false || _talentInFlight == true)
@@ -886,7 +886,6 @@ namespace ProjectOne.Network
 			string settle = takeFieldSettle(false);
 			SaveTalentRequest request = new SaveTalentRequest();
 			request.talent = book.TakeDirty();
-			fillUnsettledKills(out request.sessionSeed, out request.kills, out request.deaths);
 			_talentInFlight = true;
 			_caller.Invoke<SaveTalentRequest, SaveTalentResponse>(FunctionName.SaveTalent, request, onTalentFlushed, false, true, settle);
 		}

@@ -198,6 +198,12 @@ namespace ProjectOne.Unit
 			return false;
 		}
 
+		// 브레이크 컴포넌트 — 일반 몬스터는 null
+		public MonsterBreak Break
+		{
+			get { return _break; }
+		}
+
 		// 브레이크 컴포넌트 주입 — 풀 생성 시 1회. 일반 몬스터는 null 로 남는다.
 		public void SetBreak(MonsterBreak component)
 		{
@@ -234,7 +240,9 @@ namespace ProjectOne.Unit
 				Table_Skill.Row skill = Table_Skill.Get((EDT.Skill)info.SkillID);
 				if (skill != null && skill.BreakDamage > 0f)
 				{
-					_break.ApplyBreakDamage(skill.BreakDamage);
+					// 폭군 — 히어로의 브레이크 피해 증가
+					Hero hero = info.Attacker as Hero;
+					_break.ApplyBreakDamage(skill.BreakDamage * ((hero != null) ? hero.Engrave.BreakScale : 1f));
 				}
 			}
 		}

@@ -18,15 +18,7 @@ namespace ProjectOne.Unit
 			get { return _skillResolver; }
 		}
 
-		// 재능의 조건형 효과. 값은 TalentAspect 가 넣는다.
-		private HeroTalent _talent;
-
-		public HeroTalent Talent
-		{
-			get { return _talent; }
-		}
-
-		// 각인 액티브가 켜진 동안의 규칙. 값은 TalentAspect 가 넣는다.
+		// 각인 효과(투지 · 지배 · 위압 · 패도). 값은 TalentAspect 가 넣는다.
 		private HeroEngrave _engrave;
 
 		public HeroEngrave Engrave
@@ -75,7 +67,6 @@ namespace ProjectOne.Unit
 		{
 			base.Awake();
 			_weapon = this.GetComponent<HeroWeapon>();
-			_talent = new HeroTalent(this);
 			_engrave = new HeroEngrave(this);
 			_stamina = new HeroStamina(this);
 			_healthBar = this.GetComponentInChildren<UnitHealthBar>(true);
@@ -94,7 +85,6 @@ namespace ProjectOne.Unit
 
 			if (IsDead == false)
 			{
-				_talent.Tick(dt);
 				_engrave.Tick(dt);
 				_stamina.Tick(dt);
 				if (_healthBar != null)
@@ -162,12 +152,6 @@ namespace ProjectOne.Unit
 
 		public void TakeDamage(in DamageInfo info)
 		{
-			// 그림자 태세 — 대시 중에는 피해를 받지 않는다.
-			if (_engrave.IsDashing == true)
-			{
-				return;
-			}
-
 			HandleHit(info);
 
 			if (_vitals != null)
@@ -176,12 +160,7 @@ namespace ProjectOne.Unit
 
 				bool revive = false;
 
-				// 불사 — 죽을 피해면 체력 1을 남긴다.
-				if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _talent.TryGuardDeath() == true)
-				{
-					damage = Mathf.Max(0f, _vitals.Hp - 1f);
-				}
-				else if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _skillContainer != null && _skillContainer.CanTriggerFatal() == true)
+				if (_vitals.IsHpZero == false && _vitals.Hp <= damage && _skillContainer != null && _skillContainer.CanTriggerFatal() == true)
 				{
 					// 기사회생(장비 효과) — 체력 1을 남긴 뒤 회복을 시전한다.
 					damage = Mathf.Max(0f, _vitals.Hp - 1f);

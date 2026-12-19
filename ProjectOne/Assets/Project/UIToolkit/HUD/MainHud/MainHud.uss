@@ -894,112 +894,13 @@
 	background-image: url("../../Violet/icon_shield.png");
 }
 
-/* ── 궁극기 칸 ─────────────────────────────────
-   검은 테(6) + 흰 테(4) 안에 원형으로 자른 스킬 아이콘.
-   쿨타임은 남은 만큼 부채꼴로 덮는다(코드가 그린다) — 12시부터 시계방향으로 밝아진다.
-   AUTO 칩은 표시 전용이다(누르지 않는다) — 켜고 끄기는 설정에서 한다. */
-
-/* 궁극기 + 자동전투 묶음 — 아래 기준이라 궁극기 칸이 숨어도 자동전투 버튼은 제자리 */
+/* 자동전투 칸 — 오른쪽 아래 기준 */
 .combat-column {
 	position: absolute;
 	right: 50px;
 	bottom: 626px;
 	width: 136px;
 	align-items: center;
-}
-
-.ultimate-slot {
-	width: 136px;
-	align-items: center;
-	display: none;
-}
-
-.ultimate-slot--shown {
-	display: flex;
-}
-
-.ultimate {
-	margin: 0;
-	padding: 0;
-	width: 136px;
-	height: 136px;
-	border-width: 6px;
-	border-radius: 68px;
-	border-color: #000000;
-	background-color: #FFFFFF;
-	overflow: hidden;
-}
-
-.ultimate:hover:enabled {
-	background-color: #FFFFFF;
-	border-color: #000000;
-}
-
-.ultimate:active {
-	scale: 0.95 0.95;
-}
-
-/* 흰 테 안쪽 원 — 여기서 아이콘·딤을 원형으로 자른다 */
-.ultimate__face {
-	position: absolute;
-	left: 4px;
-	right: 4px;
-	top: 4px;
-	bottom: 4px;
-	border-radius: 58px;
-	overflow: hidden;
-	align-items: center;
-	justify-content: center;
-}
-
-.ultimate__icon {
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
-	border-radius: 58px;
-	-unity-background-scale-mode: scale-and-crop;
-}
-
-.ultimate__cooltime {
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
-}
-
-.ultimate__time {
-	font-size: 48px;
-	display: none;
-}
-
-.ultimate--cooling .ultimate__time {
-	display: flex;
-}
-
-/* 원 아래 테에 걸치는 AUTO 칩 — 꺼짐은 어두운 회색, 켜짐은 보라 */
-.ultimate-slot__auto {
-	margin-top: -16px;
-	width: 84px;
-	height: 30px;
-	border-width: 3px;
-	border-radius: 15px;
-	border-color: #000000;
-	background-color: #26223A;
-	color: #968FAA;
-	font-size: 18px;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-align: middle-center;
-	-unity-text-outline-width: 2px;
-	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-
-.ultimate-slot__auto--on {
-	background-color: #7C4DFF;
-	border-color: #000000;
-	color: #FFFFFF;
 }
 
 /* ── 필드 ─────────────────────────────────────────────── */

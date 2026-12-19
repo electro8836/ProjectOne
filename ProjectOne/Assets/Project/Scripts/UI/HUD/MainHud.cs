@@ -96,7 +96,6 @@ namespace ProjectOne.UI
 		private HudQuestInfo _questInfo;
 		private HudBuffList _buffList;
 		private HudBossBanner _bossBanner;
-		private HudUltimateButton _ultimateButton;
 		private HudMinimap _minimap;
 		private HudFieldInfo _fieldInfo;
 		private HudDoorMarkers _doorMarkers;
@@ -124,7 +123,6 @@ namespace ProjectOne.UI
 			_questInfo = new HudQuestInfo(root, ct);
 			_buffList = new HudBuffList(root, _icons, ct);
 			_bossBanner = new HudBossBanner(root);
-			_ultimateButton = new HudUltimateButton(root, _icons, ct);
 			_minimap = new HudMinimap(root, _icons, ct);
 			_fieldInfo = new HudFieldInfo(root, _gradeColors, _icons, ct);
 			_doorMarkers = new HudDoorMarkers(root, _icons, ct);
@@ -147,7 +145,6 @@ namespace ProjectOne.UI
 				_questInfo.Dispose();
 				_buffList.Dispose();
 				_bossBanner.Dispose();
-				_ultimateButton.Dispose();
 				_minimap.Dispose();
 				_fieldInfo.Dispose();
 				_doorMarkers.Dispose();
@@ -172,7 +169,6 @@ namespace ProjectOne.UI
 			_heroInfo.Tick();
 			_buffList.Tick(deltaTime);
 			_bossBanner.Tick();
-			_ultimateButton.Tick(deltaTime);
 			_minimap.Tick(deltaTime);
 			_fieldMinimap.Tick(deltaTime);
 			_npcTalk.Tick();

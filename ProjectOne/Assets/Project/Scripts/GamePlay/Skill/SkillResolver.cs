@@ -38,28 +38,11 @@ namespace ProjectOne.Skill
 		private readonly AttackModule[] _weaponModules = new AttackModule[FORM_COUNT];
 		private readonly AttackModule[] _oneModule = new AttackModule[FORM_COUNT];
 
-		// 각인 그림자 — 슬롯에 낀 연쇄 모듈이 만드는 공격의 피해 보너스 (스킬성장 설계 13.2)
-		private readonly List<EDT.Skill> _chainSkills = new List<EDT.Skill>(SkillRules.SlotCount);
-		private float _chainDamageRate;
 		private EDT.Skill _normalSkill;
 		private EDT.Skill _weaponSkill;
 
-		// 각인 현자의 강화 — 켜진 동안 특수기의 공격이 메아리로 한 번 더 나간다 (재능 설계 5.3)
-		private bool _weaponEcho;
-
 		// 무효화할 때마다 오른다 — 특수기가 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
 		public int Version { get; private set; }
-
-		public void SetWeaponEcho(bool value)
-		{
-			if (_weaponEcho == value)
-			{
-				return;
-			}
-
-			_weaponEcho = value;
-			Invalidate();
-		}
 
 		// 특수기가 부른 소환물의 공격에 붙는 모듈 — 특수기 경로의 그 형태 합 (스킬성장 설계 12.4)
 		public AttackModule GetSummonModule(AttackForm form)
@@ -149,16 +132,9 @@ namespace ProjectOne.Skill
 			return resolved;
 		}
 
-		// 평타면 평타 경로, 특수기면 무기스킬 경로의 그 형태 합. 연쇄 모듈의 공격은 각인 피해 보너스만. 그 외 스킬은 빈 값.
+		// 평타면 평타 경로, 특수기면 무기스킬 경로의 그 형태 합. 그 외 스킬은 빈 값.
 		private AttackModule findModule(EDT.Skill requestedId, AttackForm form)
 		{
-			if (_chainDamageRate > 0f && _chainSkills.Contains(requestedId) == true)
-			{
-				AttackModule chain = default(AttackModule);
-				chain.damageRate = _chainDamageRate;
-				return chain;
-			}
-
 			if (form == AttackForm.None)
 			{
 				return default(AttackModule);
@@ -552,7 +528,6 @@ namespace ProjectOne.Skill
 			_collected.Clear();
 			collectFromEquipment();
 			collectFromCommonSkills();
-			collectFromEngrave();
 			collectModules();
 			_collectedDirty = false;
 		}
@@ -564,15 +539,6 @@ namespace ProjectOne.Skill
 		{
 			System.Array.Clear(_normalModules, 0, FORM_COUNT);
 			System.Array.Clear(_weaponModules, 0, FORM_COUNT);
-			_chainSkills.Clear();
-
-			// 각인 첫 노드의 공용 스킬 보너스 — 계열은 하나라 넷 중 하나만 있다 (설계 13.2)
-			TalentDto talent = Account.Instance.Talent.Dto;
-			Table_TalentNode.Row normalBoost = TalentRules.FindRule(talent, TalentRuleType.NormalModuleBoost);
-			Table_TalentNode.Row weaponBoost = TalentRules.FindRule(talent, TalentRuleType.WeaponModuleBoost);
-			Table_TalentNode.Row sizeBoost = TalentRules.FindRule(talent, TalentRuleType.SizeModuleBoost);
-			Table_TalentNode.Row chainBoost = TalentRules.FindRule(talent, TalentRuleType.ChainModuleBoost);
-			_chainDamageRate = (chainBoost != null) ? chainBoost.RuleVal_1 : 0f;
 
 			Table_Equipment.Row weapon = getWeapon();
 			_normalSkill = (weapon != null) ? weapon.NormalAttackSkill : EDT.Skill.None;
@@ -597,12 +563,7 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
-				if (row.Category == ModuleCategory.Chain)
-				{
-					_chainSkills.Add(row.SkillID);
-				}
-
-				// 모듈 하나의 값을 먼저 합친다 — 각인 보너스는 모듈마다 곱한 뒤 더한다.
+				// 모듈 하나의 값을 먼저 합친다.
 				System.Array.Clear(_oneModule, 0, FORM_COUNT);
 				IReadOnlyList<Table_CommonSkillModule.Row> modules = CommonSkillCatalog.GetModuleRows(owned.skillId);
 				for (int i = 0; i < modules.Count; i++)
@@ -617,39 +578,24 @@ namespace ProjectOne.Skill
 					_oneModule[(int)module.Form].Add(module.EffectType, value);
 				}
 
-				Table_TalentNode.Row size = (row.Category == ModuleCategory.Size) ? sizeBoost : null;
 				if (row.Path != ModulePath.Weapon)
 				{
-					addModule(_normalModules, (size != null) ? size : normalBoost);
+					addModule(_normalModules);
 				}
 
 				if (row.Path != ModulePath.Normal)
 				{
-					addModule(_weaponModules, (size != null) ? size : weaponBoost);
-				}
-			}
-
-			if (_weaponEcho == true)
-			{
-				for (int form = 0; form < FORM_COUNT; form++)
-				{
-					_weaponModules[form].echo++;
+					addModule(_weaponModules);
 				}
 			}
 		}
 
-		// _oneModule 에 각인 보너스를 곱해 더한다. boost 가 없으면 그대로 더한다.
-		private void addModule(AttackModule[] target, Table_TalentNode.Row boost)
+		// _oneModule 을 경로의 합에 더한다.
+		private void addModule(AttackModule[] target)
 		{
 			for (int form = 0; form < FORM_COUNT; form++)
 			{
-				AttackModule module = _oneModule[form];
-				if (boost != null)
-				{
-					module.Scale(1f + boost.RuleVal_1, 1f - boost.RuleVal_2);
-				}
-
-				target[form].Add(module);
+				target[form].Add(_oneModule[form]);
 			}
 		}
 
@@ -699,29 +645,6 @@ namespace ProjectOne.Skill
 
 					addModifier(grades[i].ModifierID, grades[i].Value);
 				}
-			}
-		}
-
-		// [3] 각인 노드 — 액티브의 폭발 피해 · 강화 시간 · 쿨타임을 바꾸는 것 (재능 설계 5.4). 나머지 노드는 HeroEngrave 가 맡는다.
-		private void collectFromEngrave()
-		{
-			TalentDto dto = Account.Instance.Talent.Dto;
-			Table_TalentNode.Row release = TalentRules.FindRule(dto, TalentRuleType.ReleaseFocus);
-			if (release == null)
-			{
-				release = TalentRules.FindRule(dto, TalentRuleType.ReleaseFlow);
-			}
-
-			if (release != null)
-			{
-				addModifier(EDT.SkillModifier.SKM_Engrave_Sage_Ratio, release.RuleVal_1 - 1f);
-				addModifier(EDT.SkillModifier.SKM_Engrave_Sage_Duration, release.RuleVal_2);
-			}
-
-			Table_TalentNode.Row unshaken = TalentRules.FindRule(dto, TalentRuleType.SmashUnshaken);
-			if (unshaken != null)
-			{
-				addModifier(EDT.SkillModifier.SKM_Engrave_Overlord_Cooldown, -unshaken.RuleVal_2);
 			}
 		}
 

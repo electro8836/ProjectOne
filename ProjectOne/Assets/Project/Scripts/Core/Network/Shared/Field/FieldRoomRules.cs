@@ -364,8 +364,8 @@ namespace ProjectOne.Shared
 
 		// 처치 1회를 방에 쌓는다. 잠긴 방이면 false. points 는 GaugeFor 값이고, 0 이면(보스 등) 아무것도 쌓지 않는다.
 		//   클리어 전 : 공략 처치 수를 1 올린다(공략 처치 수에서 멈춘다). 게이지는 쌓지 않는다.
-		//   클리어 후 : 게이지를 쌓는다. bonusPermille 은 증가량 보너스(‰)다. 처치 1회의 점수가 작아 보너스가 1점에 못 미치므로 나머지를 방에 남겨 이어 쌓는다.
-		public static bool AddGauge(FieldSessionDto dto, Table_FieldRoom.Row room, int points, int bonusPermille)
+		//   클리어 후 : 게이지를 쌓는다.
+		public static bool AddGauge(FieldSessionDto dto, Table_FieldRoom.Row room, int points)
 		{
 			if (room == null)
 			{
@@ -393,9 +393,7 @@ namespace ProjectOne.Shared
 				return true;
 			}
 
-			int bonus = points * bonusPermille + state.gaugeRemainder;
-			state.gauge += points + bonus / 1000;
-			state.gaugeRemainder = bonus % 1000;
+			state.gauge += points;
 			return true;
 		}
 

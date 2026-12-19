@@ -415,7 +415,7 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, codexErr);
 			}
 
-			// 수확 노드(재능 설계 10장) — 정예 처치 보상과 방 게이지 증가량을 바꾼다.
+			// 재능은 전투력에 든다 — 랭킹 갱신이 다시 읽지 않게 함께 읽어 둔다.
 			if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
 			{
 				return new SettleResult(SettleStatus.Error, talentErr);
@@ -432,7 +432,7 @@ namespace BackendFunction
 					return discard(field, kills, nowMs, invalid + " at kill " + kills[i].killIndex);
 				}
 
-				List<RolledReward> rolled = rollDrops(field, talent, kills[i]);
+				List<RolledReward> rolled = rollDrops(field, kills[i]);
 
 				// 존재하지 않는 보상 인덱스를 주웠다고 하면 조작이다.
 				int tracked = Math.Min(rolled.Count, MaxTrackedRewards);
@@ -467,7 +467,6 @@ namespace BackendFunction
 			for (int i = 0; i < kills.Count; i++)
 			{
 				FieldKillDto kill = kills[i];
-				Table_Monster.Row monster = Table_Monster.Get(kill.monsterId);
 				grants.Clear();
 				grantUids.Clear();
 
@@ -486,7 +485,7 @@ namespace BackendFunction
 					applyDeaths(field, deaths, kill.killIndex);
 				}
 
-				collectBoxes(field, talent, kill, ResetDay.FromUtc(DateTime.UtcNow), grants, grantUids, result);
+				collectBoxes(field, kill, ResetDay.FromUtc(DateTime.UtcNow), grants, grantUids, result);
 
 				for (int g = 0; g < grants.Count; g++)
 				{
@@ -521,7 +520,7 @@ namespace BackendFunction
 					applier.Apply(grants[g], grantUids[g]);
 				}
 
-				int exp = MonsterExp.Calc(kill.monsterId, kill.level, TalentRules.ApplyEliteBonus(talent, monster.MonsterType, kill.expBonusPermille));
+				int exp = MonsterExp.Calc(kill.monsterId, kill.level, kill.expBonusPermille);
 				if (exp > 0)
 				{
 					expSum += exp;
@@ -599,20 +598,19 @@ namespace BackendFunction
 		}
 
 		// 처치 1건의 드랍을 클라(MonsterKillReward.rollDrops)와 같은 순서(고유 → 지역)·같은 난수로 재현한다.
-		private static List<RolledReward> rollDrops(FieldSessionDto field, TalentDto talent, FieldKillDto kill)
+		private static List<RolledReward> rollDrops(FieldSessionDto field, FieldKillDto kill)
 		{
 			List<RolledReward> rolled = new List<RolledReward>();
 			DeterministicRandom rng = new DeterministicRandom(KillSeed.Derive(field.seed, kill.killIndex, kill.monsterId));
 			Table_Monster.Row monster = Table_Monster.Get(kill.monsterId);
-			int goldBonus = TalentRules.ApplyEliteBonus(talent, monster.MonsterType, kill.goldBonusPermille);
-			RewardRoller.Roll(monster.RewardGroupID, goldBonus, rng, rolled, null);
-			RewardRoller.Roll(kill.spawnRewardGroupId, goldBonus, rng, rolled, null);
+			RewardRoller.Roll(monster.RewardGroupID, kill.goldBonusPermille, rng, rolled, null);
+			RewardRoller.Roll(kill.spawnRewardGroupId, kill.goldBonusPermille, rng, rolled, null);
 			return rolled;
 		}
 
 		// 처치의 게이지를 쌓고, 그 처치에서 연 상자를 굴려 지급 목록에 더한다.
 		// 게이지를 이미 먼저 쌓은 처치(gaugeKillIndex 미만)는 그때 확인해 둔 상자만 준다.
-		private static void collectBoxes(FieldSessionDto field, TalentDto talent, FieldKillDto kill, int today,
+		private static void collectBoxes(FieldSessionDto field, FieldKillDto kill, int today,
 			List<RolledReward> grants, List<long> grantUids, SettleResult result)
 		{
 			if (kill.roomId == 0)
@@ -631,7 +629,7 @@ namespace BackendFunction
 			}
 			else
 			{
-				boxes = addGauge(field, talent, room, kill, today, out permille);
+				boxes = addGauge(field, room, kill, today, out permille);
 			}
 
 			result.deniedBoxes += Math.Max(kill.boxCount - boxes, 0);
@@ -652,10 +650,10 @@ namespace BackendFunction
 		}
 
 		// 처치의 게이지를 쌓고, 실제로 열 수 있는 상자 수만큼 게이지를 쓴다. 준 상자 수와 그때의 수량 배율을 돌려준다.
-		private static int addGauge(FieldSessionDto field, TalentDto talent, Table_FieldRoom.Row room, FieldKillDto kill, int today, out int permille)
+		private static int addGauge(FieldSessionDto field, Table_FieldRoom.Row room, FieldKillDto kill, int today, out int permille)
 		{
 			permille = RoomMutationRules.NoMultiplier;
-			FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType), TalentRules.GetGaugeBonusPermille(talent));
+			FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType));
 
 			int boxes = 0;
 			int requested = Math.Min(kill.boxCount, FieldBoxRules.MaxBoxesPerKill);
@@ -668,7 +666,7 @@ namespace BackendFunction
 			{
 				// 변이는 상자를 연 날 기준이다. 정산은 자정을 넘겨 늦게 올 수 있어 어제까지 받는다. 그 밖의 날은 오늘로 본다.
 				int day = (kill.boxDay >= today - 1 && kill.boxDay <= today) ? kill.boxDay : today;
-				permille = TalentRules.ApplyBoxReward(talent, RoomMutationRules.GetRewardPermille(RoomMutationRules.GetActive(field, day, room)));
+				permille = RoomMutationRules.GetRewardPermille(RoomMutationRules.GetActive(field, day, room));
 			}
 
 			return boxes;
@@ -714,11 +712,11 @@ namespace BackendFunction
 			field.lastSettleUnixMs = from + (long)(count * 1000.0 / MaxKillsPerSecond);
 		}
 
-		// 방 클리어·재능 저장 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 판정이 어긋난다.
+		// 방 클리어 요청에 실려 온 미정산 처치의 게이지만 먼저 쌓는다 — 드랍 정리(최대 60초)를 기다리면 판정이 어긋난다.
 		// 배치 정산과 같은 검증(연속 번호·처치 수 상한·처치 유효성·방 개방)을 통과해야 하고, 하나라도 어긋나면 처치는 아무것도 쌓지 않는다.
 		// 쌓은 처치는 gaugeKillIndex 로 표시해 나중 배치 정산이 게이지를 두 번 주지 않게 한다. 연 상자는 aheadBoxes 에 적어 두고
 		// 보상은 그 처치를 정산할 때 준다. 함께 실린 사냥 중 사망도 처치 사이 제자리에서 깎는다. 저장은 호출자가 한다. 바꿨으면 true.
-		public static bool CreditGaugeAhead(FieldSessionDto field, TalentDto talent, long sessionSeed, FieldKillBatchDto requested, FieldDeathDto[] deaths)
+		public static bool CreditGaugeAhead(FieldSessionDto field, long sessionSeed, FieldKillBatchDto requested, FieldDeathDto[] deaths)
 		{
 			if (sessionSeed != field.seed)
 			{
@@ -779,7 +777,7 @@ namespace BackendFunction
 					continue;
 				}
 
-				int boxes = addGauge(field, talent, Table_FieldRoom.Get(kills[i].roomId), kills[i], today, out int permille);
+				int boxes = addGauge(field, Table_FieldRoom.Get(kills[i].roomId), kills[i], today, out int permille);
 				if (boxes > 0)
 				{
 					FieldAheadBoxDto ahead = new FieldAheadBoxDto();

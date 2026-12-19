@@ -23,7 +23,6 @@ namespace ProjectOne.UI
 		private Label _sfxValue;
 
 		private Button _joystickFixed;
-		private Button _ultimateAuto;
 		private Button _attackRange;
 		private Button _skillRange;
 		private Button _damageNumber;
@@ -48,13 +47,11 @@ namespace ProjectOne.UI
 			bindVolume(root.Q<SliderInt>("sfx"), _sfxValue, AudioManager.Instance.GetSFXVolume()).RegisterValueChangedCallback(onSfxChanged);
 
 			_joystickFixed = root.Q<Button>("joystick-fixed");
-			_ultimateAuto = root.Q<Button>("ultimate-auto");
 			_attackRange = root.Q<Button>("attack-range");
 			_skillRange = root.Q<Button>("skill-range");
 			_damageNumber = root.Q<Button>("damage-number");
 			_cameraShake = root.Q<Button>("camera-shake");
 			_joystickFixed.clicked += onJoystickFixedClicked;
-			_ultimateAuto.clicked += onUltimateAutoClicked;
 			_attackRange.clicked += onAttackRangeClicked;
 			_skillRange.clicked += onSkillRangeClicked;
 			_damageNumber.clicked += onDamageNumberClicked;
@@ -106,7 +103,6 @@ namespace ProjectOne.UI
 		{
 			SettingsManager settings = SettingsManager.Instance;
 			_joystickFixed.EnableInClassList(SwitchOnClass, settings.UseFloatingJoystick == false);
-			_ultimateAuto.EnableInClassList(SwitchOnClass, settings.UseUltimateAuto);
 			_attackRange.EnableInClassList(SwitchOnClass, settings.ShowAttackRangeCircle);
 			_skillRange.EnableInClassList(SwitchOnClass, settings.ShowPlayerSkillIndicator);
 			_damageNumber.EnableInClassList(SwitchOnClass, settings.ShowDamageNumbers);
@@ -148,12 +144,6 @@ namespace ProjectOne.UI
 		private void onJoystickFixedClicked()
 		{
 			SettingsManager.Instance.SetUseFloatingJoystick(SettingsManager.Instance.UseFloatingJoystick == false);
-			refreshSwitches();
-		}
-
-		private void onUltimateAutoClicked()
-		{
-			SettingsManager.Instance.SetUseUltimateAuto(SettingsManager.Instance.UseUltimateAuto == false);
 			refreshSwitches();
 		}
 

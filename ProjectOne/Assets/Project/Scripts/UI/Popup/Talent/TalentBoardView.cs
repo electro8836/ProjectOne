@@ -10,7 +10,7 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 재능 보드 하나(공용 또는 각인)를 별자리처럼 그린다 — 노드 · 연결선 · 방향 이름, 끌어서 이동, 핀치 · 휠 확대.
+	// 재능 보드 하나(재능 또는 각인)를 별자리처럼 그린다 — 노드 · 연결선 · 방향 이름, 끌어서 이동, 핀치 · 휠 확대.
 	// 노드 위치는 테이블 좌표(칸 단위, y 위쪽)다. 상태는 Presenter 가 SetState 로 넣고, 바뀐 것만 다시 그린다.
 	public sealed class TalentBoardView
 	{
@@ -154,14 +154,12 @@ namespace ProjectOne.UI
 		{
 			switch (direction)
 			{
-				case TalentDirection.Destruction:
+				case TalentDirection.Attack:
 					return new Color32(235, 92, 84, 255);
-				case TalentDirection.Fortitude:
+				case TalentDirection.Defense:
 					return new Color32(92, 190, 120, 255);
-				case TalentDirection.Gale:
+				case TalentDirection.Utility:
 					return new Color32(86, 170, 240, 255);
-				case TalentDirection.Harvest:
-					return new Color32(242, 190, 74, 255);
 				default:
 					return CenterColor;
 			}
@@ -175,8 +173,8 @@ namespace ProjectOne.UI
 					return new Color32(240, 110, 70, 255);
 				case EngraveLine.Sage:
 					return new Color32(110, 140, 255, 255);
-				case EngraveLine.Shadow:
-					return new Color32(170, 100, 235, 255);
+				case EngraveLine.Tyrant:
+					return new Color32(200, 72, 110, 255);
 				case EngraveLine.Overlord:
 					return new Color32(222, 170, 70, 255);
 				default:
@@ -274,7 +272,7 @@ namespace ProjectOne.UI
 			applyState(node);
 		}
 
-		// 각인 보드의 중앙 — 테이블에 없는 장식이다. 네 계열이 여기서 갈라진다.
+		// 각인 보드의 중앙 — 테이블에 없는 장식이다. 네 계열이 여기서 갈라진다 (투신 위 · 현자 오른쪽 · 폭군 아래 · 패왕 왼쪽).
 		private void addEngraveCenter()
 		{
 			VisualElement center = new VisualElement();
@@ -286,22 +284,23 @@ namespace ProjectOne.UI
 			_content.Add(center);
 		}
 
+		// 공격은 위, 방어는 왼쪽, 유틸은 오른쪽으로 뻗는다 (재능 설계 3.1).
 		private void addDirectionLabels()
 		{
-			float glow = _extent.y * 1.3f;
-			addZone(Loc.Get(Localization.Talent_Destruction), new Vector2(2.3f, 3.5f), new Vector2(0f, 7f), glow, getDirectionColor(TalentDirection.Destruction));
-			addZone(Loc.Get(Localization.Talent_Fortitude), new Vector2(3.5f, -2.3f), new Vector2(7f, 0f), glow, getDirectionColor(TalentDirection.Fortitude));
-			addZone(Loc.Get(Localization.Talent_Gale), new Vector2(-2.3f, -3.5f), new Vector2(0f, -7f), glow, getDirectionColor(TalentDirection.Gale));
-			addZone(Loc.Get(Localization.Talent_Harvest), new Vector2(-3.5f, 2.3f), new Vector2(-7f, 0f), glow, getDirectionColor(TalentDirection.Harvest));
+			float glow = _extent.y * 1.1f;
+			addZone(Loc.Get(Localization.Talent_Attack), new Vector2(1.6f, 3f), new Vector2(0f, 5f), glow, getDirectionColor(TalentDirection.Attack));
+			addZone(Loc.Get(Localization.Talent_Defense), new Vector2(-3f, 1.5f), new Vector2(-5f, 0f), glow, getDirectionColor(TalentDirection.Defense));
+			addZone(Loc.Get(Localization.Talent_Utility), new Vector2(3f, -1.5f), new Vector2(5f, 0f), glow, getDirectionColor(TalentDirection.Utility));
 		}
 
+		// 계열 이름은 한 줄 트리의 끝 너머에 둔다.
 		private void addEngraveLabels()
 		{
-			float glow = _extent.y * 1.5f;
-			addZone(Loc.Get(Localization.Engrave_Champion), new Vector2(0f, 3.2f), new Vector2(0f, 2.3f), glow, getLineColor(EngraveLine.Champion));
-			addZone(Loc.Get(Localization.Engrave_Sage), new Vector2(3.1f, 0f), new Vector2(2.3f, 0f), glow, getLineColor(EngraveLine.Sage));
-			addZone(Loc.Get(Localization.Engrave_Shadow), new Vector2(0f, -3.2f), new Vector2(0f, -2.3f), glow, getLineColor(EngraveLine.Shadow));
-			addZone(Loc.Get(Localization.Engrave_Overlord), new Vector2(-3.1f, 0f), new Vector2(-2.3f, 0f), glow, getLineColor(EngraveLine.Overlord));
+			float glow = _extent.y * 1.2f;
+			addZone(Loc.Get(Localization.Engrave_Champion), new Vector2(0f, 5.5f), new Vector2(0f, 3f), glow, getLineColor(EngraveLine.Champion));
+			addZone(Loc.Get(Localization.Engrave_Sage), new Vector2(5.6f, 0f), new Vector2(3f, 0f), glow, getLineColor(EngraveLine.Sage));
+			addZone(Loc.Get(Localization.Engrave_Tyrant), new Vector2(0f, -5.5f), new Vector2(0f, -3f), glow, getLineColor(EngraveLine.Tyrant));
+			addZone(Loc.Get(Localization.Engrave_Overlord), new Vector2(-5.6f, 0f), new Vector2(-3f, 0f), glow, getLineColor(EngraveLine.Overlord));
 		}
 
 		// 구역 이름과 그 뒤의 색 번짐. 좌표는 칸 단위.
@@ -350,13 +349,11 @@ namespace ProjectOne.UI
 			switch (type)
 			{
 				case TalentNodeType.Start:
-				case TalentNodeType.Skill:
-				case TalentNodeType.Fork:
 					return 84f;
 				case TalentNodeType.Core:
 					return 100f;
-				case TalentNodeType.EngraveMain:
-					return 140f;
+				case TalentNodeType.EngraveStart:
+					return 120f;
 				case TalentNodeType.EngraveStep:
 					return 104f;
 				default:
@@ -402,7 +399,7 @@ namespace ProjectOne.UI
 			for (int i = 0; i < _nodes.Count; i++)
 			{
 				NodeView node = _nodes[i];
-				if (node.row.NodeType == TalentNodeType.EngraveMain)
+				if (node.row.NodeType == TalentNodeType.EngraveStart)
 				{
 					drawLine(painter, origin, origin + node.position, node, node.state == TalentNodeState.Active);
 					continue;
@@ -510,7 +507,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			bool octagon = type == TalentNodeType.Core || type == TalentNodeType.EngraveMain;
+			bool octagon = type == TalentNodeType.Core || type == TalentNodeType.EngraveStart;
 			float cut = half * ((octagon == true) ? 0.58f : 0.34f);
 			painter.MoveTo(new Vector2(c.x - half + cut, c.y - half));
 			addCorner(painter, new Vector2(c.x + half - cut, c.y - half), new Vector2(c.x + half, c.y - half), new Vector2(c.x + half, c.y - half + cut), octagon);

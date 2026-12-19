@@ -11,7 +11,7 @@ using ProjectOne.Localizing;
 namespace ProjectOne.UI
 {
 	// 재능 화면(UIPrefab_TalentPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Talent/TalentPopup.uxml.
-	// 화면 전체가 보드이고 위에 [공용 보드 | 각인], 아래에 고른 노드 정보가 뜬다. 네비게이션 바까지 덮는다.
+	// 화면 전체가 보드이고 위에 [재능 | 각인], 아래에 고른 노드 정보가 뜬다. 네비게이션 바까지 덮는다.
 	// 닫을 때 바뀐 내용을 서버에 한 번 저장한다.
 	public class TalentPopup : ToolkitScreen, IView
 	{

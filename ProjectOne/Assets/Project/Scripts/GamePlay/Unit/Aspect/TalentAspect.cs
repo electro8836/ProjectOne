@@ -8,15 +8,14 @@ using ProjectOne.UserData;
 
 namespace ProjectOne.Unit
 {
-	// 재능 노드를 Hero 에 적용하는 Aspect (재능 설계 9장).
+	// 재능 노드를 Hero 에 적용하는 Aspect (재능 설계 7장).
 	//
-	//   수치 노드     TalentBook.AspectSource 로 스탯을 건다 — 전투력의 스탯 점수에 들어간다
-	//   스킬 노드     스킬을 SkillSource 로 등록한다. 전투력은 노드의 정액 점수로만 세므로 출처를 나눈다
-	//   조건형 노드   HeroTalent 가 맡는다
-	//   각인 노드     첫 노드의 액티브를 등록하고, 나머지 규칙은 HeroEngrave · SkillResolver 가 맡는다
+	//   스탯 노드 · 각인 시작 노드   TalentBook.AspectSource 로 스탯을 건다 — 전투력의 스탯 점수에 들어간다
+	//   핵심 노드 · 각인 1 · 2 · 완성   스탯과 스킬을 SkillSource 로 건다. 전투력은 노드의 정액 점수로만 세므로 출처를 나눈다
+	//   스킬로 만들 수 없는 규칙        HeroEngrave 가 맡는다
 	public sealed class TalentAspect : IHeroAspect
 	{
-		// 스킬 노드가 만든 스탯·스킬의 출처. Aspect 의 SourceKey 가 아니라 전투력 스탯 점수에서 빠진다.
+		// 핵심 · 각인 노드가 만든 스탯·스킬의 출처. Aspect 의 SourceKey 가 아니라 전투력 스탯 점수에서 빠진다.
 		private const string SkillSource = "TalentSkill";
 
 		public HeroAspectStage Stage => HeroAspectStage.Skill;
@@ -31,28 +30,9 @@ namespace ProjectOne.Unit
 			}
 
 			TalentDto dto = Account.Instance.Talent.Dto;
-
-			// 각인 노드가 액티브와 공용 스킬 모듈의 수치를 바꾼다 — 스킬을 등록하기 전에 다시 모으게 한다.
-			hero.SkillResolver.Invalidate();
-
 			applyNodes(hero, dto.nodes);
 			applyNodes(hero, dto.engraveNodes);
-
-			// 멈추지 않는 발 — 공격 속도는 이동과 무관하게 늘 붙는다.
-			Table_TalentNode.Row moveGuard = TalentRules.FindRule(dto, TalentRuleType.MoveGuard);
-			if (moveGuard != null)
-			{
-				hero.Stats.AddModifier(StatDetail.StatDetail_AtkSpeed_Add, moveGuard.RuleVal_2, SkillSource);
-			}
-
-			hero.Talent.Set(dto);
 			hero.Engrave.Set(dto);
-
-			// 이미 등록된 평타·특수기의 사거리·쿨타임도 다시 읽는다.
-			if (hero.SkillContainer != null)
-			{
-				hero.SkillContainer.RefreshFromResolve();
-			}
 		}
 
 		public void RemoveFrom(Hero hero)
@@ -62,7 +42,6 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			hero.Talent.Clear();
 			hero.Stats.RemoveAllFromSource(TalentBook.AspectSource);
 			hero.Stats.RemoveAllFromSource(SkillSource);
 			if (hero.SkillContainer != null)
@@ -81,27 +60,30 @@ namespace ProjectOne.Unit
 					continue;
 				}
 
-				if (row.NodeType == TalentNodeType.Stat)
+				bool statScore = row.NodeType == TalentNodeType.Stat || row.NodeType == TalentNodeType.EngraveStart;
+				string source = (statScore == true) ? TalentBook.AspectSource : SkillSource;
+				if (row.Opt_ID != Option.None)
 				{
-					applyStat(hero, row);
+					applyStat(hero, row, source);
 				}
-				else if (row.SkillID != EDT.Skill.None && hero.SkillContainer != null)
+
+				if (row.SkillID != EDT.Skill.None && hero.SkillContainer != null)
 				{
 					hero.SkillContainer.Register(row.SkillID, SkillSource);
 				}
 			}
 		}
 
-		private void applyStat(Hero hero, Table_TalentNode.Row row)
+		private void applyStat(Hero hero, Table_TalentNode.Row row, string source)
 		{
 			OptionCatalog.Entry entry;
 			if (OptionCatalog.TryGet(row.Opt_ID, out entry) == false || entry.type != OptionTypes.Stat)
 			{
-				Debug.LogError($"[TalentAspect] 수치 노드는 Stat 옵션만 가능합니다 — node:{row.ID} option:{row.Opt_ID}");
+				Debug.LogError($"[TalentAspect] 재능 노드는 Stat 옵션만 가능합니다 — node:{row.ID} option:{row.Opt_ID}");
 				return;
 			}
 
-			hero.Stats.AddModifier(entry.statDetail, row.Opt_Val, TalentBook.AspectSource);
+			hero.Stats.AddModifier(entry.statDetail, row.Opt_Val, source);
 		}
 	}
 }

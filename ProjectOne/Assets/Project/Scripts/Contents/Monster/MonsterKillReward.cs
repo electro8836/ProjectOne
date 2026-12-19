@@ -79,13 +79,8 @@ namespace ProjectOne.Monsters
 			bool settleOnServer = ledger.IsActive;
 			int killIndex = settleOnServer ? ledger.NextKillIndex : -1;
 
-			// 정예 추적(재능) — 원장에는 스탯 보너스만 싣고, 정예 배율은 서버가 저장된 재능으로 똑같이 곱한다.
-			Table_Monster.Row killed = MonsterCatalog.GetMonster(e.MonsterID);
-			MonsterType monsterType = (killed != null) ? killed.MonsterType : MonsterType.None;
-			TalentDto talent = Account.Instance.Talent.Settled;
-
-			int exp = grantExp(e, TalentRules.ApplyEliteBonus(talent, monsterType, expBonusPermille));
-			rollDrops(e, TalentRules.ApplyEliteBonus(talent, monsterType, goldBonusPermille), killIndex);
+			int exp = grantExp(e, expBonusPermille);
+			rollDrops(e, goldBonusPermille, killIndex);
 
 			if (settleOnServer == true)
 			{

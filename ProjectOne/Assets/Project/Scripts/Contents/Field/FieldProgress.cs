@@ -4,7 +4,6 @@ using EDT;
 using ProjectOne.Event;
 using ProjectOne.Network;
 using ProjectOne.Shared;
-using ProjectOne.UserData;
 
 namespace ProjectOne.Field
 {
@@ -147,7 +146,7 @@ namespace ProjectOne.Field
 		// 처치 1회 — 클리어 전 방은 공략 처치 수, 클리어한 방은 게이지. 로그인 상태에서는 화면용 예측값이다.
 		public static void AddGauge(Table_FieldRoom.Row room, int points)
 		{
-			if (points <= 0 || FieldRoomRules.AddGauge(getState(), room, points, TalentRules.GetGaugeBonusPermille(Account.Instance.Talent.Settled)) == false)
+			if (points <= 0 || FieldRoomRules.AddGauge(getState(), room, points) == false)
 			{
 				return;
 			}
@@ -169,7 +168,6 @@ namespace ProjectOne.Field
 			local.state = room.state;
 			local.visited = local.visited == true || room.visited == true;
 			local.gauge = room.gauge;
-			local.gaugeRemainder = room.gaugeRemainder;
 			local.clearKills = room.clearKills;
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}

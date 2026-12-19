@@ -259,14 +259,25 @@ namespace ProjectOne.Shared
 			}
 		}
 
-		// 공용 보드의 수치 노드 — 스킬 노드는 스탯을 올려도 정액 점수로만 센다(재능 설계 9.4).
+		// 재능 스탯 노드 · 각인 시작 노드 — 핵심 · 각인 노드는 스탯을 올려도 정액 점수로만 센다(재능 설계 7.4).
 		private static void applyTalent(Dictionary<Stat, Bucket> buckets, TalentDto talent)
 		{
-			int count = (talent != null && talent.nodes != null) ? talent.nodes.Count : 0;
+			if (talent == null)
+			{
+				return;
+			}
+
+			applyTalentNodes(buckets, talent.nodes);
+			applyTalentNodes(buckets, talent.engraveNodes);
+		}
+
+		private static void applyTalentNodes(Dictionary<Stat, Bucket> buckets, List<int> nodes)
+		{
+			int count = (nodes != null) ? nodes.Count : 0;
 			for (int i = 0; i < count; i++)
 			{
-				Table_TalentNode.Row row = Table_TalentNode.Get(talent.nodes[i]);
-				if (row != null && row.NodeType == TalentNodeType.Stat)
+				Table_TalentNode.Row row = Table_TalentNode.Get(nodes[i]);
+				if (row != null && (row.NodeType == TalentNodeType.Stat || row.NodeType == TalentNodeType.EngraveStart))
 				{
 					applyStatOnly(buckets, row.Opt_ID, row.Opt_Val);
 				}

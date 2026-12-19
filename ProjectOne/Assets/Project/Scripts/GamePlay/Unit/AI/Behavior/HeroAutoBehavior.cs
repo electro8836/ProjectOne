@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using EDT;
-using ProjectOne.Settings;
 using ProjectOne.Skill;
 
 namespace ProjectOne.Unit.AI
@@ -27,12 +26,6 @@ namespace ProjectOne.Unit.AI
 			}
 
 			aimAtNearest(self);
-
-			if (SettingsManager.Instance.UseUltimateAuto == true && SkillSelector.TryCastUltimate(self) == true)
-			{
-				return;
-			}
-
 			SkillSelector.Select(self, false);
 		}
 

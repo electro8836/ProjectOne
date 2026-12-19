@@ -36,13 +36,8 @@ namespace BackendFunction
 					return FuncResult.Error(fieldErr);
 				}
 
-				if (TalentOps.Load(out TalentDto talent, out string talentErr) == false)
-				{
-					return FuncResult.Error(talentErr);
-				}
-
 				FieldRoomRules.EnsureDefaults(field);
-				FieldSettlement.CreditGaugeAhead(field, talent, req.sessionSeed, req.kills, req.deaths);
+				FieldSettlement.CreditGaugeAhead(field, req.sessionSeed, req.kills, req.deaths);
 
 				List<FieldRoomDto> changed = new List<FieldRoomDto>();
 				if (FieldRoomRules.TryClear(field, room, changed) == false)

@@ -91,7 +91,7 @@ namespace ProjectOne.UI
 
 		private static bool canSelectLine(Table_TalentNode.Row row)
 		{
-			return row.NodeType == TalentNodeType.EngraveMain && Account.Instance.Talent.Line == EngraveLine.None;
+			return row.NodeType == TalentNodeType.EngraveStart && Account.Instance.Talent.Line == EngraveLine.None;
 		}
 
 		private void refreshCard()
@@ -140,27 +140,48 @@ namespace ProjectOne.UI
 			view.SetAction(action, enabled == true || _engraveLocked == true);
 		}
 
-		// 카드 이름 옆 — 공용은 방향, 각인은 계열과 단.
+		// 카드 이름 옆 — 재능은 보드, 각인은 계열과 단계(시작 · 1 · 2 · 완성).
 		private static string getSub(Table_TalentNode.Row row)
 		{
 			if (row.Board == TalentBoard.Engrave)
 			{
-				string step = (row.NodeType == TalentNodeType.EngraveMain) ? Loc.Get(Localization.Talent_EngraveActive) : ((row.ExclusiveGroup != 0) ? Loc.Get(Localization.Talent_EngraveStep1) : Loc.Get(Localization.Talent_EngraveStep2));
-				return getLineName(row.Line) + " · " + step;
+				return getLineName(row.Line) + " · " + getStepName(row);
 			}
 
 			switch (row.Direction)
 			{
-				case TalentDirection.Destruction:
-					return Loc.Get(Localization.Talent_Destruction);
-				case TalentDirection.Fortitude:
-					return Loc.Get(Localization.Talent_Fortitude);
-				case TalentDirection.Gale:
-					return Loc.Get(Localization.Talent_Gale);
-				case TalentDirection.Harvest:
-					return Loc.Get(Localization.Talent_Harvest);
+				case TalentDirection.Attack:
+					return Loc.Get(Localization.Talent_Attack);
+				case TalentDirection.Defense:
+					return Loc.Get(Localization.Talent_Defense);
+				case TalentDirection.Utility:
+					return Loc.Get(Localization.Talent_Utility);
 				default:
 					return string.Empty;
+			}
+		}
+
+		// 각인 한 줄 트리에서 몇 번째인가 — 시작에서 선행을 따라 센다.
+		private static string getStepName(Table_TalentNode.Row row)
+		{
+			int step = 0;
+			Table_TalentNode.Row cursor = row;
+			while (cursor != null && cursor.PrevNodeIDs != null && cursor.PrevNodeIDs.Length > 0)
+			{
+				step++;
+				cursor = Table_TalentNode.Get(cursor.PrevNodeIDs[0]);
+			}
+
+			switch (step)
+			{
+				case 0:
+					return Loc.Get(Localization.Talent_EngraveStart);
+				case 1:
+					return Loc.Get(Localization.Talent_EngraveStep1);
+				case 2:
+					return Loc.Get(Localization.Talent_EngraveStep2);
+				default:
+					return Loc.Get(Localization.Talent_EngraveFinal);
 			}
 		}
 
@@ -172,8 +193,8 @@ namespace ProjectOne.UI
 					return Loc.Get(Localization.Engrave_Champion);
 				case EngraveLine.Sage:
 					return Loc.Get(Localization.Engrave_Sage);
-				case EngraveLine.Shadow:
-					return Loc.Get(Localization.Engrave_Shadow);
+				case EngraveLine.Tyrant:
+					return Loc.Get(Localization.Engrave_Tyrant);
 				case EngraveLine.Overlord:
 					return Loc.Get(Localization.Engrave_Overlord);
 				default:

@@ -108,7 +108,6 @@ namespace ProjectOne.Shared
 		public FieldRoomState state;
 		public bool visited;			// 한 번이라도 들어가 봤다 — 지도 공개 + 순간이동
 		public int gauge;
-		public int gaugeRemainder;		// 게이지 증가 보너스의 1점 미만 나머지(‰) — 재능 "빠른 개척"
 		public int clearKills;			// 지금 공략의 처치 수 (클리어 전 방) — 방에 다시 들어오거나 지면 0
 	}
 

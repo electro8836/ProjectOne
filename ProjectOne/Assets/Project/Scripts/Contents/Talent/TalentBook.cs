@@ -3,14 +3,13 @@ using EDT;
 using ProjectOne.Dungeon;
 using ProjectOne.Event;
 using ProjectOne.Field;
-using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.Unit;
 using ProjectOne.UserData;
 
 namespace ProjectOne.Talents
 {
-	// 재능 도메인 모델 — 공용 보드 · 각인 보드의 활성 노드와 계열 (재능 설계). 서버(USER_TALENT)가 권위값을 가진다.
+	// 재능 도메인 모델 — 재능 보드 · 각인 보드의 활성 노드와 계열 (재능 설계). 서버(USER_TALENT)가 권위값을 가진다.
 	//
 	// 변경은 여기서 바로 반영하고, 화면 닫기 · 일시정지 · 종료 때 최종 상태를 한 번에 보낸다(NetworkManager.FlushTalentIfDirty).
 	// 판정은 서버와 같은 TalentRules 로 한다.
@@ -20,9 +19,6 @@ namespace ProjectOne.Talents
 
 		private readonly TalentDto _data;
 
-		// 서버가 마지막으로 저장한 상태. 처치 보상 · 방 게이지는 서버가 이 값으로 정산하므로 화면 예측도 이것을 쓴다.
-		private TalentDto _settled;
-
 		// 저장 응답을 기다리는 상태. 없으면 null.
 		private TalentDto _sending;
 
@@ -31,7 +27,6 @@ namespace ProjectOne.Talents
 		public TalentBook(TalentDto dto)
 		{
 			_data = clone(dto);
-			_settled = clone(dto);
 		}
 
 		// ── 조회 ──────────────────────────────────────────────────────
@@ -40,12 +35,6 @@ namespace ProjectOne.Talents
 		public TalentDto Dto
 		{
 			get { return _data; }
-		}
-
-		// 처치 보상 · 방 게이지 계산에 쓰는 상태. 미로그인이면 정산하는 서버가 없으므로 지금 상태 그대로다.
-		public TalentDto Settled
-		{
-			get { return NetworkManager.Instance.IsLoggedIn == true ? _settled : _data; }
 		}
 
 		public int RemainPoint
@@ -97,17 +86,17 @@ namespace ProjectOne.Talents
 			return true;
 		}
 
-		// 계열을 고르면 첫 노드가 찍힌 상태로 시작한다 (설계 5.2). 다른 계열로 바꾸려면 먼저 초기화한다.
+		// 계열을 고르면 시작 노드가 찍힌 상태로 시작한다 (설계 4.1). 다른 계열로 바꾸려면 먼저 초기화한다.
 		public bool TrySelectLine(EngraveLine line)
 		{
-			int mainNode = TalentRules.GetMainNode(line);
-			if (IsLocked == true || mainNode == 0 || Line != EngraveLine.None || Account.Instance.Quests.IsUnlocked(UnlockContent.Engrave) == false)
+			int startNode = TalentRules.GetLineStartNode(line);
+			if (IsLocked == true || startNode == 0 || Line != EngraveLine.None || Account.Instance.Quests.IsUnlocked(UnlockContent.Engrave) == false)
 			{
 				return false;
 			}
 
 			_data.line = (int)line;
-			_data.engraveNodes.Add(mainNode);
+			_data.engraveNodes.Add(startNode);
 			onChanged();
 			return true;
 		}
@@ -162,11 +151,7 @@ namespace ProjectOne.Talents
 				return;
 			}
 
-			if (success == true)
-			{
-				_settled = _sending;
-			}
-			else
+			if (success == false)
 			{
 				_dirty = true;
 			}

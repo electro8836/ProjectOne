@@ -642,19 +642,9 @@ namespace ProjectOne.Skill
 			bool isNormal = isNormalAttackDamage(caster, skillId);
 			ResolvedSkill resolved = caster.Resolve(skillId);
 			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
-			float extraBonus = 0f;
 
-			// 재능 기선 제압 · 각인 현자의 스킬 피해 — 히어로와 히어로의 소환물이 주는 피해에 붙는다.
+			// 히어로와 히어로의 소환물이 주는 피해 — 특수기 판정 · 각인 위압이 본다.
 			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
-			if (hero != null)
-			{
-				extraBonus += hero.Talent.GetTargetBonus(target);
-
-				if (isNormal == false)
-				{
-					extraBonus += hero.Engrave.GetSkillDamageBonus();
-				}
-			}
 
 			// 특수기가 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 특수기로 본다 —
 			// 주인의 스탯으로 계산하고, 처치·적중 발동과 흡혈도 주인의 것이다 (스킬성장 설계 3.2).
@@ -688,7 +678,7 @@ namespace ProjectOne.Skill
 			}
 
 			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
-				kind, range, _projectileHitDepth > 0, isPeriodic, extraBonus);
+				kind, range, _projectileHitDepth > 0, isPeriodic, 0f);
 			if (result.IsAvoided == true)
 			{
 				// 무효화는 TakeDamage 를 타지 않아 DamageTakenEvent 가 나가지 않는다 — 여기서 따로 알린다.
@@ -765,6 +755,12 @@ namespace ProjectOne.Skill
 				if (result.IsCritical == true)
 				{
 					attacker.SkillContainer.TriggerOnCrit(hitOrigin);
+				}
+
+				// 각인 위압 — 히어로의 적중에만
+				if (attacker == hero)
+				{
+					hero.Engrave.OnHit(target);
 				}
 			}
 

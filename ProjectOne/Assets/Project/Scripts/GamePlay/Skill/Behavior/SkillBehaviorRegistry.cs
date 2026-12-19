@@ -14,7 +14,6 @@ namespace ProjectOne.Skill
 		{
 			{ EDT.Skill.Skill_SummonSpark_Attack, () => new Skill_SummonSpark_Attack() },
 			{ EDT.Skill.Skill_Common_Charge, () => new SkillDash() },
-			{ EDT.Skill.Skill_Engrave_Overlord, () => new EngraveSmash() },
 
 			// 단검 특수기 — 질주(가까운 적에게 달려들어 평타) · 관통 돌진(경로의 적을 꿰뚫고 지나감)
 			{ EDT.Skill.Skill_Dagger_Sp_Rush, () => new SkillDash() },

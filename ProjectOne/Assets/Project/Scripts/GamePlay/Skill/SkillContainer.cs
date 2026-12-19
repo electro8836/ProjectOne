@@ -1247,12 +1247,6 @@ namespace ProjectOne.Skill
 		public void TriggerOnKill(Vector2 origin)
 		{
 			triggerByChance(SkillCastingTypes.OnKill, origin);
-
-			Hero hero = _owner as Hero;
-			if (hero != null)
-			{
-				hero.Engrave.OnKill();
-			}
 		}
 
 		// 평타가 실제로 적을 때렸을 때 콤보를 센다 — 휘두르기만 해서는 세지 않는다.
@@ -1274,7 +1268,7 @@ namespace ProjectOne.Skill
 			Hero hero = _owner as Hero;
 			if (hero != null)
 			{
-				hero.Engrave.OnNormalHit(origin);
+				hero.Engrave.OnNormalHit(id);
 				hero.Stamina.OnNormalHit(id, origin, victims);
 			}
 		}

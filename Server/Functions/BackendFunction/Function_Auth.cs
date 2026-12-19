@@ -188,6 +188,20 @@ namespace BackendFunction
 				}
 
 				response.talent = JsonConvert.DeserializeObject<TalentDto>(talentJson);
+				TalentOps.EnsureLists(response.talent);
+
+				// 지금 규칙에 맞지 않는 재능(옛 재능 구조 · 레벨이 내려간 계정)은 비운다 — 포인트는 전부 돌아오고 초기화는 무료다.
+				int talentLevel = CharacterRules.LevelFromExp(response.character.totalExp);
+				bool engraveLocked = response.talent.line != (int)EDT.EngraveLine.None && QuestRules.IsUnlocked(EDT.UnlockContent.Engrave, response.quest.clearedQuestId) == false;
+				if (engraveLocked == true || TalentRules.Validate(response.talent, talentLevel, response.quest.clearedQuestId, out string talentInvalid) == false)
+				{
+					response.talent = new TalentDto();
+					var talentResetResult = Backend.GameData.Update(TalentOps.Table, new Where(), MyData.ToParam(response.talent));
+					if (!talentResetResult.IsSuccess())
+					{
+						return FuncResult.Error(TalentOps.Table + " update failed: " + talentResetResult.GetErrorCode());
+					}
+				}
 
 				// 히어로패스 — 시즌 기준일은 행이 처음 생기는 날(= 계정 생성일)이다.
 				HeroPassDto heroPassDefault = new HeroPassDto();

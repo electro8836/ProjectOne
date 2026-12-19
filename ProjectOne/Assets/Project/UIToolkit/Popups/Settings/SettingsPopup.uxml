@@ -41,10 +41,6 @@
 							<ui:Button name="joystick-fixed" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
 						</ui:VisualElement>
 						<ui:VisualElement class="settings-row">
-							<ui:Label text="#Settings_UltimateAuto" class="settings-row__name" />
-							<ui:Button name="ultimate-auto" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
-						</ui:VisualElement>
-						<ui:VisualElement class="settings-row">
 							<ui:Label text="#Settings_AttackRange" class="settings-row__name" />
 							<ui:Button name="attack-range" class="settings-switch"><ui:VisualElement class="settings-switch__knob" picking-mode="Ignore" /></ui:Button>
 						</ui:VisualElement>
