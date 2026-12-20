@@ -47,6 +47,7 @@ namespace BackendFunction
 				case FunctionName.RuneSummon:
 				case FunctionName.RunePromote:
 				case FunctionName.OfflineClaim:
+				case FunctionName.DevGrantAllEquipment:
 					return true;
 			}
 

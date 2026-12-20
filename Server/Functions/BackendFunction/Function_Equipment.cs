@@ -346,6 +346,63 @@ namespace BackendFunction
 			}
 		}
 
+		// [임시] 테스트용 — 정식 전환 시 삭제.
+		// Equipment 테이블의 모든 장비를 최대 등급·그 등급의 강화 상한·최대 품질로 1개씩 지급한다.
+		// 인벤토리 칸 제한은 보지 않는다. 결과는 자동 잠금.
+		public Stream DevGrantAllEquipment()
+		{
+			try
+			{
+				if (GameData.EnsureLoaded(out string loadErr) == false)
+				{
+					return FuncResult.Error(loadErr);
+				}
+
+				if (beginInventory(out DevGrantAllEquipmentRequest req, out InventoryDto inventory, out string err) == false)
+				{
+					return FuncResult.Error(err);
+				}
+
+				List<int> ids = new List<int>(Table_Equipment.All().Keys);
+				ids.Sort();
+
+				EquipmentInstanceDto[] granted = new EquipmentInstanceDto[ids.Count];
+				for (int i = 0; i < ids.Count; i++)
+				{
+					Table_Equipment.Row row = Table_Equipment.Get(ids[i]);
+
+					EquipmentInstanceDto instance = new EquipmentInstanceDto();
+					instance.uid = inventory.nextEquipmentUid;
+					instance.itemId = row.ID;
+					instance.grade = (int)row.MaxGrade;
+					instance.level = Math.Max(1, EquipmentGrowthRules.GetMaxLevel(row.MaxGrade));
+					instance.quality = EquipmentQuality.Max;
+					instance.equippedSlot = (int)EquipSlotTypes.None;
+					instance.locked = true;
+
+					inventory.nextEquipmentUid++;
+					inventory.equipments.Add(instance);
+					CodexRules.RegisterEquipment(inventory.codexEquipments, instance.itemId);
+					granted[i] = instance;
+				}
+
+				string saveErr = saveInventory(inventory);
+				if (saveErr != null)
+				{
+					return FuncResult.Error(saveErr);
+				}
+
+				DevGrantAllEquipmentResponse response = new DevGrantAllEquipmentResponse();
+				response.success = true;
+				response.equipments = granted;
+				return FuncResult.Json(response);
+			}
+			catch (Exception ex)
+			{
+				return FuncResult.Error("Server Error: " + ex.ToString());
+			}
+		}
+
 		// ── 공용 ──────────────────────────────────────────────────────
 
 		// 테이블 로드 → 요청 파싱 → INVENTORY·CURRENCY 로드.

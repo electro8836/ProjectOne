@@ -587,6 +587,17 @@ namespace ProjectOne.Network
 			_caller.Invoke<EquipmentDecomposeAllRequest, EquipmentDecomposeAllResponse>(FunctionName.EquipmentDecomposeAll, request, callback, true, true, takeFieldSettle(true));
 		}
 
+		// [임시] 테스트용 — 모든 장비를 최대 등급·최대 강화·최대 품질로 지급받는다. 정식 전환 시 삭제.
+		public void RequestDevGrantAllEquipment(ResponseCallback<DevGrantAllEquipmentResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			_caller.Invoke<DevGrantAllEquipmentRequest, DevGrantAllEquipmentResponse>(FunctionName.DevGrantAllEquipment, new DevGrantAllEquipmentRequest(), callback);
+		}
+
 		// 분해 조건 저장 — 서버가 이후 지급부터 이 조건으로 자동 분해를 판정한다.
 		// 조건을 바꾸기 전의 처치는 옛 조건으로 정산돼야 하므로 처치 배치를 앞에 보낸다(SendQueue 순서).
 		// 분해 팝업을 닫을 때의 백그라운드 저장이라 딤을 띄우지 않는다.

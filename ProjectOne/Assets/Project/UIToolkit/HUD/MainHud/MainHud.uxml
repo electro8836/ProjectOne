@@ -178,6 +178,10 @@
 
 		<!-- 자동전투 칸 — 아래 기준 -->
 		<ui:VisualElement class="combat-column" picking-mode="Ignore">
+			<!-- [임시] 테스트용 풀강 장비 지급 — 개발 빌드에서만 보인다. 정식 전환 시 삭제 -->
+			<ui:Button name="dev-grant-equipment" class="auto-battle">
+				<ui:Label text="풀강" class="auto-battle__text hud-text" picking-mode="Ignore" />
+			</ui:Button>
 			<!-- 자동전투 버튼 — 켜짐은 보라, 꺼짐은 어두운 회색 -->
 			<ui:Button name="auto-battle" class="auto-battle">
 				<ui:Label text="#Hud_Auto" class="auto-battle__text hud-text" picking-mode="Ignore" />

@@ -92,4 +92,16 @@ namespace ProjectOne.Shared
 	public class SaveDecomposeSettingResponse : ServerResponse
 	{
 	}
+
+	// [임시] 테스트용 — 모든 장비를 최대 등급·최대 강화·최대 품질로 지급한다. 정식 전환 시 삭제.
+	[System.Serializable]
+	public class DevGrantAllEquipmentRequest
+	{
+	}
+
+	[System.Serializable]
+	public class DevGrantAllEquipmentResponse : ServerResponse
+	{
+		public EquipmentInstanceDto[] equipments;
+	}
 }

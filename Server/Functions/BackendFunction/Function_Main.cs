@@ -197,6 +197,8 @@ namespace BackendFunction
 					return new CodexFunctions().CodexClaim();
 				case FunctionName.SaveTalent:
 					return new TalentFunctions().SaveTalent();
+				case FunctionName.DevGrantAllEquipment:
+					return new EquipmentFunctions().DevGrantAllEquipment();
 				default:
 					return FuncResult.Error("unknown action: " + action);
 			}

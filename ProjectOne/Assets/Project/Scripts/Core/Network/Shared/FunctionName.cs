@@ -59,6 +59,9 @@ namespace ProjectOne.Shared
 		public const string CodexClaim = "CodexClaim";
 		public const string SaveTalent = "SaveTalent";
 
+		// [임시] 테스트용 — 정식 전환 시 삭제.
+		public const string DevGrantAllEquipment = "DevGrantAllEquipment";
+
 		// 요청 본문에서 처치 배치 정산(FieldSettleRequest)을 싣는 칸 — 어떤 action 이든 실을 수 있고, 서버가 그 요청보다 먼저 정산한다.
 		// 정산 결과는 응답 본문의 같은 이름 칸(FieldSettleEnvelope.fieldSettle)에 붙어 온다.
 		public const string FieldSettleKey = "fieldSettle";
