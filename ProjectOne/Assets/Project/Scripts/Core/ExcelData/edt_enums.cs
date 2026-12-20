@@ -2639,6 +2639,15 @@ namespace EDT {
         Patch_Update,
         Patch_Later,
         Hud_FloorBossCleared,
+        Notice_Title,
+        Notice_TabNotice,
+        Notice_TabEvent,
+        Notice_Link,
+        Notice_HideToday,
+        Notice_Loading,
+        Notice_LoadFailed,
+        Notice_Empty,
+        Notice_EmptyEvent,
     }
 
     public enum Dungeon {

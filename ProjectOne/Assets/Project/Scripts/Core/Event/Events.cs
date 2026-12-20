@@ -462,6 +462,17 @@ namespace ProjectOne.Event
 				}
 		}
 
+		// 공지 목록·본 기록이 바뀜 (공지를 새로 읽거나 본문을 열 때). 메인 HUD 메뉴 배지가 구독한다.
+		public readonly struct NoticeChangedEvent
+		{
+				public readonly bool HasUnseen;
+
+				public NoticeChangedEvent(bool hasUnseen)
+				{
+						this.HasUnseen = hasUnseen;
+				}
+		}
+
 		// 필드 방 입장 (히어로가 방에 선 뒤) — 층 입장·문 이동·순간이동·부활 때마다.
 		public readonly struct FieldRoomEnteredEvent
 		{

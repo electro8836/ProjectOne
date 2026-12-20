@@ -175,6 +175,8 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_FieldAltarPopup.prefab", typeof(UI.FieldAltarPopup), PopupsDir + "Field/FieldAltarPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_RoomInfoPopup.prefab", typeof(UI.RoomInfoPopup), PopupsDir + "Field/RoomInfoPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_OfflineRewardPopup.prefab", typeof(UI.OfflineRewardPopup), PopupsDir + "Offline/OfflineRewardPopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_NoticePopup.prefab", typeof(UI.NoticePopup), PopupsDir + "Notice/NoticePopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_EventBannerPopup.prefab", typeof(UI.EventBannerPopup), PopupsDir + "Notice/EventBannerPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_ContinuePopup.prefab", typeof(UI.ContinuePopup), PopupsDir + "Dungeon/ContinuePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_WorldBossChallengePopup.prefab", typeof(UI.WorldBossChallengePopup), PopupsDir + "Dungeon/WorldBossChallengePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_WorldBossResultPopup.prefab", typeof(UI.WorldBossResultPopup), PopupsDir + "Dungeon/WorldBossResultPopup.uxml", true, false);

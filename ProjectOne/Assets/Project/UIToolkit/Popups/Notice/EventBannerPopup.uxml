@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Notice.uss" />
+
+	<!-- 이벤트 배너 — 제목 · 배너 이미지 한 장 · [바로가기](링크가 있을 때만) · 아래 "오늘 하루 보지 않기"(누르면 기록하고 닫힌다) -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window event-banner">
+			<ui:VisualElement class="px-wood popup__head item-head">
+				<ui:Label name="title" text="" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+			<ui:VisualElement name="image" class="event-banner__image popup__body" />
+			<ui:VisualElement class="popup__buttons">
+				<ui:Button name="link" text="#Notice_Link" class="btn btn--green popup__button" />
+			</ui:VisualElement>
+			<ui:Button name="hide-today" text="#Notice_HideToday" class="event-banner__hide" />
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

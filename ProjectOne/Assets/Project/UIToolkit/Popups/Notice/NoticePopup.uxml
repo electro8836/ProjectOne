@@ -1,0 +1,38 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Notice.uss" />
+
+	<!-- 공지창 — 위에 [공지 | 이벤트] 탭. 공지 탭은 위 목록 + 아래 본문(넘치면 스크롤) + 링크가 있으면 [바로가기].
+	     이벤트 탭은 목록만 — 누르면 이벤트 배너 팝업이 뜬다 -->
+	<ui:VisualElement name="popup" class="popup theme-violet">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="notice-window">
+			<ui:VisualElement class="tabs notice-tabs">
+				<ui:Button name="tab-notice" text="#Notice_TabNotice" class="tab"><ui:VisualElement name="notice-badge" class="notice-tab__badge" picking-mode="Ignore" /></ui:Button>
+				<ui:Button name="tab-event" text="#Notice_TabEvent" class="tab" />
+			</ui:VisualElement>
+			<ui:VisualElement class="px-paper popup__window notice-frame">
+				<ui:VisualElement class="px-wood popup__head item-head">
+					<ui:Label text="#Notice_Title" class="popup__name item-head__name" />
+					<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+				</ui:VisualElement>
+				<ui:VisualElement name="list-box" class="px-inset notice-list-box popup__body">
+					<ui:ScrollView name="list" class="notice-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+					<ui:Label name="empty" text="" class="notice-empty" />
+				</ui:VisualElement>
+				<ui:VisualElement name="detail" class="px-inset notice-detail popup__body">
+					<ui:ScrollView name="body-scroll" class="notice-detail__scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
+						<ui:Label name="body-title" text="" class="notice-detail__title" />
+						<ui:Label name="body-date" text="" class="notice-detail__date" />
+						<ui:Label name="body" text="" class="notice-detail__text" />
+					</ui:ScrollView>
+				</ui:VisualElement>
+				<ui:VisualElement name="buttons" class="popup__buttons">
+					<ui:Button name="link" text="#Notice_Link" class="btn btn--green popup__button" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

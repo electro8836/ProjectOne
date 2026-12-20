@@ -60,8 +60,7 @@ namespace ProjectOne.Flow
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.SceneReady, 1f);
 			await LoadingManager.Instance.HideAsync();
 
-			// 받지 않은 오프라인 보상이 있으면 띄운다 (오프라인보상 설계 3장).
-			OfflineRewardFlow.TryShowAsync().Forget();
+			showEntryPopupsAsync().Forget();
 		}
 
 		public UniTask ExitAsync()
@@ -69,6 +68,13 @@ namespace ProjectOne.Flow
 			// 씬이 내려가기 전에 히어로 쿨타임을 보관한다 — 다른 층으로 가면 이어받고, 던전 입장이면 버린다.
 			HeroCooldownCarry.Capture();
 			return UniTask.CompletedTask;
+		}
+
+		// 접속 팝업 — 받지 않은 오프라인 보상(오프라인보상 설계 3장) → 이벤트 배너 → 새 공지(UI구조 설계 4.5) 순서.
+		private static async UniTask showEntryPopupsAsync()
+		{
+			await OfflineRewardFlow.TryShowAsync();
+			await NoticeEntryFlow.TryShowAsync();
 		}
 
 		private void onSceneLoadProgress(float ratio)

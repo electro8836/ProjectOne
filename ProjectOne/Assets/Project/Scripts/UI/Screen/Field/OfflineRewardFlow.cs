@@ -24,6 +24,9 @@ namespace ProjectOne.UI
 		// 팝업이 떠 있거나 수령 응답을 기다리는 중
 		private static bool _busy;
 
+		// 수령 응답 — 받은 보상 팝업까지 닫혀야 다음 접속 팝업(이벤트 · 공지)으로 넘어간다
+		private static UniTaskCompletionSource _claimTcs;
+
 		// 로그인 직후 — 새로 쌓인 오프라인 시간은 다시 보여 준다. 지난 접속에서 끝나지 못한 팝업 상태도 푼다.
 		public static void ResetForLogin()
 		{
@@ -31,8 +34,8 @@ namespace ProjectOne.UI
 			_busy = false;
 		}
 
-		// 필드 진입(로딩이 걷힌 뒤)에 부른다.
-		public static async UniTaskVoid TryShowAsync()
+		// 필드 진입(로딩이 걷힌 뒤)에 부른다. 팝업 · 수령 · 받은 보상 팝업이 모두 끝나면 돌아온다.
+		public static async UniTask TryShowAsync()
 		{
 			if (_busy == true || _dismissed == true || NetworkManager.Instance.IsLoggedIn == false)
 			{
@@ -53,7 +56,16 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			_granted.Clear();
+			_claimTcs = new UniTaskCompletionSource();
 			NetworkManager.Instance.RequestOfflineClaim(onClaimed);
+			await _claimTcs.Task;
+
+			if (_granted.Count > 0 && UIManager.HasInstance == true)
+			{
+				// 팝업이 떠 있는 동안 버퍼가 다시 쓰여도 보여 주는 목록이 바뀌지 않게 복사해 넘긴다.
+				await UIManager.Instance.ShowRewardPopupAsync(new List<GrantedReward>(_granted), CancellationToken.None);
+			}
 		}
 
 		private static void onClaimed(bool success, OfflineClaimResponse data, string error)
@@ -65,21 +77,16 @@ namespace ProjectOne.UI
 			{
 				Debug.LogWarning($"[OfflineRewardFlow] 오프라인 보상 수령 실패: {error}");
 				_dismissed = true;
+				_claimTcs.TrySetResult();
 				return;
 			}
 
 			Account.Instance.AddExp(data.exp);
 			FieldProgress.ApplyOfflineClaim(data.roomId, data.kills);
 
-			_granted.Clear();
 			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
 			RewardGranter.ApplyAll(_granted, true);
-
-			if (_granted.Count > 0 && UIManager.HasInstance == true)
-			{
-				// 팝업이 떠 있는 동안 버퍼가 다시 쓰여도 보여 주는 목록이 바뀌지 않게 복사해 넘긴다.
-				UIManager.Instance.ShowRewardPopupAsync(new List<GrantedReward>(_granted), CancellationToken.None).Forget();
-			}
+			_claimTcs.TrySetResult();
 		}
 	}
 }

@@ -2,6 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine.UIElements;
 using ProjectOne.Mail;
+using ProjectOne.Notice;
 using ProjectOne.UserData;
 
 namespace ProjectOne.UI
@@ -23,7 +24,8 @@ namespace ProjectOne.UI
 		Codex,
 		Setting,
 		Idle,
-		RuneShop
+		RuneShop,
+		Notice
 	}
 
 	// 메인 메뉴 팝업(UIPrefab_MenuPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Menu/MenuPopup.uxml.
@@ -35,6 +37,7 @@ namespace ProjectOne.UI
 		private VisualElement _mailBadge;
 		private VisualElement _codexBadge;
 		private VisualElement _dailyBadge;
+		private VisualElement _noticeBadge;
 
 		protected override void OnBind(VisualElement root)
 		{
@@ -42,6 +45,7 @@ namespace ProjectOne.UI
 			_mailBadge.style.display = DisplayStyle.None;
 			_codexBadge = root.Q("codex-badge");
 			_dailyBadge = root.Q("daily-badge");
+			_noticeBadge = root.Q("notice-badge");
 
 			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
 			root.Q<Button>("close").clicked += onCloseClicked;
@@ -59,6 +63,7 @@ namespace ProjectOne.UI
 			root.Q<Button>("pet").clicked += onPetClicked;
 			root.Q<Button>("codex").clicked += onCodexClicked;
 			root.Q<Button>("rune-shop").clicked += onRuneShopClicked;
+			root.Q<Button>("notice").clicked += onNoticeClicked;
 		}
 
 		public async UniTask<MenuPopupResult> ShowAsync(CancellationToken ct)
@@ -68,6 +73,7 @@ namespace ProjectOne.UI
 			PlayPopupOpen();
 			_codexBadge.style.display = Account.Instance.Codex.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 			_dailyBadge.style.display = Account.Instance.DailyBonus.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
+			_noticeBadge.style.display = NoticeBoard.HasUnseen ? DisplayStyle.Flex : DisplayStyle.None;
 
 			bool hasUnread = await MailSystem.HasUnreadAsync(ct);
 			_mailBadge.style.display = hasUnread ? DisplayStyle.Flex : DisplayStyle.None;
@@ -121,6 +127,12 @@ namespace ProjectOne.UI
 		private void onRuneShopClicked()
 		{
 			_result = MenuPopupResult.RuneShop;
+			Close();
+		}
+
+		private void onNoticeClicked()
+		{
+			_result = MenuPopupResult.Notice;
 			Close();
 		}
 

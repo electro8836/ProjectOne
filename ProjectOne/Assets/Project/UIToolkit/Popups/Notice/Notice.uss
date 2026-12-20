@@ -1,0 +1,190 @@
+/* 공지창 · 이벤트 배너 팝업 */
+
+/* ── 공지창 — 탭 + 창을 한 묶음으로 띄운다(출석 팝업과 같은 방식) ── */
+.notice-window {
+	width: 960px;
+	opacity: 0;
+	scale: 0.85;
+	translate: 0 40px;
+	transition-property: opacity, scale, translate;
+	transition-duration: 0.15s;
+	transition-timing-function: ease-out-back;
+}
+
+.popup--open .notice-window {
+	opacity: 1;
+	scale: 1;
+	translate: 0 0;
+}
+
+/* 묶음이 전환을 맡으므로 안쪽 창은 바로 보인다 */
+.notice-frame {
+	width: 100%;
+	opacity: 1;
+	scale: 1;
+	translate: 0 0;
+}
+
+.notice-tabs {
+	padding: 0 20px;
+}
+
+/* 안 본 공지가 있으면 공지 탭 오른쪽 위 알림 점 */
+.notice-tab__badge {
+	position: absolute;
+	right: 14px;
+	top: 10px;
+	width: 26px;
+	height: 26px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Buttons/Alert_Dot_Red.png");
+	-unity-background-scale-mode: scale-to-fit;
+	display: none;
+}
+
+.notice-tab__badge--on {
+	display: flex;
+}
+
+/* 목록 — 공지 탭은 본문과 나눠 쓰고, 이벤트 탭은 본문 자리까지 늘린다(목록 420 + 사이 20 + 본문 640 = 1080).
+   버튼 줄은 [바로가기]가 없어도 자리를 지켜 탭 · 공지를 바꿔도 창 높이가 같다 */
+.notice-list-box {
+	height: 420px;
+	margin-bottom: 20px;
+	padding: 12px;
+}
+
+.notice--event .notice-list-box {
+	height: 1080px;
+	margin-bottom: 26px;
+}
+
+.notice-list {
+	flex-grow: 1;
+}
+
+.notice-empty {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	font-size: 36px;
+	color: var(--ink-sub);
+	white-space: normal;
+	-unity-text-align: middle-center;
+}
+
+/* 목록 줄 — 제목 한 줄. 고른 줄은 보라, 안 본 공지는 오른쪽 빨간 점 */
+.notice-row {
+	flex-direction: row;
+	align-items: center;
+	height: 96px;
+	margin: 0 0 10px 0;
+	padding: 0 24px;
+	border-width: 3px;
+	border-radius: 14px;
+	border-color: #3C3E46;
+	background-image: none;
+	background-color: #2E3036;
+}
+
+.notice-row--selected {
+	border-color: #A893FF;
+	background-color: #423A68;
+}
+
+.notice-row__title {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 34px;
+	color: #E6E7EC;
+	-unity-text-outline-width: 0;	/* :root 의 2px 외곽선을 끈다 — 그림자로 대신한다 */
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	text-shadow: 0 3px 0 #0A0814;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	-unity-text-align: middle-left;
+}
+
+.notice-row__dot {
+	width: 26px;
+	height: 26px;
+	margin-left: 16px;
+	flex-shrink: 0;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Buttons/Alert_Dot_Red.png");
+	-unity-background-scale-mode: scale-to-fit;
+	display: none;
+}
+
+.notice-row--unseen .notice-row__dot {
+	display: flex;
+}
+
+/* 본문 판 — 높이 고정, 넘치면 판 안에서 스크롤 */
+.notice-detail {
+	height: 640px;
+	margin-bottom: 26px;
+	padding: 24px 0;
+}
+
+.notice--event .notice-detail {
+	display: none;
+}
+
+.notice-detail__scroll {
+	flex-grow: 1;
+}
+
+.notice-detail__title,
+.notice-detail__date,
+.notice-detail__text {
+	margin: 0 28px;
+	padding: 0;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+}
+
+.notice-detail__title {
+	font-size: 42px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	text-shadow: 0 3px 0 #0A0814;
+}
+
+.notice-detail__date {
+	margin-top: 8px;
+	margin-bottom: 20px;
+	font-size: 28px;
+	color: #A8ACBA;
+}
+
+.notice-detail__text {
+	font-size: 34px;
+	color: #D8D9DE;
+}
+
+/* ── 이벤트 배너 ── */
+
+/* 배너 — 폭은 창 안쪽에 맞추고 높이는 코드가 그림 비율로 정한다 */
+.event-banner__image {
+	height: 880px;
+	margin-bottom: 26px;
+	border-radius: 14px;
+	background-color: #26272C;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.event-banner__hide {
+	align-self: center;
+	margin: 22px 0 0 0;
+	padding: 6px 20px;
+	border-width: 0;
+	background-image: none;
+	background-color: rgba(0, 0, 0, 0);
+	font-size: 32px;
+	color: #A8ACBA;
+	-unity-text-outline-width: 0;
+}

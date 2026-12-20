@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using BackEnd;
 using Cysharp.Threading.Tasks;
@@ -28,10 +27,6 @@ namespace ProjectOne.Flow
 
 		// 뒤끝 버전 관리의 업데이트 종류 — 1 선택, 2 강제.
 		private const string UpdateTypeForce = "2";
-
-		// 응답을 기다리는 뒤끝 조회(queryAsync) — SendQueue 가 보낸 순서대로 응답하므로 같은 순서로 꺼낸다.
-		// 취소된 조회도 자리를 지켜야 늦게 온 응답이 다음 조회의 결과로 쓰이지 않는다.
-		private static readonly Queue<UniTaskCompletionSource<BackendReturnObject>> _pendingQueries = new Queue<UniTaskCompletionSource<BackendReturnObject>>();
 
 		// 개발용 오프라인 진입 — GameBootstrapper 인스펙터가 설정한다. 기본은 꺼짐(서버 경로 유지).
 		//
@@ -167,7 +162,7 @@ namespace ProjectOne.Flow
 				return false;
 			}
 
-			BackendReturnObject bro = await queryAsync(Backend.Utils.GetServerStatus, ct);
+			BackendReturnObject bro = await BackndQuery.RunAsync(Backend.Utils.GetServerStatus, ct);
 			if (bro.IsSuccess() == false)
 			{
 				Debug.LogWarning($"[TitleState] 서버 상태 조회 실패 — 통과한다: {bro.GetMessage()}");
@@ -200,7 +195,7 @@ namespace ProjectOne.Flow
 				return;
 			}
 
-			BackendReturnObject bro = await queryAsync(Backend.Utils.GetLatestVersion, ct);
+			BackendReturnObject bro = await BackndQuery.RunAsync(Backend.Utils.GetLatestVersion, ct);
 			if (bro.IsSuccess() == false)
 			{
 				Debug.Log($"[TitleState] 최신 버전 조회 안 함: {bro.GetMessage()}");
@@ -254,23 +249,6 @@ namespace ProjectOne.Flow
 				{
 					await UniTask.Delay(System.TimeSpan.FromSeconds(PopupRetrySeconds), DelayType.Realtime, cancellationToken: ct);
 				}
-			}
-		}
-
-		// 뒤끝 조회를 SendQueue 로 보낸다 — 네트워크는 워커 스레드, 콜백은 메인 스레드라 응답을 기다리는 동안 화면이 멈추지 않는다.
-		private static UniTask<BackendReturnObject> queryAsync(SendQueue.SendQueueDelegate query, CancellationToken ct)
-		{
-			UniTaskCompletionSource<BackendReturnObject> pending = new UniTaskCompletionSource<BackendReturnObject>();
-			_pendingQueries.Enqueue(pending);
-			SendQueue.Enqueue(query, onQueryDone);
-			return pending.Task.AttachExternalCancellation(ct);
-		}
-
-		private static void onQueryDone(BackendReturnObject bro)
-		{
-			if (_pendingQueries.Count > 0)
-			{
-				_pendingQueries.Dequeue().TrySetResult(bro);
 			}
 		}
 

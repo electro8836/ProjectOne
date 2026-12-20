@@ -2,6 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using ProjectOne.Event;
 using ProjectOne.Mail;
+using ProjectOne.Notice;
 using ProjectOne.UserData;
 
 namespace ProjectOne.UI
@@ -11,6 +12,7 @@ namespace ProjectOne.UI
 	public sealed class MainHudPresenter : Presenter<MainHud>
 	{
 		private bool _hasUnreadMail;
+		private bool _hasUnseenNotice;
 
 		protected override void OnInitialize()
 		{
@@ -18,12 +20,15 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<MailChangedEvent>(onMailChanged);
 			EventManager.Instance.Subscribe<CodexChangedEvent>(onCodexChanged);
 			EventManager.Instance.Subscribe<DailyBonusChangedEvent>(onDailyBonusChanged);
+			EventManager.Instance.Subscribe<NoticeChangedEvent>(onNoticeChanged);
 
 			view.OnMenuRequested += onMenuRequested;
 
 			// 부트 직후에는 어느 콘텐츠도 아니다 — 전부 숨긴 상태에서 시작한다.
 			view.ApplyContext(HudContext.None);
 
+			// 타이틀로 돌아갔다 HUD 를 새로 만들 때는 접속 조회가 다시 돌지 않는다 — 이미 읽은 공지로 시작한다.
+			_hasUnseenNotice = NoticeBoard.HasUnseen;
 			refreshMenuBadgeAsync().Forget();
 		}
 
@@ -33,6 +38,7 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<MailChangedEvent>(onMailChanged);
 			EventManager.Instance.Unsubscribe<CodexChangedEvent>(onCodexChanged);
 			EventManager.Instance.Unsubscribe<DailyBonusChangedEvent>(onDailyBonusChanged);
+			EventManager.Instance.Unsubscribe<NoticeChangedEvent>(onNoticeChanged);
 
 			if (view != null)
 			{
@@ -51,10 +57,16 @@ namespace ProjectOne.UI
 			refreshMenuBadge();
 		}
 
-		// 메뉴 배지 = 미확인 메일 또는 도감·출석에 받을 것.
+		// 메뉴 배지 = 미확인 메일 · 안 본 공지 또는 도감·출석에 받을 것.
 		private void onMailChanged(MailChangedEvent e)
 		{
 			_hasUnreadMail = e.HasUnread;
+			refreshMenuBadge();
+		}
+
+		private void onNoticeChanged(NoticeChangedEvent e)
+		{
+			_hasUnseenNotice = e.HasUnseen;
 			refreshMenuBadge();
 		}
 
@@ -70,7 +82,7 @@ namespace ProjectOne.UI
 
 		private void refreshMenuBadge()
 		{
-			view.SetMenuBadge(_hasUnreadMail || Account.Instance.Codex.HasClaimable || Account.Instance.DailyBonus.HasClaimable);
+			view.SetMenuBadge(_hasUnreadMail || _hasUnseenNotice || Account.Instance.Codex.HasClaimable || Account.Instance.DailyBonus.HasClaimable);
 		}
 
 		// HUD 가 처음 설 때 한 번 — 그 뒤로는 MailChangedEvent · CodexChangedEvent · DailyBonusChangedEvent 와 상태 전이로 갱신된다.
@@ -154,6 +166,13 @@ namespace ProjectOne.UI
 			else if (result == MenuPopupResult.RuneShop)
 			{
 				await UIManager.Instance.ShowRuneSummonPopupAsync(ct);
+			}
+			else if (result == MenuPopupResult.Notice)
+			{
+				NoticePopupArgs args;
+				args.refresh = true;
+				args.focusId = null;
+				await UIManager.Instance.ShowPopupAsync<NoticePopup, NoticePopupArgs, NoResult>(UIPopupId.Notice, args, ct);
 			}
 		}
 	}

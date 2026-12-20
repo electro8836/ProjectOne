@@ -6,6 +6,7 @@ using BackEnd;
 using EDT;
 using ProjectOne.Dungeon;
 using ProjectOne.Field;
+using ProjectOne.Localizing;
 using ProjectOne.Shared;
 using ProjectOne.RuneBooks;
 using ProjectOne.Talents;
@@ -91,6 +92,29 @@ namespace ProjectOne.Network
 			return true;
 		}
 
+		// 뒤끝 공지 · 이벤트는 로그인 때 보낸 언어의 글을 준다(없으면 콘솔 기본 언어). 기본값은 접속 위치로 정해지므로
+		// 게임 언어로 바꿔 보낸다. 위치 정보는 로그인할 때 서버에 반영된다 — 로그인 바로 전에 건다.
+		private static void applyContentLanguage()
+		{
+			BackEnd.Functions.LocationProperties location = Backend.LocationProperties;
+			location.CustomizeLocationProperties(location.City, location.Country, location.Region, toBackndLanguage(Loc.Language));
+		}
+
+		private static string toBackndLanguage(GameLanguage language)
+		{
+			if (language == GameLanguage.Japanese)
+			{
+				return "ja-JP";
+			}
+
+			if (language == GameLanguage.English)
+			{
+				return "en-US";
+			}
+
+			return "ko-KR";
+		}
+
 		// 로그인 — 타입별 핸들러로 위임한다. 초기화가 안 됐으면 먼저 수행.
 		public void Login(LoginType type, LoginCallback callback)
 		{
@@ -107,6 +131,8 @@ namespace ProjectOne.Network
 				callback?.Invoke(false, "초기화 실패");	// 번역 제외
 				return;
 			}
+
+			applyContentLanguage();
 
 			ILoginHandler handler = createLoginHandler(type);
 			if (handler == null)

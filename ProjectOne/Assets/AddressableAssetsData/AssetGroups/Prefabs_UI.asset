@@ -189,6 +189,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 83ed1d28a277600448bcaf496507c4db
+    m_Address: UIPrefab_EventBannerPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8656ff45c9e3a5f418dc60d8e8ab09d1
     m_Address: UIPrefab_DecompositionPopup
     m_ReadOnly: 0
@@ -353,6 +359,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e2aebeffb126a3841833d6d3965f1777
     m_Address: UIPrefab_TrialDungeon
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3244cc39a836164faf5a051518c7a6a
+    m_Address: UIPrefab_NoticePopup
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI
