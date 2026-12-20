@@ -569,13 +569,7 @@ MonoBehaviour:
     grade: 6
     level: 1
     quality: 36
-  _ownedItems:
-  - itemId: 1030100001
-    count: 5
-  - itemId: 1030100003
-    count: 3
-  - itemId: 1030300001
-    count: 1
+  _ownedItems: []
   _currencies:
   - type: 1
     amount: 10000000

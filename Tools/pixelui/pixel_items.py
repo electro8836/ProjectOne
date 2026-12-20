@@ -656,16 +656,6 @@ def key(level):
 	], sparkles=[(13, 2)])
 
 
-def boss_stone():
-	# 붉은 룬이 새겨진 흑요석 파편 + 떠 있는 조각
-	return build([
-		Part(Mask().poly([(14, 1.5), (22, 7), (24.5, 17), (19, 29), (11, 28), (7, 18), (9, 7)]), OBSIDIAN),
-		Part(Mask().line(16, 7.5, 15.5, 23, 1.4).line(16, 12, 20, 9, 1.4).line(15.8, 16, 11.8, 13, 1.4).line(15.6, 20, 19.5, 23, 1.4), GEM['red'], 'flat'),
-		Part(Mask().poly([(2.5, 10), (6, 8), (6.5, 12.5), (3.5, 13.5)]), OBSIDIAN),
-		Part(Mask().poly([(26, 21.5), (29.5, 19.5), (30, 24), (27, 25.5)]), OBSIDIAN),
-	], aura=c('#FF4A5E'))
-
-
 def world_boss_stone():
 	# 월드보스 소환석 — 흑요석 파편에 금빛 왕관 + 보랏빛 기운
 	return build([
@@ -777,7 +767,6 @@ def item_icons():
 		('ItemIcon_Key_01', '일반 열쇠', fit(key, 1)),
 		('ItemIcon_Key_02', '고급 열쇠', fit(key, 2)),
 		('ItemIcon_Key_03', '최고급 열쇠', fit(key, 3)),
-		('ItemIcon_BossStone', '보스소환석', fit(boss_stone)),
 		('ItemIcon_Chest_01', '나무 상자', fit(chest, WOOD, IRON, IRON)),
 		('ItemIcon_Chest_02', '은 상자', fit(chest, DARKWOOD, STEEL, STEEL)),
 		('ItemIcon_Chest_03', '금 상자', fit(chest, MYTHIC, GOLD, GOLD, 'blue')),
@@ -796,7 +785,7 @@ def showcase_icons():
 # ── 저장 · 미리보기 ──────────────────────────────────
 
 ICON_ROOT = 'E:/GameProjects/ProjectOne/ProjectOne/Assets/Project/Art/UI/Atlas/Textures/Icons'
-MISC_PREFIX = ('ItemIcon_Key', 'ItemIcon_BossStone', 'ItemIcon_Chest')
+MISC_PREFIX = ('ItemIcon_Key', 'ItemIcon_Chest')
 
 
 def install():

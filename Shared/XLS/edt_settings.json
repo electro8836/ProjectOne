@@ -4652,10 +4652,6 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "MonsterSpawn.RespawnType": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
     "LabyrinthDungeon.ChestRewardGroupID_Normal": {
       "IsArray": false,
       "IsAllowEmpty": true
