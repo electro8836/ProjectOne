@@ -13,7 +13,8 @@ namespace ProjectOne.UI
 		Settings,
 		OpenSource,
 		Continue,
-		RuneSummon
+		RuneSummon,
+		OfflineReward
 	}
 
 	// UIPopupId → Addressable 주소. UIScreenCatalog 와 같은 방식 — 주소는 이 표 한 곳이 소유한다.
@@ -26,7 +27,8 @@ namespace ProjectOne.UI
 			{ UIPopupId.Settings,	"UIPrefab_SettingsPopup" },
 			{ UIPopupId.OpenSource,	"UIPrefab_OpenSourcePopup" },
 			{ UIPopupId.Continue,	"UIPrefab_ContinuePopup" },
-			{ UIPopupId.RuneSummon,	"UIPrefab_RuneSummonPopup" }
+			{ UIPopupId.RuneSummon,	"UIPrefab_RuneSummonPopup" },
+			{ UIPopupId.OfflineReward,	"UIPrefab_OfflineRewardPopup" }
 		};
 
 		// 주소를 못 찾으면 빈 문자열. 호출자(UIManager)가 에러를 낸다.

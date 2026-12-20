@@ -221,6 +221,16 @@ namespace BackendFunction
 				}
 
 				FieldSessionDto field = JsonConvert.DeserializeObject<FieldSessionDto>(fieldJson);
+
+				// 앱을 끈 동안의 시간을 받지 않은 오프라인 시간에 쌓는다 — 세션 저장에 함께 실린다 (오프라인보상 설계 3장).
+				OfflineRules.Accrue(field, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+
+				// 받을 것이 없으면(사냥터 없음 · 처치 0) 쌓인 시간을 버린다 — 나중에 사냥터가 생겼을 때 옛 시간이 지급되지 않게.
+				if (OfflineRules.TryCalc(field, out _) == false)
+				{
+					field.offlineSeconds = 0;
+				}
+
 				if (startFieldSession(field, out string sessionErr) == false)
 				{
 					return FuncResult.Error(sessionErr);

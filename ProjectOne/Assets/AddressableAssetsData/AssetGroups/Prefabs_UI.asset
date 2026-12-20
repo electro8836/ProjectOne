@@ -225,6 +225,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9b87018ebf851f54e82e1a6d68a3d86e
+    m_Address: UIPrefab_OfflineRewardPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e0ea526363fa7e44ac2a29c49fc3374
     m_Address: LoadingUI
     m_ReadOnly: 0

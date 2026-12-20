@@ -47,6 +47,7 @@ namespace BackendFunction
 				case FunctionName.CodexClaim:
 				case FunctionName.RuneSummon:
 				case FunctionName.RunePromote:
+				case FunctionName.OfflineClaim:
 					return true;
 			}
 

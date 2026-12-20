@@ -58,6 +58,7 @@ namespace ProjectOne.Field
 				}
 
 				state.huntRoomId = server.huntRoomId;
+				state.offlineSeconds = server.offlineSeconds;
 			}
 
 			FieldRoomRules.EnsureDefaults(state);
@@ -174,6 +175,29 @@ namespace ProjectOne.Field
 			local.visited = local.visited == true || room.visited == true;
 			local.gauge = room.gauge;
 			local.clearKills = room.clearKills;
+			EventManager.Instance.Publish(new FieldProgressChangedEvent());
+		}
+
+		// 받지 않은 오프라인 보상 — 서버와 같은 규칙으로 계산한 미리보기. 없으면 false (오프라인보상 설계 3장).
+		public static bool TryGetOfflineReward(out OfflineReward reward)
+		{
+			return OfflineRules.TryCalc(getState(), out reward);
+		}
+
+		// 오프라인 보상을 받았다 — 받지 않은 시간을 비우고, 서버가 쓴 처치 수만큼 그 방 게이지에 같은 계산을 한다.
+		// 서버 게이지로 덮지 않는 이유: 아직 정산되지 않은 처치의 게이지가 클라에만 쌓여 있다.
+		public static void ApplyOfflineClaim(int roomId, int kills)
+		{
+			FieldSessionDto state = getState();
+			state.offlineSeconds = 0;
+
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(roomId);
+			if (room != null && kills > 0)
+			{
+				OfflineRules.CalcBound(state, room, kills, out _, out int gaugeAfter);
+				FieldRoomRules.GetRoom(state, room.ID, true).gauge = gaugeAfter;
+			}
+
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 

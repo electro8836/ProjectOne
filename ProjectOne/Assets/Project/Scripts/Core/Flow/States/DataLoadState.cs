@@ -403,6 +403,7 @@ namespace ProjectOne.Flow
 				// 지역·단계 진행과 단계 게이지 — 서버 USER_FIELD 가 정본이다. 전 접속에서 보내지 못한 방문은 버린다.
 				FieldProgress.ClearVisits();
 				FieldProgress.Load(data.field);
+				OfflineRewardFlow.ResetForLogin();
 			}
 			else
 			{

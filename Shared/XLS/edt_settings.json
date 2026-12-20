@@ -6027,6 +6027,10 @@
     "FieldRoom.RetryRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "FieldRoom.OfflineKillsPerHour": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

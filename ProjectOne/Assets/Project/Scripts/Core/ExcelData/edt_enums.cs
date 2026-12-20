@@ -2635,6 +2635,12 @@ namespace EDT {
         CraftTree_Owned,
         CraftTree_Info,
         CraftTree_GoCraft,
+        Offline_Title,
+        Offline_Time,
+        Offline_Full,
+        Offline_Place,
+        Offline_Kills,
+        Offline_Count,
     }
 
     public enum Dungeon {

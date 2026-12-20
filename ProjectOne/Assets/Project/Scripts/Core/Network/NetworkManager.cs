@@ -982,6 +982,7 @@ namespace ProjectOne.Network
 			FieldSettleRequest request = new FieldSettleRequest();
 			request.sessionSeed = sessionSeed;
 			request.kills = kills;
+			request.resume = true;
 
 			_fieldSyncInFlight = true;
 			_savedSettleCallback = callback;
@@ -1106,6 +1107,18 @@ namespace ProjectOne.Network
 			FieldFloorRewardRequest request = new FieldFloorRewardRequest();
 			request.fieldId = fieldId;
 			_caller.Invoke<FieldFloorRewardRequest, FieldFloorRewardResponse>(FunctionName.FieldFloorReward, request, callback);
+		}
+
+		// 오프라인 보상 수령 — 정산을 먼저 실어 서버의 마지막 사냥터 · 게이지를 맞춘 뒤 계산한다(오프라인보상 설계 3장).
+		public void RequestOfflineClaim(ResponseCallback<OfflineClaimResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			OfflineClaimRequest request = new OfflineClaimRequest();
+			_caller.Invoke<OfflineClaimRequest, OfflineClaimResponse>(FunctionName.OfflineClaim, request, callback, true, true, takeFieldSettle(false));
 		}
 
 		// 제단 활성화 — 인장 1개를 쓰고 판을 받는다.

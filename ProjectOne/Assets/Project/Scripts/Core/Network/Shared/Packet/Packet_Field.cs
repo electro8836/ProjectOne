@@ -148,6 +148,23 @@ namespace ProjectOne.Shared
 		public EquipmentInstanceDto[] equipments;
 	}
 
+	// 오프라인 보상 수령 — 받지 않은 시간을 마지막 사냥터 기준으로 계산해 지급하고 비운다 (오프라인보상 설계 3장).
+	[System.Serializable]
+	public class OfflineClaimRequest
+	{
+	}
+
+	[System.Serializable]
+	public class OfflineClaimResponse : ServerResponse
+	{
+		public int seconds;						// 계산에 쓴 오프라인 시간(초)
+		public int exp;							// 더한 경험치
+		public GrantedRewardDto[] rewards;		// 골드 + 바인딩 보상
+		public EquipmentInstanceDto[] equipments;
+		public int roomId;						// 계산한 사냥터 — 받을 것이 없었으면 0
+		public int kills;						// 오프라인 처치 수 — 클라는 이 수로 자기 게이지에 같은 계산을 한다(OfflineRules.CalcBound)
+	}
+
 	// 처치 배치 정산 — 어떤 요청이든 본문의 FunctionName.FieldSettleKey 칸에 실려 간다. 서버 진입점이 그 요청보다 먼저 정산한다.
 	//   kills  : 드랍 정리가 끝난 처치(없을 수 있다)
 	//   visits : 지난 보고 뒤로 들어간 방, 들어간 순서대로 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터 · 제단 발견
@@ -159,6 +176,9 @@ namespace ProjectOne.Shared
 		public FieldKillBatchDto kills;
 		public int[] visits;
 		public FieldDeathDto[] deaths;
+
+		// 로그인 전에 보내는 지난 접속의 처치(기기 기록) — 마지막 접속 시각을 바꾸지 않는다. 바꾸면 그 접속의 오프라인 시간이 0 이 된다.
+		public bool resume;
 	}
 
 	// 사냥 중 사망 1회 — 그 방 게이지 -20%. killIndex 는 사망 때 다음 처치 번호라 그 앞 처치까지 쌓은 뒤에 깎는다.

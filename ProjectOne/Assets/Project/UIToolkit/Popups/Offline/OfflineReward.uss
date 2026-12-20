@@ -1,0 +1,133 @@
+/* 오프라인 보상 팝업 — 틀(.popup·.popup__window·.popup__head·.popup__buttons)은 Theme.uss · Violet.uss.
+   보상 줄은 방치 모드 화면(.idle-row)과 같은 아이콘 · 이름 · 값 배치, 본문 상자는 아이템 설명 판과 같은 진한 회색 */
+
+/* 제목 줄 — 등급 박스가 없어 아래 여백을 줄인다 */
+.theme-violet .offline__head {
+	min-height: 120px;
+	margin-bottom: 28px;
+}
+
+.theme-violet .offline__head .item-head__name {
+	font-size: 52px;
+}
+
+/* 누적 시간 + 가득 참 칩 */
+.offline__time-line {
+	flex-direction: row;
+	align-items: center;
+}
+
+.offline__time {
+	margin: 0;
+	padding: 0;
+	font-size: 44px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+	text-shadow: 0 4px 0 #0A0814;
+}
+
+.offline__full {
+	display: none;
+	margin: 0 0 0 16px;
+	padding: 4px 16px;
+	border-radius: 12px;
+	background-color: #B8862A;
+	font-size: 28px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.offline--full .offline__full {
+	display: flex;
+}
+
+.offline--full .offline__time {
+	color: #FFD447;
+}
+
+.offline__place {
+	margin: 10px 0 0 0;
+	padding: 0;
+	font-size: 30px;
+	color: #B4AAC8;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+}
+
+/* 보상 줄 묶음 */
+.offline__box {
+	margin-top: 24px;
+	margin-bottom: 32px;
+	padding: 0 24px;
+	border-radius: 14px;
+	background-color: #26272C;
+}
+
+.offline__row {
+	flex-direction: row;
+	align-items: center;
+	height: 100px;
+	border-top-width: 2px;
+	border-top-color: #1E1D26;
+}
+
+.offline__row--first {
+	border-top-width: 0;
+}
+
+.offline__icon {
+	width: 52px;
+	height: 52px;
+	margin: 0 28px 0 4px;
+	flex-shrink: 0;
+	-unity-background-image-tint-color: #C9C7D2;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.offline__icon--kill {
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_skull.png");
+}
+
+.offline__icon--exp {
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_arrow_up.png");
+}
+
+.offline__icon--gold {
+	-unity-background-image-tint-color: #FFFFFF;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Currency/Icon_Gold.png");
+}
+
+.offline__icon--chest {
+	-unity-background-image-tint-color: #FFFFFF;
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Items/ItemIcon_Chest_01.png");
+}
+
+.offline__name {
+	flex-grow: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 34px;
+	color: #A8ACBA;
+	-unity-text-outline-width: 0;
+}
+
+.offline__value {
+	margin: 0;
+	padding: 0;
+	font-size: 42px;
+	color: #E8E6F2;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-align: middle-right;
+	-unity-text-outline-width: 0;
+}
+
+/* 받기 — 진행 버튼과 같은 초록 */
+.offline__buttons {
+	margin-bottom: 36px;
+}
+
+.theme-violet .offline__claim {
+	background-image: url("../../Violet/btn_equip.png");
+}

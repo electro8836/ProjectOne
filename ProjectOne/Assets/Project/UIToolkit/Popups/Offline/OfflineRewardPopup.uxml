@@ -1,0 +1,53 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="OfflineReward.uss" />
+
+	<!-- 오프라인 보상 팝업(오프라인보상 설계 5장) — 접속 후 필드에 들어가면 뜬다.
+	     누적 시간 / 최대(가득 차면 칩) · 사냥터 / 처치 · 경험치 · 골드 · 바인딩 보상 횟수 / [받기] -->
+	<ui:VisualElement name="popup" class="popup theme-violet offline">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window">
+			<ui:VisualElement class="px-wood popup__head item-head offline__head">
+				<ui:Label text="#Offline_Title" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__body">
+				<ui:VisualElement class="offline__time-line">
+					<ui:Label name="time" text="" class="offline__time" />
+					<ui:Label name="full" text="#Offline_Full" class="offline__full" />
+				</ui:VisualElement>
+				<ui:Label name="place" text="" class="offline__place" />
+
+				<ui:VisualElement class="offline__box">
+					<ui:VisualElement class="offline__row offline__row--first">
+						<ui:VisualElement class="offline__icon offline__icon--kill" picking-mode="Ignore" />
+						<ui:Label text="#Offline_Kills" class="offline__name" />
+						<ui:Label name="kills" class="offline__value" />
+					</ui:VisualElement>
+					<ui:VisualElement class="offline__row">
+						<ui:VisualElement class="offline__icon offline__icon--exp" picking-mode="Ignore" />
+						<ui:Label text="#Idle_Exp" class="offline__name" />
+						<ui:Label name="exp" class="offline__value" />
+					</ui:VisualElement>
+					<ui:VisualElement class="offline__row">
+						<ui:VisualElement class="offline__icon offline__icon--gold" picking-mode="Ignore" />
+						<ui:Label text="#Currency_Gold_Name" class="offline__name" />
+						<ui:Label name="gold" class="offline__value" />
+					</ui:VisualElement>
+					<ui:VisualElement name="bound-row" class="offline__row">
+						<ui:VisualElement class="offline__icon offline__icon--chest" picking-mode="Ignore" />
+						<ui:Label text="#Room_BindingReward" class="offline__name" />
+						<ui:Label name="bound" class="offline__value" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__buttons offline__buttons">
+				<ui:Button name="claim" text="#Common_Claim" class="btn popup__button offline__claim" />
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

@@ -59,6 +59,9 @@ namespace ProjectOne.Flow
 
 			LoadingManager.Instance.SetPhaseProgress(LoadingPhase.SceneReady, 1f);
 			await LoadingManager.Instance.HideAsync();
+
+			// 받지 않은 오프라인 보상이 있으면 띄운다 (오프라인보상 설계 3장).
+			OfflineRewardFlow.TryShowAsync().Forget();
 		}
 
 		public UniTask ExitAsync()

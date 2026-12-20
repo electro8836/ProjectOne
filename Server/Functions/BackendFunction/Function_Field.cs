@@ -121,6 +121,13 @@ namespace BackendFunction
 			FieldRoomRules.EnsureDefaults(field);
 			bool visited = applyVisits(field, req.visits);
 
+			// 접속 중임을 적는다 — 오프라인 시간은 마지막 정산부터 센다(오프라인보상 설계 2.1). 방문처럼 저장 여부에 함께 친다.
+			// 로그인 전에 보내는 지난 접속의 처치는 뺀다 — 그 사이가 곧 오프라인 시간이다.
+			if (req.resume == false)
+			{
+				visited |= OfflineRules.Touch(field, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+			}
+
 			// 세션 확인 — 맵 이동·재로그인으로 시드가 바뀌었으면 이 배치는 재현할 수 없다. 방문은 세션과 무관하다.
 			if (req.sessionSeed != field.seed)
 			{
@@ -219,6 +226,7 @@ namespace BackendFunction
 				// 방문은 세션과 무관하다 — 교체 전에 반영해 응답의 field 가 클라 진행과 맞게 한다.
 				FieldRoomRules.EnsureDefaults(field);
 				applyVisits(field, req.visits);
+				OfflineRules.Touch(field, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 
 				// 시드가 다르면(다른 기기 재로그인 등) 이 처치들은 재현할 수 없다 — 정산 없이 교체만 한다.
 				SettleResult result = SettleResult.NothingToDo;

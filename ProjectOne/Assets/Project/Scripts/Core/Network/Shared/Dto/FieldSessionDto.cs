@@ -40,6 +40,12 @@ namespace ProjectOne.Shared
 		// 마지막으로 머문 사냥터(클리어한 방) — 공략 · 수호자 · 층 보스에서 지면 여기서 부활한다 (설계 4.5). 없으면 0.
 		public int huntRoomId;
 
+		// 마지막 접속 시각(서버 시각, UTC ms) — 필드 정산 · 세션 교체 · 로그인 때 적는다. 0 이면 아직 없다 (오프라인보상 설계 2.1).
+		public long lastSeenUnixMs;
+
+		// 받지 않은 오프라인 시간(초), 최대 OfflineRules.MaxSeconds — 로그인 때 쌓고 OfflineClaim 이 비운다.
+		public int offlineSeconds;
+
 		// 발견한 제단과 열린 최고 단계 (설계 10장). 없는 제단은 발견 전이다.
 		public List<FieldAltarDto> altars = new List<FieldAltarDto>();
 
