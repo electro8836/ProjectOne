@@ -74,7 +74,7 @@ namespace ProjectOne.Shared
 				return false;
 			}
 
-			Table_FieldRoom.Row room = Table_FieldRoom.Get(field.huntRoomId);
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(FieldRoomRules.GetHuntRoomId(field));
 			if (room == null || room.OfflineKillsPerHour <= 0 || FieldRoomRules.GetState(field, room.ID) != FieldRoomState.Cleared)
 			{
 				return false;

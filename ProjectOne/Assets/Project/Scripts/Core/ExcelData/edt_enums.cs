@@ -2629,7 +2629,7 @@ namespace EDT {
         World_3_Name,
         WorldBoss_2_Name,
         WorldBoss_3_Name,
-        Continue_BossRetryDesc,
+        Continue_FloorBossDesc,
         CraftTree_Title,
         CraftTree_Button,
         CraftTree_Owned,
@@ -2648,6 +2648,7 @@ namespace EDT {
         Patch_UpdateOptionalDesc,
         Patch_Update,
         Patch_Later,
+        Hud_FloorBossCleared,
     }
 
     public enum Dungeon {

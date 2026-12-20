@@ -19,9 +19,6 @@ namespace ProjectOne.Shared
 		// 필드보스(DailyReset 스폰) 처치 기록 — 같은 (fieldId, spawnId) 는 resetDay 가 바뀌기 전까지 다시 잡을 수 없다.
 		public List<FieldBossKillDto> bossKills = new List<FieldBossKillDto>();
 
-		// 층 보스 재도전 — 보스 방별로 마지막에 시작한 갱신일과 보상 수령 여부 (월드진행 설계 5.4). 없는 방은 쓴 적이 없다.
-		public List<FieldBossRetryDto> bossRetries = new List<FieldBossRetryDto>();
-
 		// 이 번호 미만 처치는 게이지가 이미 쌓였다 — 방 클리어·실패 요청이 드랍 정리 전 처치의 게이지를 먼저 반영한다. 서버만 쓴다.
 		public int gaugeKillIndex;
 
@@ -126,15 +123,6 @@ namespace ProjectOne.Shared
 		public int fieldId;
 		public int roomId;
 		public bool rewarded;			// 층 완주 보상(모든 방 클리어)을 받았다
-	}
-
-	[System.Serializable]
-	public class FieldBossRetryDto
-	{
-		public int roomId;
-		public int resetDay;			// [도전] 을 누른 갱신일 — 이날의 횟수를 썼다
-		public long startUnixMs;		// [도전] 을 누른 시각(UTC, ms) — 승리 요청은 최소 전투 시간이 지나야 받는다
-		public bool rewarded;			// 그 재도전의 보상을 받았다
 	}
 
 	[System.Serializable]

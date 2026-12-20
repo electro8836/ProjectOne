@@ -222,6 +222,20 @@ namespace ProjectOne.UI
 				return;
 			}
 
+			// 층 보스를 잡은 최종 방 — 사냥하지 않는 통로 방이라 게이지 대신 처치 완료를 보인다 (월드진행 설계 5.4).
+			if (FieldRoomRules.IsHuntRoom(data) == false)
+			{
+				if (roomChanged == true)
+				{
+					_shownPoints = -1;
+					_shownMax = -1;
+					setGauge(1f, Loc.Get(Localization.Hud_FloorBossCleared));
+				}
+
+				_gate.EnableInClassList("field-gate--shown", false);
+				return;
+			}
+
 			// 클리어한 방의 게이지는 한 바퀴마다 바인딩 보상이다.
 			int max = data.GaugeMax;
 			int points = Mathf.Min(FieldProgress.GetGauge(data.ID), max);
@@ -235,8 +249,7 @@ namespace ProjectOne.UI
 				_gaugeText.text = Loc.Format(Localization.Hud_RewardGauge, percent);
 			}
 
-			// 첫 처치한 층 보스 방 — 오늘 재도전이 남았으면 [도전] 을 보인다 (월드진행 설계 5.4).
-			_gate.EnableInClassList("field-gate--shown", director.CanChallenge == true);
+			_gate.EnableInClassList("field-gate--shown", false);
 		}
 
 		// 공략 중 — 남은 몬스터 수. 다 잡으면 수호자 조우 중 / 층 보스 도전 가능을 보인다.

@@ -245,6 +245,7 @@ namespace ProjectOne.UI
 
 			_preview.Clear();
 			RewardPreview.Build(room.BoundRewardGroupID, _preview);
+			RewardPreview.Build(FieldRoomRules.GetFloorBoundGroupId(room), _preview);
 
 			// 아이템 풀만 있는 그룹은 미리보기가 비어 격자 칸과 같은 상자 아이콘 하나로 보인다.
 			bool poolOnly = _preview.Count == 0 && room.BoundRewardGroupID > 0;

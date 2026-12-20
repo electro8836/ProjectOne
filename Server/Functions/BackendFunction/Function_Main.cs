@@ -141,10 +141,6 @@ namespace BackendFunction
 					return new FieldRoomFunctions().FieldFloorReward();
 				case FunctionName.OfflineClaim:
 					return new OfflineFunctions().OfflineClaim();
-				case FunctionName.FieldBossRetryStart:
-					return new FieldRoomFunctions().FieldBossRetryStart();
-				case FunctionName.FieldBossRetry:
-					return new FieldRoomFunctions().FieldBossRetry();
 				case FunctionName.FieldAltarStart:
 					return new FieldAltarFunctions().FieldAltarStart();
 				case FunctionName.FieldAltarSettle:

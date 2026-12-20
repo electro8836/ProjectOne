@@ -241,7 +241,7 @@ namespace ProjectOne.Shared
 					continue;
 				}
 
-				if (inRange == false || saved.state != FieldRoomState.Cleared)
+				if (inRange == false || saved.state != FieldRoomState.Cleared || FieldRoomRules.IsHuntRoom(room) == false)
 				{
 					continue;
 				}

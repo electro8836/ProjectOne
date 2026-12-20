@@ -100,6 +100,12 @@ namespace ProjectOne.Shared
 			return room != null && room.RoomType != FieldRoomType.Altar;
 		}
 
+		// 사냥할 수 있는 방인가 — 클리어가 있는 방 중 최종 방(층 보스 전용 방)을 뺀다. 최종 방은 몬스터가 나오지 않는다.
+		public static bool IsHuntRoom(Table_FieldRoom.Row room)
+		{
+			return HasClear(room) == true && room.RoomType != FieldRoomType.Final;
+		}
+
 		public static int Opposite(int door)
 		{
 			if (door == DoorNorth)
@@ -166,78 +172,6 @@ namespace ProjectOne.Shared
 			}
 
 			return found;
-		}
-
-		// 층 보스 재도전 — 첫 처치한 보스 방에서 갱신일마다 1회. [도전] 을 누를 때 횟수를 쓴다 (월드진행 설계 5.4).
-		public static bool CanRetryBoss(FieldSessionDto dto, Table_FieldRoom.Row room, int resetDay)
-		{
-			if (room == null || room.RetryRewardGroupID <= 0 || GetState(dto, room.ID) != FieldRoomState.Cleared)
-			{
-				return false;
-			}
-
-			FieldBossRetryDto retry = findBossRetry(dto, room.ID);
-			return retry == null || retry.resetDay != resetDay;
-		}
-
-		// 층 보스 재도전 승리로 인정하는 최소 전투 시간
-		public const int MinBossRetrySeconds = 10;
-
-		// 재도전 시작 거절(오늘 이미 썼거나 재도전할 수 없는 방) 오류 문구 — 클라가 이 문구로 기기에도 사용을 기록한다
-		public const string BossRetryUnavailableError = "boss retry not available";
-
-		// 재도전을 시작한다 — 그날의 횟수를 쓴다. 쓸 수 없으면 false.
-		public static bool TryStartBossRetry(FieldSessionDto dto, Table_FieldRoom.Row room, int resetDay, long nowUnixMs)
-		{
-			if (CanRetryBoss(dto, room, resetDay) == false)
-			{
-				return false;
-			}
-
-			FieldBossRetryDto retry = findBossRetry(dto, room.ID);
-			if (retry == null)
-			{
-				retry = new FieldBossRetryDto();
-				retry.roomId = room.ID;
-				dto.bossRetries.Add(retry);
-			}
-
-			retry.resetDay = resetDay;
-			retry.startUnixMs = nowUnixMs;
-			retry.rewarded = false;
-			return true;
-		}
-
-		// 시작한 재도전의 승리 — 보상을 한 번만 받게 표시한다. 자정을 넘겨 이긴 판도 받는다(시작한 날의 다음 날까지).
-		// 시작하고 최소 전투 시간이 지나지 않은 승리는 받지 않는다.
-		public static bool TryClaimBossRetry(FieldSessionDto dto, Table_FieldRoom.Row room, int resetDay, long nowUnixMs)
-		{
-			FieldBossRetryDto retry = (room != null) ? findBossRetry(dto, room.ID) : null;
-			if (retry == null || retry.rewarded == true || resetDay - retry.resetDay < 0 || resetDay - retry.resetDay > 1)
-			{
-				return false;
-			}
-
-			if (nowUnixMs - retry.startUnixMs < MinBossRetrySeconds * 1000L)
-			{
-				return false;
-			}
-
-			retry.rewarded = true;
-			return true;
-		}
-
-		private static FieldBossRetryDto findBossRetry(FieldSessionDto dto, int roomId)
-		{
-			for (int i = 0; i < dto.bossRetries.Count; i++)
-			{
-				if (dto.bossRetries[i].roomId == roomId)
-				{
-					return dto.bossRetries[i];
-				}
-			}
-
-			return null;
 		}
 
 		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(월드진행 설계 6장).
@@ -371,10 +305,42 @@ namespace ProjectOne.Shared
 			return (start != null) ? start.ID : 0;
 		}
 
-		// 마지막 사냥터. 없거나 클리어한 방이 아니면 0.
+		// 층 공통 게이지 보상 그룹 — 사냥 방의 게이지 상자를 열 때 방 그룹(BoundRewardGroupID)에 이어 굴린다. 그 층 보스의 재료가 나온다 (월드진행 설계 5.4).
+		public static int GetFloorBoundGroupId(Table_FieldRoom.Row room)
+		{
+			if (IsHuntRoom(room) == false || room.BoundRewardGroupID <= 0)
+			{
+				return 0;
+			}
+
+			Table_Field.Row field = Table_Field.Get(room.FieldID);
+			return (field != null) ? field.FloorBoundRewardGroupID : 0;
+		}
+
+		// 마지막 사냥터. 없거나 클리어한 방이 아니면 0. 최종 방으로 기록돼 있으면 문으로 이어진 클리어한 사냥 방으로 대신한다.
 		public static int GetHuntRoomId(FieldSessionDto dto)
 		{
-			return (dto.huntRoomId > 0 && GetState(dto, dto.huntRoomId) == FieldRoomState.Cleared) ? dto.huntRoomId : 0;
+			if (dto.huntRoomId <= 0 || GetState(dto, dto.huntRoomId) != FieldRoomState.Cleared)
+			{
+				return 0;
+			}
+
+			Table_FieldRoom.Row room = Table_FieldRoom.Get(dto.huntRoomId);
+			if (room == null || room.RoomType != FieldRoomType.Final)
+			{
+				return dto.huntRoomId;
+			}
+
+			for (int i = 0; i < _doors.Length; i++)
+			{
+				Table_FieldRoom.Row neighbor = GetNeighbor(room, _doors[i]);
+				if (IsHuntRoom(neighbor) == true && GetState(dto, neighbor.ID) == FieldRoomState.Cleared)
+				{
+					return neighbor.ID;
+				}
+			}
+
+			return 0;
 		}
 
 		// 방 입장(클라) — 잠긴 방이면 false. 처음 가는 방은 지금 방과 문으로 이어져 있어야 한다.
@@ -416,7 +382,7 @@ namespace ProjectOne.Shared
 			FieldRoomDto state = GetRoom(dto, room.ID, true);
 			state.visited = true;
 			setCurrentRoom(dto, room.FieldID, room.ID);
-			if (state.state == FieldRoomState.Cleared && HasClear(room) == true)
+			if (state.state == FieldRoomState.Cleared && IsHuntRoom(room) == true)
 			{
 				dto.huntRoomId = room.ID;
 			}
@@ -517,7 +483,7 @@ namespace ProjectOne.Shared
 		}
 
 		// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방만. 연결된 잠긴 방을 열고, 최종 방이면 다음 층 시작 방을 연다.
-		// 그 방에서 사냥이 이어지므로 마지막 사냥터가 된다. changed 에 상태가 바뀐 방을 담는다.
+		// 그 방에서 사냥이 이어지므로 마지막 사냥터가 된다(최종 방 제외). changed 에 상태가 바뀐 방을 담는다.
 		public static bool TryClear(FieldSessionDto dto, Table_FieldRoom.Row room, List<FieldRoomDto> changed)
 		{
 			if (room == null || GetState(dto, room.ID) != FieldRoomState.Open || IsClearKillsDone(dto, room) == false)
@@ -529,7 +495,11 @@ namespace ProjectOne.Shared
 			state.state = FieldRoomState.Cleared;
 			state.gauge = 0;
 			state.clearKills = 0;
-			dto.huntRoomId = room.ID;
+			if (IsHuntRoom(room) == true)
+			{
+				dto.huntRoomId = room.ID;
+			}
+
 			addChanged(changed, state);
 
 			for (int i = 0; i < _doors.Length; i++)

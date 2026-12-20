@@ -55,12 +55,12 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 층 보스 재도전 패배 — 게이지는 그대로 그 방에서 부활하고, 그날의 재도전은 쓴 것으로 친다 (월드진행 설계 4.5 · 5.4).
-		public static ContinuePopupData ForBossRetryDefeat()
+		// 층 보스 패배 — 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (월드진행 설계 4.5).
+		public static ContinuePopupData ForFloorBossDefeat()
 		{
 			ContinuePopupData data = new ContinuePopupData();
 			data.title = Loc.Get(Localization.Continue_EncounterTitle);
-			data.desc = Loc.Get(Localization.Continue_BossRetryDesc);
+			data.desc = Loc.Get(Localization.Continue_FloorBossDesc);
 			data.showRevive = true;
 			data.autoReviveSeconds = FieldReviveSeconds;
 			return data;

@@ -167,7 +167,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 방 — 바인딩 보상에 그 재료가 있는 방이 하나라도 있는 층마다 한 줄.
+		// 방 — 바인딩 보상(방 그룹 · 층 공통 그룹)에 그 재료가 있는 방이 하나라도 있는 층마다 한 줄.
 		private static void addRoomSource(List<MaterialSourceData> buffer)
 		{
 			_fieldIds.Clear();
@@ -175,7 +175,8 @@ namespace ProjectOne.UI
 			while (rooms.MoveNext() == true)
 			{
 				Table_FieldRoom.Row room = rooms.Current.Value;
-				if (_groups.Contains(room.BoundRewardGroupID) == true && _fieldIds.Contains(room.FieldID) == false)
+				bool has = _groups.Contains(room.BoundRewardGroupID) == true || _groups.Contains(FieldRoomRules.GetFloorBoundGroupId(room)) == true;
+				if (has == true && _fieldIds.Contains(room.FieldID) == false)
 				{
 					_fieldIds.Add(room.FieldID);
 				}

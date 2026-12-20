@@ -6031,6 +6031,10 @@
     "FieldRoom.OfflineKillsPerHour": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Field.FloorBoundRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

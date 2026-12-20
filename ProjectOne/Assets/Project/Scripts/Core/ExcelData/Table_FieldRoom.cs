@@ -29,7 +29,6 @@ namespace EDT {
             public int FirstRewardGroupID { get; set; } = 0;
             public int BoundRewardGroupID { get; set; } = 0;
             public int RecommendedPower { get; set; } = 0;
-            public int RetryRewardGroupID { get; set; } = 0;
             public int OfflineKillsPerHour { get; set; } = 0;
         }
 
@@ -75,7 +74,6 @@ namespace EDT {
                 row.FirstRewardGroupID = reader.ReadInt32();
                 row.BoundRewardGroupID = reader.ReadInt32();
                 row.RecommendedPower = reader.ReadInt32();
-                row.RetryRewardGroupID = reader.ReadInt32();
                 row.OfflineKillsPerHour = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {

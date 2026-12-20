@@ -72,6 +72,7 @@ namespace BackendFunction
 				for (int i = 0; i < reward.boundCount; i++)
 				{
 					RewardRoller.Roll(room.BoundRewardGroupID, 0, rng, rolled, null);
+					RewardRoller.Roll(FieldRoomRules.GetFloorBoundGroupId(room), 0, rng, rolled, null);
 				}
 
 				FieldRoomDto roomDto = FieldRoomRules.GetRoom(field, room.ID, true);

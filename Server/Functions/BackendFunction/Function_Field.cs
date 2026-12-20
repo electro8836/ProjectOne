@@ -647,7 +647,9 @@ namespace BackendFunction
 			for (int b = 0; b < boxes; b++)
 			{
 				rolled.Clear();
-				RewardRoller.Roll(room.BoundRewardGroupID, 0, permille, FieldBoxRules.CreateRandom(field.seed, kill.killIndex, room.ID, b), rolled, null);
+				IRandomSource boxRng = FieldBoxRules.CreateRandom(field.seed, kill.killIndex, room.ID, b);
+				RewardRoller.Roll(room.BoundRewardGroupID, 0, permille, boxRng, rolled, null);
+				RewardRoller.Roll(FieldRoomRules.GetFloorBoundGroupId(room), 0, permille, boxRng, rolled, null);
 				for (int r = 0; r < rolled.Count; r++)
 				{
 					grants.Add(rolled[r]);
