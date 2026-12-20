@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using ProjectOne.Field;
@@ -11,23 +10,20 @@ namespace ProjectOne.Network
 	//
 	// 시드는 클라가 알아야 드랍을 바로 보여줄 수 있어 숨길 수 없다. 대신 맵마다 바꿔 예측할 수 있는 범위를 줄인다.
 	// 로딩 중에는 처치를 기록하지 않고(IsWaiting) 바닥 드랍도 모두 정리하므로, 여기서 끊으면 옛 시드와 새 시드가 섞이지 않는다.
+	//
+	// 로딩은 응답(콜백)이 올 때까지 기다린다. 중간에 옛 시드로 진행하면 그사이 잡은 처치가 늦은 응답의 세션 교체로 버려진다.
+	// 무한 대기는 없다 — 딤 없는 요청이라 호출기(BackndFunctionCaller)가 시간 초과 시 실패 콜백을 부르고 늦은 응답은 버린다.
 	public static class FieldSessionRotation
 	{
-		// 로딩이 응답을 기다리는 최대 시간. 넘기면 옛 시드로 진행하고, 늦은 응답이 와도 콜백이 교체를 마친다.
-		private const float TimeoutSeconds = 3f;
-
 		private static UniTaskCompletionSource _pending;
 
 		// 교체 요청에 실은 마지막 방문 번호 — 성공하면 거기까지 보낸 것으로 친다.
 		private static int _visitSeq;
 
-		// 로딩이 응답을 기다리다 그만두는 시각(실제 시간)
-		private static float _waitUntil;
-
 		// 로딩 화면 뒤에서 응답을 기다리는 중인가. 이때 잡은 처치는 옛 세션에도 새 세션에도 실을 수 없어 보상을 주지 않는다(MonsterKillReward).
 		public static bool IsWaiting
 		{
-			get { return _pending != null && Time.realtimeSinceStartup < _waitUntil; }
+			get { return _pending != null; }
 		}
 
 		// 로딩을 띄운 직후, 씬·맵을 바꾸기 전에 호출한다.
@@ -53,11 +49,10 @@ namespace ProjectOne.Network
 			FieldDeathDto[] deaths = ledger.PeekDeaths();
 
 			_pending = new UniTaskCompletionSource();
-			_waitUntil = Time.realtimeSinceStartup + TimeoutSeconds;
 			UniTask task = _pending.Task;
 			NetworkManager.Instance.RequestFieldRotate(ledger.Seed, kills, visits, deaths, onRotated);
 
-			await UniTask.WhenAny(task, UniTask.Delay(TimeSpan.FromSeconds(TimeoutSeconds), DelayType.Realtime, PlayerLoopTiming.Update, ct));
+			await task.AttachExternalCancellation(ct);
 		}
 
 		// 성공하면 새 세션으로 원장을 다시 시작한다(보낸 처치는 서버에 반영됐거나 폐기됐다).
