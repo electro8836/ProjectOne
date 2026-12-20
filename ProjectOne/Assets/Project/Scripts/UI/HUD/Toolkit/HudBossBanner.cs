@@ -10,11 +10,7 @@ namespace ProjectOne.UI
 {
 	// 메인 HUD 보스 배너.
 	// - 보스 몬스터(Table_Monster.MonsterType == Boss) 등장 시 후보로 모으고, 어느 보스를 띄울지는 Tick 에서 정한다
-	//   (이웃 구역도 함께 활성돼 필드보스가 여럿 살아 있을 수 있다 — 띄울 조건을 만족하는 보스 하나만 붙잡는다)
-	//   · 필드보스: 히어로가 보스 구역(맵의 BossArea) 안에 들어오면 뜨고, 밖으로 나가면 0.25초 동안 사라진다
-	//     (구역 밖에서는 보스가 초기화되고 피해를 받지 않으므로 싸움도 구역 안에서만 일어난다)
-	//   · 그 밖의 보스(던전 등 보스 전용 스테이지): 등장 즉시 뜬다
-	// - 이미 죽은 보스는 추적하지 않으므로 구역 안에 들어와도 뜨지 않는다
+	//   (띄운 보스가 사라지면 살아 있는 다른 후보로 바꾼다)
 	// - 체력은 UnitBase.HpChanged 로 갱신 (게이지 / 현재·최대 수치 / 퍼센트)
 	// - 버프 상태(피해 면역·브레이크 기절)는 부착/해제 이벤트가 없어 Tick 에서 폴링한다
 	// - 보스 사망 시 USS 전환으로 0.25초 동안 사라진다
@@ -105,22 +101,18 @@ namespace ProjectOne.UI
 			if (_boss != null)
 			{
 				refreshState();
-				if (wantVisible(_boss) == true)
+				if (_showing == false || _fading == true)
 				{
-					if (_showing == false || _fading == true)
-					{
-						show();
-					}
-
-					return;
+					show();
 				}
+
+				return;
 			}
 
-			// 지금 보스를 띄울 수 없으면 조건을 만족하는 다른 보스로 바꾼다.
-			UnitBase next = findWantedCandidate();
-			if (next != null)
+			// 띄운 보스가 없으면 살아 있는 다른 보스로 바꾼다.
+			if (_candidates.Count > 0)
 			{
-				attachBoss(next);
+				attachBoss(_candidates[0]);
 				show();
 				return;
 			}
@@ -143,32 +135,6 @@ namespace ProjectOne.UI
 					_candidates.RemoveAt(i);
 				}
 			}
-		}
-
-		private UnitBase findWantedCandidate()
-		{
-			for (int i = 0; i < _candidates.Count; i++)
-			{
-				UnitBase candidate = _candidates[i];
-				if (candidate != _boss && wantVisible(candidate) == true)
-				{
-					return candidate;
-				}
-			}
-
-			return null;
-		}
-
-		private bool wantVisible(UnitBase boss)
-		{
-			// 구역이 없으면 보스 전용 스테이지다 — 위치와 상관없이 띄운다.
-			Monster monster = boss as Monster;
-			if (monster == null || monster.BossArea == null)
-			{
-				return true;
-			}
-
-			return monster.IsHeroInBossArea();
 		}
 
 		// 배너를 이 보스에 붙인다 — 이름·레벨·게이지를 새로 채운다.
@@ -330,7 +296,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			// 띄울지는 다음 Tick 이 정한다 — 필드보스 표시(SetFieldBoss)가 스폰 이벤트 뒤에 붙기 때문이다.
+			// 띄울지는 다음 Tick 이 정한다.
 			if (_candidates.Contains(evt.Unit) == false)
 			{
 				_candidates.Add(evt.Unit);

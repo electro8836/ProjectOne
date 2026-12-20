@@ -37,22 +37,16 @@ namespace ProjectOne.Event
 				// 지역 드랍 그룹 (MonsterSpawn.RewardGroupID). 고유 드랍은 Monster 원형이 갖고 있어 싣지 않는다.
 				public readonly int SpawnRewardGroupID;
 
-				// 필드보스(DailyReset 스폰)면 (필드, 스폰 행). 0 이면 일반 처치 — 보상 경로가 갈린다.
-				public readonly int FieldBossFieldID;
-				public readonly int FieldBossSpawnID;
-
 				// 수배 몬스터 — 경험치 · 드랍 · 방 게이지가 없고 처치는 수배 정산으로 간다.
 				public readonly bool IsBounty;
 
-				public MonsterKillEvent(int monsterID, int level, Vector2 position, int spawnRewardGroupID, int fieldBossFieldID, int fieldBossSpawnID, bool isBounty)
+				public MonsterKillEvent(int monsterID, int level, Vector2 position, int spawnRewardGroupID, bool isBounty)
 				{
 						this.IsBounty = isBounty;
 						this.MonsterID = monsterID;
 						this.Level = level;
 						this.Position = position;
 						this.SpawnRewardGroupID = spawnRewardGroupID;
-						this.FieldBossFieldID = fieldBossFieldID;
-						this.FieldBossSpawnID = fieldBossSpawnID;
 				}
 		}
 

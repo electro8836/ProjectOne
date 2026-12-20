@@ -53,12 +53,6 @@ namespace ProjectOne.Monsters
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
-			// 필드보스 표시가 붙은 개체는 배치 정산에서 뺀다 — 서버 즉시 정산 대상이다(지금은 표시를 붙이는 곳이 없다).
-			if (e.FieldBossSpawnID != 0)
-			{
-				return;
-			}
-
 			// 수배 몬스터는 경험치 · 드랍이 없다 — 처치는 수배 정산(FieldDirector)이 따로 보낸다(계급 설계 4.6).
 			if (e.IsBounty == true)
 			{

@@ -3,7 +3,6 @@ using EDT;
 using UnityEngine;
 using ProjectOne.Combat;
 using ProjectOne.Event;
-using ProjectOne.Map;
 using ProjectOne.Utils;
 
 namespace ProjectOne.Unit
@@ -35,17 +34,8 @@ namespace ProjectOne.Unit
 		// 고유 드랍(Monster.RewardGroupID)은 원형이 소유하므로 여기 두지 않는다.
 		public int SpawnRewardGroupId { get; private set; }
 
-		// 필드보스 표시 — DailyReset 스폰으로 나온 개체만 (필드, 스폰 행)을 갖는다. 0 이면 필드보스가 아니다.
-		// 처치 보상은 배치 정산이 아니라 FieldBossKill 로 즉시 정산된다.
-		public int FieldBossFieldId { get; private set; }
-		public int FieldBossSpawnId { get; private set; }
-
 		// 수배 몬스터 표시 — 수배 의뢰로 나온 개체만 true. 경험치 · 드랍 · 방 게이지 없이 수배 정산으로 간다(계급 설계 4.6).
 		public bool IsBounty { get; private set; }
-
-		// 필드보스 구역 — 히어로가 이 안에 있을 때만 싸울 수 있다. 밖이면 보스는 초기화되고 피해를 받지 않는다.
-		// 필드보스만 갖는다. null 이면 구역 규칙이 없다(던전 보스·일반 몬스터).
-		public BossArea BossArea { get; private set; }
 
 		// 브레이크 게이지 — 엘리트/보스만 가진다. MonsterPool 이 등급을 보고 붙여 준다.
 		private MonsterBreak _break;
@@ -85,13 +75,9 @@ namespace ProjectOne.Unit
 		}
 
 		// 지역 드랍 그룹 주입 — 스폰마다 바뀐다(풀 재사용이므로 매번 덮어써야 한다).
-		// 스폰마다 불리므로 필드보스 표시도 여기서 지운다 — 필드보스면 스포너가 스폰 직후 다시 표시한다.
 		public void SetSpawnRewardGroup(int groupId)
 		{
 			SpawnRewardGroupId = groupId;
-			FieldBossFieldId = 0;
-			FieldBossSpawnId = 0;
-			BossArea = null;
 
 			// 풀 재사용 — 같은 레벨로 다시 꺼내면 스탯 컨테이너를 새로 만들지 않으므로 이전 생의 수배 특성 스탯을 직접 걷는다.
 			if (IsBounty == true)
@@ -170,34 +156,6 @@ namespace ProjectOne.Unit
 			}
 		}
 
-		public void SetFieldBoss(int fieldId, int spawnId, BossArea area)
-		{
-			FieldBossFieldId = fieldId;
-			FieldBossSpawnId = spawnId;
-			BossArea = area;
-		}
-
-		// 살아 있는 히어로가 보스 구역 안에 있는가. 구역이 없으면 false.
-		public bool IsHeroInBossArea()
-		{
-			if (BossArea == null || UnitManager.HasInstance == false)
-			{
-				return false;
-			}
-
-			IReadOnlyList<UnitBase> heroes = UnitManager.Instance.GetByType(UnitType.Hero);
-			for (int i = 0; i < heroes.Count; i++)
-			{
-				UnitBase hero = heroes[i];
-				if (hero != null && hero.IsDead == false && BossArea.Contains(hero.CachedPos) == true)
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
-
 		// 브레이크 컴포넌트 — 일반 몬스터는 null
 		public MonsterBreak Break
 		{
@@ -212,12 +170,6 @@ namespace ProjectOne.Unit
 
 		public void TakeDamage(in DamageInfo info)
 		{
-			// 구역 밖에서 넣는 피해는 무시한다 — 맞자마자 초기화되며 피해 숫자만 깜빡이는 것을 막는다.
-			if (BossArea != null && IsHeroInBossArea() == false)
-			{
-				return;
-			}
-
 			if (IsDead == false && _animator != null && info.IsPeriodic == false)
 			{
 				_animator.TriggerHitFlash();
@@ -255,7 +207,7 @@ namespace ProjectOne.Unit
 
 			if (wasAlive == true)
 			{
-				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId, FieldBossFieldId, FieldBossSpawnId, IsBounty));
+				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId, IsBounty));
 			}
 		}
 

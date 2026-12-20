@@ -19,8 +19,6 @@ namespace ProjectOne.Shared
 		public const string RunePromote = "RunePromote";
 		public const string RuneSummon = "RuneSummon";
 		public const string ShopBuy = "ShopBuy";
-		public const string FieldBossKill = "FieldBossKill";
-		public const string BossSummon = "BossSummon";
 		public const string FieldRoomClear = "FieldRoomClear";
 		public const string FieldFloorReward = "FieldFloorReward";
 		public const string OfflineClaim = "OfflineClaim";

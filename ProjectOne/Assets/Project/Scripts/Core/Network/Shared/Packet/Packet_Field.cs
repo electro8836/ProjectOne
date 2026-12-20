@@ -50,43 +50,6 @@ namespace ProjectOne.Shared
 		public int day;
 	}
 
-	// 필드보스 처치 — 처치 즉시 서버가 하루 1회 제한을 확인하고 경험치·보상을 지급한다(배치 정산에서 빠진다).
-	[System.Serializable]
-	public class FieldBossKillRequest
-	{
-		public int fieldId;					// Table_Field ID — 같은 보스라도 필드마다 하루 1회
-		public int spawnId;					// MonsterSpawn 행 ID (RespawnType.DailyReset)
-		public int monsterId;
-		public int level;
-		public int expBonusPermille;
-		public int goldBonusPermille;
-	}
-
-	[System.Serializable]
-	public class FieldBossKillResponse : ServerResponse
-	{
-		public CharacterDto character;			// 정산 후 캐릭터 경험치(서버값) — 경험치 권위값
-		public GrantedRewardDto[] rewards;
-		public EquipmentInstanceDto[] equipments;
-		public FieldBossKillDto kill;			// 저장된 처치 기록 — 리스폰 판정에 반영한다
-	}
-
-	// 보스소환석 사용 — 오늘 처치한 보스의 처치 기록을 지워 즉시 리스폰시킨다.
-	[System.Serializable]
-	public class BossSummonRequest
-	{
-		public int fieldId;					// Table_Field ID — 히어로가 있는 필드
-		public int spawnId;					// MonsterSpawn 행 ID (RespawnType.DailyReset)
-		public int itemId;					// 사용한 소모품 (ConsumeEffect.BossSummon)
-	}
-
-	[System.Serializable]
-	public class BossSummonResponse : ServerResponse
-	{
-		public int fieldId;
-		public int spawnId;
-	}
-
 	// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방을 클리어하고 최초 클리어 보상을 준다. 연결된 방이 열린다.
 	// kills 는 아직 정산되지 않은 처치 — 드랍 정리를 기다리지 않고 공략 처치 수 · 게이지 몫만 먼저 쌓는다(보상·경험치는 배치 정산이 준다).
 	// deaths 는 아직 반영되지 않은 사냥 중 사망 — 처치 사이 순서대로 게이지를 깎는다.

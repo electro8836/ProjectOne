@@ -22,7 +22,7 @@ namespace EDT {
 
     public enum ConsumeEffect {
         None,
-        BossSummon,
+        Reserved,
     }
 
     public enum CostumeType {
@@ -203,12 +203,6 @@ namespace EDT {
         None,
         Aggressive,
         Neutral,
-    }
-
-    public enum RespawnType {
-        None,
-        Time,
-        DailyReset,
     }
 
     public enum NpcType {
@@ -869,8 +863,6 @@ namespace EDT {
         ItemInfo_SourceCombine,
         ItemInfo_Combine,
         ItemInfo_Desc,
-        ItemInfo_BossAreaOnly,
-        ItemInfo_BossAlive,
         ItemInfo_Level,
         ItemInfo_Quality,
         ItemInfo_DismantleDesc,
@@ -1298,7 +1290,6 @@ namespace EDT {
         Currency_AltarSealElite_Desc,
         Currency_AltarSealDestroy_Desc,
         Currency_WorldBossStone_Desc,
-        Item_1030100001_Name,
         Item_1040100001_Name,
         Item_1040100002_Name,
         Item_1040100003_Name,
@@ -1312,7 +1303,6 @@ namespace EDT {
         Item_1020300006_Name,
         Item_1020300007_Name,
         Item_1020300101_Name,
-        Item_1030100001_Desc,
         Item_1040100001_Desc,
         Item_1040100002_Desc,
         Item_1040100003_Desc,

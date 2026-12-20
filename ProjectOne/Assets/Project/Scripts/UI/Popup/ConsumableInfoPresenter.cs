@@ -135,22 +135,10 @@ namespace ProjectOne.UI
 				}
 			}
 
-			// 서버 판정 대기 — 결과(보스 등장·차감)는 필드에서 보이므로 팝업을 닫는다.
+			// 서버 판정 대기 — 결과는 응답이 오면 반영되므로 팝업을 닫는다.
 			if (result == ConsumableUseResult.Pending)
 			{
 				view.CloseFromInput();
-				return;
-			}
-
-			if (result == ConsumableUseResult.NoBoss)
-			{
-				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.ItemInfo_BossAreaOnly));
-				return;
-			}
-
-			if (result == ConsumableUseResult.BossAlive)
-			{
-				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.ItemInfo_BossAlive));
 				return;
 			}
 

@@ -25,16 +25,6 @@ namespace ProjectOne.Unit.AI
 
 		public void Tick(UnitBase self, Blackboard bb, float dt)
 		{
-			// 필드보스 구역 — 히어로가 구역 밖이면 타겟을 잡지도 움직이지도 않는다.
-			// 싸운 흔적이 남은 보스는 필드 스포너가 회수해 새로 스폰한다(선공 보스가 밖의 히어로를 잡아 재스폰을 반복하지 않게 여기서 멈춘다).
-			// 보스는 리쉬(자리 이탈 복귀)를 하지 않는다 — 구역이 그 역할을 한다.
-			Monster monster = self as Monster;
-			if (monster != null && monster.BossArea != null && monster.IsHeroInBossArea() == false)
-			{
-				self.Mover.Stop();
-				return;
-			}
-
 			// 스킬/평타 모션 · 패턴(코드 스킬)이 도는 동안은 그 자리에서 마친다 — 이동도 판단도 하지 않는다
 			SkillContainer sc = self.SkillContainer;
 			if (sc != null && (sc.IsInAction == true || sc.IsRunningBehavior == true))

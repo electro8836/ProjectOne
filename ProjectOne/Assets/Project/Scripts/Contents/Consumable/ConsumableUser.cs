@@ -11,8 +11,6 @@ namespace ProjectOne.Consumables
 		NoData,			// Consumable 행이 없거나 파라미터 해석 실패
 		NotOwned,		// 인벤토리에 없다
 		Failed,			// 효과 자체가 실패 (상한·서버 거절 등)
-		NoBoss,			// 보스소환석 — 도전할 보스가 없다
-		BossAlive,		// 보스소환석 — 보스가 살아 있다
 		Pending			// 서버 응답 대기 — 차감과 효과는 응답이 오면 반영한다
 	}
 
@@ -51,20 +49,12 @@ namespace ProjectOne.Consumables
 
 		private static ConsumableUseResult apply(ConsumableCatalog.BakedConsumable baked)
 		{
+			// 효과별 실행은 효과를 추가할 때 함께 넣는다 (소모품 설계 9장).
 			switch (baked.effect)
 			{
-				case ConsumeEffect.BossSummon:
-					return summonBoss();
-
 				default:
 					return ConsumableUseResult.NoData;
 			}
-		}
-
-		// 보스소환석 — 월드보스 추가 도전용이다 (월드진행 설계 4.2). 월드보스가 아직 없어 쓸 곳이 없다.
-		private static ConsumableUseResult summonBoss()
-		{
-			return ConsumableUseResult.NoBoss;
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────

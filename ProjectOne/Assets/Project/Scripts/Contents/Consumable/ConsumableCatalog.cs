@@ -87,10 +87,6 @@ namespace ProjectOne.Consumables
 
 			switch (row.ConsumeEffect)
 			{
-				// 파라미터 없음 — 대상 보스는 사용 시점의 히어로 구역이 정한다.
-				case ConsumeEffect.BossSummon:
-					break;
-
 				default:
 					baked.isValid = false;
 					break;
@@ -163,9 +159,6 @@ namespace ProjectOne.Consumables
 			// 효과별 검증은 효과를 추가할 때 함께 넣는다 (소모품 설계 9장).
 			switch (baked.effect)
 			{
-				case ConsumeEffect.BossSummon:
-					break;
-
 				default:
 					Debug.LogWarning($"[ConsumableCatalog] Consumable {baked.itemId} 의 ConsumeEffect {baked.effect} 를 처리하는 코드가 없습니다.");
 					issues++;

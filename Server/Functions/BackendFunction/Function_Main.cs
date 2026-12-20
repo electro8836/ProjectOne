@@ -131,10 +131,6 @@ namespace BackendFunction
 					return new RankingFunctions().RankProfile();
 				case FunctionName.ChangeNickname:
 					return new NicknameFunctions().ChangeNickname();
-				case FunctionName.FieldBossKill:
-					return new FieldBoss().FieldBossKill();
-				case FunctionName.BossSummon:
-					return new FieldBoss().BossSummon();
 				case FunctionName.FieldRoomClear:
 					return new FieldRoomFunctions().FieldRoomClear();
 				case FunctionName.FieldFloorReward:
