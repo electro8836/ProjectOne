@@ -17,7 +17,7 @@ namespace ProjectOne.UI
 	// 룬 상점(소환) 팝업(UIPrefab_RuneSummonPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/RuneSummon/RuneSummonPopup.uxml.
 	// 룬 화면의 소환 버튼과 메인 메뉴의 룬 상점 버튼이 연다 (스킬성장 설계 4.6).
 	//
-	// 소환권이 횟수만큼 있으면 소환권을, 아니면 다이아를 쓴다 — 서버(RuneSummon)와 같은 규칙(RuneSummonRules).
+	// 소환권이 횟수만큼 있으면 소환권을, 아니면 루비, 루비도 모자라면 다이아를 쓴다 — 서버(RuneSummon)와 같은 규칙(RuneSummonRules.GetPayment).
 	// 추첨·차감은 서버가 하고, 응답을 받은 뒤 반영하고 결과를 보상 팝업으로 보여 준다.
 	public sealed class RuneSummonPopup : UIPopup<NoResult, NoResult>
 	{
@@ -104,12 +104,12 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 소환권이 횟수만큼 있으면 소환권 x 횟수, 아니면 다이아 가격.
+		// 소환권이 횟수만큼 있으면 소환권 x 횟수, 루비가 가격만큼 있으면 루비, 아니면 다이아 가격.
 		private void renderButton(SummonButton b, int tickets)
 		{
 			EDT.Currency currency;
 			int price;
-			getPrice(b.count, tickets, out currency, out price);
+			RuneSummonRules.GetPayment(b.count, tickets, CurrencyManager.Instance.GetAmount(RuneSummonRules.RubyCurrency), out currency, out price);
 
 			bool enough = CurrencyManager.Instance.GetAmount(currency) >= price;
 			b.amount.text = price.ToString("N0");
@@ -121,19 +121,6 @@ namespace ProjectOne.UI
 				b.iconCurrency = currency;
 				_icons.SetAsync(b.icon, getCurrencyIcon(currency), getDestroyToken()).Forget();
 			}
-		}
-
-		private static void getPrice(int count, int tickets, out EDT.Currency currency, out int price)
-		{
-			if (tickets >= count)
-			{
-				currency = RuneSummonRules.TicketCurrency;
-				price = count;
-				return;
-			}
-
-			currency = RuneSummonRules.DiaCurrency;
-			price = RuneSummonRules.GetDiaPrice(count);
 		}
 
 		private static string getCurrencyIcon(EDT.Currency currency)

@@ -181,7 +181,7 @@ namespace BackendFunction
 			}
 		}
 
-		// RuneSummon — 1회 · 10회 소환 (스킬성장 설계 4.6). 소환권이 횟수만큼 있으면 소환권을, 아니면 다이아를 쓴다.
+		// RuneSummon — 1회 · 10회 소환 (스킬성장 설계 4.6). 소환권이 횟수만큼 있으면 소환권을, 아니면 루비, 루비도 모자라면 다이아를 쓴다.
 		// 추첨은 클라와 같은 공유 규칙(RuneSummonRules)으로 서버가 한다.
 		public Stream RuneSummon()
 		{
@@ -192,25 +192,17 @@ namespace BackendFunction
 					return FuncResult.Error(err);
 				}
 
-				int dia = RuneSummonRules.GetDiaPrice(req.count);
-				if (dia <= 0)
+				int tickets = getAmount(currency, RuneSummonRules.TicketCurrency);
+				int ruby = getAmount(currency, RuneSummonRules.RubyCurrency);
+				if (RuneSummonRules.GetPayment(req.count, tickets, ruby, out EDT.Currency payCurrency, out int price) == false)
 				{
 					return FuncResult.Error("invalid summon count: " + req.count);
 				}
 
 				List<CurrencyCost> costs = new List<CurrencyCost>(1);
 				CurrencyCost cost;
-				if (getAmount(currency, RuneSummonRules.TicketCurrency) >= req.count)
-				{
-					cost.currency = RuneSummonRules.TicketCurrency;
-					cost.amount = req.count;
-				}
-				else
-				{
-					cost.currency = RuneSummonRules.DiaCurrency;
-					cost.amount = dia;
-				}
-
+				cost.currency = payCurrency;
+				cost.amount = price;
 				costs.Add(cost);
 				if (CurrencyUtil.TrySpendAll(currency, costs) == false)
 				{

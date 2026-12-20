@@ -9,11 +9,14 @@ namespace ProjectOne.Shared
 	// 태생 등급이 그 등급인 룬이 없는 등급은 후보에서 뺀다. 서버는 추첨에, 클라는 확률 표시에 같은 후보를 쓴다.
 	public static class RuneSummonRules
 	{
-		// 한 번에 소환하는 횟수 — 1회 · 10회 (소환권 1장 = 1회, 없으면 다이아)
+		// 한 번에 소환하는 횟수 — 1회 · 10회. 결제는 소환권(1장 = 1회) → 루비 → 다이아 순서다 (재화경제 설계 3.1).
 		public const int SingleCount = 1;
 		public const int MultiCount = 10;
 		public const EDT.Currency TicketCurrency = EDT.Currency.RuneSummonTicket;
+		public const EDT.Currency RubyCurrency = EDT.Currency.Ruby;
 		public const EDT.Currency DiaCurrency = EDT.Currency.Dia;
+		public const int RubyPriceSingle = 1000;
+		public const int RubyPriceMulti = 9000;
 		public const int DiaPriceSingle = 300;
 		public const int DiaPriceMulti = 2700;
 
@@ -70,6 +73,45 @@ namespace ProjectOne.Shared
 			}
 
 			return (count == MultiCount) ? DiaPriceMulti : 0;
+		}
+
+		// count 회 소환의 루비 가격 — 1회 · 10회만 있다. 그 밖이면 0.
+		public static int GetRubyPrice(int count)
+		{
+			if (count == SingleCount)
+			{
+				return RubyPriceSingle;
+			}
+
+			return (count == MultiCount) ? RubyPriceMulti : 0;
+		}
+
+		// count 회 소환에 낼 재화와 가격 — 소환권이 횟수만큼 있으면 소환권, 루비가 가격만큼 있으면 루비, 아니면 다이아.
+		// 1회 · 10회가 아니면 false.
+		public static bool GetPayment(int count, int tickets, int ruby, out EDT.Currency currency, out int price)
+		{
+			currency = DiaCurrency;
+			price = GetDiaPrice(count);
+			if (price <= 0)
+			{
+				return false;
+			}
+
+			if (tickets >= count)
+			{
+				currency = TicketCurrency;
+				price = count;
+				return true;
+			}
+
+			int rubyPrice = GetRubyPrice(count);
+			if (ruby >= rubyPrice)
+			{
+				currency = RubyCurrency;
+				price = rubyPrice;
+			}
+
+			return true;
 		}
 
 		// 1회 추첨 — 룬 ID. 후보가 없으면 0.
