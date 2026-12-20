@@ -2641,6 +2641,13 @@ namespace EDT {
         Offline_Place,
         Offline_Kills,
         Offline_Count,
+        Patch_MaintenanceTitle,
+        Patch_MaintenanceDesc,
+        Patch_UpdateTitle,
+        Patch_UpdateForceDesc,
+        Patch_UpdateOptionalDesc,
+        Patch_Update,
+        Patch_Later,
     }
 
     public enum Dungeon {

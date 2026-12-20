@@ -59,6 +59,9 @@ namespace ProjectOne.Network
 		// 실패도 "결정된 상태"이므로 흐름은 진행시키고, 서버 데이터 없이 도는 것은 각 상태가 감당한다.
 		public bool LoginAttempted { get; private set; }
 
+		// 로그인 요청이 아직 결과를 기다리는 중인가.
+		public bool IsLoggingIn { get; private set; }
+
 		// 계정 UUID 보관값 — GetGamerId 참고.
 		private string _gamerId = string.Empty;
 
@@ -90,6 +93,7 @@ namespace ProjectOne.Network
 		// 로그인 — 타입별 핸들러로 위임한다. 초기화가 안 됐으면 먼저 수행.
 		public void Login(LoginType type, LoginCallback callback)
 		{
+			IsLoggingIn = true;
 			loginAsync(type, callback).Forget();
 		}
 
@@ -98,6 +102,7 @@ namespace ProjectOne.Network
 			if (Init() == false)
 			{
 				LoginAttempted = true;
+				IsLoggingIn = false;
 				callback?.Invoke(false, "초기화 실패");	// 번역 제외
 				return;
 			}
@@ -106,6 +111,7 @@ namespace ProjectOne.Network
 			if (handler == null)
 			{
 				LoginAttempted = true;
+				IsLoggingIn = false;
 				callback?.Invoke(false, $"미지원 로그인 타입: {type}");	// 번역 제외
 				return;
 			}
@@ -113,6 +119,7 @@ namespace ProjectOne.Network
 			(bool success, string error) = await handler.LoginAsync();
 			IsLoggedIn = success;
 			LoginAttempted = true;
+			IsLoggingIn = false;
 			if (success == true)
 			{
 				Debug.Log($"[Backnd] 로그인 성공({type}) - user: {Backend.UserInDate}");

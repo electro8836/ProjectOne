@@ -12,7 +12,7 @@ using UnityEngine;
 namespace ProjectOne.Flow
 {
 	// 패치 상태 — Title 씬 위 오버레이(별도 씬 없음).
-	// 1. 서버 버전체크 (스텁 — 서버 붙으면 checkVersionAsync 본문만 채움)
+	// 1. 서버 점검 · 앱 버전 확인 — 로그인보다 먼저여야 해서 TitleState 가 맡는다
 	// 2. 원격 카탈로그 갱신
 	// 3. 번들 다운로드 크기 체크 + 여유 공간 확인
 	// 4. 필요 시 번들 다운로드 (진행률 콜백)
@@ -38,26 +38,10 @@ namespace ProjectOne.Flow
 				return;
 			}
 
-			// 1. 서버 버전체크 (스텁)
-			VersionCheckResult ver = await checkVersionAsync(config, ct);
-			if (ver.needStoreUpdate)
+			// 번들 서버 URL 을 바꿔 쓰게 설정했으면 런타임 주입 (비어 있으면 Addressables 프로파일 기본값)
+			if (!string.IsNullOrEmpty(config.DefaultServerUrl))
 			{
-				Debug.LogError("[PatchState] 스토어 강제 업데이트 필요.");
-				// TODO: 스토어 이동 유도 UI
-				return;
-			}
-
-			if (ver.underMaintenance)
-			{
-				Debug.LogError("[PatchState] 서버 점검 중.");
-				// TODO: 점검 안내 UI
-				return;
-			}
-
-			// 서버가 번들 URL을 내려줬으면 런타임 주입 (스텁 단계에선 보통 빈 값)
-			if (!string.IsNullOrEmpty(ver.bundleServerUrl))
-			{
-				AssetBundleLoader.Instance.SetServerUrl(ver.bundleServerUrl);
+				AssetBundleLoader.Instance.SetServerUrl(config.DefaultServerUrl);
 			}
 
 			var labels = new List<string>(config.DownloadLabels);
@@ -158,32 +142,6 @@ namespace ProjectOne.Flow
 			long totalMB = prog.totalBytes / 1024 / 1024;
 			float kbps = prog.speedBytesPerSec / 1024f;
 			Debug.Log($"[PatchState] {pct:F1}% ({dlMB}/{totalMB} MB) {kbps:F0} KB/s");
-		}
-
-		// ── 서버 버전체크 (골대 — 서버 준비 후 본문만 채움) ──────────────
-
-		private readonly struct VersionCheckResult
-		{
-			public readonly bool needStoreUpdate;   // 스토어 강제 업데이트
-			public readonly bool underMaintenance;  // 서버 점검 중
-			public readonly string bundleServerUrl; // 번들/카탈로그 CDN URL (없으면 빈 문자열)
-
-			public VersionCheckResult(bool store, bool maint, string url)
-			{
-				needStoreUpdate = store;
-				underMaintenance = maint;
-				bundleServerUrl = url;
-			}
-		}
-
-		private async UniTask<VersionCheckResult> checkVersionAsync(PatchConfig config, CancellationToken ct)
-		{
-			// TODO: config.VersionCheckUrl 로 서버 호출 → 응답(JSON) 파싱
-			//  - 앱버전 비교 → needStoreUpdate
-			//  - 점검 플래그 → underMaintenance
-			//  - 응답의 CDN URL → bundleServerUrl
-			await UniTask.CompletedTask;  // 스텁 — 서버 미연결
-			return new VersionCheckResult(false, false, config.DefaultServerUrl);
 		}
 	}
 }

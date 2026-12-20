@@ -11,14 +11,10 @@ namespace ProjectOne.Resources
 	{
 		[SerializeField] private string[] _downloadLabels = new string[0];
 
-		// 서버 버전체크 API URL — 비어 있으면 버전체크 스텁 통과
-		[SerializeField] private string _versionCheckUrl = "";
-
 		// 폴백 번들 서버 URL — 비어 있으면 Addressables 프로파일 기본값 사용
 		[SerializeField] private string _defaultServerUrl = "";
 
 		public IReadOnlyList<string> DownloadLabels => _downloadLabels;
-		public string VersionCheckUrl => _versionCheckUrl;
 		public string DefaultServerUrl => _defaultServerUrl;
 	}
 }
