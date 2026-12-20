@@ -130,7 +130,7 @@ namespace BackendFunction
 			// 세션 확인 — 맵 이동·재로그인으로 시드가 바뀌었으면 이 배치는 재현할 수 없다. 방문은 세션과 무관하다.
 			if (req.sessionSeed != field.seed)
 			{
-				return rejectAndSave(field, visited, "stale session", DiscardAllIndex);
+				return rejectAndSave(field, visited, FieldSettleResult.StaleSessionError, DiscardAllIndex);
 			}
 
 			// 풀 수 없는 묶음(손상·조작)은 다시 보내도 같다 — 클라가 비우게 한다.
@@ -236,7 +236,7 @@ namespace BackendFunction
 				}
 				else if (req.sessionSeed != field.seed)
 				{
-					dropReason = (kills.Count > 0) ? "stale session" : null;
+					dropReason = (kills.Count > 0) ? FieldSettleResult.StaleSessionError : null;
 				}
 				else
 				{

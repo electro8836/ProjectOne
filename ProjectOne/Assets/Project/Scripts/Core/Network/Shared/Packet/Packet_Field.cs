@@ -56,6 +56,9 @@ namespace ProjectOne.Shared
 	[System.Serializable]
 	public class FieldRoomClearRequest
 	{
+		// 처치 수가 모자라 클리어를 인정하지 않을 때의 오류 앞부분 — 다시 보내도 같으므로 클라는 재시도 대신 공략을 처음부터 한다.
+		public const string NotClearableError = "room not clearable";
+
 		public int roomId;
 		public long sessionSeed;
 		public FieldKillBatchDto kills;
@@ -132,6 +135,9 @@ namespace ProjectOne.Shared
 	[System.Serializable]
 	public class FieldSettleResult
 	{
+		// 시드가 서버 세션과 다를 때의 거절 사유 — 클라는 세션 교체로 서버 세션을 다시 받는다.
+		public const string StaleSessionError = "stale session";
+
 		public bool success;
 		public string error;
 		public int nextKillIndex;

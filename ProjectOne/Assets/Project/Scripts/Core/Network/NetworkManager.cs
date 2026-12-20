@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using BackEnd;
@@ -1187,7 +1188,12 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			if (result.success == false)
+			// 세션 어긋남은 아래에서 다시 맞추므로 경고로만 남긴다.
+			if (result.success == false && result.error == FieldSettleResult.StaleSessionError)
+			{
+				Debug.LogWarning($"[NetworkManager] 필드 정산 거절 — 세션을 다시 맞춘다(nextKillIndex {result.nextKillIndex}): {result.error}");
+			}
+			else if (result.success == false)
 			{
 				Debug.LogError($"[NetworkManager] 필드 정산 거절 — 서버 기준으로 정리(nextKillIndex {result.nextKillIndex}): {result.error}");
 			}
@@ -1199,6 +1205,12 @@ namespace ProjectOne.Network
 
 			FieldKillLedger.Instance.OnSettled(result.nextKillIndex);
 			FieldKillLedger.Instance.OnDeathsSettled(result.nextDeathIndex);
+
+			// 시드가 서버와 어긋났다 — 이대로면 이후 처치도 전부 버려진다. 서버 세션을 다시 받는다.
+			if (result.error == FieldSettleResult.StaleSessionError)
+			{
+				FieldSessionRotation.ResyncAsync(CancellationToken.None).Forget();
+			}
 
 			// 한 번에 보낼 수 있는 만큼을 채워 보냈고 모두 정산됐다 — 남은 몫을 이어 보낸다.
 			if (result.success == true && _settleCount >= FieldKillBatch.MaxPerSettle && result.nextKillIndex >= _settleStart + _settleCount)

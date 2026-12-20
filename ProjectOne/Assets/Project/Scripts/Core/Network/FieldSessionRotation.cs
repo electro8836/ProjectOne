@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using ProjectOne.Dungeon;
 using ProjectOne.Field;
 using ProjectOne.Shared;
 using UnityEngine;
@@ -42,7 +43,42 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			// 이 맵의 바닥 드랍은 더는 주울 수 없다 — 미획득으로 확정하고 전부 보낸다. 방문 · 사냥 중 사망도 함께 싣는다.
+			UniTask task = send(ledger);
+			await task.AttachExternalCancellation(ct);
+		}
+
+		// 서버 세션과 시드가 어긋났을 때(늦은 응답으로 교체가 서버에서만 끝난 경우 등) 맵 이동 없이 서버 세션을 다시 받는다.
+		// 교체는 시드가 달라도 새 세션을 내준다. 이미 교체 중이면 그 응답을 기다린다.
+		// 새 세션은 처치 번호를 0 부터 센다 — 옛 시드의 바닥 드랍이 남으면 새 처치 번호와 겹쳐 보상이 어긋나므로 먼저 거둔다.
+		public static async UniTask ResyncAsync(CancellationToken ct)
+		{
+			UniTask task;
+			if (_pending != null)
+			{
+				task = _pending.Task;
+			}
+			else
+			{
+				FieldKillLedger ledger = FieldKillLedger.Instance;
+				if (NetworkManager.Instance.IsLoggedIn == false || ledger.IsActive == false)
+				{
+					return;
+				}
+
+				if (DropManager.HasInstance == true)
+				{
+					DropManager.Instance.DiscardRewardDrops();
+				}
+
+				task = send(ledger);
+			}
+
+			await task.AttachExternalCancellation(ct);
+		}
+
+		// 바닥 드랍은 더는 주울 수 없다 — 미획득으로 확정하고 남은 처치를 전부 보낸다. 방문 · 사냥 중 사망도 함께 싣는다.
+		private static UniTask send(FieldKillLedger ledger)
+		{
 			ledger.ResolveAll();
 			FieldKillBatchDto kills = ledger.TakeRemaining();
 			int[] visits = FieldProgress.PeekVisits(out _visitSeq);
@@ -51,8 +87,7 @@ namespace ProjectOne.Network
 			_pending = new UniTaskCompletionSource();
 			UniTask task = _pending.Task;
 			NetworkManager.Instance.RequestFieldRotate(ledger.Seed, kills, visits, deaths, onRotated);
-
-			await task.AttachExternalCancellation(ct);
+			return task;
 		}
 
 		// 성공하면 새 세션으로 원장을 다시 시작한다(보낸 처치는 서버에 반영됐거나 폐기됐다).

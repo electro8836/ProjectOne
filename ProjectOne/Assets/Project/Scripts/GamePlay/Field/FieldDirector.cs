@@ -1323,6 +1323,14 @@ namespace ProjectOne.Field
 
 			if (success == false || data == null)
 			{
+				// 서버에 처치가 쌓이지 않았다(세션 어긋남 등) — 다시 보내도 같으므로 세션을 맞추고 공략을 처음부터 한다.
+				if (error != null && error.StartsWith(FieldRoomClearRequest.NotClearableError, StringComparison.Ordinal) == true)
+				{
+					Debug.LogWarning($"[FieldDirector] 서버가 클리어를 인정하지 않았다 — 세션을 다시 맞추고 공략을 처음부터: {error}");
+					restartClearAsync(_destroyCt).Forget();
+					return;
+				}
+
 				Debug.LogWarning($"[FieldDirector] 최초 클리어 정산 실패 — {RetrySeconds}초 뒤 재시도: {error}");
 				retryClearAsync(_destroyCt).Forget();
 				return;
@@ -1354,6 +1362,33 @@ namespace ProjectOne.Field
 			{
 				NetworkManager.Instance.RequestFieldRoomClear(_current.Data.ID, onClearResponse);
 			}
+		}
+
+		// 세션 교체 응답을 받은 뒤에 공략을 되돌린다 — 그 전에 잡은 처치는 어느 세션에도 실리지 않는다.
+		private async UniTaskVoid restartClearAsync(CancellationToken ct)
+		{
+			await FieldSessionRotation.ResyncAsync(ct);
+			if (_current == null || _encounterRunning == false)
+			{
+				return;
+			}
+
+			// 클리어 요청이 서버에서는 처리되고 응답만 못 받았다 — 서버 진행(재동기화로 받음)대로 클리어로 끝낸다.
+			if (FieldProgress.GetState(_current.Data.ID) == FieldRoomState.Cleared)
+			{
+				if (FieldRoomRules.IsHuntRoom(_current.Data) == true)
+				{
+					FieldProgress.SetHuntRoom(_current.Data.ID);
+				}
+
+				endEncounter();
+				return;
+			}
+
+			FieldProgress.ApplyFail(_current.Data);
+			MonsterSpawnManager.Instance.ClearAlive();
+			endEncounter();
+			_nextSpawnAt = Time.time + FirstSpawnDelay;
 		}
 
 		// 클리어 뒤 조용한 시간이 지나면 그 방에서 사냥이 시작된다 (설계 4.2).

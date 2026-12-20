@@ -42,7 +42,7 @@ namespace BackendFunction
 				List<FieldRoomDto> changed = new List<FieldRoomDto>();
 				if (FieldRoomRules.TryClear(field, room, changed) == false)
 				{
-					return FuncResult.Error("room not clearable " + req.roomId + " kills " + FieldRoomRules.GetClearKills(field, req.roomId));
+					return FuncResult.Error(FieldRoomClearRequest.NotClearableError + " " + req.roomId + " kills " + FieldRoomRules.GetClearKills(field, req.roomId));
 				}
 
 				FieldRewardResult granted = FieldRewardGrant.Grant(room.FirstRewardGroupID, field, out string grantErr);
