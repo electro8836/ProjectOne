@@ -11,7 +11,7 @@ namespace ProjectOne.RuneBooks
 	// 룬 보유·슬롯 도메인 (스킬성장 설계 4~7장).
 	//
 	// 보유 항목은 저장 DTO(OwnedRuneDto) 그대로 들고 있다 — 판정·변경 규칙을 서버와 같은 RuneRules 로 돌리기 위해서다.
-	// 슬롯(최대 6칸, 용병 계급이 5·6번째를 연다)은 무기와 무관하게 계정에 하나다.
+	// 슬롯(최대 6칸, 작위가 5·6번째를 연다)은 무기와 무관하게 계정에 하나다.
 	public sealed class RuneBook
 	{
 		private readonly RuneDto _data = new RuneDto();
@@ -108,7 +108,7 @@ namespace ProjectOne.RuneBooks
 			}
 		}
 
-		// 지금 계급이 연 칸 수 (설계 7.4)
+		// 지금 작위가 연 칸 수 (설계 7.4)
 		public static int UnlockedSlotCount
 		{
 			get { return RuneRules.GetUnlockedSlotCount(ProjectOne.UserData.Account.Instance.Mercenary.Rank); }

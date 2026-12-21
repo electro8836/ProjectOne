@@ -11,7 +11,7 @@ namespace ProjectOne.Unit
 	// 도감 완성 보너스를 Hero 에 적용하는 Aspect (도감 설계 5.2).
 	//
 	// 받은 완성 보너스(CodexCompletion)의 옵션을 건다 — 완성만 하고 받지 않은 보너스는 들어가지 않는다.
-	// 보유하면 붙는 상시 효과라 펫 · 용병 계급과 같은 Collection 단계다.
+	// 보유하면 붙는 상시 효과라 펫 · 작위와 같은 Collection 단계다.
 	public sealed class CodexAspect : IHeroAspect
 	{
 		private readonly List<Table_CodexCompletion.Row> _rows = new List<Table_CodexCompletion.Row>();

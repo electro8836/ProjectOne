@@ -39,7 +39,7 @@ namespace ProjectOne.Map
 			return GameFlow.Instance.ChangeStateAsync(new WorldState(room.FieldID, room.ID));
 		}
 
-		// 승급 시험 진입 — rank 는 시험을 보는 계급, runId 는 서버가 발급한 런(0 이면 로컬 런).
+		// 승급 시험 진입 — rank 는 시험을 보는 작위, runId 는 서버가 발급한 런(0 이면 로컬 런).
 		public static void StartTrial(int rank, int runId)
 		{
 			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.Trial, rank);

@@ -10,7 +10,7 @@
 
 	// 던전 진입 파라미터. DungeonState → DungeonDirector 로 전달된다.
 	//
-	// 승급 시험: Stage 는 시험을 보는 계급(MercenaryTrial.ID)이다.
+	// 승급 시험: Stage 는 시험을 보는 작위(MercenaryTrial.ID)이다.
 	// 월드보스: Stage 는 보스(WorldBoss.ID)다. 재소환하면 배수 · 판 번호가 바뀐다.
 	public sealed class DungeonContext
 	{

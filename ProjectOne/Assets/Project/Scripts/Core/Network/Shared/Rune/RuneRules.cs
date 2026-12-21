@@ -9,7 +9,7 @@ namespace ProjectOne.Shared
 	// 재화 보유량은 호출자가 넘긴다 — 클라는 로컬 지갑, 서버는 저장값.
 	public static class RuneRules
 	{
-		// 룬 슬롯 — 최대 6칸, 처음엔 4칸. 5·6번째 칸은 용병 계급이 연다 (설계 7.1·7.4)
+		// 룬 슬롯 — 최대 6칸, 처음엔 4칸. 5·6번째 칸은 작위가 연다 (설계 7.1·7.4)
 		public const int SlotCount = 6;
 		public const int BaseSlotCount = 4;
 
@@ -221,7 +221,7 @@ namespace ProjectOne.Shared
 			return null;
 		}
 
-		// 계급이 연 칸 수 — MercenaryRank.RuneSlot (설계 7.4). 행이 없으면 기본 칸 수.
+		// 작위가 연 칸 수 — MercenaryRank.RuneSlot (설계 7.4). 행이 없으면 기본 칸 수.
 		public static int GetUnlockedSlotCount(int mercenaryRank)
 		{
 			Table_MercenaryRank.Row row = Table_MercenaryRank.Get(mercenaryRank);

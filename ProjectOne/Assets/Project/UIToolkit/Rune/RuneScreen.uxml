@@ -15,7 +15,7 @@
 
 		<ui:VisualElement class="page s-page">
 
-			<!-- 장착 룬 6칸 (5·6번째는 용병 계급이 연다) -->
+			<!-- 장착 룬 6칸 (5·6번째는 작위가 연다) -->
 			<ui:VisualElement class="s-section">
 				<ui:VisualElement class="s-section__bar" />
 				<ui:Label text="#Rune_Equipped" class="s-section__title" />

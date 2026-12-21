@@ -18,7 +18,7 @@ namespace ProjectOne.Dungeon
 			Table_MercenaryTrial.Row trial = Table_MercenaryTrial.Get(ctx.Stage);
 			if (trial == null)
 			{
-				Debug.LogError($"[TrialDungeonMode] MercenaryTrial 행이 없습니다 — 계급 {ctx.Stage}");
+				Debug.LogError($"[TrialDungeonMode] MercenaryTrial 행이 없습니다 — 작위 {ctx.Stage}");
 				return;
 			}
 

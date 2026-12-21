@@ -44,7 +44,7 @@ namespace BackendFunction
 					return FuncResult.Error(runeErr);
 				}
 
-				// 5·6번째 칸은 용병 계급이 연다 (스킬성장 설계 7.4)
+				// 5·6번째 칸은 작위가 연다 (스킬성장 설계 7.4)
 				if (MercenaryOps.Load(out MercenaryDto mercenary, out string mercenaryErr) == false)
 				{
 					return FuncResult.Error(mercenaryErr);

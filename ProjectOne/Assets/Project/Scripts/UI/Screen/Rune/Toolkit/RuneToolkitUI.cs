@@ -19,7 +19,7 @@ namespace ProjectOne.UI
 		public bool isEmpty;
 		public bool isSelected;		// 선택한 룬이 이 칸에 들어 있다
 		public bool isTarget;		// 선택한 룬을 이 칸에 넣을 수 있다
-		public bool isSealed;		// 용병 계급이 아직 열지 않은 칸 — label 에 여는 계급
+		public bool isSealed;		// 작위가 아직 열지 않은 칸 — label 에 여는 작위
 	}
 
 	// 룬 목록 1행 렌더 데이터.

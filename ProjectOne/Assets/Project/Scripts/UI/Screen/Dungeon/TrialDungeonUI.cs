@@ -11,7 +11,7 @@ namespace ProjectOne.UI
 	// 승급 시험 · 월드보스의 진행 표시(UI Toolkit, UIToolkit/HUD/Dungeon/TrialDungeonHud.uxml). 입장 시 UIManager.EnsureDungeonHudAsync 가 만들고 종료 시 파괴한다.
 	//
 	// 구성 (입장 안내는 DungeonMessage 가 띄운다)
-	//  - Stage / Time : 올라갈 계급("E 계급") 또는 월드보스 배수("3배"), 남은 시간
+	//  - Stage / Time : 올라갈 작위 이름("기사") 또는 월드보스 배수("3배"), 남은 시간
 	public class TrialDungeonUI : ToolkitScreen
 	{
 		private Label _stageText;

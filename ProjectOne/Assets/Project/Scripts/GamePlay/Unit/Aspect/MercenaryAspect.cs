@@ -44,7 +44,7 @@ namespace ProjectOne.Unit
 			hero.Stats.RemoveAllFromSource(Source);
 		}
 
-		// 계급 옵션은 Stat 타입만 허용한다.
+		// 작위 옵션은 Stat 타입만 허용한다.
 		private void applyStatOption(Hero hero, int rank, Option option, float value)
 		{
 			if (option == Option.None || value == 0f)
@@ -61,7 +61,7 @@ namespace ProjectOne.Unit
 
 			if (entry.type != OptionTypes.Stat)
 			{
-				Debug.LogError($"[MercenaryAspect] 계급 효과는 Stat 옵션만 가능합니다: {option} (type={entry.type})");
+				Debug.LogError($"[MercenaryAspect] 작위 효과는 Stat 옵션만 가능합니다: {option} (type={entry.type})");
 				return;
 			}
 

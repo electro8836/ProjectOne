@@ -11,7 +11,7 @@ namespace BackendFunction
 	// 퀘스트 — 완료(보상 지급 + 체인 전진), 처치 카운터 저장. 목표 해석은 클라와 같은 QuestRules 로 한다.
 	//
 	// 카운터형 목표(제작·월드보스)는 클라 값을 신뢰한다(보상이 고정·소량이라 조작 이득이 작다 — 알려진 한계).
-	// 나머지 목표는 방·레벨·장비·계급·제단 저장값으로 직접 판정한다.
+	// 나머지 목표는 방·레벨·장비·작위·제단 저장값으로 직접 판정한다.
 	public class QuestFunctions
 	{
 		public Stream QuestComplete()

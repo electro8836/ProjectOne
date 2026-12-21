@@ -33,7 +33,7 @@ namespace ProjectOne.Shared
 	//   EquipWear        Param1=최소 등급(이름)    Param2=부위 수(비면 1)
 	//   EquipEnhance     Param1=강화 단계          (보유 장비 중 최고)
 	//   EquipCraft       Param1=횟수               (이 퀘스트가 열린 뒤 누적 — 카운터)
-	//   RankUp           Param1=계급(MercenaryRank ID)
+	//   RankUp           Param1=작위(MercenaryRank ID)
 	//   AltarClear       Param1=제단 ID            Param2=단계(비면 1)
 	//   WorldBossKill    Param1=월드보스 ID(0=아무 보스)  Param2=횟수(비면 1) — 카운터
 	//

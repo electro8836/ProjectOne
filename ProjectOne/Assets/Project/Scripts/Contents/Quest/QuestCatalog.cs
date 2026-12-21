@@ -332,7 +332,7 @@ namespace ProjectOne.Quests
 					break;
 
 				case QuestTargetType.RankUp:
-					issues += warnIf(Table_MercenaryRank.Get(target.rank) == null, row, $"계급 {target.rank} 가 MercenaryRank 에 없습니다.");
+					issues += warnIf(Table_MercenaryRank.Get(target.rank) == null, row, $"작위 {target.rank} 가 MercenaryRank 에 없습니다.");
 					break;
 
 				case QuestTargetType.AltarClear:

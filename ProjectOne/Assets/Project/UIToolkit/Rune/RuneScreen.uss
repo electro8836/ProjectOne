@@ -106,7 +106,7 @@
 	color: #FFFFFF;
 }
 
-/* ── 장착 룬 6칸 (5·6번째는 용병 계급이 연다) ── */
+/* ── 장착 룬 6칸 (5·6번째는 작위가 연다) ── */
 
 .s-slots {
 	flex-direction: row;
@@ -162,7 +162,7 @@
 	translate: 0 4px;
 }
 
-/* 계급이 아직 열지 않은 칸 — 자물쇠 + 여는 계급 */
+/* 작위가 아직 열지 않은 칸 — 자물쇠 + 여는 작위 */
 .slot__lock {
 	display: none;
 	position: absolute;
