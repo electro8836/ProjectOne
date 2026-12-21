@@ -7,7 +7,6 @@ using EDT;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Shared;
-using ProjectOne.UserData;
 using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
@@ -17,12 +16,10 @@ namespace ProjectOne.UI
 	// 층 보스 방에서 공략 처치 수를 채우면 판 아래에 [층 보스 도전] 탭을 매단다.
 	// 방 이동 페이드도 맡는다 — 둘 다 필드에만 있고 같은 이벤트 흐름(FieldDirector)을 받는다.
 	// 제단 방(설계 10.6)에서는 게이지 자리에 열린 단계를, 판 중에는 단계 · 남은 초 · 목표 진행을 보인다.
-	// 받은 의뢰가 걸린 방이면 게이지 아래에 의뢰 진행 줄을 보인다(계급 설계 4.7).
 	// 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다(월드진행 설계 4.7). 클리어 전 방이면 흐리게 + "클리어 후 적용".
 	// 필드에 있는 동안 HUD 루트에 hud--field 를 붙인다 — 미니맵을 숨기고 퀘스트를 판 아래로 내린다(USS).
 	public sealed class HudFieldInfo
 	{
-		private readonly ItemGradeColorTable _gradeColors;
 		private readonly ToolkitIconLoader _icons;
 		private readonly CancellationToken _ct;
 		private readonly VisualElement _mutation;
@@ -37,10 +34,6 @@ namespace ProjectOne.UI
 		private readonly VisualElement _gaugeFill;
 		private readonly Label _gaugeText;
 		private readonly Button _gate;
-		private readonly VisualElement _contract;
-		private readonly Label _contractKind;
-		private readonly Label _contractGoal;
-		private readonly Label _contractProgress;
 
 		private int _fieldId;
 
@@ -57,9 +50,8 @@ namespace ProjectOne.UI
 		// 제단 판 진행 — Running 이 false 면 판이 없다.
 		private FieldAltarRunEvent _altarRun;
 
-		public HudFieldInfo(VisualElement root, ItemGradeColorTable gradeColors, ToolkitIconLoader icons, CancellationToken ct)
+		public HudFieldInfo(VisualElement root, ToolkitIconLoader icons, CancellationToken ct)
 		{
-			_gradeColors = gradeColors;
 			_icons = icons;
 			_ct = ct;
 			_mutation = root.Q("field-mutation");
@@ -73,10 +65,6 @@ namespace ProjectOne.UI
 			_gaugeFill = root.Q("field-gauge-fill");
 			_gaugeText = root.Q<Label>("field-gauge-text");
 			_gate = root.Q<Button>("field-gate");
-			_contract = root.Q("field-contract");
-			_contractKind = root.Q<Label>("field-contract-kind");
-			_contractGoal = root.Q<Label>("field-contract-goal");
-			_contractProgress = root.Q<Label>("field-contract-progress");
 
 			_gate.clicked += onChallengeClicked;
 
@@ -86,7 +74,6 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<FieldFadeEvent>(onFade);
 			EventManager.Instance.Subscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
-			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 
 			// HUD 가 이미 진행 중인 필드 위에 세워지면 입장 이벤트를 놓친다 — 지금 상태를 직접 읽는다.
 			if (FieldDirector.HasInstance == true && FieldDirector.Instance.CurrentFieldId > 0)
@@ -103,7 +90,6 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<FieldFadeEvent>(onFade);
 			EventManager.Instance.Unsubscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
-			EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 		}
 
 		private void onRoomEntered(FieldRoomEnteredEvent e)
@@ -119,11 +105,6 @@ namespace ProjectOne.UI
 		private void onEncounterChanged(FieldEncounterChangedEvent e)
 		{
 			refresh();
-		}
-
-		private void onMercenaryChanged(MercenaryChangedEvent e)
-		{
-			refreshContract();
 		}
 
 		// 도전 가능 여부는 FieldDirector 가 판정한다 — 버튼은 누르기만 한다.
@@ -197,7 +178,6 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			refreshContract();
 			if (director.CurrentAltarId > 0)
 			{
 				refreshMutation(null, false);
@@ -321,34 +301,6 @@ namespace ProjectOne.UI
 			{
 				setGauge(_altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarTargetHp, _altarRun.Progress));
 			}
-		}
-
-		// 지금 방에 걸린 받은 의뢰 — 종류 칩(등급색 테) · 목표 · 진행. 없으면 줄을 숨긴다.
-		// 의뢰 변경(MercenaryChangedEvent)과 방 갱신 때만 불리고, 글자는 같은 값이면 UI Toolkit 이 다시 그리지 않는다.
-		private void refreshContract()
-		{
-			ContractSlotDto slot = null;
-			if (_fieldId > 0 && FieldDirector.HasInstance == true && FieldDirector.Instance.CurrentRoom != null && Account.Instance.Mercenary != null)
-			{
-				ProjectOne.Mercenaries.MercenaryBook book = Account.Instance.Mercenary;
-				slot = book.GetSlot(book.FindAcceptedSlot(FieldDirector.Instance.CurrentRoomId));
-			}
-
-			Table_Contract.Row row = (slot != null) ? Table_Contract.Get(slot.contractId) : null;
-			_contract.EnableInClassList("field-info__contract--shown", row != null);
-			if (row == null)
-			{
-				return;
-			}
-
-			_contractKind.text = ContractRowView.FormatKind(row.TargetType);
-			ContractRowView.SetBorderColor(_contractKind, ContractRowView.GetGradeColor(_gradeColors, row.Grade));
-
-			// 수배는 목표 문장 둘째 줄(특성)을 빼고 한 줄로 보인다.
-			string goal = ContractRowView.FormatGoal(slot);
-			int newline = goal.IndexOf('\n');
-			_contractGoal.text = (newline >= 0) ? goal.Substring(0, newline) : goal;
-			_contractProgress.text = ContractRowView.FormatProgress(slot);
 		}
 
 		// 효과 아이콘 줄 — 변이가 없으면 숨긴다.

@@ -8,14 +8,12 @@ namespace EDT {
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public string Name { get; set; } = string.Empty;
+            public Localization Name { get; set; } = Localization.None;
             public string Icon { get; set; } = string.Empty;
             public Option Opt1_ID { get; set; } = Option.None;
             public float Opt1_Val { get; set; } = 0f;
             public Option Opt2_ID { get; set; } = Option.None;
             public float Opt2_Val { get; set; } = 0f;
-            public int ContractSlot { get; set; } = 0;
-            public int AcceptLimit { get; set; } = 0;
             public int RuneSlot { get; set; } = 0;
         }
 
@@ -40,14 +38,12 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.Name = reader.ReadString();
+                row.Name = (Localization)reader.ReadInt32();
                 row.Icon = reader.ReadString();
                 row.Opt1_ID = (Option)reader.ReadInt32();
                 row.Opt1_Val = reader.ReadSingle();
                 row.Opt2_ID = (Option)reader.ReadInt32();
                 row.Opt2_Val = reader.ReadSingle();
-                row.ContractSlot = reader.ReadInt32();
-                row.AcceptLimit = reader.ReadInt32();
                 row.RuneSlot = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {

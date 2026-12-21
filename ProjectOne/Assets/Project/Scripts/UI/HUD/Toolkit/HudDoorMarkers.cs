@@ -219,7 +219,7 @@ namespace ProjectOne.UI
 			RewardPreview.Build(neighbor.BoundRewardGroupID, _preview);
 			if (_preview.Count > 0)
 			{
-				return ContractRowView.GetIconAddress(_preview[0]);
+				return RewardPreview.GetIconAddress(_preview[0]);
 			}
 
 			// 아이템 풀만 있는 그룹은 미리보기가 비어 상자 아이콘으로 보인다 (방 정보 팝업과 같다).

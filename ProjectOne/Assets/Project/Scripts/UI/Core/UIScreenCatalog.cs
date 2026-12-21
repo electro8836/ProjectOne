@@ -64,9 +64,6 @@ namespace ProjectOne.UI
 
 				case EDT.NpcType.SkillMaster:
 					return UIScreenId.Rune;
-
-				case EDT.NpcType.MercenaryCaptain:
-					return UIScreenId.World;
 			}
 
 			return UIScreenId.None;

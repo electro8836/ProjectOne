@@ -106,6 +106,12 @@ namespace ProjectOne.Shared
 			return HasClear(room) == true && room.RoomType != FieldRoomType.Final;
 		}
 
+		// 정예 방 — 정예 스폰 그룹이 있는 방 (월드진행 설계 9장).
+		public static bool IsEliteRoom(Table_FieldRoom.Row room)
+		{
+			return room != null && room.EliteSpawnGroupIDs != null && room.EliteSpawnGroupIDs.Length > 0 && room.EliteChance > 0;
+		}
+
 		public static int Opposite(int door)
 		{
 			if (door == DoorNorth)

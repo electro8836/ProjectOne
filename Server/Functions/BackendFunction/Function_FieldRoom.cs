@@ -141,15 +141,9 @@ namespace BackendFunction
 		// currencyBonusPermille — 재화 수량 보너스(퍼밀). 제단 학살의 처치 수 비례 보상이 쓴다.
 		public static FieldRewardResult Grant(int rewardGroupId, int currencyBonusPermille, FieldSessionDto field, out string error)
 		{
-			return Grant(rewardGroupId, currencyBonusPermille, field, null, out error);
-		}
-
-		// extraTx — 보상과 함께 저장할 행(제단 완료 의뢰 진행 등). 없으면 null.
-		public static FieldRewardResult Grant(int rewardGroupId, int currencyBonusPermille, FieldSessionDto field, TransactionValue extraTx, out string error)
-		{
 			List<RolledReward> rolled = new List<RolledReward>();
 			RewardRoller.Roll(rewardGroupId, currencyBonusPermille, new ServerRandomSource(), rolled, null);
-			return GrantRolled(rolled, null, field, extraTx, out error);
+			return GrantRolled(rolled, null, field, null, out error);
 		}
 
 		// 이미 굴린 보상을 지급한다 — 여러 그룹을 배수만큼 굴리는 월드보스 정산이 쓴다.

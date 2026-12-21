@@ -327,7 +327,6 @@ namespace BackendFunction
 			public RuneDto rune;
 			public PetDto pet;
 			public CostumeDto costume;
-			public MercenaryDto mercenary;
 			public CodexDto codex;
 			public TalentDto talent;
 
@@ -339,7 +338,7 @@ namespace BackendFunction
 
 			public void RefreshRank()
 			{
-				RankOps.Refresh(null, inventory, character, rune, pet, costume, mercenary, codex, talent);
+				RankOps.Refresh(null, inventory, character, rune, pet, costume, null, codex, talent);
 			}
 		}
 
@@ -412,11 +411,6 @@ namespace BackendFunction
 				return new SettleResult(SettleStatus.Error, heroPassErr);
 			}
 
-			if (MercenaryOps.Load(out MercenaryDto mercenary, out string mercenaryErr) == false)
-			{
-				return new SettleResult(SettleStatus.Error, mercenaryErr);
-			}
-
 			if (CodexOps.Load(out CodexDto codex, out string codexErr) == false)
 			{
 				return new SettleResult(SettleStatus.Error, codexErr);
@@ -466,7 +460,6 @@ namespace BackendFunction
 
 			// 처치 경험치 합 — 캐릭터에 적립한다(스킬성장 설계 2.4).
 			int expSum = 0;
-			bool contractChanged = false;
 			bool codexChanged = false;
 			List<RolledReward> grants = new List<RolledReward>();
 			List<long> grantUids = new List<long>();
@@ -533,14 +526,9 @@ namespace BackendFunction
 					expSum += exp;
 				}
 
-				// 히어로패스 활동·의뢰 진행·도감 처치 수.
+				// 히어로패스 활동·도감 처치 수.
 				// 월드보스는 판 정산(WorldBossSettle)이 처치를 인정할 때 센다 — 여기서 세면 두 번 쌓인다.
 				HeroPassOps.CountKill(heroPass, kill.monsterId);
-				if (ContractRules.CountKill(mercenary, kill.roomId, kill.monsterId) == true)
-				{
-					contractChanged = true;
-				}
-
 				if (CodexRules.IsWorldBoss(kill.monsterId) == false && CodexRules.AddKill(codex, kill.monsterId, 1) == true)
 				{
 					codexChanged = true;
@@ -560,7 +548,6 @@ namespace BackendFunction
 			result.rune = rune;
 			result.pet = pet;
 			result.costume = costume;
-			result.mercenary = mercenary;
 			result.codex = codex;
 			result.talent = talent;
 
@@ -589,11 +576,6 @@ namespace BackendFunction
 			if (applier.CostumeChanged == true)
 			{
 				result.dataTx.Add(TransactionValue.SetUpdate("USER_COSTUME", new Where(), toParam(costume)));
-			}
-
-			if (contractChanged == true)
-			{
-				result.dataTx.Add(MercenaryOps.ToUpdate(mercenary));
 			}
 
 			if (codexChanged == true)
@@ -628,15 +610,17 @@ namespace BackendFunction
 			Table_FieldRoom.Row room = Table_FieldRoom.Get(kill.roomId);
 			int boxes;
 			int permille;
+			int bonusGroupId;
 			if (kill.killIndex < field.gaugeKillIndex)
 			{
 				FieldAheadBoxDto ahead = findAheadBox(field, kill.killIndex);
 				boxes = (ahead != null) ? ahead.count : 0;
 				permille = (ahead != null) ? ahead.countPermille : RoomMutationRules.NoMultiplier;
+				bonusGroupId = (ahead != null) ? ahead.bonusGroupId : 0;
 			}
 			else
 			{
-				boxes = addGauge(field, room, kill, today, out permille);
+				boxes = addGauge(field, room, kill, today, out permille, out bonusGroupId);
 			}
 
 			result.deniedBoxes += Math.Max(kill.boxCount - boxes, 0);
@@ -649,6 +633,7 @@ namespace BackendFunction
 				IRandomSource boxRng = FieldBoxRules.CreateRandom(field.seed, kill.killIndex, room.ID, b);
 				RewardRoller.Roll(room.BoundRewardGroupID, 0, permille, boxRng, rolled, null);
 				RewardRoller.Roll(FieldRoomRules.GetFloorBoundGroupId(room), 0, permille, boxRng, rolled, null);
+				RewardRoller.Roll(bonusGroupId, 0, boxRng, rolled, null);
 				for (int r = 0; r < rolled.Count; r++)
 				{
 					grants.Add(rolled[r]);
@@ -658,10 +643,11 @@ namespace BackendFunction
 			}
 		}
 
-		// 처치의 게이지를 쌓고, 실제로 열 수 있는 상자 수만큼 게이지를 쓴다. 준 상자 수와 그때의 수량 배율을 돌려준다.
-		private static int addGauge(FieldSessionDto field, Table_FieldRoom.Row room, FieldKillDto kill, int today, out int permille)
+		// 처치의 게이지를 쌓고, 실제로 열 수 있는 상자 수만큼 게이지를 쓴다. 준 상자 수와 그때의 수량 배율 · 변이 추가 보상 그룹을 돌려준다.
+		private static int addGauge(FieldSessionDto field, Table_FieldRoom.Row room, FieldKillDto kill, int today, out int permille, out int bonusGroupId)
 		{
 			permille = RoomMutationRules.NoMultiplier;
+			bonusGroupId = 0;
 			FieldRoomRules.AddGauge(field, room, FieldRoomRules.GaugeFor(room, Table_Monster.Get(kill.monsterId).MonsterType));
 
 			int boxes = 0;
@@ -675,7 +661,9 @@ namespace BackendFunction
 			{
 				// 변이는 상자를 연 날 기준이다. 정산은 자정을 넘겨 늦게 올 수 있어 어제까지 받는다. 그 밖의 날은 오늘로 본다.
 				int day = (kill.boxDay >= today - 1 && kill.boxDay <= today) ? kill.boxDay : today;
-				permille = RoomMutationRules.GetRewardPermille(RoomMutationRules.GetActive(field, day, room));
+				RoomMutation mutation = RoomMutationRules.GetActive(field, day, room);
+				permille = RoomMutationRules.GetRewardPermille(mutation);
+				bonusGroupId = RoomMutationRules.GetBonusRewardGroupId(mutation);
 			}
 
 			return boxes;
@@ -786,13 +774,14 @@ namespace BackendFunction
 					continue;
 				}
 
-				int boxes = addGauge(field, Table_FieldRoom.Get(kills[i].roomId), kills[i], today, out int permille);
+				int boxes = addGauge(field, Table_FieldRoom.Get(kills[i].roomId), kills[i], today, out int permille, out int bonusGroupId);
 				if (boxes > 0)
 				{
 					FieldAheadBoxDto ahead = new FieldAheadBoxDto();
 					ahead.killIndex = kills[i].killIndex;
 					ahead.count = boxes;
 					ahead.countPermille = permille;
+					ahead.bonusGroupId = bonusGroupId;
 					field.aheadBoxes.Add(ahead);
 				}
 			}

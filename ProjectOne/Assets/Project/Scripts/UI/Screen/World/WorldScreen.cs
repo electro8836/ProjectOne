@@ -8,10 +8,7 @@ using ProjectOne.Currency;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Map;
-using ProjectOne.Mercenaries;
-using ProjectOne.Network;
 using ProjectOne.Reward;
-using ProjectOne.UserData;
 using ProjectOne.Shared;
 using ProjectOne.Localizing;
 
@@ -20,16 +17,13 @@ namespace ProjectOne.UI
 	// 모험 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.3). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
 	//
 	// 네비게이션 바의 모험 탭이 연다 — 필드 어디서나.
-	//   위    : [필드 | 월드보스 | 용병] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
+	//   위    : [필드 | 월드보스] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
 	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다.
 	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel) · 제단 도크(모든 월드 공통).
 	//           들어갈 수 있는 방이나 발견한 제단을 누르면 그 방으로 간다.
 	//   월드보스: 그 월드의 보스 초상화 줄 · 고른 보스의 큰 그림 · 설명 · 보상 · 소환석 · [도전].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 보상 · 전투는 아직 없어 "준비 중"이다.
-	//   용병  : 월드에 묶이지 않아 월드 판을 숨기고 제목을 "용병단"으로 바꾼다. 계급 판 · 다음 승급 시험 · 의뢰(계급 설계 5장).
-	//           의뢰 칸은 받지 않음 [수락][교체] · 받음 [이동][포기] · 완료 [보고]. [이동]은 필드 토글로 바꿔 걸린 방의 방 정보 시트를 연다.
-	//           [승급 시험]은 누적 공적이 모자라면 꺼지고, 아니면 서버 런을 받아 시험 전투장으로 간다.
-	// 방 칸 · 의뢰 [이동] → 방 정보 시트(월드진행 설계 8.4)의 [이동]으로 간다. 제단 도크는 바로 간다.
+	// 방 칸 → 방 정보 시트(월드진행 설계 8.4)의 [이동]으로 간다. 제단 도크는 바로 간다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
@@ -37,17 +31,10 @@ namespace ProjectOne.UI
 		private const Localization ComingSoon = Localization.Common_ComingSoon;
 		private const Localization BossLocked = Localization.World_BossLocked;
 		private const string ModePrefKey = "AdventureTab.Mode";	// 마지막 토글 — Mode* 값
-		private const Localization TitleAdventure = Localization.Nav_Adventure;
-		private const Localization TitleMercenary = Localization.Unlock_Mercenary;
-		private const Localization ReportPending = Localization.World_ReportPending;
-		private const Localization NotEnoughDia = Localization.World_NotEnoughDia;
-		private const Localization TrialUnavailable = Localization.World_TrialUnavailable;
 		private const Localization BossUnavailable = Localization.World_BossUnavailable;
-		private const Localization AcceptFull = Localization.World_AcceptFull;
 
 		private const int ModeField = 0;
 		private const int ModeBoss = 1;
-		private const int ModeMercenary = 2;
 
 		private sealed class FloorChip
 		{
@@ -74,7 +61,6 @@ namespace ProjectOne.UI
 		}
 
 		[SerializeField] private EDT.Currency[] _headerCurrencies = { EDT.Currency.Gold, EDT.Currency.Dia };	// 제목 줄 재화 캡슐(최대 3)
-		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO — 의뢰 등급 색
 
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private readonly List<int> _worlds = new List<int>();
@@ -82,8 +68,6 @@ namespace ProjectOne.UI
 		private readonly List<FloorChip> _floorChips = new List<FloorChip>();
 		private readonly List<AltarCard> _altarCards = new List<AltarCard>();
 		private readonly List<BossCard> _bossCards = new List<BossCard>();
-		private readonly List<ContractRowView> _contractRows = new List<ContractRowView>();
-		private readonly List<GrantedReward> _granted = new List<GrantedReward>();
 
 		private HeaderCurrencyBar _currencyBar;
 		private FieldMapPanel _panel;
@@ -99,26 +83,8 @@ namespace ProjectOne.UI
 
 		private Button _modeField;
 		private Button _modeBoss;
-		private Button _modeMercenary;
-		private Label _headerTitle;
-		private VisualElement _mercenaryView;
-		private Label _mercBadge;
-		private Label _mercRankName;
-		private Label _mercRankStats;
-		private Label _mercTrialTitle;
-		private Label _mercTrialSub;
-		private Button _mercTrialButton;
-		private VisualElement _mercMeritFill;
-		private Label _mercMeritText;
-		private Label _contractTitle;
-		private VisualElement _mercToggleBadge;
-		private ScrollView _contractList;
-		private bool _contractPending;
-		private int _pendingSlot = -1;		// 보고·교체 요청 중인 칸 — 응답의 새 의뢰가 이 칸에 걸린다
-		private bool _trialPending;
 		private bool _bossPending;
 		private VisualElement _bossLock;
-		private PreviewLock _mercPreview;
 		private VisualElement _fieldView;
 		private VisualElement _bossView;
 
@@ -163,33 +129,11 @@ namespace ProjectOne.UI
 
 			_modeField = root.Q<Button>("mode-field");
 			_modeBoss = root.Q<Button>("mode-boss");
-			_modeMercenary = root.Q<Button>("mode-mercenary");
-			_headerTitle = root.Q<Label>("header-title");
-			_mercenaryView = root.Q("mercenary-view");
-			_mercBadge = root.Q<Label>("merc-badge");
-			_mercRankName = root.Q<Label>("merc-rank-name");
-			_mercRankStats = root.Q<Label>("merc-rank-stats");
-			_mercTrialTitle = root.Q<Label>("merc-trial-title");
-			_mercTrialSub = root.Q<Label>("merc-trial-sub");
-			_mercTrialButton = root.Q<Button>("merc-trial-button");
-			_mercTrialButton.clicked += onTrialClicked;
-
-			// 용병단 해금 전에도 계급 판은 보인다 — 승급 시험 줄 위에 해금 조건 띠, 시험 버튼은 잠금 표시.
-			VisualElement trialRow = _mercTrialButton.parent;
-			_mercPreview = new PreviewLock(UnlockContent.Mercenary, trialRow.parent, trialRow.parent.IndexOf(trialRow));
-			_mercPreview.AddTarget(_mercTrialButton);
-			_mercMeritFill = root.Q("merc-merit-fill");
-			_mercMeritText = root.Q<Label>("merc-merit-text");
-			_contractTitle = root.Q<Label>("merc-contracts-title");
-			_mercToggleBadge = root.Q("merc-toggle-badge");
-			_contractList = root.Q<ScrollView>("merc-contracts");
-			_contractList.AddManipulator(new ScrollDragManipulator(_contractList));
 			_bossLock = root.Q("boss-lock");
 			_fieldView = root.Q("field-view");
 			_bossView = root.Q("boss-view");
 			_modeField.clicked += onModeFieldClicked;
 			_modeBoss.RegisterCallback<ClickEvent>(onModeBossClicked);
-			_modeMercenary.clicked += onModeMercenaryClicked;
 
 			_floors = root.Q<ScrollView>("floors");
 			_floors.AddManipulator(new ScrollDragManipulator(_floors));
@@ -216,15 +160,12 @@ namespace ProjectOne.UI
 			_bossChallenge.clicked += onBossChallengeClicked;
 
 			_panel = new FieldMapPanel(root);
-			_panel.GradeColors = _gradeColors;
 			_panel.OnRoomClicked += onRoomClicked;
 
 			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, _ct);
 
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<ResourceChangeEvent>(onResourceChanged);
-			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
-			EventManager.Instance.Subscribe<ContentUnlockedEvent>(onContentUnlocked);
 		}
 
 		protected override void OnDestroy()
@@ -233,18 +174,9 @@ namespace ProjectOne.UI
 			{
 				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 				EventManager.Instance.Unsubscribe<ResourceChangeEvent>(onResourceChanged);
-				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
-				EventManager.Instance.Unsubscribe<ContentUnlockedEvent>(onContentUnlocked);
-				for (int i = 0; i < _contractRows.Count; i++)
-				{
-					_contractRows[i].OnAction -= onContractAction;
-				}
-
 				_worldPrev.clicked -= onWorldPrevClicked;
 				_worldNext.clicked -= onWorldNextClicked;
 				_modeField.clicked -= onModeFieldClicked;
-				_modeMercenary.clicked -= onModeMercenaryClicked;
-				_mercTrialButton.clicked -= onTrialClicked;
 				_bossChallenge.clicked -= onBossChallengeClicked;
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
@@ -262,11 +194,9 @@ namespace ProjectOne.UI
 			refreshAltars();
 
 			setWorld(FieldProgress.GetCurrentWorldId());
-			refreshMercenary();
-			refreshContracts();
 
 			int mode = PlayerPrefs.GetInt(ModePrefKey, ModeField);
-			if (mode == ModeBoss && isBossOpen() == false)
+			if (mode != ModeBoss || isBossOpen() == false)
 			{
 				mode = ModeField;
 			}
@@ -355,7 +285,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// ── 필드 · 월드보스 · 길드 전환 ───────────────────────────────
+		// ── 필드 · 월드보스 전환 ───────────────────────────────
 
 		// 월드보스는 월드를 완료하고, 그 월드에 보스가 있어야 열린다.
 		private bool isBossOpen()
@@ -368,12 +298,8 @@ namespace ProjectOne.UI
 			_mode = mode;
 			_modeField.EnableInClassList("world-toggle__item--on", mode == ModeField);
 			_modeBoss.EnableInClassList("world-toggle__item--on", mode == ModeBoss);
-			_modeMercenary.EnableInClassList("world-toggle__item--on", mode == ModeMercenary);
 			_fieldView.EnableInClassList("world__view--hidden", mode != ModeField);
 			_bossView.EnableInClassList("world__view--hidden", mode != ModeBoss);
-			_mercenaryView.EnableInClassList("world__view--hidden", mode != ModeMercenary);
-			setVisible(_banner, mode != ModeMercenary);
-			_headerTitle.text = (mode == ModeMercenary) ? Loc.Get(TitleMercenary) : Loc.Get(TitleAdventure);
 		}
 
 		private void onModeFieldClicked()
@@ -381,22 +307,6 @@ namespace ProjectOne.UI
 			if (_mode != ModeField)
 			{
 				setMode(ModeField);
-				saveMode();
-			}
-		}
-
-		// 용병단장(NPC)의 [용병단 열기] — 연 뒤에 용병 토글로 바꾼다.
-		public void ShowMercenary()
-		{
-			onModeMercenaryClicked();
-		}
-
-		// 용병단 해금 전에도 들어간다 — 계급 판을 미리 보고, 행동만 막는다 (퀘스트 설계 2.4).
-		private void onModeMercenaryClicked()
-		{
-			if (_mode != ModeMercenary)
-			{
-				setMode(ModeMercenary);
 				saveMode();
 			}
 		}
@@ -425,321 +335,6 @@ namespace ProjectOne.UI
 		{
 			PlayerPrefs.SetInt(ModePrefKey, _mode);
 			PlayerPrefs.Save();
-		}
-
-		// ── 용병 ──────────────────────────────────────────────────────
-
-		// 계급 판과 다음 승급 시험. 계급은 서버만 바꾸므로 열 때 한 번 그린다.
-		private void refreshMercenary()
-		{
-			bool locked = _mercPreview.Refresh();
-			MercenaryBook book = Account.Instance.Mercenary;
-			Table_MercenaryRank.Row row = book.Row;
-			_mercBadge.text = (row != null) ? row.Name : string.Empty;
-			_mercRankName.text = (row != null) ? Loc.Format(Localization.Common_RankName, row.Name) : string.Empty;
-			_mercRankStats.text = formatRankStats(row);
-
-			// 공적 바 — 누적 / 다음 시험 필요. 마지막 계급이면 누적만.
-			int required = book.RequiredMerit;
-			float ratio = (required > 0) ? Mathf.Clamp01((float)book.Merit / required) : 1f;
-			_mercMeritFill.style.width = Length.Percent(ratio * 100f);
-			_mercMeritText.text = (required > 0) ? book.Merit.ToString("N0") + " / " + required.ToString("N0") : book.Merit.ToString("N0");
-
-			Table_MercenaryRank.Row next = book.NextRow;
-			setVisible(_mercTrialButton, next != null);
-			if (next == null)
-			{
-				_mercTrialTitle.text = Loc.Get(Localization.World_TopRank);
-				_mercTrialSub.text = string.Empty;
-				return;
-			}
-
-			bool enough = book.HasEnoughMerit;
-			// 잠겼으면 눌러서 해금 조건을 볼 수 있게 켜 둔다 — 모양은 잠금 표시가 정한다.
-			_mercTrialButton.SetEnabled(enough == true || locked == true);
-			_mercTrialTitle.text = Loc.Format(Localization.World_NextTrial, next.Name);
-			_mercTrialSub.text = (enough == true)
-				? Loc.Format(Localization.World_TrialBonus, formatRankStats(next)) + formatTimeLimit(MercenaryRules.GetTrial(book.Rank))
-				: Loc.Format(Localization.World_NeedMerit, required.ToString("N0"));
-		}
-
-		private static string formatTimeLimit(Table_MercenaryTrial.Row trial)
-		{
-			if (trial == null || trial.TimeLimit <= 0)
-			{
-				return string.Empty;
-			}
-
-			int minutes = trial.TimeLimit / 60;
-			int seconds = trial.TimeLimit % 60;
-			string time;
-			if (seconds == 0)
-			{
-				time = Loc.Format(Localization.Time_Minute, minutes);
-			}
-			else
-			{
-				time = (minutes > 0) ? Loc.Format(Localization.Time_MinuteSecond, minutes, seconds) : Loc.Format(Localization.Time_Second, seconds);
-			}
-
-			return " · " + Loc.Format(Localization.World_TimeLimit, time);
-		}
-
-		// [승급 시험] — 서버에서 런을 받은 뒤 시험 전투장으로 간다. 조우·제단 판 중이면 들어가지 않는다.
-		private void onTrialClicked()
-		{
-			if (_trialPending == true || ContentLock.CheckOrNotify(UnlockContent.Mercenary) == false)
-			{
-				return;
-			}
-
-			if (FieldDirector.HasInstance == true && FieldDirector.Instance.CanLeave == false)
-			{
-				UIManager.Instance.ShowTooltipAsync(Loc.Get(TrialUnavailable), string.Empty, _mercTrialButton, _ct).Forget();
-				return;
-			}
-
-			_trialPending = true;
-			NetworkManager.Instance.RequestMercenaryTrialStart(Account.Instance.Mercenary.Rank, onTrialStarted);
-		}
-
-		private void onTrialStarted(bool success, MercenaryTrialStartResponse data, string error)
-		{
-			_trialPending = false;
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[WorldScreen] 승급 시험 입장 실패: {error}");
-				if (this != null)
-				{
-					UIManager.Instance.ShowTooltipAsync(Loc.Get(TrialUnavailable), string.Empty, _mercTrialButton, _ct).Forget();
-				}
-
-				return;
-			}
-
-			MapNavigator.StartTrial(Account.Instance.Mercenary.Rank, data.runId);
-			UIManager.Instance.CloseWindowAsync().Forget();
-		}
-
-		// 의뢰 게시판 — 칸 수만큼 행을 만들어 두고 다시 그린다. 진행·보고·교체 때마다(MercenaryChangedEvent) 부른다.
-		private void refreshContracts()
-		{
-			MercenaryBook book = Account.Instance.Mercenary;
-			IReadOnlyList<ContractSlotDto> contracts = book.Contracts;
-			while (_contractRows.Count < contracts.Count)
-			{
-				ContractRowView row = new ContractRowView(_contractList.contentContainer, _contractRows.Count, _icons, _gradeColors);
-				row.OnAction += onContractAction;
-				_contractRows.Add(row);
-			}
-
-			int freeLeft = book.FreeSwapsLeft;
-			int swapCost = book.SwapCost;
-			bool canAccept = book.AcceptedCount < book.AcceptLimit;
-			for (int i = 0; i < _contractRows.Count; i++)
-			{
-				_contractRows[i].Bind((i < contracts.Count) ? contracts[i] : null, freeLeft, swapCost, canAccept, _ct);
-				_contractRows[i].SetInteractable(_contractPending == false);
-			}
-
-			_contractTitle.text = Loc.Format(Localization.World_ContractTitle, book.AcceptedCount, book.AcceptLimit);
-
-			_mercToggleBadge.EnableInClassList("world-toggle__badge--on", book.HasReportable == true && ContentLock.IsUnlocked(UnlockContent.Mercenary) == true);
-		}
-
-		// 계급은 승급 시험 정산으로 바뀐다 — 계급 판도 같이 다시 그린다.
-		private void onMercenaryChanged(MercenaryChangedEvent e)
-		{
-			refreshMercenary();
-			refreshContracts();
-			_panel.Refresh();
-		}
-
-		// 용병단이 열리면 잠금 표시를 걷는다 — 게시판은 서버가 채워 MercenaryChangedEvent 로 다시 그린다.
-		private void onContentUnlocked(ContentUnlockedEvent e)
-		{
-			if (e.Content == UnlockContent.Mercenary)
-			{
-				refreshMercenary();
-			}
-		}
-
-		private void onContractAction(ContractRowView row, ContractRowView.ContractAction action)
-		{
-			if (_contractPending == true || ContentLock.CheckOrNotify(UnlockContent.Mercenary) == false)
-			{
-				return;
-			}
-
-			switch (action)
-			{
-				case ContractRowView.ContractAction.Report:
-					_pendingSlot = row.Slot;
-					setContractPending(true);
-					NetworkManager.Instance.RequestContractReport(row.Slot, onContractReported);
-					return;
-
-				case ContractRowView.ContractAction.Accept:
-					if (Account.Instance.Mercenary.CanAccept(row.Slot) == false)
-					{
-						UIManager.Instance.ShowTooltipAsync(Loc.Get(AcceptFull), string.Empty, row.Button, _ct).Forget();
-						return;
-					}
-
-					_pendingSlot = row.Slot;
-					setContractPending(true);
-					NetworkManager.Instance.RequestContractAccept(row.Slot, onContractAccepted);
-					return;
-
-				case ContractRowView.ContractAction.Abandon:
-					_pendingSlot = row.Slot;
-					setContractPending(true);
-					NetworkManager.Instance.RequestContractAbandon(row.Slot, onContractAbandoned);
-					return;
-
-				case ContractRowView.ContractAction.Move:
-					showContractRoom(row.Slot);
-					return;
-
-				case ContractRowView.ContractAction.Swap:
-				{
-					int cost = Account.Instance.Mercenary.SwapCost;
-					if (cost > 0 && CurrencyManager.Instance.GetAmount(EDT.Currency.Dia) < cost)
-					{
-						UIManager.Instance.ShowTooltipAsync(Loc.Get(NotEnoughDia), string.Empty, row.Button, _ct).Forget();
-						return;
-					}
-
-					_pendingSlot = row.Slot;
-					setContractPending(true);
-					NetworkManager.Instance.RequestContractSwap(row.Slot, onContractSwapped);
-					return;
-				}
-			}
-		}
-
-		// [이동] — 필드 토글로 바꾸고 걸린 방의 월드 · 층을 고른 뒤 방 정보 팝업을 연다(계급 설계 5장).
-		private void showContractRoom(int slotIndex)
-		{
-			ContractSlotDto slot = Account.Instance.Mercenary.GetSlot(slotIndex);
-			Table_FieldRoom.Row room = (slot != null) ? Table_FieldRoom.Get(slot.roomId) : null;
-			Table_Field.Row field = (room != null) ? Table_Field.Get(room.FieldID) : null;
-			if (field == null)
-			{
-				return;
-			}
-
-			setMode(ModeField);
-			saveMode();
-			if (field.WorldID != _worldId)
-			{
-				setWorld(field.WorldID);
-			}
-
-			selectField(field.ID);
-			showRoomAsync(room.ID).Forget();
-		}
-
-		private void onContractAccepted(bool success, ContractAcceptResponse data, string error)
-		{
-			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "수락");	// 번역 제외
-		}
-
-		private void onContractAbandoned(bool success, ContractAbandonResponse data, string error)
-		{
-			applyContractResponse(success, (data != null) ? data.mercenary : null, error, "포기");	// 번역 제외
-		}
-
-		private void applyContractResponse(bool success, MercenaryDto mercenary, string error, string label)
-		{
-			int slot = _pendingSlot;
-			if (success == false || mercenary == null)
-			{
-				Debug.LogWarning($"[WorldScreen] 의뢰 {label} 실패: {error}");
-				setContractPending(false);
-				return;
-			}
-
-			_contractPending = false;
-			Account.Instance.Mercenary.ApplyServer(mercenary, slot);
-		}
-
-		// 화면이 닫힌 뒤에 와도 데이터는 반영한다 — 화면 갱신은 MercenaryChangedEvent 가 한다.
-		private void onContractReported(bool success, ContractReportResponse data, string error)
-		{
-			int slot = _pendingSlot;
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[WorldScreen] 의뢰 보고 실패 — 서버 진행도가 아직 따라오지 않았을 수 있다(바닥 드랍 미정산): {error}");
-				setContractPending(false);
-				if (this != null && _contractRows.Count > 0)
-				{
-					UIManager.Instance.ShowTooltipAsync(Loc.Get(ReportPending), string.Empty, _contractList, _ct).Forget();
-				}
-
-				return;
-			}
-
-			_granted.Clear();
-			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
-			RewardGranter.ApplyAll(_granted, false);
-			_contractPending = false;
-			Account.Instance.Mercenary.ApplyServer(data.mercenary, slot);
-		}
-
-		private void onContractSwapped(bool success, ContractSwapResponse data, string error)
-		{
-			int slot = _pendingSlot;
-			if (success == false || data == null)
-			{
-				Debug.LogWarning($"[WorldScreen] 의뢰 교체 실패: {error}");
-				setContractPending(false);
-				return;
-			}
-
-			if (data.diaSpent > 0)
-			{
-				CurrencyManager.Instance.TrySpend(EDT.Currency.Dia, data.diaSpent);
-			}
-
-			_contractPending = false;
-			Account.Instance.Mercenary.ApplyServer(data.mercenary, slot);
-		}
-
-		private void setContractPending(bool pending)
-		{
-			_contractPending = pending;
-			if (this == null)
-			{
-				return;
-			}
-
-			for (int i = 0; i < _contractRows.Count; i++)
-			{
-				_contractRows[i].SetInteractable(pending == false);
-			}
-		}
-
-		// 계급 행의 옵션 2개를 스탯 표시 형식(StatDetail.DisplayFormat)으로 잇는다.
-		private static string formatRankStats(Table_MercenaryRank.Row row)
-		{
-			if (row == null)
-			{
-				return string.Empty;
-			}
-
-			return formatRankOption(row.Opt1_ID, row.Opt1_Val) + " · " + formatRankOption(row.Opt2_ID, row.Opt2_Val);
-		}
-
-		private static string formatRankOption(EDT.Option option, float value)
-		{
-			StatDetail detail;
-			if (StatOptionText.TryGetStatDetail(option, out detail) == false)
-			{
-				return string.Empty;
-			}
-
-			return StatOptionText.FormatStat(detail, value, true);
 		}
 
 		// ── 층 선택 ───────────────────────────────────────────────────

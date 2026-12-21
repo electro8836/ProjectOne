@@ -11,6 +11,7 @@ namespace EDT {
             public int Weight { get; set; } = 0;
             public int EffectCount { get; set; } = 0;
             public int RewardPermille { get; set; } = 0;
+            public int BonusRewardGroupID { get; set; } = 0;
         }
 
         public const string Filename = "edt_roommutationrisk.bytes";
@@ -37,6 +38,7 @@ namespace EDT {
                 row.Weight = reader.ReadInt32();
                 row.EffectCount = reader.ReadInt32();
                 row.RewardPermille = reader.ReadInt32();
+                row.BonusRewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

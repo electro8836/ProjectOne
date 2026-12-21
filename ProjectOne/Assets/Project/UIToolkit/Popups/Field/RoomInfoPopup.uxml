@@ -41,19 +41,6 @@
 					<ui:VisualElement name="mutation-effect-1" class="room-info__effect"><ui:VisualElement class="room-info__effect-icon" /><ui:Label class="room-info__effect-name" /><ui:Label class="room-info__effect-desc" /></ui:VisualElement>
 					<ui:VisualElement name="mutation-effect-2" class="room-info__effect"><ui:VisualElement class="room-info__effect-icon" /><ui:Label class="room-info__effect-name" /><ui:Label class="room-info__effect-desc" /></ui:VisualElement>
 				</ui:VisualElement>
-
-				<ui:VisualElement name="contract" class="room-info__box room-info__contract">
-					<ui:Label name="contract-grade" text="" class="room-info__contract-grade" />
-					<ui:VisualElement class="room-info__contract-body">
-						<ui:Label name="contract-goal" text="" class="room-info__contract-goal" />
-						<ui:VisualElement class="room-info__contract-bar">
-							<ui:VisualElement name="contract-fill" class="room-info__contract-fill" />
-						</ui:VisualElement>
-					</ui:VisualElement>
-					<ui:Label name="contract-progress" text="" class="room-info__contract-progress" />
-					<ui:VisualElement name="contract-reward-0" class="room-info__reward room-info__reward--contract"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
-					<ui:VisualElement name="contract-reward-1" class="room-info__reward room-info__reward--contract"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
-				</ui:VisualElement>
 			</ui:VisualElement>
 
 			<ui:VisualElement class="room-info__foot">

@@ -37,12 +37,8 @@ namespace ProjectOne.Event
 				// 지역 드랍 그룹 (MonsterSpawn.RewardGroupID). 고유 드랍은 Monster 원형이 갖고 있어 싣지 않는다.
 				public readonly int SpawnRewardGroupID;
 
-				// 수배 몬스터 — 경험치 · 드랍 · 방 게이지가 없고 처치는 수배 정산으로 간다.
-				public readonly bool IsBounty;
-
-				public MonsterKillEvent(int monsterID, int level, Vector2 position, int spawnRewardGroupID, bool isBounty)
+				public MonsterKillEvent(int monsterID, int level, Vector2 position, int spawnRewardGroupID)
 				{
-						this.IsBounty = isBounty;
 						this.MonsterID = monsterID;
 						this.Level = level;
 						this.Position = position;
@@ -270,7 +266,7 @@ namespace ProjectOne.Event
 			}
 		}
 
-		// 용병단 변경 알림 — 의뢰 진행·보고·교체. 용병단 화면과 알림 점이 구독한다.
+		// 작위 변경 알림 — 승급 시험 정산. 작위 버튼 · 작위 팝업 · 퀘스트가 구독한다.
 		public readonly struct MercenaryChangedEvent
 		{
 		}

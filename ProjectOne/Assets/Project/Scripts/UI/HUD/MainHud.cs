@@ -78,9 +78,6 @@ namespace ProjectOne.UI
 			new ContextGroup(HudContext.Field | HudContext.Dungeon, "map-info")
 		};
 
-		[Tooltip("등급 색상 SO — 필드 정보의 의뢰 칩 테두리")]
-		[SerializeField] private ItemGradeColorTable _gradeColors;
-
 		// 메뉴 팝업 요청 — 어떻게 여는지는 Presenter 가 정한다.
 		public event Action OnMenuRequested;
 
@@ -92,6 +89,7 @@ namespace ProjectOne.UI
 
 		private HudResourceBar _resourceBar;
 		private HudHeroInfo _heroInfo;
+		private HudRankButton _rankButton;
 		private HudMapInfo _mapInfo;
 		private HudQuestInfo _questInfo;
 		private HudBuffList _buffList;
@@ -120,12 +118,13 @@ namespace ProjectOne.UI
 			CancellationToken ct = this.GetCancellationTokenOnDestroy();
 			_resourceBar = new HudResourceBar(root, _icons, ct);
 			_heroInfo = new HudHeroInfo(root);
+			_rankButton = new HudRankButton(root, ct);
 			_mapInfo = new HudMapInfo(root);
 			_questInfo = new HudQuestInfo(root, ct);
 			_buffList = new HudBuffList(root, _icons, ct);
 			_bossBanner = new HudBossBanner(root);
 			_minimap = new HudMinimap(root, _icons, ct);
-			_fieldInfo = new HudFieldInfo(root, _gradeColors, _icons, ct);
+			_fieldInfo = new HudFieldInfo(root, _icons, ct);
 			_doorMarkers = new HudDoorMarkers(root, _icons, ct);
 			_fieldMinimap = new HudFieldMinimap(root);
 			_fieldMove = new HudFieldMove(root);
@@ -143,6 +142,7 @@ namespace ProjectOne.UI
 				_presenter.Dispose();
 				_resourceBar.Dispose();
 				_heroInfo.Dispose();
+				_rankButton.Dispose();
 				_mapInfo.Dispose();
 				_questInfo.Dispose();
 				_buffList.Dispose();

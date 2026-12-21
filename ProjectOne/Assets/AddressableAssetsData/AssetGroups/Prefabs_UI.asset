@@ -183,6 +183,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 73abb4a9a0479c94d9663479b90a2f91
+    m_Address: UIPrefab_RankPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a0951c8fa1de5e41bd619b6183037af
     m_Address: UIPrefab_PlayerInfoPopup
     m_ReadOnly: 0

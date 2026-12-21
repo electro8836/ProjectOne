@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Currency;
@@ -9,7 +8,6 @@ using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
-using ProjectOne.UserData;
 using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
@@ -21,25 +19,18 @@ namespace ProjectOne.UI
 	//   머리   : 종류 · 정예 방 칩 + Lv · 권장 전투력 · 클리어 여부와 게이지
 	//   보상   : 바인딩 보상(제단 방이면 제단 이름 · 열린 단계 · 인장 보유). 변이 방이면 배율을 붙인다
 	//   변이   : 오늘의 위험도 · 효과 목록(설계 4.7). 클리어 전 방이면 "클리어 후 적용". 변이 방이 아니면 숨긴다
-	//   의뢰   : 이 방에 걸린 받은 의뢰의 등급 · 종류 · 목표 · 진행도 · 보상 (없으면 숨긴다)
 	//   [이동] : 오른쪽 아래 고정. 갈 수 없으면 꺼 두고 이유를 쓴다
-	// 떠 있는 동안 진행 · 의뢰가 바뀌면 다시 그린다.
+	// 떠 있는 동안 진행이 바뀌면 다시 그린다.
 	public class RoomInfoPopup : UIPopup<int, int>
 	{
 		private const int MaxRewards = 3;
-		private const int MaxContractRewards = 2;
 		private const int MaxMutationEffects = 3;
-
-		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO — 의뢰 등급 색
 
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private readonly List<RewardPreviewItem> _preview = new List<RewardPreviewItem>(4);
 		private readonly VisualElement[] _rewardChips = new VisualElement[MaxRewards];
 		private readonly VisualElement[] _rewardIcons = new VisualElement[MaxRewards];
 		private readonly Label[] _rewardCounts = new Label[MaxRewards];
-		private readonly VisualElement[] _contractChips = new VisualElement[MaxContractRewards];
-		private readonly VisualElement[] _contractIcons = new VisualElement[MaxContractRewards];
-		private readonly Label[] _contractCounts = new Label[MaxContractRewards];
 		private readonly VisualElement[] _effectRows = new VisualElement[MaxMutationEffects];
 		private readonly VisualElement[] _effectIcons = new VisualElement[MaxMutationEffects];
 		private readonly Label[] _effectNames = new Label[MaxMutationEffects];
@@ -56,11 +47,6 @@ namespace ProjectOne.UI
 		private VisualElement _mutation;
 		private VisualElement _mutationPips;
 		private Label _mutationNote;
-		private VisualElement _contract;
-		private Label _contractGrade;
-		private Label _contractGoal;
-		private VisualElement _contractFill;
-		private Label _contractProgress;
 		private Label _reason;
 		private Button _move;
 
@@ -79,11 +65,6 @@ namespace ProjectOne.UI
 			_mutation = root.Q("mutation");
 			_mutationPips = root.Q("mutation-pips");
 			_mutationNote = root.Q<Label>("mutation-note");
-			_contract = root.Q("contract");
-			_contractGrade = root.Q<Label>("contract-grade");
-			_contractGoal = root.Q<Label>("contract-goal");
-			_contractFill = root.Q("contract-fill");
-			_contractProgress = root.Q<Label>("contract-progress");
 			_reason = root.Q<Label>("reason");
 			_move = root.Q<Button>("move");
 
@@ -102,19 +83,11 @@ namespace ProjectOne.UI
 				_effectDescs[i] = _effectRows[i].Q<Label>(className: "room-info__effect-desc");
 			}
 
-			for (int i = 0; i < MaxContractRewards; i++)
-			{
-				_contractChips[i] = root.Q("contract-reward-" + i);
-				_contractIcons[i] = _contractChips[i].Q(className: "room-info__reward-icon");
-				_contractCounts[i] = _contractChips[i].Q<Label>(className: "room-info__reward-count");
-			}
-
 			_move.clicked += onMoveClicked;
 			root.Q<Button>("close").clicked += onCloseClicked;
 			root.Q("dim").RegisterCallback<ClickEvent>(onDimClicked);
 
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
-			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 		}
 
 		protected override void OnDestroy()
@@ -122,7 +95,6 @@ namespace ProjectOne.UI
 			if (IsBound == true)
 			{
 				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
-				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 				_icons.ReleaseAll();
 			}
 
@@ -163,11 +135,6 @@ namespace ProjectOne.UI
 			refresh();
 		}
 
-		private void onMercenaryChanged(MercenaryChangedEvent e)
-		{
-			refresh();
-		}
-
 		// ── 내용 ──────────────────────────────────────────────────────
 
 		private void refresh()
@@ -180,13 +147,12 @@ namespace ProjectOne.UI
 
 			_name.text = Loc.Get(room.Name);
 			_type.text = formatRoomType(room.RoomType);
-			setDisplay(_elite, ContractRules.IsEliteRoom(room));
+			setDisplay(_elite, FieldRoomRules.IsEliteRoom(room));
 
 			bool isAltar = room.RoomType == FieldRoomType.Altar;
 			bindHead(room, isAltar);
 			bindReward(room, isAltar);
 			bindMutation(room);
-			bindContract(room);
 			bindMove(room);
 		}
 
@@ -263,7 +229,7 @@ namespace ProjectOne.UI
 			{
 				setDisplay(_rewardChips[i], true);
 				_rewardCounts[i].text = CurrencyFormat.Short(_preview[i].count);
-				_icons.SetAsync(_rewardIcons[i], ContractRowView.GetIconAddress(_preview[i]), _ct).Forget();
+				_icons.SetAsync(_rewardIcons[i], RewardPreview.GetIconAddress(_preview[i]), _ct).Forget();
 			}
 
 			hideRewards(_preview.Count);
@@ -303,39 +269,6 @@ namespace ProjectOne.UI
 			for (int i = from; i < MaxRewards; i++)
 			{
 				setDisplay(_rewardChips[i], false);
-			}
-		}
-
-		private void bindContract(Table_FieldRoom.Row room)
-		{
-			int slotIndex = Account.Instance.Mercenary.FindAcceptedSlot(room.ID);
-			ContractSlotDto slot = Account.Instance.Mercenary.GetSlot(slotIndex);
-			Table_Contract.Row row = (slot != null) ? Table_Contract.Get(slot.contractId) : null;
-			setDisplay(_contract, row != null);
-			if (row == null)
-			{
-				return;
-			}
-
-			Color gradeColor = ContractRowView.GetGradeColor(_gradeColors, row.Grade);
-			_contractGrade.text = ItemGradeNames.Get(row.Grade) + "\n" + ContractRowView.FormatKind(row.TargetType);
-			_contractGrade.style.color = gradeColor;
-			ContractRowView.SetBorderColor(_contract, gradeColor);
-			_contractGoal.text = ContractRowView.FormatGoal(slot).Replace("\n", " · ");
-			_contractFill.style.width = Length.Percent(ContractRowView.GetProgressRatio(slot) * 100f);
-			_contractProgress.text = ContractRowView.FormatProgress(slot);
-
-			// 보상 — 의뢰 카드와 같은 미리보기(층 의뢰 보상 앞 2개 × 배율)
-			ContractRowView.BuildRewardPreview(slot, _preview);
-			for (int i = 0; i < MaxContractRewards; i++)
-			{
-				bool has = i < _preview.Count;
-				setDisplay(_contractChips[i], has);
-				if (has == true)
-				{
-					_contractCounts[i].text = CurrencyFormat.Short(_preview[i].count);
-					_icons.SetAsync(_contractIcons[i], ContractRowView.GetIconAddress(_preview[i]), _ct).Forget();
-				}
 			}
 		}
 

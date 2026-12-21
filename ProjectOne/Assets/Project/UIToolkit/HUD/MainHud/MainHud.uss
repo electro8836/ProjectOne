@@ -156,6 +156,58 @@
 	-unity-text-align: middle-center;
 }
 
+/* 작위 버튼 — 히어로 정보(~446)와 재화(592~) 사이. 휘장 원 아래에 작위 이름 */
+.rank-button {
+	position: absolute;
+	left: 456px;
+	top: 18px;
+	width: 128px;
+	margin: 0;
+	padding: 0;
+	border-width: 0;
+	background-color: rgba(0, 0, 0, 0);
+	align-items: center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.rank-button:hover:enabled {
+	background-color: rgba(0, 0, 0, 0);
+}
+
+.rank-button:active {
+	translate: 0 4px;
+}
+
+.rank-button__badge {
+	width: 72px;
+	height: 72px;
+	border-width: 4px;
+	border-radius: 36px;
+	border-color: #C8964A;
+	background-color: #5A4024;
+	align-items: center;
+	justify-content: center;
+}
+
+.rank-button__number {
+	font-size: 34px;
+	color: #FFE65A;
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 0;
+	text-shadow: 0 3px 0 #0A0814;
+}
+
+.rank-button__name {
+	margin: 2px 0 0 0;
+	padding: 0;
+	font-size: 22px;
+	color: #FFFFFF;
+	-unity-text-align: upper-center;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+	text-shadow: 0 2px 0 #0A0814;
+}
+
 /* ── 미니맵 — 메뉴 버튼 아래(144~369) 225px 원. 맵 이미지가 없는 곳에서는 숨는다(--shown 없음).
    흑철 금박 미니맵을 1.25배 했다.
    링 16px = 검정 4 + 쇠 7 + 안쪽 쇠 3 + 검정 2. 확장 버튼은 원 왼쪽 아래, 줌 +/- 는 원 오른쪽에 반쯤 걸친다 ── */
@@ -1055,61 +1107,6 @@
 	-unity-text-align: middle-center;
 	-unity-text-outline-width: 2px;
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-
-/* 받은 의뢰 진행 — 걸린 방에 있을 때만 게이지 아래에 뜬다. 종류 칩 테두리는 코드가 의뢰 등급색으로 쓴다 */
-.field-info__contract {
-	flex-direction: row;
-	align-items: center;
-	margin-top: 10px;
-	height: 46px;
-	padding: 0 14px 0 8px;
-	border-radius: 12px;
-	background-color: rgba(255, 255, 255, 0.07);
-	display: none;
-}
-
-.field-info__contract--shown {
-	display: flex;
-}
-
-.field-info__contract-kind,
-.field-info__contract-goal,
-.field-info__contract-progress {
-	margin: 0;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-	text-shadow: 0 2px 0 #0A0814;
-	white-space: nowrap;
-}
-
-.field-info__contract-kind {
-	flex-shrink: 0;
-	padding: 2px 12px;
-	margin-right: 12px;
-	font-size: 20px;
-	border-width: 3px;
-	border-radius: 10px;
-	border-color: #FFFFFF;
-	background-color: #08060E;
-}
-
-.field-info__contract-goal {
-	flex-grow: 1;
-	flex-shrink: 1;
-	padding: 0;
-	font-size: 24px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.field-info__contract-progress {
-	flex-shrink: 0;
-	padding: 0;
-	margin-left: 12px;
-	font-size: 24px;
-	color: #FFDC6E;
 }
 
 /* 수호자 도전 탭 — 판 아래 가운데에 매달린다(위 테두리를 판 아래 테두리에 겹친다) */

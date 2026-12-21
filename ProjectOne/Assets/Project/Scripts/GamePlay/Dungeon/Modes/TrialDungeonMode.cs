@@ -6,7 +6,7 @@ using EDT;
 
 namespace ProjectOne.Dungeon
 {
-	// 승급 시험 — 시험관(보스) 1판 (계급 설계 3장). Stage 는 시험을 보는 계급(MercenaryTrial.ID)이다.
+	// 승급 시험 — 시험관(보스) 1판 (작위 설계 3장). Stage 는 시험을 보는 작위(MercenaryTrial.ID)이다.
 	// 시험관 스폰 그룹을 MonsterLevel 로 소환하고, 모두 쓰러뜨리면 클리어다. 제한 시간은 DungeonDirector 가 센다.
 	public sealed class TrialDungeonMode : StageModeBase
 	{

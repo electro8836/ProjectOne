@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Rank.uss" />
+	<Style src="../../Components/PreviewLock.uss" />
+
+	<!-- 작위 팝업(작위 설계 4장) — HUD 작위 버튼이 연다.
+	     위: 휘장 · 작위 이름 · 누적 스탯 / 가운데: 9단계 작위 줄(행은 코드가 만든다) / 아래: 다음 승급 시험 + [승급 시험] -->
+	<ui:VisualElement name="popup" class="popup theme-violet rank">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window">
+			<ui:VisualElement class="px-wood popup__head item-head rank__head">
+				<ui:Label text="#Rank_Title" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:VisualElement name="body" class="popup__body">
+				<ui:VisualElement class="rank__current" picking-mode="Ignore">
+					<ui:VisualElement class="rank__badge" picking-mode="Ignore">
+						<ui:Label name="badge" class="rank__badge-text" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="rank__info" picking-mode="Ignore">
+						<ui:Label name="name" class="rank__name" picking-mode="Ignore" />
+						<ui:Label name="stats" class="rank__stats" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<ui:VisualElement name="ladder" class="rank__ladder" picking-mode="Ignore" />
+
+				<ui:VisualElement name="trial" class="rank__trial">
+					<ui:VisualElement class="rank__trial-text" picking-mode="Ignore">
+						<ui:Label name="trial-title" class="rank__trial-title" picking-mode="Ignore" />
+						<ui:Label name="trial-sub" class="rank__trial-sub" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Button name="trial-button" text="#World_PromotionTrial" class="btn rank__trial-button" />
+				</ui:VisualElement>
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

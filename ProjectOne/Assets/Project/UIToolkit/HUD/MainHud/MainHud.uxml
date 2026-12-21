@@ -31,6 +31,14 @@
 			</ui:VisualElement>
 		</ui:VisualElement>
 
+		<!-- 히어로 정보 오른쪽: 작위 버튼 — 휘장(아이콘이 없는 동안 단계 숫자) + 작위 이름. 누르면 작위 팝업 -->
+		<ui:Button name="rank-button" class="rank-button">
+			<ui:VisualElement class="rank-button__badge" picking-mode="Ignore">
+				<ui:Label name="rank-number" class="rank-button__number hud-text" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:Label name="rank-name" class="rank-button__name hud-text" picking-mode="Ignore" />
+		</ui:Button>
+
 
 		<!-- 현재 퀘스트 — 왼쪽 위. 카드(제목·내용 2줄·진행도) + 오른쪽에 붙은 접기 버튼. 접으면 통째로 왼쪽으로 밀려 버튼만 남는다. 달성하면 테두리·게이지·버튼이 초록 -->
 		<ui:VisualElement name="quest-info" class="quest-info" picking-mode="Ignore">
@@ -125,11 +133,6 @@
 						<ui:VisualElement class="field-info__tick" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:Label name="field-gauge-text" class="field-info__gauge-text hud-text" picking-mode="Ignore" />
-				</ui:VisualElement>
-				<ui:VisualElement name="field-contract" class="field-info__contract" picking-mode="Ignore">
-					<ui:Label name="field-contract-kind" class="field-info__contract-kind" picking-mode="Ignore" />
-					<ui:Label name="field-contract-goal" class="field-info__contract-goal" picking-mode="Ignore" />
-					<ui:Label name="field-contract-progress" class="field-info__contract-progress" picking-mode="Ignore" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 			<ui:Button name="field-gate" class="field-gate">

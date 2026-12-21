@@ -140,7 +140,7 @@
 	-unity-background-scale-mode: scale-to-fit;
 }
 
-/* 지금 방은 아래쪽 테의 "현재 위치" 표를 피해 올리고, 위의 의뢰 표와 닿지 않게 작게 줄인다 */
+/* 지금 방은 아래쪽 테의 "현재 위치" 표를 피해 올리고 작게 줄인다 */
 .field-map-cell--current .field-map-cell__check {
 	right: 14px;
 	bottom: 16px;
@@ -367,7 +367,7 @@
 	border-color: #FFE65A;
 }
 
-/* ── 칸 표시 — 정예 방 · 받은 의뢰(테두리 = 의뢰 등급 색, 글자 = 종류 첫 글자) · 방 정보 팝업이 떠 있는 칸 ── */
+/* ── 칸 표시 — 정예 방 · 방 정보 팝업이 떠 있는 칸 ── */
 .field-map-cell--selected {
 	border-color: #FFFFFF;
 	border-width: 6px;
@@ -390,30 +390,8 @@
 	-unity-text-outline-width: 0;
 }
 
-.field-map-cell__contract {
-	position: absolute;
-	right: 8px;
-	top: 100px;
-	width: 40px;
-	height: 40px;
-	margin: 0;
-	padding: 0;
-	border-width: 4px;
-	border-radius: 20px;
-	background-color: #16141F;
-	-unity-text-align: middle-center;
-	font-size: 20px;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-}
-
-.field-map-cell__contract--done {
-	background-color: #7A5A12;
-}
-
 /* 오늘의 변이 — "변이" 아래 위험도 점(월드진행 설계 4.7). 클리어 전 방은 흐리게(클리어 후 적용).
-   두 줄로 쌓아 폭을 줄인다 — 오른쪽의 보상 아이콘 · 의뢰 표와 가로로 닿지 않게 */
+   두 줄로 쌓아 폭을 줄인다 — 오른쪽의 보상 아이콘과 가로로 닿지 않게 */
 .field-map-cell__mutation {
 	position: absolute;
 	left: 10px;

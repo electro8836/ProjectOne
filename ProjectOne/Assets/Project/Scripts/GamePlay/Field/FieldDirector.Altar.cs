@@ -15,7 +15,6 @@ using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.UI;
 using ProjectOne.Unit;
-using ProjectOne.UserData;
 using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
@@ -564,10 +563,6 @@ namespace ProjectOne.Field
 			}
 
 			FieldProgress.SetAltar(data.altar);
-			if (data.cleared == true)
-			{
-				Account.Instance.Mercenary.CountAltarClear((_altar != null) ? _altar.RoomID : 0);
-			}
 
 			_altarGranted.Clear();
 			RewardGranter.FromServer(data.rewards, data.equipments, _altarGranted);

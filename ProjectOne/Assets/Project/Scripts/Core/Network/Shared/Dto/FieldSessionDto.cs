@@ -59,6 +59,7 @@ namespace ProjectOne.Shared
 		public int killIndex;
 		public int count;
 		public int countPermille;		// 확인 당시의 수량 배율(방 변이·재능)
+		public int bonusGroupId;		// 확인 당시의 방 변이 추가 보상 그룹 — 없으면 0
 	}
 
 	[System.Serializable]

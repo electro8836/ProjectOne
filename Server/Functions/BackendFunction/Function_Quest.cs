@@ -81,26 +81,6 @@ namespace BackendFunction
 					tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), toParam(rune)));
 				}
 
-				// 용병단 해금 — 로그인 때 비워 둔 의뢰 게시판을 지금 채운다.
-				MercenaryDto mercenary = null;
-				if (row.UnlockContent == UnlockContent.Mercenary)
-				{
-					if (MyData.Load("USER_MERCENARY", out mercenary, out string mercErr) == false)
-					{
-						return FuncResult.Error(mercErr);
-					}
-
-					if (MyData.Load("USER_FIELD", out FieldSessionDto field, out string fieldErr) == false)
-					{
-						return FuncResult.Error(fieldErr);
-					}
-
-					if (ContractRules.FillSlots(mercenary, field, new ServerRandomSource()) == true)
-					{
-						tx.Add(MercenaryOps.ToUpdate(mercenary));
-					}
-				}
-
 				var txResult = Backend.GameData.TransactionWriteV2(tx);
 				if (!txResult.IsSuccess())
 				{
@@ -112,7 +92,6 @@ namespace BackendFunction
 				response.rewards = applier.Granted;
 				response.equipments = applier.Equipments;
 				response.nextQuestId = nextQuestId;
-				response.mercenary = mercenary;
 				return FuncResult.Json(response);
 			}
 			catch (Exception ex)

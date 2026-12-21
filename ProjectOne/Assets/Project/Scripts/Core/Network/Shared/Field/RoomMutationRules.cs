@@ -99,6 +99,18 @@ namespace ProjectOne.Shared
 			return (risk != null && risk.RewardPermille > 0) ? risk.RewardPermille : NoMultiplier;
 		}
 
+		// 바인딩 보상 상자마다 한 번 더 굴리는 추가 보상 그룹(보호석 · 재련석). 배율을 곱하지 않는다. 변이가 없거나 그룹이 없으면 0.
+		public static int GetBonusRewardGroupId(RoomMutation mutation)
+		{
+			if (mutation == null)
+			{
+				return 0;
+			}
+
+			Table_RoomMutationRisk.Row risk = Table_RoomMutationRisk.Get(mutation.risk);
+			return (risk != null) ? risk.BonusRewardGroupID : 0;
+		}
+
 		// 그 종류의 효과가 붙었으면 그 효과 행. 없으면 null.
 		public static Table_RoomMutation.Row FindEffect(RoomMutation mutation, RoomMutationEffect type)
 		{

@@ -1,6 +1,5 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Event;
@@ -16,8 +15,6 @@ namespace ProjectOne.UI
 	// 네비게이션 바까지 덮는 전체 화면이다 — 닫기는 제목 판의 X.
 	public sealed class FieldMapScreen : ToolkitScreen
 	{
-		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO — 의뢰 등급 색
-
 		private Label _title;
 		private FieldMapPanel _panel;
 
@@ -30,13 +27,11 @@ namespace ProjectOne.UI
 		{
 			_title = root.Q<Label>("title");
 			_panel = new FieldMapPanel(root);
-			_panel.GradeColors = _gradeColors;
 			_panel.OnRoomClicked += onRoomClicked;
 
 			root.Q<Button>("close").clicked += onCloseClicked;
 
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
-			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 		}
 
 		protected override void OnDestroy()
@@ -44,7 +39,6 @@ namespace ProjectOne.UI
 			if (IsBound == true)
 			{
 				EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
-				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 				_panel.OnRoomClicked -= onRoomClicked;
 				_panel.Dispose();
 			}
@@ -110,11 +104,6 @@ namespace ProjectOne.UI
 		}
 
 		private void onProgressChanged(FieldProgressChangedEvent e)
-		{
-			refresh();
-		}
-
-		private void onMercenaryChanged(MercenaryChangedEvent e)
 		{
 			refresh();
 		}

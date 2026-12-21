@@ -135,13 +135,13 @@ namespace ProjectOne.Editor
 			buildView(WindowDir + "UIPrefab_CraftInfo.prefab", typeof(UI.CraftUI), ScreensDir + "Craft/CraftScreen.uxml", true, false);
 			buildView(WindowDir + "UIPrefab_CostumeInfo.prefab", typeof(UI.CostumeInfoUI), ScreensDir + "Costume/CostumeScreen.uxml", true, true);
 			buildView(WindowDir + "UIPrefab_PetInfo.prefab", typeof(UI.PetInfoUI), ScreensDir + "Pet/PetScreen.uxml", true, false);
-			buildView(WindowDir + "UIPrefab_FieldMapScreen.prefab", typeof(UI.FieldMapScreen), ScreensDir + "FieldMap/FieldMapScreen.uxml", true, false);
-			buildView(WindowDir + "UIPrefab_WorldScreen.prefab", typeof(UI.WorldScreen), ScreensDir + "World/WorldScreen.uxml", true, false);
+			buildView(WindowDir + "UIPrefab_FieldMapScreen.prefab", typeof(UI.FieldMapScreen), ScreensDir + "FieldMap/FieldMapScreen.uxml", false, false);
+			buildView(WindowDir + "UIPrefab_WorldScreen.prefab", typeof(UI.WorldScreen), ScreensDir + "World/WorldScreen.uxml", false, false);
 
 			buildView("Assets/Project/Prefabs/UI/NavigationBar/UIPrefab_NavigationBar.prefab", typeof(UI.NavigationBar), "Assets/Project/UIToolkit/HUD/Navigation/NavigationBar.uxml", false, false);
 
 			buildNotices();
-			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_MainHUD.prefab", typeof(UI.MainHud), "Assets/Project/UIToolkit/HUD/MainHud/MainHud.uxml", true, false);
+			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_MainHUD.prefab", typeof(UI.MainHud), "Assets/Project/UIToolkit/HUD/MainHud/MainHud.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_Joystick.prefab", typeof(UI.JoystickController), "Assets/Project/UIToolkit/HUD/Joystick/Joystick.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_IdleMode.prefab", typeof(UI.IdleModeScreen), "Assets/Project/UIToolkit/HUD/IdleMode/IdleMode.uxml", false, false);
 			buildView("Assets/Project/Prefabs/UI/HUD/UIPrefab_SystemLogInfo.prefab", typeof(UI.SystemLogInfo), "Assets/Project/UIToolkit/HUD/SystemLog/SystemLogInfo.uxml", true, false);
@@ -173,10 +173,11 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_MaterialListPopup.prefab", typeof(UI.MaterialListPopup), PopupsDir + "Material/MaterialListPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_CraftTreePopup.prefab", typeof(UI.CraftTreePopup), PopupsDir + "CraftTree/CraftTreePopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_FieldAltarPopup.prefab", typeof(UI.FieldAltarPopup), PopupsDir + "Field/FieldAltarPopup.uxml", false, false);
-			buildView(PopupDir + "UIPrefab_RoomInfoPopup.prefab", typeof(UI.RoomInfoPopup), PopupsDir + "Field/RoomInfoPopup.uxml", true, false);
+			buildView(PopupDir + "UIPrefab_RoomInfoPopup.prefab", typeof(UI.RoomInfoPopup), PopupsDir + "Field/RoomInfoPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_OfflineRewardPopup.prefab", typeof(UI.OfflineRewardPopup), PopupsDir + "Offline/OfflineRewardPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_NoticePopup.prefab", typeof(UI.NoticePopup), PopupsDir + "Notice/NoticePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_EventBannerPopup.prefab", typeof(UI.EventBannerPopup), PopupsDir + "Notice/EventBannerPopup.uxml", false, false);
+			buildView(PopupDir + "UIPrefab_RankPopup.prefab", typeof(UI.RankPopup), PopupsDir + "Rank/RankPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_ContinuePopup.prefab", typeof(UI.ContinuePopup), PopupsDir + "Dungeon/ContinuePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_WorldBossChallengePopup.prefab", typeof(UI.WorldBossChallengePopup), PopupsDir + "Dungeon/WorldBossChallengePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_WorldBossResultPopup.prefab", typeof(UI.WorldBossResultPopup), PopupsDir + "Dungeon/WorldBossResultPopup.uxml", true, false);

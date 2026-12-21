@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using EDT;
+﻿using EDT;
 using UnityEngine;
 using ProjectOne.Combat;
 using ProjectOne.Event;
@@ -10,7 +9,6 @@ namespace ProjectOne.Unit
 	[RequireComponent(typeof(UnitMover), typeof(UnitAnimator))]
 	public class Monster : UnitBase, IDamageable, IPoolable
 	{
-		private const string BountySource = "Bounty";
 		private const string MutationSource = "Mutation";
 
 		// 방 변이가 걸린 개체인가 / 상태이상 면역 효과가 붙었는가 (월드진행 설계 4.7). 스폰마다 지운다.
@@ -33,9 +31,6 @@ namespace ProjectOne.Unit
 		// 같은 몬스터라도 어느 스폰 조합에서 나왔느냐에 따라 드랍이 달라지므로 스폰 시점에 주입한다.
 		// 고유 드랍(Monster.RewardGroupID)은 원형이 소유하므로 여기 두지 않는다.
 		public int SpawnRewardGroupId { get; private set; }
-
-		// 수배 몬스터 표시 — 수배 의뢰로 나온 개체만 true. 경험치 · 드랍 · 방 게이지 없이 수배 정산으로 간다(계급 설계 4.6).
-		public bool IsBounty { get; private set; }
 
 		// 브레이크 게이지 — 엘리트/보스만 가진다. MonsterPool 이 등급을 보고 붙여 준다.
 		private MonsterBreak _break;
@@ -78,13 +73,6 @@ namespace ProjectOne.Unit
 		public void SetSpawnRewardGroup(int groupId)
 		{
 			SpawnRewardGroupId = groupId;
-
-			// 풀 재사용 — 같은 레벨로 다시 꺼내면 스탯 컨테이너를 새로 만들지 않으므로 이전 생의 수배 특성 스탯을 직접 걷는다.
-			if (IsBounty == true)
-			{
-				_stats.RemoveAllFromSource(BountySource);
-				IsBounty = false;
-			}
 
 			if (_mutated == true)
 			{
@@ -129,27 +117,6 @@ namespace ProjectOne.Unit
 
 			// 공격속도 · 이동속도가 바뀌었으면 애니 재생 배속도 맞춘다.
 			RefreshAnimationStats();
-			if (_vitals != null)
-			{
-				_vitals.FullHeal();
-			}
-		}
-
-		// 수배 몬스터로 표시하고 특성 스탯을 건다. 최대 체력이 바뀌므로 체력을 가득 채운다.
-		public void SetBounty(IReadOnlyList<int> traits)
-		{
-			IsBounty = true;
-			_stats.RemoveAllFromSource(BountySource);
-			for (int i = 0; i < traits.Count; i++)
-			{
-				StatDetail detail;
-				float value;
-				if (ProjectOne.Shared.MonsterTraitRules.TryGetStat((ProjectOne.Shared.MonsterTrait)traits[i], out detail, out value) == true)
-				{
-					_stats.AddModifier(detail, value, BountySource);
-				}
-			}
-
 			if (_vitals != null)
 			{
 				_vitals.FullHeal();
@@ -207,7 +174,7 @@ namespace ProjectOne.Unit
 
 			if (wasAlive == true)
 			{
-				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId, IsBounty));
+				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId));
 			}
 		}
 

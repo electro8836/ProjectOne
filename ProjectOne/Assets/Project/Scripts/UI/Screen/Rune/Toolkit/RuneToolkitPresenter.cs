@@ -297,7 +297,7 @@ namespace ProjectOne.UI
 				data.isSealed = i >= unlocked;
 				if (data.isSealed == true)
 				{
-					data.label = Loc.Format(Localization.Common_RankName, getUnlockRankName(i));
+					data.label = getUnlockRankName(i);
 				}
 
 				_slotData.Add(data);
@@ -352,14 +352,14 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 이 칸을 여는 가장 낮은 용병 계급 이름 (설계 7.4).
+		// 이 칸을 여는 가장 낮은 작위 이름 (설계 7.4).
 		private static string getUnlockRankName(int slotIndex)
 		{
 			for (int rank = MercenaryRules.FirstRank; Table_MercenaryRank.Get(rank) != null; rank++)
 			{
 				if (RuneRules.GetUnlockedSlotCount(rank) > slotIndex)
 				{
-					return Table_MercenaryRank.Get(rank).Name;
+					return Loc.Get(Table_MercenaryRank.Get(rank).Name);
 				}
 			}
 

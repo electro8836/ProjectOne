@@ -5,9 +5,9 @@ using ProjectOne.UserData;
 
 namespace ProjectOne.Unit
 {
-	// 용병 계급 스탯을 Hero 에 적용하는 Aspect (계급 설계 2.2).
+	// 작위 스탯을 Hero 에 적용하는 Aspect (작위 설계 2.2).
 	//
-	// 현재 계급 행의 옵션 2개(공격력 % · 최대 체력 %)를 건다. 행이 계급까지의 누적 값을 가지므로 행 하나만 본다.
+	// 현재 작위 행의 옵션 2개(공격력 % · 최대 체력 %)를 건다. 행이 작위까지의 누적 값을 가지므로 행 하나만 본다.
 	// 보유하면 붙는 상시 효과라 펫과 같은 Collection 단계다.
 	public sealed class MercenaryAspect : IHeroAspect
 	{

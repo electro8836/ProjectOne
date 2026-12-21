@@ -771,87 +771,9 @@ namespace ProjectOne.Network
 			_caller.Invoke<HeroPassClaimRequest, HeroPassClaimResponse>(FunctionName.HeroPassClaim, request, callback, true, true, takeFieldSettle(false));
 		}
 
-		// ── 용병단 ──────────────────────────────────────────────────────────
+		// ── 작위 ──────────────────────────────────────────────────────────
 
-		// 의뢰 보고 — 서버가 센 진행도로 판정한다. 밀린 처치를 먼저 보내 서버 진행도를 따라잡게 한다.
-		public void RequestContractReport(int slot, ResponseCallback<ContractReportResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			ContractReportRequest request = new ContractReportRequest();
-			request.slot = slot;
-			_caller.Invoke<ContractReportRequest, ContractReportResponse>(FunctionName.ContractReport, request, callback, true, true, takeFieldSettle(false));
-		}
-
-		// 의뢰 교체 — 무료 횟수를 다 썼으면 서버가 다이아를 차감한다.
-		public void RequestContractSwap(int slot, ResponseCallback<ContractSwapResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			ContractSwapRequest request = new ContractSwapRequest();
-			request.slot = slot;
-			_caller.Invoke<ContractSwapRequest, ContractSwapResponse>(FunctionName.ContractSwap, request, callback, true, true, takeFieldSettle(true));
-		}
-
-		// 의뢰 수락 — 동시 수락 수는 서버가 확인한다.
-		public void RequestContractAccept(int slot, ResponseCallback<ContractAcceptResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			ContractAcceptRequest request = new ContractAcceptRequest();
-			request.slot = slot;
-			_caller.Invoke<ContractAcceptRequest, ContractAcceptResponse>(FunctionName.ContractAccept, request, callback, true, true, takeFieldSettle(false));
-		}
-
-		// 의뢰 포기 — 진행도가 사라진다.
-		public void RequestContractAbandon(int slot, ResponseCallback<ContractAbandonResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			ContractAbandonRequest request = new ContractAbandonRequest();
-			request.slot = slot;
-			_caller.Invoke<ContractAbandonRequest, ContractAbandonResponse>(FunctionName.ContractAbandon, request, callback);
-		}
-
-		// 수배 출현 — 수배 런을 받는다. 전투 중이라 딤은 띄우지 않는다.
-		public void RequestContractBountyStart(int slot, ResponseCallback<ContractBountyStartResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			ContractBountyStartRequest request = new ContractBountyStartRequest();
-			request.slot = slot;
-			_caller.Invoke<ContractBountyStartRequest, ContractBountyStartResponse>(FunctionName.ContractBountyStart, request, callback, false);
-		}
-
-		// 수배 처치 — 밀린 처치를 먼저 보내 서버 출현 처치 수를 따라잡게 한다. 전투 중이라 딤은 띄우지 않는다.
-		public void RequestContractBountySettle(int runId, ResponseCallback<ContractBountySettleResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			ContractBountySettleRequest request = new ContractBountySettleRequest();
-			request.runId = runId;
-			_caller.Invoke<ContractBountySettleRequest, ContractBountySettleResponse>(FunctionName.ContractBountySettle, request, callback, false, true, takeFieldSettle(false));
-		}
-
-		// 승급 시험 입장 — 지금 계급의 시험 런을 받는다.
+		// 승급 시험 입장 — 지금 작위의 시험 런을 받는다.
 		public void RequestMercenaryTrialStart(int rank, ResponseCallback<MercenaryTrialStartResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
@@ -864,7 +786,7 @@ namespace ProjectOne.Network
 			_caller.Invoke<MercenaryTrialStartRequest, MercenaryTrialStartResponse>(FunctionName.MercenaryTrialStart, request, callback);
 		}
 
-		// 승급 시험 종료 — 클리어면 서버가 계급을 올린다. 결과 연출 중이라 딤은 띄우지 않는다.
+		// 승급 시험 종료 — 클리어면 서버가 작위를 올린다. 결과 연출 중이라 딤은 띄우지 않는다.
 		public void RequestMercenaryTrialSettle(int runId, bool cleared, ResponseCallback<MercenaryTrialSettleResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)

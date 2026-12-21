@@ -53,7 +53,7 @@ namespace ProjectOne.UI
 
 		private void onStageStarted(DungeonStageStartedEvent evt)
 		{
-			// 단계 대신 올라갈 계급을 적는다(상태줄 폭 185px).
+			// 단계 대신 올라갈 작위를 적는다(상태줄 폭 185px).
 			if (_stageText != null)
 			{
 				_stageText.text = (evt.DungeonType == EDT.Dungeon.WorldBoss) ? worldBossTitle() : trialTitle(evt.Stage);
@@ -62,11 +62,11 @@ namespace ProjectOne.UI
 			_lastRemainSecond = -1;
 		}
 
-		// 시험을 보는 계급 → 올라갈 계급 이름.
+		// 시험을 보는 작위 → 올라갈 작위 이름.
 		private static string trialTitle(int rank)
 		{
 			EDT.Table_MercenaryRank.Row next = EDT.Table_MercenaryRank.Get(rank + 1);
-			return (next != null) ? Loc.Format(Localization.Common_RankName, next.Name) : string.Empty;
+			return (next != null) ? Loc.Get(next.Name) : string.Empty;
 		}
 
 		// 월드보스 — 이번 판의 배수. 재소환하면 새 판의 시작 이벤트로 다시 쓴다.

@@ -202,7 +202,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 | `CostView` | 재화 아이콘 + 수량(부족하면 빨강) | 강화·제작·상점 비용 |
 | `HoldRepeatManipulator` | 누르고 있으면 반복 클릭 | 수량 증감 버튼 |
 | `ScrollDragManipulator` | 드래그 스크롤 + 드래그 뒤 클릭 막기 | 스크롤 목록 |
-| `PreviewLock` | 미리보기형 잠금 — 잠긴 콘텐츠의 행동 버튼을 회색 + 자물쇠 배지로, 그 위에 해금 조건 띠. 모양은 `Components/PreviewLock.uss`(화면 USS 뒤에 링크) | 용병단(승급 시험) · 재능 각인 카드 |
+| `PreviewLock` | 미리보기형 잠금 — 잠긴 콘텐츠의 행동 버튼을 회색 + 자물쇠 배지로, 그 위에 해금 조건 띠. 모양은 `Components/PreviewLock.uss`(화면 USS 뒤에 링크) | 작위 팝업(승급 시험) · 재능 각인 카드 |
 | `…Cell` / `…Row` | 화면 전용 목록 칸(상점 상품·코스튬·펫·우편·랭킹·퀘스트·출석·패스) | 각 화면 |
 | `Hud…` | 메인 HUD 위젯(재화·히어로 정보·맵·퀘스트·버프·보스 배너·각인 액티브 — 지침 5장: 각인 액티브 없음, `구현 전`. 스태미나 바는 HUD 가 아니라 머리 위 체력바 아래) | 메인 HUD |
 

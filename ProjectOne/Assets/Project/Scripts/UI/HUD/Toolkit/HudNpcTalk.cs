@@ -256,9 +256,16 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 네비게이션 탭을 누른 것과 같다. 대장장이는 제작 화면의 강화 모드, 제작 장인은 제작 모드, 용병단장은 모험 화면의 용병 토글로 연다.
+		// 네비게이션 탭을 누른 것과 같다. 대장장이는 제작 화면의 강화 모드, 제작 장인은 제작 모드로 연다. 용병단장은 작위 팝업을 연다.
 		private void openFunction(NpcType type)
 		{
+			// 작위는 창이 아니라 팝업이다.
+			if (type == NpcType.MercenaryCaptain)
+			{
+				UIManager.Instance.ShowPopupAsync<RankPopup, NoResult, NoResult>(UIPopupId.Rank, default, _ct).Forget();
+				return;
+			}
+
 			UIScreenId screen = UIScreenCatalog.FromNpcType(type);
 			if (screen == UIScreenId.None)
 			{
@@ -280,12 +287,6 @@ namespace ProjectOne.UI
 			else if (craft != null && type == NpcType.Artisan)
 			{
 				craft.Preselect(CraftMode.Craft, 0);
-			}
-
-			WorldScreen world = opened as WorldScreen;
-			if (world != null && type == NpcType.MercenaryCaptain)
-			{
-				world.ShowMercenary();
 			}
 		}
 

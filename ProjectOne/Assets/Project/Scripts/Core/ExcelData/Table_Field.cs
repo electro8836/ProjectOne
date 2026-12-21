@@ -13,8 +13,6 @@ namespace EDT {
             public Localization Name { get; set; } = Localization.None;
             public int RoomSpacing { get; set; } = 0;
             public int CompleteRewardGroupID { get; set; } = 0;
-            public int ContractRewardGroup { get; set; } = 0;
-            public int BountyEquipRewardGroup { get; set; } = 0;
             public int FloorBoundRewardGroupID { get; set; } = 0;
         }
 
@@ -44,8 +42,6 @@ namespace EDT {
                 row.Name = (Localization)reader.ReadInt32();
                 row.RoomSpacing = reader.ReadInt32();
                 row.CompleteRewardGroupID = reader.ReadInt32();
-                row.ContractRewardGroup = reader.ReadInt32();
-                row.BountyEquipRewardGroup = reader.ReadInt32();
                 row.FloorBoundRewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {

@@ -3,7 +3,6 @@ using EDT;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ProjectOne.Event;
-using ProjectOne.UserData;
 using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
@@ -34,7 +33,6 @@ namespace ProjectOne.UI
 
 		private readonly Button[] _tabs = new Button[TAB_COUNT];
 		private VisualElement _nav;
-		private VisualElement _worldBadge;
 
 		private int _openedIndex = -1;
 		private bool _isSwitching;
@@ -44,7 +42,6 @@ namespace ProjectOne.UI
 		protected override void OnBind(VisualElement root)
 		{
 			_nav = root.Q("nav");
-			_worldBadge = root.Q("world-badge");
 			for (int i = 0; i < TAB_COUNT; i++)
 			{
 				Button tab = root.Q<Button>("tab-" + i);
@@ -55,11 +52,8 @@ namespace ProjectOne.UI
 
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			EventManager.Instance.Subscribe<WindowClosedEvent>(onWindowClosed);
-			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
-			EventManager.Instance.Subscribe<QuestChangeEvent>(onQuestChanged);
 			EventManager.Instance.Subscribe<ContentUnlockedEvent>(onContentUnlocked);
 			applyVisible();
-			refreshBadges();
 		}
 
 		protected override void OnDestroy()
@@ -68,8 +62,6 @@ namespace ProjectOne.UI
 			{
 				EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 				EventManager.Instance.Unsubscribe<WindowClosedEvent>(onWindowClosed);
-				EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
-				EventManager.Instance.Unsubscribe<QuestChangeEvent>(onQuestChanged);
 				EventManager.Instance.Unsubscribe<ContentUnlockedEvent>(onContentUnlocked);
 			}
 
@@ -190,21 +182,9 @@ namespace ProjectOne.UI
 			_contextVisible = (_visibleContexts & context) != 0;
 			_hiddenByWindow = false;
 			applyVisible();
-			refreshBadges();
 
 			_openedIndex = -1;
 			select(-1);
-		}
-
-		private void onMercenaryChanged(MercenaryChangedEvent e)
-		{
-			refreshBadges();
-		}
-
-		// 퀘스트 완료(체인 전진)로 용병단이 열리면 알림 점을 다시 본다 — 진행도 갱신에도 오지만 비교만 하므로 가볍다.
-		private void onQuestChanged(QuestChangeEvent e)
-		{
-			refreshBadges();
 		}
 
 		// 해금 팝업 — 수령 직후 열린 콘텐츠를 알린다.
@@ -217,13 +197,6 @@ namespace ProjectOne.UI
 			data.button2Text = string.Empty;
 			data.isDanger = false;
 			UIManager.Instance.ShowCommonPopupAsync(data, this.GetCancellationTokenOnDestroy()).Forget();
-		}
-
-		// 탭 알림 점 — 모험: 보고할 의뢰가 있다(용병단 해금 뒤). 로그인 데이터가 들어온 뒤의 상태 전이·의뢰 변경 때 다시 본다.
-		private void refreshBadges()
-		{
-			bool reportable = ContentLock.IsUnlocked(UnlockContent.Mercenary) == true && Account.Instance.Mercenary.HasReportable == true;
-			_worldBadge.EnableInClassList("nav-badge--on", reportable);
 		}
 	}
 }

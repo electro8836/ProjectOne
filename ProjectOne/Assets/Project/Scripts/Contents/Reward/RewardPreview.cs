@@ -28,6 +28,19 @@ namespace ProjectOne.Reward
 		// 미지정 행에 쓸 대표 수치 — 50.0%.
 		public const int DEFAULT_QUALITY = 50 * EquipmentQuality.Scale;
 
+		// 표시용 보상 한 건의 아이콘 주소 — 재화는 재화 아이콘, 그 밖은 아이템 아이콘.
+		public static string GetIconAddress(RewardPreviewItem item)
+		{
+			if (item.type == RewardType.Currency)
+			{
+				Table_Currency.Row currency = Table_Currency.Get(item.currency);
+				return (currency != null) ? currency.Icon : string.Empty;
+			}
+
+			Table_Item.Row itemRow = Table_Item.Get(item.itemId);
+			return (itemRow != null) ? itemRow.Icon : string.Empty;
+		}
+
 		// buffer 는 비우지 않고 누적한다 (RewardGranter 와 같은 관례).
 		public static void Build(int groupId, List<RewardPreviewItem> buffer)
 		{

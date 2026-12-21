@@ -35,7 +35,6 @@ namespace ProjectOne.Field
 	//   사망     : 사냥 중이면 그 방 입구에서 부활, 방 게이지 -20%. 공략 · 수호자 조우 중이면 마지막 사냥터에서 부활하고 공략은 처음부터.
 	//              층 보스에게 지면 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (설계 4.5).
 	//   제단     : 제단 방에서 [활성화] → 판 진행 → 정산 (FieldDirector.Altar.cs, 설계 10장).
-	//   수배     : 받은 수배 의뢰가 걸린 방에서 출현 처치 수를 채우면 수배 몬스터 (FieldDirector.Bounty.cs, 계급 설계 4.6).
 	//
 	// 로그인 상태면 입장·보상·클리어·실패는 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
 	public sealed partial class FieldDirector : MonoBehaviour
@@ -553,7 +552,6 @@ namespace ProjectOne.Field
 			cancelWalk();
 
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
-			resetBounty();
 			collectSpawnRows(room.Data.NormalSpawnGroupIDs);
 			refreshDoors();
 			placeAltar(room);
@@ -726,7 +724,6 @@ namespace ProjectOne.Field
 
 			updateAltarZone();
 			updateSpawn(pos);
-			updateBounty(pos);
 			tryClaimBox();
 		}
 
@@ -1128,13 +1125,6 @@ namespace ProjectOne.Field
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
-			// 수배 몬스터는 방 게이지를 주지 않는다 — 처치는 수배 정산으로 보낸다.
-			if (e.IsBounty == true)
-			{
-				onBountyKilled();
-				return;
-			}
-
 			if (_altarRunning == true)
 			{
 				onAltarKill(e);
@@ -1181,13 +1171,15 @@ namespace ProjectOne.Field
 				rng = FieldBoxRules.CreateRandom(ledger.Seed, killIndex, room.ID, ordinal);
 			}
 
-			// 배율은 오늘의 방 변이로 정한다 — 게이지와 무관하다.
-			int permille = RoomMutationRules.GetRewardPermille(FieldProgress.GetActiveMutation(room));
+			// 배율 · 추가 보상은 오늘의 방 변이로 정한다 — 게이지와 무관하다. 추가 보상에는 배율을 곱하지 않는다(설계 4.7).
+			RoomMutation mutation = FieldProgress.GetActiveMutation(room);
+			int permille = RoomMutationRules.GetRewardPermille(mutation);
 			FieldProgress.TryClaimBound(room);
 
 			_granted.Clear();
 			RewardGranter.RollWith(room.BoundRewardGroupID, 0, permille, rng, _granted);
 			RewardGranter.RollWith(FieldRoomRules.GetFloorBoundGroupId(room), 0, permille, rng, _granted);
+			RewardGranter.RollWith(RoomMutationRules.GetBonusRewardGroupId(mutation), 0, rng, _granted);
 			if (killIndex >= 0)
 			{
 				for (int i = 0; i < _granted.Count; i++)

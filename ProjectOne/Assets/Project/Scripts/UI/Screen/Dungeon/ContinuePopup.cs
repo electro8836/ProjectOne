@@ -77,7 +77,7 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 승급 시험 패배 — 부활 없이 끝난다. 잃는 것이 없다(계급 설계 3.4).
+		// 승급 시험 패배 — 부활 없이 끝난다. 잃는 것이 없다(작위 설계 3.4).
 		public static ContinuePopupData ForTrialDefeat()
 		{
 			ContinuePopupData data = new ContinuePopupData();

@@ -146,7 +146,7 @@ namespace ProjectOne.Quests
 			reevaluate();
 		}
 
-		// 계급(RankUp).
+		// 작위(RankUp).
 		private void onMercenaryChanged(MercenaryChangedEvent e)
 		{
 			reevaluate();

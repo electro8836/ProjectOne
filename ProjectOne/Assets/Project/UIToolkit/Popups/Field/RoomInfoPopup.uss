@@ -92,78 +92,11 @@
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 }
 
-/* 의뢰 줄 보상 — 진행도 오른쪽, 조금 작게 */
-.room-info__reward--contract {
-	width: 80px;
-	height: 80px;
-	margin: 0 0 0 12px;
-}
-
-.room-info__reward--contract .room-info__reward-icon {
-	width: 54px;
-	height: 54px;
-}
-
 .room-info__altar {
 	margin: 0;
 	padding: 0;
 	font-size: 30px;
 	color: #FFD447;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-}
-
-/* 의뢰 — 테두리 색은 코드가 의뢰 등급색으로 쓴다 */
-.room-info__contract {
-	border-width: 4px;
-}
-
-.room-info__contract-grade {
-	width: 120px;
-	margin: 0;
-	padding: 0;
-	font-size: 26px;
-	-unity-text-align: middle-center;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-}
-
-.room-info__contract-body {
-	flex-grow: 1;
-	flex-shrink: 1;
-	margin: 0 16px;
-}
-
-.room-info__contract-goal {
-	margin: 0;
-	padding: 0;
-	font-size: 28px;
-	color: #FFFFFF;
-	white-space: normal;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-}
-
-.room-info__contract-bar {
-	height: 16px;
-	margin-top: 8px;
-	border-radius: 8px;
-	background-color: #2C2646;
-	overflow: hidden;
-}
-
-.room-info__contract-fill {
-	height: 100%;
-	width: 0;
-	border-radius: 8px;
-	background-color: var(--green);
-}
-
-.room-info__contract-progress {
-	margin: 0;
-	padding: 0;
-	font-size: 26px;
-	color: #B4AAC8;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 	-unity-text-outline-width: 0;
 }

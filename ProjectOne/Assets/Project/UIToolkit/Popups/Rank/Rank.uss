@@ -1,0 +1,203 @@
+/* 작위 팝업 — 틀(.popup·.popup__window·.popup__head)은 Theme.uss · Violet.uss. 잠금 띠는 PreviewLock.uss */
+
+/* 제목 줄 — 등급 박스가 없어 아래 여백을 줄인다 */
+.theme-violet .rank__head {
+	min-height: 120px;
+	margin-bottom: 24px;
+}
+
+.theme-violet .rank__head .item-head__name {
+	font-size: 52px;
+}
+
+/* ── 지금 작위 — 휘장 · 이름 · 누적 스탯 ── */
+.rank__current {
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	height: 200px;
+	padding: 0 32px;
+	border-width: 4px;
+	border-radius: 22px;
+	border-color: #FFE65A;
+	background-color: #2C2646;
+}
+
+.rank__badge {
+	width: 140px;
+	height: 140px;
+	align-items: center;
+	justify-content: center;
+	border-width: 6px;
+	border-radius: 70px;
+	border-color: #C8964A;
+	background-color: #5A4024;
+}
+
+.rank__badge-text {
+	margin: 0;
+	padding: 0;
+	font-size: 64px;
+	color: #FFE65A;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.rank__info {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin-left: 32px;
+}
+
+.rank__name {
+	margin: 0;
+	padding: 0;
+	font-size: 54px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-font-style: bold;
+	-unity-text-outline-width: 2px;
+}
+
+.rank__stats {
+	margin: 6px 0 0 0;
+	padding: 0;
+	font-size: 28px;
+	color: #FFE65A;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+/* ── 작위 줄 — 지난 작위 밝게 · 지금 작위 강조 · 남은 작위 흐리게 ── */
+.rank__ladder {
+	flex-shrink: 0;
+	margin: 24px 0;
+	padding: 8px 24px;
+	border-radius: 14px;
+	background-color: #26272C;
+}
+
+.rank-step {
+	flex-direction: row;
+	align-items: center;
+	height: 72px;
+	padding: 0 8px;
+	border-radius: 12px;
+}
+
+.rank-step__no {
+	width: 52px;
+	height: 52px;
+	margin: 0 24px 0 0;
+	padding: 0;
+	border-width: 3px;
+	border-radius: 26px;
+	border-color: #C8964A;
+	background-color: #5A4024;
+	font-size: 26px;
+	color: #FFE65A;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.rank-step__name {
+	width: 240px;
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #E8E6F2;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.rank-step__stats {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #A8ACBA;
+	-unity-text-outline-width: 0;
+}
+
+/* 룬 칸이 열리는 작위 */
+.rank-step__rune {
+	display: none;
+	flex-shrink: 0;
+	margin: 0;
+	padding: 2px 14px;
+	border-radius: 10px;
+	background-color: #4A3E78;
+	font-size: 22px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.rank-step--rune .rank-step__rune {
+	display: flex;
+}
+
+.rank-step--current {
+	border-width: 3px;
+	border-color: #FFE65A;
+	background-color: #3E3464;
+}
+
+.rank-step--current .rank-step__name {
+	color: #FFE65A;
+}
+
+.rank-step--future {
+	opacity: 0.4;
+}
+
+/* ── 다음 승급 시험 ── */
+.rank__trial {
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	min-height: 140px;
+	padding: 16px 16px 16px 28px;
+	border-width: 3px;
+	border-radius: 18px;
+	border-color: #8A5CD8;
+	background-color: #221C38;
+}
+
+.rank__trial-text {
+	flex-grow: 1;
+	flex-shrink: 1;
+}
+
+.rank__trial-title {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+	-unity-text-outline-width: 0;
+}
+
+.rank__trial-sub {
+	margin: 6px 0 0 0;
+	padding: 0;
+	font-size: 24px;
+	color: #B4AAC8;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+}
+
+.theme-violet .rank__trial-button {
+	flex-shrink: 0;
+	width: 260px;
+	height: 100px;
+	margin: 0 0 0 16px;
+	font-size: 38px;
+	color: #FFFFFF;
+	-unity-text-outline-width: 2px;
+	-unity-font-style: bold;
+	background-image: url("../../Violet/btn_active_large.png");
+}

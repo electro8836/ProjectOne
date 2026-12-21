@@ -365,7 +365,7 @@ namespace ProjectOne.Dungeon
 			Table_MercenaryTrial.Row trial = Table_MercenaryTrial.Get(ctx.Stage);
 			if (trial == null || trial.MapID <= 0)
 			{
-				Debug.LogError($"[DungeonDirector] 승급 시험 행 없음 — 계급 {ctx.Stage}");
+				Debug.LogError($"[DungeonDirector] 승급 시험 행 없음 — 작위 {ctx.Stage}");
 				return false;
 			}
 
@@ -464,7 +464,7 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
-			Account.Instance.Mercenary.ApplyServer(resp.mercenary, -1);
+			Account.Instance.Mercenary.ApplyServer(resp.mercenary);
 			if (message == null)
 			{
 				return;
@@ -473,7 +473,7 @@ namespace ProjectOne.Dungeon
 			if (resp.promoted == true)
 			{
 				Table_MercenaryRank.Row row = Account.Instance.Mercenary.Row;
-				message.ShowClear(Loc.Format(Localization.Trial_RankUp, (row != null) ? row.Name : string.Empty));
+				message.ShowClear(Loc.Format(Localization.Trial_RankUp, (row != null) ? Loc.Get(row.Name) : string.Empty));
 			}
 			else
 			{

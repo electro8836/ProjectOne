@@ -53,12 +53,6 @@ namespace ProjectOne.Monsters
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
-			// 수배 몬스터는 경험치 · 드랍이 없다 — 처치는 수배 정산(FieldDirector)이 따로 보낸다(계급 설계 4.6).
-			if (e.IsBounty == true)
-			{
-				return;
-			}
-
 			// 로딩 화면 뒤에서 이어진 사냥이다 — 서버가 세션을 바꾸는 중이라 정산할 수 없으니 화면에도 더하지 않는다.
 			if (FieldSessionRotation.IsWaiting == true)
 			{
@@ -87,9 +81,6 @@ namespace ProjectOne.Monsters
 				dto.goldBonusPermille = goldBonusPermille;
 				dto.roomId = FieldDirector.HasInstance ? FieldDirector.Instance.GaugeRoomId : 0;
 				ledger.Register(dto, _granted.Count, exp);
-
-				// 의뢰 진행(표시용) — 서버도 이 배치를 정산할 때 같은 처치를 센다.
-				Account.Instance.Mercenary.CountKill(dto.roomId, e.MonsterID);
 
 				// 도감 처치 수(표시용) — 월드보스는 판 정산이 처치를 인정할 때 센다(DungeonDirector).
 				if (CodexRules.IsWorldBoss(e.MonsterID) == false)
