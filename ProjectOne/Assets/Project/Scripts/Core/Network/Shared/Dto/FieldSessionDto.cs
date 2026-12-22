@@ -80,6 +80,7 @@ namespace ProjectOne.Shared
 		public int[] options;			// 켠 균열 옵션 (Table_RiftOption ID)
 		public bool useStone;			// 소환석으로 하루 첫 처치 보상을 한 번 더 받는 판
 		public long seed;				// 보상 굴림 시드
+		public int chests;				// 통로에 놓인 보물상자 수 (WorldBossRules.GetChestCount)
 		public long startUnixMs;
 		public bool settled;
 	}

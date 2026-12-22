@@ -2624,6 +2624,10 @@ namespace EDT {
         Rift_ResultInfoRecord,
         Rift_PortalLeftDesc,
         Rift_PortalCount,
+        Rift_ResultKills,
+        Rift_ChainCount,
+        Rift_Frenzy,
+        Rift_ChestOpened,
     }
 
     public enum Dungeon {

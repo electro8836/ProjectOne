@@ -8,7 +8,9 @@ using ProjectOne.Field;
 using ProjectOne.Map;
 using ProjectOne.Monsters;
 using ProjectOne.Resources;
+using ProjectOne.Localizing;
 using ProjectOne.Shared;
+using ProjectOne.UI;
 using ProjectOne.Unit;
 
 namespace ProjectOne.Dungeon
@@ -40,6 +42,17 @@ namespace ProjectOne.Dungeon
 		// 포탈 문에 이만큼 붙으면 보스 구역으로 넘어간다
 		private const float PortalTouchGap = 0.4f;
 
+		// 보물상자 — 히어로가 닿으면 바로 열린다. 가까이 오면 히어로 곁에 방향 화살표를 띄운다 (설계 3.2).
+		private const float ChestOpenDistance = 0.9f;
+		private const float ChestHintDistance = 12f;
+		private const float ChestHintMinDistance = 2.5f;
+		private const float ChestHintOffset = 1.4f;
+		private const float ChestScale = 1.4f;
+		private const float ChestHintScale = 0.6f;
+		private const string ChestSprite = "ItemIcon_Chest_02";
+		private const string ChestHintSprite = "PictoIcon_Arrow_Next";
+		private const string ChestSortingLayer = "GamePlay";
+
 		private const string FloorMapName = "Tilemap_Floor";
 		private const string WallMapName = "Tilemap_Wall";
 
@@ -61,6 +74,9 @@ namespace ProjectOne.Dungeon
 		// 아직 나오지 않은(Addressables 로드 중인) 몬스터 수
 		private int _pendingSpawns;
 
+		private readonly List<GameObject> _chests = new List<GameObject>(2);
+		private GameObject _chestHint;
+
 		// 다음에 갈 웨이포인트 / 마지막으로 지난 웨이포인트
 		private int _next = 1;
 		private int _passed;
@@ -79,6 +95,9 @@ namespace ProjectOne.Dungeon
 			get { return _waypoints[0]; }
 		}
 
+		// 연 보물상자 수 — 정산 요청에 싣는다
+		public int ChestsOpened { get; private set; }
+
 		// 소환을 요청했지만 아직 나오지 않은 몬스터가 있다
 		public bool IsSpawning
 		{
@@ -92,7 +111,7 @@ namespace ProjectOne.Dungeon
 		}
 
 		// 통로를 만든다. 템플릿 방이 없으면 null.
-		public static async UniTask<RiftCorridor> CreateAsync(Table_WorldBoss.Row boss, int seed, int eliteMultiplier, CancellationToken ct)
+		public static async UniTask<RiftCorridor> CreateAsync(Table_WorldBoss.Row boss, int seed, int eliteMultiplier, int chests, CancellationToken ct)
 		{
 			Table_FieldRoom.Row template = findTemplateRoom(boss.WorldID);
 			if (template == null)
@@ -116,6 +135,7 @@ namespace ProjectOne.Dungeon
 			}
 
 			corridor.collectSpawnRows(boss.WorldID);
+			corridor.placeChests(chests);
 			return corridor;
 		}
 
@@ -147,6 +167,7 @@ namespace ProjectOne.Dungeon
 			Vector2 pos = hero.HitCenter;
 			spawnNearPacks(pos);
 			advanceWaypoint(hero, pos);
+			tickChests(pos);
 
 			return _portal != null && _portal.IsTouching(pos, hero.Radius + PortalTouchGap) == true;
 		}
@@ -456,6 +477,83 @@ namespace ProjectOne.Dungeon
 					}
 				}
 			}
+		}
+
+		// 후보 자리 중 판 시드로 count 개를 골라 상자를 놓는다. 통로 인스턴스 아래에 두어 통로와 함께 걷힌다.
+		private void placeChests(int count)
+		{
+			List<Vector2Int> cells = _layout.ChestCells;
+			Sprite sprite = AtlasManager.Instance.Get(ChestSprite);
+			int start = (cells.Count > 0) ? _rng.Next(cells.Count) : 0;
+			for (int i = 0; i < count && i < cells.Count; i++)
+			{
+				Vector2Int cell = cells[(start + i * 2) % cells.Count];
+				_chests.Add(createSprite("RiftChest", sprite, cellToWorld(cell), ChestScale));
+			}
+
+			_chestHint = createSprite("RiftChestHint", AtlasManager.Instance.Get(ChestHintSprite), Vector2.zero, ChestHintScale);
+			_chestHint.SetActive(false);
+		}
+
+		private GameObject createSprite(string name, Sprite sprite, Vector2 pos, float scale)
+		{
+			GameObject go = new GameObject(name);
+			go.transform.SetParent(_instance.transform, false);
+			go.transform.position = pos;
+			go.transform.localScale = new Vector3(scale, scale, 1f);
+			SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+			renderer.sprite = sprite;
+			renderer.sortingLayerName = ChestSortingLayer;
+			return go;
+		}
+
+		// 닿은 상자를 열고, 남은 상자 중 가장 가까운 것이 가까우면 방향 화살표를 히어로 곁에 띄운다.
+		private void tickChests(Vector2 heroPos)
+		{
+			GameObject nearest = null;
+			float nearestDist = float.MaxValue;
+			for (int i = 0; i < _chests.Count; i++)
+			{
+				GameObject chest = _chests[i];
+				if (chest.activeSelf == false)
+				{
+					continue;
+				}
+
+				float dist = ((Vector2)chest.transform.position - heroPos).magnitude;
+				if (dist <= ChestOpenDistance)
+				{
+					chest.SetActive(false);
+					ChestsOpened++;
+					if (UIManager.HasInstance == true)
+					{
+						UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.Rift_ChestOpened));
+					}
+
+					continue;
+				}
+
+				if (dist < nearestDist)
+				{
+					nearestDist = dist;
+					nearest = chest;
+				}
+			}
+
+			bool hint = nearest != null && nearestDist <= ChestHintDistance && nearestDist >= ChestHintMinDistance;
+			if (_chestHint.activeSelf != hint)
+			{
+				_chestHint.SetActive(hint);
+			}
+
+			if (hint == false)
+			{
+				return;
+			}
+
+			Vector2 dir = ((Vector2)nearest.transform.position - heroPos) / nearestDist;
+			_chestHint.transform.position = heroPos + dir * ChestHintOffset;
+			_chestHint.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 		}
 
 		// ── 진행 ──────────────────────────────────────────────────────

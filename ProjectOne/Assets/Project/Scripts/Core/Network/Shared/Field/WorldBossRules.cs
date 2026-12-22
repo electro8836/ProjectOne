@@ -25,6 +25,17 @@ namespace ProjectOne.Shared
 		// 전투 결과 시간 검증은 보안 강화 때 다시 정한다(설계 9장).
 		public const int CorridorAllowanceSeconds = 3600;
 
+		// 처치 연쇄 — 이 수 이상이면 광란 (균열 설계 6.2 가안). 통로 한 판의 몬스터가 90 안팎이라 그 안에서 닿게 둔다.
+		public const int FrenzyChain = 50;
+
+		// 연쇄 구간별 통로 전리품 배율(퍼밀) — 구간 시작 연쇄 수와 짝이다 (설계 6.1 가안)
+		private static readonly int[] _chainSteps = { 25, 50, 75 };
+		private static readonly int[] _chainPermilles = { 1200, 1350, 1500 };
+
+		// 한 판의 보물상자 수 (설계 3.2 가안 1 ~ 2)
+		public const int MinChests = 1;
+		public const int MaxChests = 2;
+
 		public static WorldBossDto GetBoss(FieldSessionDto dto, int bossId, bool create)
 		{
 			for (int i = 0; i < dto.worldBosses.Count; i++)
@@ -151,6 +162,64 @@ namespace ProjectOne.Shared
 		{
 			int limit = GetTimeLimit(boss, options);
 			return (limit > 0) ? limit + CorridorAllowanceSeconds : 0;
+		}
+
+		// 연쇄 수의 통로 전리품 배율(퍼밀)
+		public static int GetChainPermille(int chain)
+		{
+			int permille = PermilleBase;
+			for (int i = 0; i < _chainSteps.Length; i++)
+			{
+				if (chain >= _chainSteps[i])
+				{
+					permille = _chainPermilles[i];
+				}
+			}
+
+			return permille;
+		}
+
+		// 통로 처치 1건에 붙을 수 있는 가장 큰 배율 — 최고 연쇄 배율 × 모든 옵션을 켠 보상 증가. 서버 처치 검증이 쓴다.
+		// 테이블은 프로세스당 한 번 읽으므로 처음 구한 값을 둔다 — 서버가 처치마다 부른다.
+		private static int _maxKillLootPermille;
+
+		public static int GetMaxKillLootPermille()
+		{
+			if (_maxKillLootPermille > 0)
+			{
+				return _maxKillLootPermille;
+			}
+
+			int optionPermille = PermilleBase;
+			Dictionary<int, Table_RiftOption.Row>.Enumerator e = Table_RiftOption.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				optionPermille += e.Current.Value.RewardPermille;
+			}
+
+			_maxKillLootPermille = _chainPermilles[_chainPermilles.Length - 1] * optionPermille / PermilleBase;
+			return _maxKillLootPermille;
+		}
+
+		// 판 시드로 정하는 보물상자 수 — 서버가 판을 열 때 정해 판에 적는다.
+		public static int GetChestCount(long seed)
+		{
+			ulong span = (ulong)(MaxChests - MinChests + 1);
+			return MinChests + (int)((ulong)seed % span);
+		}
+
+		// 연 보물상자 보상 — 상자 그룹을 상자 수만큼, 수량에 옵션 보너스를 걸어 굴린다 (설계 7.1).
+		public static void RollChests(Table_WorldBoss.Row boss, int chests, int bonusPermille, IRandomSource rng, List<RolledReward> buffer)
+		{
+			if (boss == null || buffer == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < chests; i++)
+			{
+				RewardRoller.Roll(boss.ChestRewardGroupID, 0, bonusPermille, rng, buffer, null);
+			}
 		}
 
 		// 옵션 목록 검사 — 모두 그 보스에서 켤 수 있고 겹치지 않는다. 비어 있으면 통과.

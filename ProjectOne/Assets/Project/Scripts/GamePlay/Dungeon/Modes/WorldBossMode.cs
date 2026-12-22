@@ -29,6 +29,7 @@ namespace ProjectOne.Dungeon
 
 		private RiftCorridor _corridor;
 		private int _portalsLeft = PortalCount;
+		private int _chestsOpened;
 
 		// 옵션 수정자의 출처 — 풀에서 다시 꺼낸 몬스터의 이전 옵션을 걷어 낼 때 쓴다.
 		private const string OptionSource = "RiftOption";
@@ -92,6 +93,20 @@ namespace ProjectOne.Dungeon
 			_result = DungeonResult.Cleared;
 		}
 
+		// 통로에서 판이 끝났다(실패 · 나가기) — 그때까지 바닥에 남은 전리품도 갖고 나간다(설계 4.3 · 7.2).
+		// 디렉터가 바닥 드랍을 비우기(cleanupAll) 전에 부른다. 통로를 이미 지났으면 보스 포탈에서 주웠으므로 할 일이 없다.
+		public void CollectCorridorDrops()
+		{
+			// 종료 중(씬 해제)에는 DropManager 가 먼저 사라질 수 있다.
+			if (_corridor != null && DropManager.HasInstance == true)
+			{
+				DropManager.Instance.CollectAllRewardDrops();
+			}
+		}
+
+		// 통로에서 연 보물상자 수 — 정산 요청에 싣는다.
+		public int ChestsOpened => _chestsOpened;
+
 		// 남은 포탈 — HUD 가 읽는다.
 		public int PortalsLeft => _portalsLeft;
 
@@ -117,6 +132,7 @@ namespace ProjectOne.Dungeon
 		// 통로를 만들지 못하면(템플릿 방 없음) 바로 아레나에서 싸운다.
 		private async UniTask runCorridorAsync(Table_WorldBoss.Row boss, DungeonContext ctx, CancellationToken ct)
 		{
+			RiftChain.ClearStats();
 			Hero hero = findHero();
 			if (hero == null)
 			{
@@ -126,7 +142,7 @@ namespace ProjectOne.Dungeon
 			// 통로를 만드는 동안(프리펩 로드)부터 보스 시계를 멈춘다.
 			DungeonDirector.Instance.HoldTimeLimit(true);
 			int seed = (ctx.WorldBossRunId != 0) ? ctx.WorldBossRunId : Environment.TickCount;
-			_corridor = await RiftCorridor.CreateAsync(boss, seed, WorldBossRules.GetEliteMultiplier(ctx.WorldBossOptions), ct);
+			_corridor = await RiftCorridor.CreateAsync(boss, seed, WorldBossRules.GetEliteMultiplier(ctx.WorldBossOptions), ctx.WorldBossChests, ct);
 			// 통로를 만들지 못하면 아레나에서 바로 싸운다 — 다시 열기 판이면 히어로가 이전 통로 자리에 있으므로 옮긴다.
 			if (_corridor == null)
 			{
@@ -136,10 +152,18 @@ namespace ProjectOne.Dungeon
 			}
 
 			moveHero(hero, _corridor.StartPosition);
+			RiftChain.Begin(this, hero, WorldBossRules.GetBonusPermille(ctx.WorldBossOptions));
 			while (_corridor.Tick(hero) == false)
 			{
+				RiftChain.Tick(Time.deltaTime);
+				_chestsOpened = _corridor.ChestsOpened;
 				await UniTask.Yield(PlayerLoopTiming.Update, ct);
 			}
+
+			// 포탈에 닿은 프레임에 연 상자도 센다.
+			_chestsOpened = _corridor.ChestsOpened;
+
+			RiftChain.End(this);
 
 			// 남은 통로 몬스터는 따라오지 않는다 — 판 클리어(남은 몬스터 0)를 보스 구역 기준으로 센다.
 			// 소환 중인 무리가 있으면 다 나온 뒤에 걷는다 — ClearAlive 뒤에 나온 몬스터는 남은 수 셈에서 빠져 클리어 판정을 흐트러뜨린다.
@@ -150,6 +174,13 @@ namespace ProjectOne.Dungeon
 			}
 
 			MonsterSpawnManager.Instance.ClearAlive();
+
+			// 통로 바닥에 남은 전리품은 자동으로 줍는다(균열 설계 7.2) — 보스 구역으로 따라오지 않는다.
+			if (DropManager.HasInstance == true)
+			{
+				DropManager.Instance.CollectAllRewardDrops();
+			}
+
 			_corridor.Release();
 			_corridor = null;
 			moveHero(hero, DungeonDirector.HeroStartPosition);
@@ -197,6 +228,8 @@ namespace ProjectOne.Dungeon
 
 		protected override void OnFinished()
 		{
+			RiftChain.End(this);
+
 			if (_corridor != null)
 			{
 				_corridor.Release();

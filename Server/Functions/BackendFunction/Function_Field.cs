@@ -592,8 +592,9 @@ namespace BackendFunction
 			List<RolledReward> rolled = new List<RolledReward>();
 			DeterministicRandom rng = new DeterministicRandom(KillSeed.Derive(field.seed, kill.killIndex, kill.monsterId));
 			Table_Monster.Row monster = Table_Monster.Get(kill.monsterId);
-			RewardRoller.Roll(monster.RewardGroupID, kill.goldBonusPermille, rng, rolled, null);
-			RewardRoller.Roll(kill.spawnRewardGroupId, kill.goldBonusPermille, rng, rolled, null);
+			int countPermille = (kill.lootPermille > 0) ? kill.lootPermille : RoomMutationRules.NoMultiplier;
+			RewardRoller.Roll(monster.RewardGroupID, kill.goldBonusPermille, countPermille, rng, rolled, null);
+			RewardRoller.Roll(kill.spawnRewardGroupId, kill.goldBonusPermille, countPermille, rng, rolled, null);
 			return rolled;
 		}
 
@@ -891,6 +892,12 @@ namespace BackendFunction
 			if (kill.level < 1 || kill.level > _maxMonsterLevel)
 			{
 				return "invalid level " + kill.level;
+			}
+
+			// 균열 통로 전리품 배율 — 방 밖 처치에만, 최고 연쇄 × 모든 옵션 한도 안에서(균열 설계 6.1).
+			if (kill.lootPermille != 0 && (kill.roomId != 0 || kill.lootPermille < RoomMutationRules.NoMultiplier || kill.lootPermille > WorldBossRules.GetMaxKillLootPermille()))
+			{
+				return "invalid loot permille " + kill.lootPermille;
 			}
 
 			if (kill.expBonusPermille < 0 || kill.expBonusPermille > MaxBonusPermille

@@ -13,6 +13,7 @@ namespace ProjectOne.Shared
 		public int expBonusPermille;		// 처치 시점의 Stat_ExpBonus (‰)
 		public int goldBonusPermille;		// 처치 시점의 Stat_GoldDropBonus (‰)
 		public int roomId;					// 처치한 필드 방(Table_FieldRoom ID, 0 = 방 밖) — 방 게이지가 쌓인다
+		public int lootPermille;			// 균열 통로 전리품 배율(‰, 연쇄 × 옵션 보너스) — 0 이면 배율 없음
 
 		public long pickedMask;				// 획득한 보상 인덱스 비트(추첨 결과 순서 기준)
 
@@ -40,6 +41,7 @@ namespace ProjectOne.Shared
 		public int expBonusPermille;
 		public int goldBonusPermille;
 		public int roomId;
+		public int lootPermille;			// 균열 통로 전리품 배율(‰) — FieldKillDto.lootPermille
 	}
 
 	[System.Serializable]

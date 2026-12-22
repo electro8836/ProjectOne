@@ -66,6 +66,9 @@ namespace ProjectOne.Dungeon
 
 		public readonly List<Pack> Packs = new List<Pack>(32);
 
+		// 보물상자 후보 자리(칸) — 광장의 정예 무리 반대편 구석, 길에서 살짝 벗어난 곳 (설계 3.2)
+		public readonly List<Vector2Int> ChestCells = new List<Vector2Int>(4);
+
 		// 보스 포탈이 붙는 끝 벽 칸과 그 벽이 막는 방향(동쪽이면 (1,0))
 		public Vector2Int PortalWallCell;
 		public Vector2Int PortalDir;
@@ -209,6 +212,8 @@ namespace ProjectOne.Dungeon
 				Vector2Int center = joint + dir * ((length - width) / 2);
 				addPack(center, PlazaPackSize, false);
 				addPack(center + side * lateralRange, ElitePackNormals + 1, true);
+				ChestCells.Add(joint + dir * (length - half - WallClearance) - side * lateralRange);
+				ChestCells.Add(joint + dir * (-half + WallClearance) - side * lateralRange);
 				return;
 			}
 

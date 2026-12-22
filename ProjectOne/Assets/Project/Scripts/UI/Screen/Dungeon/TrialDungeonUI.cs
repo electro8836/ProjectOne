@@ -20,6 +20,14 @@ namespace ProjectOne.UI
 		private VisualElement _portalRow;
 		private int _lastPortals = -1;
 
+		private VisualElement _chainRow;
+		private Label _chainText;
+		private VisualElement _chainFill;
+		private int _lastChain = -1;
+		private bool _lastFrenzy;
+		private int _lastChainFill = -1;
+		private bool _chainShown = true;
+
 		private Action<DungeonStageStartedEvent> _onStageStarted;
 
 		// 마지막으로 그린 남은 초 — 바뀐 프레임에만 문자열을 만든다.
@@ -34,6 +42,9 @@ namespace ProjectOne.UI
 			_timeText = root.Q<Label>("time");
 			_portalText = root.Q<Label>("portals");
 			_portalRow = root.Q<VisualElement>("portal-row");
+			_chainRow = root.Q<VisualElement>("chain-row");
+			_chainText = root.Q<Label>("chain");
+			_chainFill = root.Q<VisualElement>("chain-fill");
 
 			_onStageStarted = onStageStarted;
 			EventManager.Instance.Subscribe<DungeonStageStartedEvent>(_onStageStarted);
@@ -53,6 +64,7 @@ namespace ProjectOne.UI
 		{
 			refreshRemainTime();
 			refreshPortals();
+			refreshChain();
 		}
 
 		// ── 이벤트 ────────────────────────────────────────────────────
@@ -88,6 +100,43 @@ namespace ProjectOne.UI
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────
+
+		// 균열 처치 연쇄 — 통로에 있는 동안만 보인다. 바뀔 때만 다시 쓴다(막대는 1% 단위).
+		private void refreshChain()
+		{
+			if (_chainRow == null)
+			{
+				return;
+			}
+
+			bool shown = RiftChain.IsActive;
+			if (shown != _chainShown)
+			{
+				_chainShown = shown;
+				_chainRow.style.display = (shown == true) ? DisplayStyle.Flex : DisplayStyle.None;
+			}
+
+			if (shown == false)
+			{
+				return;
+			}
+
+			bool frenzy = RiftChain.IsFrenzy;
+			if (RiftChain.Chain != _lastChain || frenzy != _lastFrenzy)
+			{
+				_lastChain = RiftChain.Chain;
+				_lastFrenzy = frenzy;
+				_chainText.text = Loc.Format((frenzy == true) ? Localization.Rift_Frenzy : Localization.Rift_ChainCount, _lastChain);
+				_chainRow.EnableInClassList("dungeon-chain--frenzy", frenzy);
+			}
+
+			int fill = Mathf.RoundToInt(RiftChain.Remain / RiftChain.ChainWindow * 100f);
+			if (fill != _lastChainFill)
+			{
+				_lastChainFill = fill;
+				_chainFill.style.width = Length.Percent(fill);
+			}
+		}
 
 		// 균열 남은 포탈 — 바뀔 때만 다시 쓴다.
 		private void refreshPortals()

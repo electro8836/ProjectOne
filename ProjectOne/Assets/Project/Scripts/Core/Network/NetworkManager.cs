@@ -818,7 +818,7 @@ namespace ProjectOne.Network
 		}
 
 		// 월드보스 판 종료 — 처치면 서버가 하루 첫 처치 · 반복 보상을 굴려 지급한다. 결과 연출 중이라 딤은 띄우지 않는다.
-		public void RequestWorldBossSettle(int runId, bool victory, ResponseCallback<WorldBossSettleResponse> callback)
+		public void RequestWorldBossSettle(int runId, bool victory, int chests, ResponseCallback<WorldBossSettleResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
@@ -828,6 +828,7 @@ namespace ProjectOne.Network
 			WorldBossSettleRequest request = new WorldBossSettleRequest();
 			request.runId = runId;
 			request.victory = victory;
+			request.chests = chests;
 			_caller.Invoke<WorldBossSettleRequest, WorldBossSettleResponse>(FunctionName.WorldBossSettle, request, callback, false);
 		}
 

@@ -26,9 +26,9 @@ namespace ProjectOne.UI
 		public string desc;
 		public IReadOnlyList<GrantedReward> rewards;
 
-		// 처치 — 판 정보 줄: "걸린 시간 · 옵션 N개 · 하루 첫 처치 보상 / 그 뒤 처치 보상 · 새 기록!" (균열 설계 8장).
+		// 처치 — 판 정보 줄: "걸린 시간 · 옵션 N개 · 하루 첫 처치 보상 / 그 뒤 처치 보상 · 새 기록!" + "처치 수 · 최고 연쇄" (균열 설계 8장).
 		// elapsedMs 가 0 이면(로컬 판) 판 정보 줄을 비운다.
-		public static WorldBossResultData ForVictory(IReadOnlyList<GrantedReward> rewards, bool firstKill, long elapsedMs, int optionCount, bool daily, bool newRecord)
+		public static WorldBossResultData ForVictory(IReadOnlyList<GrantedReward> rewards, bool firstKill, long elapsedMs, int optionCount, bool daily, bool newRecord, int kills, int bestChain)
 		{
 			WorldBossResultData data = new WorldBossResultData();
 			data.title = Loc.Get(Localization.WorldBoss_Victory);
@@ -39,35 +39,44 @@ namespace ProjectOne.UI
 				string time = NumberFormat.ToClock((int)(elapsedMs / 1000));
 				Localization kind = (daily == true) ? Localization.Rift_DailyReward : Localization.Rift_RepeatReward;
 				Localization format = (newRecord == true) ? Localization.Rift_ResultInfoRecord : Localization.Rift_ResultInfo;
-				data.info = Loc.Format(format, time, optionCount, Loc.Get(kind));
+				data.info = Loc.Format(format, time, optionCount, Loc.Get(kind), kills, bestChain);
 			}
 
 			return data;
 		}
 
 		// 서버가 처치로 인정하지 않았다(통신 실패 · 시간 검증 실패) — 보상 없이 끝난다.
-		public static WorldBossResultData ForRejected()
+		public static WorldBossResultData ForRejected(int kills, int bestChain)
 		{
 			WorldBossResultData data = new WorldBossResultData();
 			data.title = Loc.Get(Localization.WorldBoss_SettleFailed);
 			data.desc = Loc.Get(Localization.WorldBoss_SettleFailedDesc);
+			data.info = killsInfo(kills, bestChain);
 			return data;
 		}
 
-		public static WorldBossResultData ForDefeat()
+		public static WorldBossResultData ForDefeat(int kills, int bestChain)
 		{
 			WorldBossResultData data = new WorldBossResultData();
 			data.title = Loc.Get(Localization.WorldBoss_Defeat);
 			data.desc = Loc.Get(Localization.WorldBoss_DefeatDesc);
+			data.info = killsInfo(kills, bestChain);
 			return data;
 		}
 
-		public static WorldBossResultData ForTimeout()
+		public static WorldBossResultData ForTimeout(int kills, int bestChain)
 		{
 			WorldBossResultData data = new WorldBossResultData();
 			data.title = Loc.Get(Localization.Common_TimeOver);
 			data.desc = Loc.Get(Localization.WorldBoss_TimeoutDesc);
+			data.info = killsInfo(kills, bestChain);
 			return data;
+		}
+
+		// 실패한 판도 통로 기록은 보인다. 통로를 지나지 않았으면(처치 0) 비운다.
+		private static string killsInfo(int kills, int bestChain)
+		{
+			return (kills > 0) ? Loc.Format(Localization.Rift_ResultKills, kills, bestChain) : string.Empty;
 		}
 	}
 

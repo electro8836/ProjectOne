@@ -5951,6 +5951,10 @@
     "RiftOption.TimeBonus": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "WorldBoss.ChestRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

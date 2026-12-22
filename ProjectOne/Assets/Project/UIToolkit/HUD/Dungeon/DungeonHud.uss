@@ -46,6 +46,32 @@
 .picto-portal { background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Health.Png"); }
 .picto-kill { background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Skull.Png"); }
 
+/* 균열 처치 연쇄 — 수와 끊기기까지 남은 시간 막대. 광란이면 글자가 주황 */
+.dungeon-chain__body {
+	flex-grow: 1;
+	flex-direction: column;
+}
+
+.dungeon-chain__track {
+	height: 8px;
+	margin-top: 2px;
+	background-color: rgba(0, 0, 0, 0.5);
+}
+
+.dungeon-chain__fill {
+	height: 100%;
+	width: 0%;
+	background-color: #FFE65A;
+}
+
+.dungeon-chain--frenzy .dungeon-state__text {
+	color: #FF8A3D;
+}
+
+.dungeon-chain--frenzy .dungeon-chain__fill {
+	background-color: #FF8A3D;
+}
+
 /* ── 던전 메시지 배너 — 위에서 350 가운데, 750x220 ── */
 .dungeon-message {
 	position: absolute;

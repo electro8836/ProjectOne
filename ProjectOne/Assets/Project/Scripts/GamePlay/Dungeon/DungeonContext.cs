@@ -24,6 +24,7 @@
 		public int[] WorldBossOptions = System.Array.Empty<int>();
 		public int WorldBossRunId;
 		public bool WorldBossUseStone;		// 소환석으로 하루 첫 처치 보상을 한 번 더 받는 판
+		public int WorldBossChests;			// 통로에 놓을 보물상자 수(서버가 판을 열 때 정한다)
 
 		public DungeonContext(EDT.Dungeon dungeonType, int stage)
 		{

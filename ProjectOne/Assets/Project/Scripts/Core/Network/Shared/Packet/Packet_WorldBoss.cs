@@ -24,6 +24,7 @@ namespace ProjectOne.Shared
 	{
 		public int runId;
 		public bool victory;
+		public int chests;					// 통로에서 연 보물상자 수 — 판의 상자 수를 넘으면 서버가 깎는다
 	}
 
 	[System.Serializable]

@@ -76,6 +76,7 @@ namespace BackendFunction
 				run.options = (req.options != null) ? req.options : System.Array.Empty<int>();
 				run.useStone = req.useStone;
 				run.seed = newSeed();
+				run.chests = WorldBossRules.GetChestCount(run.seed);
 				run.startUnixMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 				field.worldBossRun = run;
 
@@ -141,15 +142,35 @@ namespace BackendFunction
 				response.success = true;
 				response.cleared = cleared;
 
+				// 연 보물상자 — 판이 실패해도 갖고 나간다(균열 설계 4.3). 판의 상자 수를 넘지 않는다.
+				int chests = Math.Clamp(req.chests, 0, run.chests);
+				int bonusPermille = WorldBossRules.GetBonusPermille(run.options);
+
 				if (cleared == false)
 				{
-					string saveErr = saveField(field);
-					if (saveErr != null)
+					response.boss = record;
+					if (chests > 0)
 					{
-						return FuncResult.Error(saveErr);
+						List<RolledReward> chestRolled = new List<RolledReward>();
+						WorldBossRules.RollChests(boss, chests, bonusPermille, new DeterministicRandom((ulong)run.seed), chestRolled);
+						FieldRewardResult chestGranted = FieldRewardGrant.GrantRolled(chestRolled, null, field, null, out string chestErr);
+						if (chestGranted == null)
+						{
+							return FuncResult.Error(chestErr);
+						}
+
+						response.rewards = chestGranted.rewards;
+						response.equipments = chestGranted.equipments;
+					}
+					else
+					{
+						string saveErr = saveField(field);
+						if (saveErr != null)
+						{
+							return FuncResult.Error(saveErr);
+						}
 					}
 
-					response.boss = record;
 					if (req.victory == true)
 					{
 						response.error = "elapsed out of range " + elapsedMs + "ms";
@@ -188,7 +209,9 @@ namespace BackendFunction
 
 				// 판의 시드로 굴린다 — 같은 판이면 재시도해도 같은 결과다.
 				List<RolledReward> rolled = new List<RolledReward>();
-				WorldBossRules.RollRewards(boss, daily, WorldBossRules.GetBonusPermille(run.options), firstKill, new DeterministicRandom((ulong)run.seed), rolled);
+				DeterministicRandom rng = new DeterministicRandom((ulong)run.seed);
+				WorldBossRules.RollRewards(boss, daily, bonusPermille, firstKill, rng, rolled);
+				WorldBossRules.RollChests(boss, chests, bonusPermille, rng, rolled);
 
 				// 도감 처치 수 — 처치가 인정된 판만 센다.
 				if (CodexOps.Load(out CodexDto codex, out string codexErr) == false)

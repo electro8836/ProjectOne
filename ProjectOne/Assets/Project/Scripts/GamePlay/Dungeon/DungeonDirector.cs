@@ -58,6 +58,9 @@ namespace ProjectOne.Dungeon
 		// 월드보스 정산으로 받은 보상 — 결과창이 읽는다.
 		private readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
 
+		// 나가기 정산 응답의 상자 보상 — 응답이 올 때 디렉터가 이미 정리됐을 수 있어 정적으로 둔다.
+		private static readonly List<GrantedReward> _abandonGranted = new List<GrantedReward>();
+
 		private IStageMode _currentMode;
 		private bool _ending;
 
@@ -438,6 +441,7 @@ namespace ProjectOne.Dungeon
 
 			if (_ctx.DungeonType == EDT.Dungeon.WorldBoss)
 			{
+				collectCorridorDrops();
 				abandonWorldBossRun();
 			}
 			else
@@ -523,6 +527,7 @@ namespace ProjectOne.Dungeon
 		private async UniTask<bool> finishWorldBossAsync(bool victory, CancellationToken ct)
 		{
 			_timerPaused = true;
+			collectCorridorDrops();
 			WorldBossResultData data = await settleWorldBossAsync(victory, ct);
 
 			Time.timeScale = 0f;
@@ -559,7 +564,8 @@ namespace ProjectOne.Dungeon
 			return false;
 		}
 
-		// 처치면 서버 정산을 기다려 보상을 반영한다. 패배 · 시간 초과는 실패로 보내고 응답은 기다리지 않는다.
+		// 처치면 서버 정산을 기다려 보상을 반영한다. 패배 · 시간 초과는 실패로 보내고, 연 보물상자가 없으면 응답을 기다리지 않는다.
+		// 상자를 열었으면 실패해도 상자 보상을 받으므로(균열 설계 4.3) 응답을 기다려 반영한다.
 		private async UniTask<WorldBossResultData> settleWorldBossAsync(bool victory, CancellationToken ct)
 		{
 			_granted.Clear();
@@ -568,28 +574,36 @@ namespace ProjectOne.Dungeon
 			if (_ctx.WorldBossRunId <= 0)
 			{
 				_worldBossSettled = true;
-				return (victory == true) ? WorldBossResultData.ForVictory(_granted, false, 0, 0, false, false) : failResult();
+				return (victory == true) ? WorldBossResultData.ForVictory(_granted, false, 0, 0, false, false, RiftChain.Kills, RiftChain.BestChain) : failResult();
 			}
 
-			if (victory == false)
+			if (victory == false && getChestsOpened() <= 0)
 			{
 				sendWorldBossSettle(false, null);
 				return failResult();
 			}
 
-			_worldBossTcs = new UniTaskCompletionSource<WorldBossSettleResponse>();
-			sendWorldBossSettle(true, onWorldBossSettled);
-			WorldBossSettleResponse resp = await _worldBossTcs.Task.AttachExternalCancellation(ct);
-			_worldBossTcs = null;
+			WorldBossSettleResponse resp = await requestSettleAsync(victory, ct);
+			if (victory == false)
+			{
+				WorldBossResultData fail = failResult();
+				applyGranted(resp);
+				fail.rewards = _granted;
+				return fail;
+			}
 
 			if (resp == null || resp.cleared == false)
 			{
+				// 인정되지 않은 판이라도 서버는 연 보물상자 보상을 준다 — 받은 것은 반영해 보인다.
+				WorldBossResultData rejected = WorldBossResultData.ForRejected(RiftChain.Kills, RiftChain.BestChain);
 				if (resp != null)
 				{
 					Debug.LogWarning($"[DungeonDirector] 월드보스 처치가 인정되지 않았습니다: {resp.error}");
+					applyGranted(resp);
+					rejected.rewards = _granted;
 				}
 
-				return WorldBossResultData.ForRejected();
+				return rejected;
 			}
 
 			WorldBossEntry.ApplySpent(resp.spent);
@@ -613,27 +627,81 @@ namespace ProjectOne.Dungeon
 			}
 
 			EventManager.Instance.Publish(new WorldBossKilledEvent(_ctx.Stage));
-			return WorldBossResultData.ForVictory(_granted, resp.firstKill, resp.elapsedMs, _ctx.WorldBossOptions.Length, resp.daily, resp.newRecord);
+			return WorldBossResultData.ForVictory(_granted, resp.firstKill, resp.elapsedMs, _ctx.WorldBossOptions.Length, resp.daily, resp.newRecord, RiftChain.Kills, RiftChain.BestChain);
+		}
+
+		// 정산을 보내고 응답을 기다린다. 실패하면 null.
+		private async UniTask<WorldBossSettleResponse> requestSettleAsync(bool victory, CancellationToken ct)
+		{
+			_worldBossTcs = new UniTaskCompletionSource<WorldBossSettleResponse>();
+			sendWorldBossSettle(victory, onWorldBossSettled);
+			WorldBossSettleResponse resp = await _worldBossTcs.Task.AttachExternalCancellation(ct);
+			_worldBossTcs = null;
+			return resp;
+		}
+
+		// 응답의 보상(실패 판이면 연 보물상자 보상)을 _granted 에 받아 반영한다.
+		private void applyGranted(WorldBossSettleResponse resp)
+		{
+			if (resp == null)
+			{
+				return;
+			}
+
+			RewardGranter.FromServer(resp.rewards, resp.equipments, _granted);
+			RewardGranter.ApplyAll(_granted, true);
 		}
 
 		private WorldBossResultData failResult()
 		{
-			return (_timedOut == true) ? WorldBossResultData.ForTimeout() : WorldBossResultData.ForDefeat();
+			return (_timedOut == true) ? WorldBossResultData.ForTimeout(RiftChain.Kills, RiftChain.BestChain) : WorldBossResultData.ForDefeat(RiftChain.Kills, RiftChain.BestChain);
 		}
 
 		private void sendWorldBossSettle(bool victory, ResponseCallback<WorldBossSettleResponse> callback)
 		{
 			_worldBossSettled = true;
-			NetworkManager.Instance.RequestWorldBossSettle(_ctx.WorldBossRunId, victory, callback);
+			NetworkManager.Instance.RequestWorldBossSettle(_ctx.WorldBossRunId, victory, getChestsOpened(), callback);
 		}
 
-		// 정산하지 않고 나가는 판(HUD 나가기 등)은 실패로 닫는다 — 응답은 기다리지 않는다.
+		// 이번 판 통로에서 연 보물상자 수 — 균열 판이 아니면 0.
+		private int getChestsOpened()
+		{
+			WorldBossMode mode = _currentMode as WorldBossMode;
+			return (mode != null) ? mode.ChestsOpened : 0;
+		}
+
+		// 통로에서 판이 끝나면 바닥에 남은 전리품을 줍는다 — 원장이 미획득으로 확정하기 전에.
+		private void collectCorridorDrops()
+		{
+			WorldBossMode mode = _currentMode as WorldBossMode;
+			if (mode != null)
+			{
+				mode.CollectCorridorDrops();
+			}
+		}
+
+		// 정산하지 않고 나가는 판(HUD 나가기 등)은 실패로 닫는다 — 나가기를 막지 않게 응답은 기다리지 않는다.
+		// 연 보물상자가 있으면 서버가 실패 판이라도 상자 보상을 주므로(균열 설계 4.3) 응답이 오면 그때 반영한다.
 		private void abandonWorldBossRun()
 		{
 			if (_ctx.WorldBossRunId > 0 && _worldBossSettled == false)
 			{
-				sendWorldBossSettle(false, null);
+				sendWorldBossSettle(false, (getChestsOpened() > 0) ? onAbandonSettled : null);
 			}
+		}
+
+		private static void onAbandonSettled(bool success, WorldBossSettleResponse data, string error)
+		{
+			if (success == false || data == null)
+			{
+				Debug.LogError($"[DungeonDirector] 균열 나가기 정산 실패: {error}");
+				return;
+			}
+
+			_abandonGranted.Clear();
+			RewardGranter.FromServer(data.rewards, data.equipments, _abandonGranted);
+			RewardGranter.ApplyAll(_abandonGranted, true);
+			_abandonGranted.Clear();
 		}
 
 		private void onWorldBossSettled(bool success, WorldBossSettleResponse data, string error)
@@ -655,6 +723,7 @@ namespace ProjectOne.Dungeon
 		{
 			_ctx.WorldBossOptions = (run.options != null) ? run.options : System.Array.Empty<int>();
 			_ctx.WorldBossUseStone = run.useStone;
+			_ctx.WorldBossChests = run.chests;
 			_ctx.WorldBossRunId = run.runId;
 			_worldBossSettled = false;
 

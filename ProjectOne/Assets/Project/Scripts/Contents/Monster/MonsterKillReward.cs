@@ -63,12 +63,15 @@ namespace ProjectOne.Monsters
 			int expBonusPermille = GetExpBonusPermille();
 			int goldBonusPermille = RewardGranter.GetGoldBonusPermille();
 
+			// 균열 통로 — 처치하는 순간의 연쇄 × 옵션 보너스 배율 (균열 설계 6.1 · 7.1). 통로 밖이면 0.
+			int lootPermille = RiftChain.LootPermille;
+
 			FieldKillLedger ledger = FieldKillLedger.Instance;
 			bool settleOnServer = ledger.IsActive;
 			int killIndex = settleOnServer ? ledger.NextKillIndex : -1;
 
 			int exp = grantExp(e, expBonusPermille);
-			rollDrops(e, goldBonusPermille, killIndex);
+			rollDrops(e, goldBonusPermille, lootPermille, killIndex);
 
 			if (settleOnServer == true)
 			{
@@ -80,6 +83,7 @@ namespace ProjectOne.Monsters
 				dto.expBonusPermille = expBonusPermille;
 				dto.goldBonusPermille = goldBonusPermille;
 				dto.roomId = FieldDirector.HasInstance ? FieldDirector.Instance.GaugeRoomId : 0;
+				dto.lootPermille = lootPermille;
 				ledger.Register(dto, _granted.Count, exp);
 
 				// 도감 처치 수(표시용) — 월드보스는 판 정산이 처치를 인정할 때 센다(DungeonDirector).
@@ -147,7 +151,8 @@ namespace ProjectOne.Monsters
 		//
 		// 서버 정산 중이면 처치별 시드 난수로 굴린다 — 서버가 같은 시드로 같은 순서(고유 → 지역)를 재현한다.
 		// 장비 UID 도 처치 좌표로 정해 서버와 맞춘다.
-		private void rollDrops(MonsterKillEvent e, int goldBonusPermille, int killIndex)
+		// lootPermille — 행마다 굴린 수량에 거는 배율(0 = 없음). 서버가 FieldKillDto.lootPermille 로 같은 값을 다시 굴린다.
+		private void rollDrops(MonsterKillEvent e, int goldBonusPermille, int lootPermille, int killIndex)
 		{
 			_granted.Clear();
 
@@ -157,13 +162,14 @@ namespace ProjectOne.Monsters
 				rng = new DeterministicRandom(KillSeed.Derive(FieldKillLedger.Instance.Seed, killIndex, e.MonsterID));
 			}
 
+			int countPermille = (lootPermille > 0) ? lootPermille : RoomMutationRules.NoMultiplier;
 			Table_Monster.Row monster = MonsterCatalog.GetMonster(e.MonsterID);
 			if (monster != null)
 			{
-				RewardGranter.RollWith(monster.RewardGroupID, goldBonusPermille, rng, _granted);
+				RewardGranter.RollWith(monster.RewardGroupID, goldBonusPermille, countPermille, rng, _granted);
 			}
 
-			RewardGranter.RollWith(e.SpawnRewardGroupID, goldBonusPermille, rng, _granted);
+			RewardGranter.RollWith(e.SpawnRewardGroupID, goldBonusPermille, countPermille, rng, _granted);
 
 			if (killIndex < 0)
 			{
