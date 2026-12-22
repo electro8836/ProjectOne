@@ -611,6 +611,10 @@ namespace ProjectOne.Skill
 		// 투사체 적중 중첩 깊이 — 0 보다 크면 지금 나는 피해가 투사체의 적중이다(투사체 피해 감소가 본다).
 		static int _projectileHitDepth;
 
+		// 마지막 피해 판정이 치명이었는가 — 타격마다 치명 여부로 모양이 바뀌는 코드 스킬(바람 칼날)이 본다.
+		// 판정 전에 끝나는 경로(무효 대상 등)는 갱신하지 않으므로 읽는 쪽이 적용 전에 false 로 되돌린다.
+		public static bool LastHitCritical { get; internal set; }
+
 		// 투사체가 적중을 처리하는 앞뒤로 부른다.
 		public static void EnterProjectileHit()
 		{
@@ -688,6 +692,8 @@ namespace ProjectOne.Skill
 
 			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
 				kind, range, _projectileHitDepth > 0, isPeriodic);
+			bool isCriticalHit = result.IsAvoided == false && result.IsCritical == true;
+			LastHitCritical = isCriticalHit;
 			if (result.IsAvoided == true)
 			{
 				// 무효화는 TakeDamage 를 타지 않아 DamageTakenEvent 가 나가지 않는다 — 여기서 따로 알린다.
@@ -797,6 +803,8 @@ namespace ProjectOne.Skill
 				hero.SkillContainer.TriggerOnSpecialHit(target.HitCenter);
 			}
 
+			// 위의 발동들이 낸 중첩 피해가 값을 덮어썼을 수 있다 — 이 피해의 결과로 되돌린다.
+			LastHitCritical = isCriticalHit;
 			return true;
 		}
 

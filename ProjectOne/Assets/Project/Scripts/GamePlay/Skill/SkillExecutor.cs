@@ -53,6 +53,12 @@ namespace ProjectOne.Skill
 				ISkillBehavior behavior = SkillBehaviorRegistry.Create(id);
 				if (behavior != null)
 				{
+					ISkillTriggered triggered = behavior as ISkillTriggered;
+					if (triggered != null)
+					{
+						triggered.SetTrigger(hasOrigin, origin);
+					}
+
 					caster.SkillContainer.BeginBehavior(id, behavior);
 					return;
 				}
@@ -137,6 +143,33 @@ namespace ProjectOne.Skill
 				damageScale: (damageScale > 0f) ? damageScale : 1f,
 				centerScale: (row.Form == AttackForm.Area || isLine == true) ? resolved.Module.SizeScale : 1f,
 				centerAngle: (isLine == true) ? Mathf.Atan2(lineDir.y, lineDir.x) * Mathf.Rad2Deg : 0f);
+		}
+
+		// 코드 스킬이 고른 자리에 좌표 고정(Location) 효과를 예약한다 — 장판 틱(HitCount · HitInterval)도 그대로 따른다.
+		// lineDir 이 있으면 center 에서 그 방향으로 스킬의 직선(길이 ScanRange · 폭 ScanParam)을, 없으면 반경 ScanParam 원형을 친다.
+		public static void ScheduleGroundAt(EDT.Skill skillId, UnitBase caster, Vector2 center, Vector2 lineDir, float damageScale)
+		{
+			if (caster == null || caster.IsDead == true || caster.SkillContainer == null)
+			{
+				return;
+			}
+
+			ResolvedSkill resolved = caster.Resolve(skillId);
+			if (resolved == null || resolved.IsValid == false)
+			{
+				return;
+			}
+
+			for (int i = 0; i < resolved.Effects.Count; i++)
+			{
+				Table_SkillEffect.Row effect = resolved.Effects[i];
+				if (effect.EffectOrigin != SkillEffectOrigin.Location)
+				{
+					continue;
+				}
+
+				scheduleGroundTicks(resolved, caster, effect, 0f, center, lineDir, damageScale);
+			}
 		}
 
 		// 발동 시점 재탐색 — 시전 시점의 대상 스냅샷을 버리고, 스킬의 ScanType/ScanRange/ScanParam 으로

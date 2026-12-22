@@ -15,13 +15,11 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_SummonSpark_Attack, () => new Skill_SummonSpark_Attack() },
 			{ EDT.Skill.Skill_Common_Charge, () => new SkillDash() },
 
-			// 단검 특수기 — 질주(가까운 적에게 달려들어 평타) · 관통 돌진(경로의 적을 꿰뚫고 지나감) · 성광(정예 · 보스 5연타 빛기둥)
-			{ EDT.Skill.Skill_Dagger_Sp_Rush, () => new SkillDash() },
-			{ EDT.Skill.Skill_Dagger_Sp_Pierce, () => new SkillDashAttack() },
-			{ EDT.Skill.Skill_Dagger_Sp_Radiance, () => new SkillRadiance() },
-
-			// 대검 특수기 — 절단(적 위치 무작위 각도 직사각형)
-			{ EDT.Skill.Skill_GreatSword_Sp_Sever, () => new SkillRectSlash() },
+			// 무기 특수공격 (지침 4.6) — 차원 가르기(직각 띠 3초) · 환영참(X자) · 공간참(1 · 2 · 3줄 단계) · 바람 칼날(여러 적 각각 3연속)
+			{ EDT.Skill.Skill_GreatSword_Sp_Rift, () => new SkillRiftBand() },
+			{ EDT.Skill.Skill_Blade_Sp_Phantom, () => new SkillCrossSlash() },
+			{ EDT.Skill.Skill_Blade_Sp_Space, () => new SkillSpaceCut() },
+			{ EDT.Skill.Skill_Dagger_Sp_WindBlade, () => new SkillWindBlades() },
 
 			// 타락한 왕 (월드진행 설계 6.5) — 페이즈별 행은 예고 시간만 다르다
 			{ EDT.Skill.Skill_Monster_FallenKing_Dash_P1, () => new BossDashSlash() },

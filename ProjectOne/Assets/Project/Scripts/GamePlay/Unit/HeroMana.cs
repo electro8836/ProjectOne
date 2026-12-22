@@ -15,6 +15,9 @@ namespace ProjectOne.Unit
 	//     Instant 발동한 순간 그 자리에서 나간다
 	//     Replace 대체평타 — N초 동안 평타 자리가 다른 공격으로 바뀐다
 	//
+	// 즉시형에 대체평타 공격(EmpowerAttack)이 있으면 "다음 적중 추가 공격"으로 쓴다 (태도 가속, 지침 4.6) —
+	// 발동할 때 1번분을 저장하고(쌓이지 않음), 다음 평타가 적중하면 그 휘두르기에 맞은 적에게 낸 뒤 발동 판정을 한다.
+	//
 	// 회복은 스윙 회복(적을 맞힌 휘두르기 1번당 무기 고정량, 대체평타 포함)과 자연 회복(초당)이고,
 	// 둘 다 마나 회복 스탯(%)을 곱한다. 대체평타 중에도 회복은 멈추지 않지만 발동 판정은 하지 않는다.
 	public sealed class HeroMana
@@ -31,6 +34,9 @@ namespace ProjectOne.Unit
 		private Table_Equipment.Row _weapon;
 		private float _current;
 		private float _replaceRemaining;
+
+		// 저장된 "다음 적중 추가 공격" 1번분
+		private bool _followUpReady;
 
 		public HeroMana(Hero hero)
 		{
@@ -70,6 +76,7 @@ namespace ProjectOne.Unit
 			_weapon = weapon;
 			_current = 0f;
 			_replaceRemaining = 0f;
+			_followUpReady = false;
 
 			_specialSkills.Clear();
 			if (weapon != null)
@@ -108,12 +115,13 @@ namespace ProjectOne.Unit
 		{
 			_current = 0f;
 			_replaceRemaining = 0f;
+			_followUpReady = false;
 		}
 
 		// 평타 1회를 대신할 스킬 — SkillContainer.TryCast 가 평타를 쏘기 직전에 묻는다. 대체평타 중이 아니면 None.
 		public EDT.Skill TakeNormalReplacement()
 		{
-			if (HasWeapon == false || IsReplacing == false)
+			if (HasWeapon == false || IsReplacing == false || _weapon.SpecialForm != SpecialForm.Replace)
 			{
 				return EDT.Skill.None;
 			}
@@ -129,10 +137,17 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			bool isReplaceAttack = id != EDT.Skill.None && id == _weapon.EmpowerAttack;
+			bool isReplaceAttack = _weapon.SpecialForm == SpecialForm.Replace && id != EDT.Skill.None && id == _weapon.EmpowerAttack;
 			if (IsSpecialSkill(id) == true && isReplaceAttack == false)
 			{
 				return;
+			}
+
+			// 저장된 추가 공격 소모 → 그 휘두르기의 발동 판정 순서 (지침 4.6 가속)
+			if (_followUpReady == true)
+			{
+				_followUpReady = false;
+				SkillExecutor.Execute(_weapon.EmpowerAttack, _hero, 1f, true, origin, victims);
 			}
 
 			// 발동 판정 → 스윙 회복 순서. 대체평타 중 · 이동기를 미루는 중에는 판정하지 않는다 (지침 3.1 · 4.5).
@@ -228,6 +243,10 @@ namespace ProjectOne.Unit
 			}
 
 			SkillExecutor.Execute(_weapon.SpecialSkill, _hero, 1f, true, origin, victims);
+			if (_weapon.EmpowerAttack != EDT.Skill.None)
+			{
+				_followUpReady = true;
+			}
 		}
 
 		// 특수공격과, 특수공격이 SkillGrant 로 부여하는 스킬을 모은다.

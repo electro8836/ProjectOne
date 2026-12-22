@@ -81,8 +81,8 @@ namespace ProjectOne.UI
 		// 분류 탭 아래 세부 선택(분할 막대). 재료·유물은 세부 선택이 없다. 방어구·장신구의 0번은 전체.
 		private static readonly Localization[] SUBS_NONE = new Localization[0];
 		// 무기 종류 — 장비 트리 팝업의 종류 탭도 함께 쓴다
-		internal static readonly Localization[] SUBS_WEAPON = { Localization.WeaponType_GreatSword, Localization.WeaponType_Blade, Localization.WeaponType_Dagger, Localization.WeaponType_Crossbow };
-		internal static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.GreatSword, WeaponType.Blade, WeaponType.Dagger, WeaponType.Crossbow };
+		internal static readonly Localization[] SUBS_WEAPON = { Localization.WeaponType_GreatSword, Localization.WeaponType_Blade, Localization.WeaponType_Dagger };
+		internal static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.GreatSword, WeaponType.Blade, WeaponType.Dagger };
 		private static readonly Localization[] SUBS_ARMOR = { Localization.Common_All, Localization.EquipSlot_Helmet, Localization.EquipSlot_Armor, Localization.EquipSlot_Gloves, Localization.EquipSlot_Boots };
 		private static readonly EquipSlotTypes[] SUB_ARMOR_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Helmet, EquipSlotTypes.Armor, EquipSlotTypes.Gloves, EquipSlotTypes.Boots };
 		private static readonly Localization[] SUBS_ACCESSORY = { Localization.Common_All, Localization.EquipSlot_Ring, Localization.EquipSlot_Amulet };

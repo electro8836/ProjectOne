@@ -1,5 +1,6 @@
 ﻿using EDT;
 using ProjectOne.Unit;
+using UnityEngine;
 
 namespace ProjectOne.Skill
 {
@@ -20,5 +21,11 @@ namespace ProjectOne.Skill
 
 		// 정상 종료/취소 1회 — 이동/스킬 차단·이동 override 정리
 		void OnEnd();
+	}
+
+	// 발동시킨 타격을 알아야 하는 코드 스킬 — SkillExecutor 가 OnStart 직전에 넘긴다 (특수공격 "맞은 적 위치").
+	public interface ISkillTriggered
+	{
+		void SetTrigger(bool hasOrigin, Vector2 origin);
 	}
 }

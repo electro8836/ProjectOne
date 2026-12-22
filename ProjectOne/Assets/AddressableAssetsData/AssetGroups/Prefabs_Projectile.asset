@@ -51,12 +51,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Projectile
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 68a39fd1d50520f4ba48038ac8070be3
-    m_Address: Prefab_Projectile_Crossbow_Bolt
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Projectile
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 888083bbdc13b0a478d9bd5e8ba96be7
     m_Address: Prefab_Projectile_Shuriken
     m_ReadOnly: 0
@@ -83,12 +77,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b6ce85562de603e4a835618f887f9bdd
     m_Address: Prefab_Projectile_01
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Projectile
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: babe3cf730ecbe149b3e0f72accb7de0
-    m_Address: Prefab_Projectile_Crossbow_Bolt_Homing
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Projectile
