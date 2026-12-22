@@ -4,7 +4,7 @@
 	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
 
-	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 월드보스] 토글 + 월드 판. 필드는 층 칩 · 층 지도 · 제단 도크, 월드보스는 초상화 줄 · 상세. 네비게이션 바는 보인다 -->
+	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 균열] 토글 + 월드 판. 필드는 층 칩 · 층 지도 · 제단 도크, 균열은 포탈 화면(균열 설계 2.2). 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
 
 		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
@@ -23,14 +23,14 @@
 		<ui:VisualElement class="world__body">
 			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
 
-			<!-- 필드 · 월드보스 전환 — 월드보스는 월드를 완료하기 전엔 잠김 -->
+			<!-- 필드 · 균열 전환 — 균열은 월드를 완료하기 전엔 잠김 -->
 			<ui:VisualElement class="world-toggle">
 				<ui:Button name="mode-field" class="world-toggle__item">
 					<ui:Label text="#Common_Field" class="world-toggle__text" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:Button name="mode-boss" class="world-toggle__item">
 					<ui:VisualElement class="world-toggle__crown" picking-mode="Ignore" />
-					<ui:Label text="#Common_WorldBoss" class="world-toggle__text" picking-mode="Ignore" />
+					<ui:Label text="#Common_Rift" class="world-toggle__text" picking-mode="Ignore" />
 					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>
@@ -84,15 +84,13 @@
 				<ui:ScrollView name="altars" class="world__altars" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
 
-			<!-- ── 월드보스 ── -->
+			<!-- ── 균열 포탈 (균열 설계 2.2) — 고른 월드의 월드보스 · 옵션 · 보상 · 소환석 · [열기] ── -->
 			<ui:VisualElement name="boss-view" class="world__view world__view--hidden">
-				<!-- 초상화 줄 — 고른 월드의 보스. 칸은 WorldScreen 이 만든다 -->
-				<ui:ScrollView name="bosses" class="world__bosses" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
-
-				<!-- 고른 보스 — 큰 그림 · 이름 · 권장 전투력 -->
+				<!-- 고른 월드의 보스 — 큰 그림 · 이름 · 권장 전투력 · 옵션 기록 -->
 				<ui:VisualElement class="boss-hero" picking-mode="Ignore">
 					<ui:VisualElement class="boss-hero__floor" picking-mode="Ignore" />
 					<ui:VisualElement name="boss-portrait" class="boss-hero__portrait" picking-mode="Ignore" />
+					<ui:Label name="boss-record" class="boss-hero__record" picking-mode="Ignore" />
 					<ui:VisualElement class="boss-hero__plate" picking-mode="Ignore">
 						<ui:Label name="boss-name" class="boss-hero__name" picking-mode="Ignore" />
 						<ui:VisualElement class="boss-hero__power" picking-mode="Ignore">
@@ -102,22 +100,28 @@
 					</ui:VisualElement>
 				</ui:VisualElement>
 
-				<!-- 설명 · 패턴 · 공략 -->
+				<!-- 설명 · 패턴 -->
 				<ui:Label name="boss-desc" class="boss-text" picking-mode="Ignore" />
 				<ui:Label name="boss-pattern" class="boss-text boss-text--sub" picking-mode="Ignore" />
-				<ui:Label name="boss-tip" class="boss-text boss-text--tip" picking-mode="Ignore" />
 
-				<!-- 보상 — 일반(확정, 배수만큼) · 고유(낮은 확률, 배수만큼 굴림) · 첫 처치(1회). 구성품은 WorldScreen 이 적는다 -->
+				<!-- 옵션 — 켜고 끈다. 칸은 WorldScreen 이 고른 월드에 허용된 옵션만큼 만든다 -->
+				<ui:VisualElement class="rift-options-head" picking-mode="Ignore">
+					<ui:Label text="#Rift_Options" class="rift-options-head__title" picking-mode="Ignore" />
+					<ui:Label name="rift-bonus" class="rift-options-head__bonus" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:VisualElement name="rift-options" class="rift-options" />
+
+				<!-- 보상 — 하루 첫 처치(확정 + 확률) · 그 뒤 처치 · 첫 처치(1회). 구성품은 WorldScreen 이 적는다 -->
 				<ui:VisualElement class="boss-rewards" picking-mode="Ignore">
 					<ui:VisualElement class="boss-reward" picking-mode="Ignore">
-						<ui:Label text="#World_NormalReward" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="#World_ByMultiplier" class="boss-reward__sub" picking-mode="Ignore" />
-						<ui:Label name="boss-reward-normal" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
+						<ui:Label text="#Rift_DailyReward" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="#Rift_DailyGuide" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label name="boss-reward-daily" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="boss-reward boss-reward--unique" picking-mode="Ignore">
-						<ui:Label text="#World_UniqueReward" class="boss-reward__title" picking-mode="Ignore" />
-						<ui:Label text="#World_UniqueGuide" class="boss-reward__sub" picking-mode="Ignore" />
-						<ui:Label name="boss-reward-unique" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
+						<ui:Label text="#Rift_RepeatReward" class="boss-reward__title" picking-mode="Ignore" />
+						<ui:Label text="#Rift_RepeatGuide" class="boss-reward__sub" picking-mode="Ignore" />
+						<ui:Label name="boss-reward-repeat" class="boss-reward__empty boss-reward__items" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:VisualElement class="boss-reward boss-reward--first" picking-mode="Ignore">
 						<ui:Label text="#World_FirstKill" class="boss-reward__title" picking-mode="Ignore" />
@@ -126,19 +130,22 @@
 					</ui:VisualElement>
 				</ui:VisualElement>
 
-				<!-- 소환석 보유 — 배수만큼 쓴다(하루 1회 무료 입장은 1개 몫). 충전은 상점에서만 -->
-				<ui:VisualElement class="boss-stone" picking-mode="Ignore">
+				<!-- 소환석 — 오늘 첫 처치 보상을 받은 뒤 켜면 하루 보상을 한 번 더 받는다(처치했을 때만 1개 소모) -->
+				<ui:VisualElement class="boss-stone">
 					<ui:VisualElement name="boss-stone-icon" class="boss-stone__icon" picking-mode="Ignore" />
 					<ui:VisualElement class="boss-stone__text" picking-mode="Ignore">
 						<ui:Label name="boss-stone-name" class="boss-stone__name" picking-mode="Ignore" />
 						<ui:Label name="boss-free" class="boss-stone__sub" picking-mode="Ignore" />
 					</ui:VisualElement>
 					<ui:Label name="boss-stone-count" class="boss-stone__count" picking-mode="Ignore" />
+					<ui:Button name="boss-stone-use" class="btn boss-stone__use">
+						<ui:Label text="#Rift_UseStone" class="boss-stone__use-text" picking-mode="Ignore" />
+					</ui:Button>
 				</ui:VisualElement>
 
-				<!-- 도전 — 배수 선택 창을 연다 -->
+				<!-- 열기 -->
 				<ui:VisualElement class="boss-actions">
-					<ui:Button name="boss-challenge" text="#World_Challenge" class="btn boss-action boss-action--challenge" />
+					<ui:Button name="boss-challenge" text="#Rift_Open" class="btn boss-action boss-action--challenge" />
 				</ui:VisualElement>
 			</ui:VisualElement>
 		</ui:VisualElement>

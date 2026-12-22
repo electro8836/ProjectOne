@@ -77,8 +77,13 @@
 					<ui:Label text="#Menu_Quit" class="menu-grid__label" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>
-			<!-- 4줄: 게임 밖 운영 기능(공지 · 이후 쿠폰 · 고객 문의) -->
+			<!-- 4줄: 균열(월드 1 완료 전엔 잠김) + 게임 밖 운영 기능(공지 · 이후 쿠폰 · 고객 문의) -->
 			<ui:VisualElement class="menu-grid__row">
+				<ui:Button name="rift" class="menu-grid__item">
+					<ui:VisualElement class="menu-grid__icon menu-grid__icon--rift" picking-mode="Ignore" />
+					<ui:Label text="#Common_Rift" class="menu-grid__label" picking-mode="Ignore" />
+					<ui:VisualElement class="menu-grid__lock" picking-mode="Ignore" />
+				</ui:Button>
 				<ui:Button name="notice" class="menu-grid__item">
 					<ui:VisualElement class="menu-grid__icon menu-grid__icon--notice" picking-mode="Ignore">
 						<ui:VisualElement name="notice-badge" class="menu-grid__badge" picking-mode="Ignore" />

@@ -1,6 +1,9 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine.UIElements;
+using EDT;
+using ProjectOne.Field;
+using ProjectOne.Localizing;
 using ProjectOne.Mail;
 using ProjectOne.Notice;
 using ProjectOne.UserData;
@@ -25,7 +28,8 @@ namespace ProjectOne.UI
 		Setting,
 		Idle,
 		RuneShop,
-		Notice
+		Notice,
+		Rift
 	}
 
 	// 메인 메뉴 팝업(UIPrefab_MenuPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Menu/MenuPopup.uxml.
@@ -38,6 +42,7 @@ namespace ProjectOne.UI
 		private VisualElement _codexBadge;
 		private VisualElement _dailyBadge;
 		private VisualElement _noticeBadge;
+		private Button _rift;
 
 		protected override void OnBind(VisualElement root)
 		{
@@ -64,6 +69,8 @@ namespace ProjectOne.UI
 			root.Q<Button>("codex").clicked += onCodexClicked;
 			root.Q<Button>("rune-shop").clicked += onRuneShopClicked;
 			root.Q<Button>("notice").clicked += onNoticeClicked;
+			_rift = root.Q<Button>("rift");
+			_rift.clicked += onRiftClicked;
 		}
 
 		public async UniTask<MenuPopupResult> ShowAsync(CancellationToken ct)
@@ -74,6 +81,7 @@ namespace ProjectOne.UI
 			_codexBadge.style.display = Account.Instance.Codex.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 			_dailyBadge.style.display = Account.Instance.DailyBonus.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 			_noticeBadge.style.display = NoticeBoard.HasUnseen ? DisplayStyle.Flex : DisplayStyle.None;
+			_rift.EnableInClassList("menu-grid__item--locked", WorldBossEntry.IsRiftUnlocked() == false);
 
 			bool hasUnread = await MailSystem.HasUnreadAsync(ct);
 			_mailBadge.style.display = hasUnread ? DisplayStyle.Flex : DisplayStyle.None;
@@ -133,6 +141,19 @@ namespace ProjectOne.UI
 		private void onNoticeClicked()
 		{
 			_result = MenuPopupResult.Notice;
+			Close();
+		}
+
+		// 균열 — 잠겼으면 메뉴를 닫지 않고 해금 조건만 알린다(균열 설계 2.1).
+		private void onRiftClicked()
+		{
+			if (WorldBossEntry.IsRiftUnlocked() == false)
+			{
+				UIManager.Instance.ShowAlertMessage(Loc.Get(Localization.Rift_Locked));
+				return;
+			}
+
+			_result = MenuPopupResult.Rift;
 			Close();
 		}
 

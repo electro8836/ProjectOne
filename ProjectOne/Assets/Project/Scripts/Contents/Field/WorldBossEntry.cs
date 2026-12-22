@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -18,6 +19,22 @@ namespace ProjectOne.Field
 		private const Localization StartFailedMessage = Localization.WorldBoss_EnterFailed;
 
 		private static UniTaskCompletionSource<WorldBossStartResponse> _startTcs;
+
+		// 균열이 열렸는가 — 첫 월드(왕성)의 마지막 층 보스를 처치했다 (균열 설계 2.1).
+		public static bool IsRiftUnlocked()
+		{
+			int firstWorld = 0;
+			Dictionary<int, Table_World.Row>.Enumerator e = Table_World.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				if (firstWorld == 0 || e.Current.Key < firstWorld)
+				{
+					firstWorld = e.Current.Key;
+				}
+			}
+
+			return firstWorld > 0 && FieldProgress.IsWorldCleared(firstWorld) == true;
+		}
 
 		// 받은 판. 서버가 거절했으면 null.
 		public static async UniTask<WorldBossRunDto> StartAsync(int bossId, int[] options, bool useStone, CancellationToken ct)

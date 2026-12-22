@@ -158,6 +158,8 @@ namespace BackendFunction
 					return FuncResult.Json(response);
 				}
 
+				WorldBossRules.UpdateRecord(record, run.options, elapsedMs);
+
 				// 하루 첫 처치 보상 — 오늘 남아 있으면 쓰고, 이미 받았으면 소환석 판만 한 번 더 받는다(소환석 1개 차감).
 				int today = ResetDay.FromUtc(DateTime.UtcNow);
 				bool daily = WorldBossRules.IsDailyRewardAvailable(field, boss.ID, today);

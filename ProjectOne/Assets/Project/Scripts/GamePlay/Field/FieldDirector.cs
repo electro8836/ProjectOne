@@ -108,7 +108,7 @@ namespace ProjectOne.Field
 		private float _encounterSpawnAt;
 		private float _encounterEndAt;
 		private int _encounterWave;
-		private bool _worldBossPending;	// 마지막 층 출구로 월드보스 배수 선택 · 입장 요청 중
+		private bool _worldBossPending;	// 마지막 층 출구로 균열 포탈 화면을 여는 중
 
 		private bool _transitioning;
 		private bool _handlingDeath;
@@ -356,7 +356,7 @@ namespace ProjectOne.Field
 			changeRoomAsync(room, (arrival != null) ? arrival.ArrivalPosition : room.Center, _destroyCt).Forget();
 		}
 
-		// 출구 — 다음 층으로 간다. 마지막 층이면 월드보스 배수를 골라 아레나로 간다(설계 6.1).
+		// 출구 — 다음 층으로 간다. 마지막 층이면 그 월드를 고른 균열 포탈 화면을 연다(균열 설계 2.1).
 		private void passExit()
 		{
 			Table_Field.Row next = FieldRoomRules.FindNextField(_field);
@@ -375,25 +375,20 @@ namespace ProjectOne.Field
 			Table_WorldBoss.Row boss = findWorldBoss();
 			if (boss != null && _worldBossPending == false && FieldProgress.IsWorldCleared(boss.WorldID) == true)
 			{
-				enterWorldBossAsync(boss.ID, _destroyCt).Forget();
+				openRiftAsync(boss.WorldID, _destroyCt).Forget();
 			}
 		}
 
-		private async UniTaskVoid enterWorldBossAsync(int bossId, CancellationToken ct)
+		// 포탈 화면에서 [열기] 를 누르면 그 화면이 판을 받아 아레나로 간다.
+		private async UniTaskVoid openRiftAsync(int worldId, CancellationToken ct)
 		{
 			_worldBossPending = true;
 			cancelWalk();
-			WorldBossRunDto run = await WorldBossEntry.StartAsync(bossId, null, false, ct);
+			await WorldScreen.OpenRiftAsync(worldId, ct);
 			_worldBossPending = false;
-			if (run == null || ct.IsCancellationRequested == true)
-			{
-				// 창을 닫았으면 문을 계속 밀고 있어도 바로 다시 열지 않는다.
-				_pushTime = 0f;
-				return;
-			}
 
-			_transitioning = true;
-			MapNavigator.StartWorldBoss(bossId, run.options, run.runId);
+			// 창이 열려 있는 동안 문을 계속 밀고 있어도 바로 다시 열지 않는다.
+			_pushTime = 0f;
 		}
 
 		// 출구가 열렸는가 — 다음 층이 열렸거나, 마지막 층이면 그 월드를 완료했다(월드보스가 열린다).

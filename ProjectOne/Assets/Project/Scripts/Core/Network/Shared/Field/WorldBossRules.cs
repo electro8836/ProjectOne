@@ -55,6 +55,21 @@ namespace ProjectOne.Shared
 			return boss != null && FieldRoomRules.IsWorldCleared(dto, boss.WorldID);
 		}
 
+		// 처치한 판으로 옵션 기록을 갱신한다 — 옵션이 더 많거나, 같으면 더 빠르면 바꾼다. 바꿨으면 true.
+		public static bool UpdateRecord(WorldBossDto record, int[] options, long elapsedMs)
+		{
+			int count = (options != null) ? options.Length : 0;
+			long ms = (elapsedMs > 0) ? elapsedMs : 1;
+			bool better = record.recordMs <= 0 || count > record.recordOptions || (count == record.recordOptions && ms < record.recordMs);
+			if (better == true)
+			{
+				record.recordOptions = count;
+				record.recordMs = ms;
+			}
+
+			return better;
+		}
+
 		// 그 보스의 균열에서 켤 수 있는 옵션인가 — 공통(WorldID 0) 또는 그 월드 고유이고, 효과가 구현된 옵션.
 		public static bool IsOptionAllowed(Table_WorldBoss.Row boss, Table_RiftOption.Row option)
 		{

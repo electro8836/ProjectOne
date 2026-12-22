@@ -174,6 +174,10 @@ namespace ProjectOne.UI
 				args.focusId = null;
 				await UIManager.Instance.ShowPopupAsync<NoticePopup, NoticePopupArgs, NoResult>(UIPopupId.Notice, args, ct);
 			}
+			else if (result == MenuPopupResult.Rift)
+			{
+				await WorldScreen.OpenRiftAsync(0, ct);
+			}
 		}
 	}
 }

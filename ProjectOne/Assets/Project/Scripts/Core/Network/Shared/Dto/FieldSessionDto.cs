@@ -68,6 +68,8 @@ namespace ProjectOne.Shared
 		public int bossId;				// Table_WorldBoss ID
 		public int freeDay;				// 하루 첫 처치 보상을 받은 갱신일(ResetDay). 오늘과 다르면 남아 있다
 		public bool firstKilled;		// 첫 처치 보상을 받았다
+		public int recordOptions;		// 옵션 기록 — 가장 많이 켜고 깬 판의 옵션 수 (균열 설계 5.4)
+		public long recordMs;			// 그 판의 걸린 시간(밀리초). 0 이면 기록 없음
 	}
 
 	[System.Serializable]

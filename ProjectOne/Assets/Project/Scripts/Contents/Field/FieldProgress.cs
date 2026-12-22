@@ -374,6 +374,15 @@ namespace ProjectOne.Field
 			return WorldBossRules.IsDailyRewardAvailable(getState(), bossId, ResetDay.FromUtc(System.DateTime.UtcNow));
 		}
 
+		// 그 보스의 옵션 기록(균열 설계 5.4). 기록이 없으면 false.
+		public static bool GetWorldBossRecord(int bossId, out int options, out long ms)
+		{
+			WorldBossDto boss = WorldBossRules.GetBoss(getState(), bossId, false);
+			options = (boss != null) ? boss.recordOptions : 0;
+			ms = (boss != null) ? boss.recordMs : 0;
+			return ms > 0;
+		}
+
 		public static bool IsWorldBossFirstKilled(int bossId)
 		{
 			WorldBossDto boss = WorldBossRules.GetBoss(getState(), bossId, false);
@@ -391,6 +400,8 @@ namespace ProjectOne.Field
 			WorldBossDto local = WorldBossRules.GetBoss(getState(), boss.bossId, true);
 			local.freeDay = boss.freeDay;
 			local.firstKilled = boss.firstKilled;
+			local.recordOptions = boss.recordOptions;
+			local.recordMs = boss.recordMs;
 		}
 
 		// 월드 진행도 — 월드 모든 층의 클리어한 방 / 전체 방.

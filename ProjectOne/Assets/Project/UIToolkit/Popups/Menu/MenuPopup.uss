@@ -86,6 +86,28 @@
 .menu-grid__icon--codex { background-image: url("../../Violet/menuicon_codex.png"); }
 .menu-grid__icon--runeshop { background-image: url("../../Violet/menuicon_runeshop.png"); }
 .menu-grid__icon--notice { background-image: url("../../Violet/menuicon_notice.png"); }
+.menu-grid__icon--rift { background-image: url("../../Violet/menuicon_rift.png"); }
+
+/* 잠긴 칸(균열) — 흐리게 + 아이콘 오른쪽 아래 자물쇠. 눌러서 해금 조건을 본다 */
+.menu-grid__item--locked .menu-grid__icon,
+.menu-grid__item--locked .menu-grid__label {
+	opacity: 0.45;
+}
+
+.menu-grid__lock {
+	position: absolute;
+	right: 14px;
+	top: 46px;
+	width: 32px;
+	height: 32px;
+	display: none;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Lock_02.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.menu-grid__item--locked .menu-grid__lock {
+	display: flex;
+}
 
 .menu-grid__label {
 	padding: 0;
