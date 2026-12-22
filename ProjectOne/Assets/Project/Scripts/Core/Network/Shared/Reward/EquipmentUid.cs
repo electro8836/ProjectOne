@@ -28,6 +28,12 @@ namespace ProjectOne.Shared
 			return RiftBase | ((long)runId << 22) | (long)dropCode;
 		}
 
+		// 균열 드랍 장비인가 — 잠근 채로 지급해 자동 분해하지 않는다(균열 설계 7.3).
+		public static bool IsRiftDrop(long uid)
+		{
+			return uid >= RiftBase;
+		}
+
 		// 서버 채번 대역 밖(필드 · 균열 드랍)인가
 		public static bool IsFieldDrop(long uid)
 		{

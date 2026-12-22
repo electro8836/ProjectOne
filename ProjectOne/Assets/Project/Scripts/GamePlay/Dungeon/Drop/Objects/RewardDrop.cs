@@ -87,10 +87,11 @@ namespace ProjectOne.Dungeon
 			_payload.Clear();
 		}
 
-		// 균열 드랍 번호를 단다. SetPayload 직후 DropManager 가 호출한다.
+		// 균열 드랍 번호를 단다. SetPayload 직후 DropManager 가 호출한다. 균열 드랍은 판 안에서 사라지지 않는다.
 		public void SetRunCode(int code)
 		{
 			_runCode = code;
+			KeepUntilCleared();
 		}
 
 		// 원장 좌표를 단다. SetPayload 직후 DropManager 가 호출한다.

@@ -27,6 +27,8 @@ namespace ProjectOne.Dungeon
 		private bool _isReleased;
 		// 남은 수명 (_lifetime 이 0 이면 쓰지 않는다)
 		private float _remainingLife;
+		// 이번 생에는 수명 없이 둔다 — 균열 드랍(KeepUntilCleared)
+		private bool _noExpire;
 
 		// 파생이 흡입 로직에서 이중 반환을 피하려고 읽는다.
 		protected bool IsReleased => _isReleased;
@@ -38,6 +40,7 @@ namespace ProjectOne.Dungeon
 			_ownerPool = pool;
 			_isReleased = false;
 			_remainingLife = _lifetime;
+			_noExpire = false;
 		}
 
 		private void Update()
@@ -51,8 +54,8 @@ namespace ProjectOne.Dungeon
 			// 수명과 무관하게 매 프레임 돈다 — 유지 시간 판정처럼 수명이 없는 파생도 써야 한다.
 			Tick(Time.deltaTime);
 
-			// _lifetime 이 0 이면 스스로 사라지지 않는다 — 스테이지 정리가 회수한다.
-			if (_lifetime <= 0f)
+			// _lifetime 이 0 이거나 수명 없이 둔 드랍은 스스로 사라지지 않는다 — 스테이지 정리가 회수한다.
+			if (_lifetime <= 0f || _noExpire == true)
 			{
 				return;
 			}
@@ -64,6 +67,12 @@ namespace ProjectOne.Dungeon
 			}
 
 			ReleaseSelf();
+		}
+
+		// 이번 생에는 수명으로 사라지지 않게 한다 — 줍거나 스테이지 정리가 회수할 때까지 남는다. 다시 꺼내면 풀린다.
+		public void KeepUntilCleared()
+		{
+			_noExpire = true;
 		}
 
 		// 매 프레임 갱신이 필요한 파생용. 파생이 Update 를 직접 선언하면 베이스의 Update 와

@@ -110,6 +110,12 @@ namespace ProjectOne.Upgrade
 		// 분해했으면 환급 내역이 refunds 에 남는다(호출자가 버퍼를 소유) — 결과 표시가 장비 대신 이 재화를 보여준다.
 		public static bool TryAutoDecompose(EquipmentInstance instance, List<CurrencyCost> refunds)
 		{
+			// 잠근 장비(균열 드랍)는 분해하지 않는다 — 서버 RewardApplier 와 같다.
+			if (instance.locked == true)
+			{
+				return false;
+			}
+
 			DecomposeSettingDto setting = Account.Instance.Inventory.DecomposeSetting;
 			if (EquipmentDecomposeRules.IsAutoTarget(setting, instance.grade, instance.quality) == false)
 			{
