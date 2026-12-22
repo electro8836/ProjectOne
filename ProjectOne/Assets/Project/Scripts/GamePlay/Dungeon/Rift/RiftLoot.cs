@@ -7,6 +7,7 @@ using ProjectOne.Monsters;
 using ProjectOne.Network;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
+using ProjectOne.UI;
 using ProjectOne.UserData;
 
 namespace ProjectOne.Dungeon
@@ -29,7 +30,6 @@ namespace ProjectOne.Dungeon
 		private static readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
 		private static readonly List<int> _indexes = new List<int>(8);
 		private static readonly List<int> _codes = new List<int>(8);
-		private static readonly List<GrantedReward> _jackpot = new List<GrantedReward>(1);
 		private static readonly List<GrantedReward> _loot = new List<GrantedReward>(32);
 
 		private static Table_WorldBoss.Row _boss;
@@ -204,7 +204,7 @@ namespace ProjectOne.Dungeon
 			return success == true || (data != null && string.IsNullOrEmpty(data.error) == false);
 		}
 
-		// 굴린 결과(_rolled)를 드랍 번호를 달아 떨어뜨린다. 대박 보상은 바닥에 두지 않고 바로 줍는다.
+		// 굴린 결과(_rolled)를 드랍 번호를 달아 떨어뜨린다. 대박 보상도 바닥에 떨어진다 — 주워야 받는다.
 		private static void drop(Vector2 pos, int slot, int index)
 		{
 			_granted.Clear();
@@ -223,7 +223,6 @@ namespace ProjectOne.Dungeon
 				}
 			}
 
-			grantJackpots(pos);
 			if (_granted.Count == 0)
 			{
 				return;
@@ -238,26 +237,22 @@ namespace ProjectOne.Dungeon
 			DropManager.Instance.SpawnRunDrops(pos, _granted, _codes);
 		}
 
-		// 대박 보상은 바로 지급하고 주운 것으로 친 뒤 목록에서 뺀다 — 남은 것만 떨어뜨린다.
-		private static void grantJackpots(Vector2 pos)
+		// 주우려는 것 가운데 대박 보상이 있으면 크게 알린다 — 빛기둥은 떨어질 때 섰다(DropManager).
+		// 지급(자동 분해) 전에 불러야 한다(RewardDrop).
+		public static void AnnounceJackpots(List<GrantedReward> received)
 		{
-			for (int i = _granted.Count - 1; i >= 0; i--)
+			if (UIManager.HasInstance == false)
 			{
-				if (_granted[i].isJackpot == false)
-				{
-					continue;
-				}
-
-				EventManager.Instance.Publish(new JackpotDropEvent(_granted[i], pos));
-				_jackpot.Clear();
-				_jackpot.Add(_granted[i]);
-				RewardGranter.ApplyAll(_jackpot, true);
-				MarkPicked(_codes[i], _jackpot);
-				_granted.RemoveAt(i);
-				_codes.RemoveAt(i);
+				return;
 			}
 
-			_jackpot.Clear();
+			for (int i = 0; i < received.Count; i++)
+			{
+				if (received[i].isJackpot == true)
+				{
+					UIManager.Instance.ShowSystemMessage(JackpotText.Format(received[i]));
+				}
+			}
 		}
 
 		// 같은 재화 · 아이템은 수량을 합친다. 장비는 한 점씩 둔다.

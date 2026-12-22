@@ -250,6 +250,12 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
+			// 균열 대박 알림은 지급 전에 띄운다 — 자동 분해되면 지급 뒤 목록에서 대박 표시가 사라진다.
+			if (_runCode >= 0)
+			{
+				RiftLoot.AnnounceJackpots(_payload);
+			}
+
 			RewardGranter.ApplyAll(_payload, true);
 
 			// 균열 드랍 — 주운 번호를 판 정산에 싣고, 실제로 받은 것(자동 분해 반영)을 전리품으로 남긴다.

@@ -113,7 +113,12 @@ namespace ProjectOne.Dungeon
 
 		private void onJackpotDrop(JackpotDropEvent evt)
 		{
-			VFXManager.Instance.PlayOneShot(JackpotVfxAddress, evt.Position);
+			playJackpotBeam(evt.Position);
+		}
+
+		private static void playJackpotBeam(Vector2 pos)
+		{
+			VFXManager.Instance.PlayOneShot(JackpotVfxAddress, pos);
 			AudioManager.Instance.PlaySFX(JackpotSfxName);
 		}
 
@@ -313,13 +318,16 @@ namespace ProjectOne.Dungeon
 
 			for (int i = 0; i < rewards.Count; i++)
 			{
-				// 대박 보상은 이미 지급됐다(MonsterKillReward) — 빛기둥만 띄운다.
-				if (rewards[i].isJackpot == true)
+				// 필드 대박 보상은 이미 지급됐다(MonsterKillReward) — 빛기둥만 띄운다.
+				// 균열 대박 보상은 다른 드랍처럼 바닥에 떨어뜨리고 그 자리에 빛기둥을 세운다 — 주워야 받는다.
+				bool runJackpot = rewards[i].isJackpot == true && runCodes != null;
+				if (rewards[i].isJackpot == true && runJackpot == false)
 				{
 					continue;
 				}
 
-				RewardDrop drop = pool.Spawn(randomAround(center)) as RewardDrop;
+				Vector2 dropPos = randomAround(center);
+				RewardDrop drop = pool.Spawn(dropPos) as RewardDrop;
 				if (drop == null)
 				{
 					Debug.LogError("[DropManager] Item 풀의 프리팹이 RewardDrop 이 아니다 — 보상이 유실된다.");
@@ -337,6 +345,10 @@ namespace ProjectOne.Dungeon
 				}
 
 				_rewardDrops.Add(drop);
+				if (runJackpot == true)
+				{
+					playJackpotBeam(dropPos);
+				}
 			}
 
 			_single.Clear();
