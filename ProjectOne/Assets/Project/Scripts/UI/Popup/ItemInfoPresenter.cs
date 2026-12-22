@@ -360,22 +360,25 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 특수기 발동 규칙과 스태미나 회복량 (지침 4.1 · 4.2) — "소모" 표현은 소모형에만 쓴다.
+		// 특수공격 발동 규칙 · 대체평타 시간 · 스윙 회복량 (지침 4.2 · 4.4 · 4.5)
 		private static string getSpecialRule(Table_Equipment.Row equip)
 		{
 			string rule;
-			switch (equip.SpecialForm)
+			switch (equip.SpecialTrigger)
 			{
-				case SpecialForm.Empower:
-					rule = Loc.Format(Localization.Weapon_SpecialForm_Empower, equip.SpecialDuration);
-					break;
-				case SpecialForm.Consume:
+				case SpecialTrigger.Swing:
+				case SpecialTrigger.Crit:
 					Localization key = (equip.SpecialTrigger == SpecialTrigger.Crit) ? Localization.Weapon_SpecialForm_Consume_Crit : Localization.Weapon_SpecialForm_Consume_Swing;
 					rule = Loc.Format(key, UnityEngine.Mathf.RoundToInt(equip.SpecialChance * 100f), equip.SpecialCost);
 					break;
 				default:
 					rule = Loc.Get(Localization.Weapon_SpecialForm_Strike);
 					break;
+			}
+
+			if (equip.SpecialForm == SpecialForm.Replace)
+			{
+				rule += "\n" + Loc.Format(Localization.Weapon_SpecialForm_Empower, equip.SpecialDuration);
 			}
 
 			return rule + "\n" + Loc.Format(Localization.Weapon_StaminaGain, equip.StaminaGain);

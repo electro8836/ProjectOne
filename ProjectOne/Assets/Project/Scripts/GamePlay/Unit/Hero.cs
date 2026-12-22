@@ -35,15 +35,15 @@ namespace ProjectOne.Unit
 			get { return _runes; }
 		}
 
-		// 스태미나와 특수기. 무기는 SkillAspect 가 넣는다.
-		private HeroStamina _stamina;
+		// 마나와 특수공격. 무기는 SkillAspect 가 넣는다.
+		private HeroMana _mana;
 
-		public HeroStamina Stamina
+		public HeroMana Mana
 		{
-			get { return _stamina; }
+			get { return _mana; }
 		}
 
-		// 머리 위 체력바 — 아래 보조 게이지에 스태미나를 그린다.
+		// 머리 위 체력바 — 아래 보조 게이지에 마나를 그린다.
 		private UnitHealthBar _healthBar;
 
 		// 무기 조준·배치 — 무기를 손에서 분리한 프리팹만 붙는다. 없으면 null.
@@ -77,7 +77,7 @@ namespace ProjectOne.Unit
 			base.Awake();
 			_weapon = this.GetComponent<HeroWeapon>();
 			_engrave = new HeroEngrave(this);
-			_stamina = new HeroStamina(this);
+			_mana = new HeroMana(this);
 			_runes = new HeroRunes(this);
 			_healthBar = this.GetComponentInChildren<UnitHealthBar>(true);
 		}
@@ -96,11 +96,11 @@ namespace ProjectOne.Unit
 			if (IsDead == false)
 			{
 				_engrave.Tick(dt);
-				_stamina.Tick(dt);
+				_mana.Tick(dt);
 				_runes.Tick(dt);
 				if (_healthBar != null)
 				{
-					_healthBar.SetBreakRatio(_stamina.DisplayRatio);
+					_healthBar.SetBreakRatio(_mana.DisplayRatio);
 				}
 			}
 
@@ -123,7 +123,7 @@ namespace ProjectOne.Unit
 		{
 			base.Die();
 			_engrave.OnDied();
-			_stamina.OnDied();
+			_mana.OnDied();
 			_runes.OnDied();
 
 			if (_weapon != null)

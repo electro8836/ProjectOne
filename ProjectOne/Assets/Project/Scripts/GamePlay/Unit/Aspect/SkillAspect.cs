@@ -11,7 +11,7 @@ namespace ProjectOne.Unit
 	// 히어로의 보유 스킬과 무기 애니메이터를 굽는 Aspect (스킬성장 설계 8.1).
 	//
 	//   장착 무기의 NormalAttackSkill   평타
-	//   장착 무기의 SpecialSkill        특수기 — 등록하지 않고 HeroStamina 가 평타 대신 · 조건 발동으로 쓴다
+	//   장착 무기의 SpecialSkill        특수공격 — 등록하지 않고 HeroMana 가 발동 조건에 맞춰 쓴다
 	//   룬 슬롯의 효과가 있는 룬 스킬  룬이 스스로 발동하는 스킬 (반응 · 주기, 특수기 계열 일부) (설계 12.1)
 	//
 	// 무기 · 특수기 계열 룬의 모듈 값과 강화도·성급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
@@ -44,7 +44,7 @@ namespace ProjectOne.Unit
 			applyAnimController(hero, weapon);
 
 			discardOldWeaponSummons(hero, instance);
-			hero.Stamina.SetWeapon(weapon);
+			hero.Mana.SetWeapon(weapon);
 
 			if (weapon != null)
 			{

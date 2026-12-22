@@ -215,7 +215,7 @@ namespace ProjectOne.Unit
 			}
 		}
 
-		// 끓는 심장 각성 — 강화형 특수기의 강화가 끝날 때 HeroStamina 가 부른다.
+		// 끓는 심장 각성 — 대체평타가 끝날 때 HeroMana 가 부른다.
 		public void OnEmpowerEnd()
 		{
 			if (_heartBurst == true && _hero.IsDead == false)

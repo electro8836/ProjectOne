@@ -112,7 +112,8 @@ namespace ProjectOne.RuneBooks
 			return false;
 		}
 
-		// 특수기 계열 룬이 이 무기의 특수기에 붙는가 — 대상이 전부이거나 특수기 형태가 같으면 붙는다.
+		// 특수기 계열 룬이 이 무기의 특수공격에 붙는가 — 대상이 전부이거나 대상과 무기가 맞으면 붙는다.
+		// 옛 대상 일격형 = 가득 차면 발동, 강화형 = 대체평타, 소모형 = 확률 발동으로 읽는다 (룬 재설계 전, 지침 10장).
 		public static bool MatchesSpecial(Table_Rune.Row row, Table_Equipment.Row weapon)
 		{
 			if (row == null || row.Category != RuneCategory.Special || weapon == null || weapon.SpecialForm == SpecialForm.None)
@@ -123,9 +124,9 @@ namespace ProjectOne.RuneBooks
 			switch (row.Target)
 			{
 				case RuneTarget.All:		return true;
-				case RuneTarget.Strike:		return weapon.SpecialForm == SpecialForm.Strike;
-				case RuneTarget.Empower:	return weapon.SpecialForm == SpecialForm.Empower;
-				case RuneTarget.Consume:	return weapon.SpecialForm == SpecialForm.Consume;
+				case RuneTarget.Strike:		return weapon.SpecialTrigger == SpecialTrigger.Full;
+				case RuneTarget.Empower:	return weapon.SpecialForm == SpecialForm.Replace;
+				case RuneTarget.Consume:	return weapon.SpecialTrigger == SpecialTrigger.Swing || weapon.SpecialTrigger == SpecialTrigger.Crit;
 			}
 
 			return false;

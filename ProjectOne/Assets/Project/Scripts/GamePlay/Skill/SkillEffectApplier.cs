@@ -651,7 +651,7 @@ namespace ProjectOne.Skill
 			}
 
 			// 무기 공격 종류 — 히어로가 직접 낸 특수기(특수기가 부여한 스킬 포함), 그 밖의 평타
-			bool isSpecial = caster == hero && hero.Stamina.IsSpecialSkill(skillId) == true;
+			bool isSpecial = caster == hero && hero.Mana.IsSpecialSkill(skillId) == true;
 			DamageCalculator.AttackKind kind = DamageCalculator.AttackKind.None;
 			if (isSpecial == true)
 			{
@@ -777,18 +777,18 @@ namespace ProjectOne.Skill
 				{
 					hero.Engrave.OnHit();
 
-					// 룬 끓는 심장 — 강화형 특수기의 강화 중 평타 · 강화 평타가 맞힌 자리
-					if (hero.Stamina.IsEmpowered == true && (isNormal == true || isSpecial == true))
+					// 룬 끓는 심장 — 대체평타 중 평타 · 대체평타가 맞힌 자리
+					if (hero.Mana.IsReplacing == true && (isNormal == true || isSpecial == true))
 					{
 						attacker.SkillContainer.TriggerOnEmpoweredHit(hitOrigin);
 					}
 				}
 			}
 
-			// 소모형 특수기 "치명타 시" — 히어로가 직접 낸 평타의 치명타만 (지침 4.2)
+			// 특수공격 "치명 시" 발동 — 히어로가 직접 낸 평타의 치명만 (지침 4.4)
 			if (result.IsCritical == true && caster == hero && isNormal == true && _normalAttackDepth == 0 && _periodicTickDepth == 0)
 			{
-				hero.Stamina.OnNormalCrit(skillId, target);
+				hero.Mana.OnNormalCrit(skillId, target);
 			}
 
 			// 장비 효과 "특수기 적중 시" — 히어로가 직접 낸 특수기만, 맞은 대상마다 (빌드 지침 8.5)

@@ -80,15 +80,15 @@ namespace EDT {
 
     public enum SpecialForm {
         None,
-        Strike,
-        Empower,
-        Consume,
+        Instant,
+        Replace,
     }
 
     public enum SpecialTrigger {
         None,
-        Crit,
+        Full,
         Swing,
+        Crit,
     }
 
     public enum ItemMainCategory {

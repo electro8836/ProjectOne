@@ -392,9 +392,9 @@ namespace ProjectOne.Skill
 				}
 				else
 				{
-					// 특수기 — 가득 찬 일격형 · 강화 중 강화 평타가 이번 평타 1회를 대신한다 (지침 4.2)
+					// 대체평타 — 이어지는 동안 대체평타 공격이 이번 평타 1회를 대신한다 (지침 4.5)
 					Hero hero = _owner as Hero;
-					EDT.Skill special = (hero != null) ? hero.Stamina.TakeNormalReplacement() : EDT.Skill.None;
+					EDT.Skill special = (hero != null) ? hero.Mana.TakeNormalReplacement() : EDT.Skill.None;
 					if (special != EDT.Skill.None)
 					{
 						castId = special;
@@ -1237,7 +1237,7 @@ namespace ProjectOne.Skill
 			triggerByChance(SkillCastingTypes.OnEvade, origin);
 		}
 
-		// 히어로의 특수기가 발동했을 때 (HeroStamina) — 장비 효과의 "특수기 발동 시"
+		// 히어로의 특수공격이 발동했을 때 (HeroMana) — 장비 효과의 "특수공격 발동 시"
 		public void TriggerOnSpecial(Vector2 origin)
 		{
 			triggerByChance(SkillCastingTypes.OnSpecial, origin);
@@ -1431,7 +1431,7 @@ namespace ProjectOne.Skill
 			if (hero != null)
 			{
 				hero.Engrave.OnNormalHit(id);
-				hero.Stamina.OnNormalHit(id, origin, victims);
+				hero.Mana.OnNormalHit(id, origin, victims);
 			}
 		}
 

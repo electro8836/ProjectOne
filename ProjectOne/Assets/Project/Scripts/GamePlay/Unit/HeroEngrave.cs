@@ -144,7 +144,7 @@ namespace ProjectOne.Unit
 			int max = (int)((_furyMax != null) ? _furyMax.RuleVal_1 : _fury.RuleVal_1);
 			_hero.BuffContainer.Apply(EDT.Buff.BUFF_Engrave_Fury, _fury.RuleVal_2, max, _hero, EDT.Skill.None);
 
-			if (_flurry == null || _inFlurry == true || _hero.Stamina.IsSpecialSkill(id) == true)
+			if (_flurry == null || _inFlurry == true || _hero.Mana.IsSpecialSkill(id) == true)
 			{
 				return;
 			}

@@ -101,35 +101,36 @@ namespace ProjectOne.Items
 			return controller;
 		}
 
-		// 특수기 — 형태에 맞는 수치가 있는가 (지침 4.2). 일격형 · 소모형은 특수기가, 강화형은 특수기나 강화 평타 중 하나가 있어야 한다.
+		// 특수공격 — 형태 · 발동 조건에 맞는 수치가 있는가 (지침 4.4 · 4.5).
+		// 즉시형은 특수공격이, 대체평타는 특수공격이나 대체평타 공격 중 하나와 지속 시간이 있어야 한다.
 		private static void validateSpecial(Table_Equipment.Row row)
 		{
-			if (row.SpecialForm == SpecialForm.None)
+			if (row.SpecialForm == SpecialForm.None || row.SpecialTrigger == SpecialTrigger.None)
 			{
-				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 에 특수기 형태가 없습니다.");
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 에 특수공격 형태 · 발동 조건이 없습니다.");
 				return;
 			}
 
-			if (row.SpecialForm == SpecialForm.Empower)
+			if (row.SpecialForm == SpecialForm.Replace)
 			{
 				if ((row.SpecialSkill == EDT.Skill.None && row.EmpowerAttack == EDT.Skill.None) || row.SpecialDuration <= 0f)
 				{
-					Debug.LogError($"[WeaponCatalog] 강화형 무기 {row.ID} 에 특수기 · 강화 평타 또는 강화 시간이 없습니다.");
+					Debug.LogError($"[WeaponCatalog] 대체평타 무기 {row.ID} 에 특수공격 · 대체평타 공격 또는 지속 시간이 없습니다.");
 				}
 			}
 			else if (Table_Skill.Get(row.SpecialSkill) == null)
 			{
-				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 특수기가 없습니다: {row.SpecialSkill}");
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 특수공격이 없습니다: {row.SpecialSkill}");
 			}
 
-			if (row.SpecialForm == SpecialForm.Consume && (row.SpecialTrigger == SpecialTrigger.None || row.SpecialChance <= 0f || row.SpecialCost <= 0f))
+			if (row.SpecialTrigger != SpecialTrigger.Full && (row.SpecialChance <= 0f || row.SpecialCost < 1f))
 			{
-				Debug.LogError($"[WeaponCatalog] 소모형 무기 {row.ID} 에 발동 조건 · 확률 · 소모량이 없습니다.");
+				Debug.LogError($"[WeaponCatalog] 확률 발동 무기 {row.ID} 에 발동 확률 · 마나 비용(1 이상)이 없습니다.");
 			}
 
-			if (row.SpecialForm != SpecialForm.Consume && row.StaminaGain <= 0f)
+			if (row.StaminaGain <= 0f)
 			{
-				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 스태미나 회복량이 없습니다.");
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 스윙 회복량이 없습니다.");
 			}
 		}
 	}
