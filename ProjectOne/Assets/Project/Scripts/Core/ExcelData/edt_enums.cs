@@ -789,7 +789,6 @@ namespace EDT {
         DungeonStage_UntilReset,
         DungeonStage_RewardBox,
         DungeonStage_Enter,
-        WorldBoss_Resummon,
         WorldBoss_EnterFailed,
         WorldBoss_Victory,
         WorldBoss_FirstKillDesc,
@@ -2619,6 +2618,10 @@ namespace EDT {
         Rift_Open,
         Rift_Unavailable,
         Rift_ProductChance,
+        Rift_Reopen,
+        Rift_PortalScreen,
+        Rift_ResultInfo,
+        Rift_ResultInfoRecord,
     }
 
     public enum Dungeon {

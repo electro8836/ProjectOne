@@ -6,24 +6,42 @@ using UnityEngine.UIElements;
 using EDT;
 using ProjectOne.Reward;
 using ProjectOne.Localizing;
+using ProjectOne.Utils;
 
 namespace ProjectOne.UI
 {
+	// 결과창에서 고른 것 — 닫히거나 취소되면 Leave.
+	public enum WorldBossResultChoice
+	{
+		Leave = 0,
+		Portal,		// 마지막 사냥터로 나가서 포탈 화면을 연다
+		Reopen		// 같은 월드 · 옵션으로 바로 다시 연다
+	}
+
 	// 월드보스 결과창 표시 데이터. 문구는 팩토리에 모은다(ContinuePopupData 와 같은 관례).
 	public struct WorldBossResultData
 	{
 		public string title;
+		public string info;
 		public string desc;
 		public IReadOnlyList<GrantedReward> rewards;
-		public bool canResummon;		// 처치했을 때만 재소환이 있다 (설계 6.3)
 
-		public static WorldBossResultData ForVictory(IReadOnlyList<GrantedReward> rewards, bool firstKill)
+		// 처치 — 판 정보 줄: "걸린 시간 · 옵션 N개 · 하루 첫 처치 보상 / 그 뒤 처치 보상 · 새 기록!" (균열 설계 8장).
+		// elapsedMs 가 0 이면(로컬 판) 판 정보 줄을 비운다.
+		public static WorldBossResultData ForVictory(IReadOnlyList<GrantedReward> rewards, bool firstKill, long elapsedMs, int optionCount, bool daily, bool newRecord)
 		{
 			WorldBossResultData data = new WorldBossResultData();
 			data.title = Loc.Get(Localization.WorldBoss_Victory);
 			data.desc = (firstKill == true) ? Loc.Get(Localization.WorldBoss_FirstKillDesc) : string.Empty;
 			data.rewards = rewards;
-			data.canResummon = true;
+			if (elapsedMs > 0)
+			{
+				string time = NumberFormat.ToClock((int)(elapsedMs / 1000));
+				Localization kind = (daily == true) ? Localization.Rift_DailyReward : Localization.Rift_RepeatReward;
+				Localization format = (newRecord == true) ? Localization.Rift_ResultInfoRecord : Localization.Rift_ResultInfo;
+				data.info = Loc.Format(format, time, optionCount, Loc.Get(kind));
+			}
+
 			return data;
 		}
 
@@ -53,29 +71,29 @@ namespace ProjectOne.UI
 		}
 	}
 
-	// 월드보스 결과창(UIPrefab_WorldBossResultPopup, 월드진행 설계 6.3). 레이아웃은 UIToolkit/Popups/Dungeon/WorldBossResultPopup.uxml.
-	// 받은 보상을 아이템 칸으로 늘어놓고 [나가기] · [재소환] 을 고르게 한다. 재소환을 고르면 true.
+	// 균열(월드보스) 결과창(UIPrefab_WorldBossResultPopup, 균열 설계 8장). 레이아웃은 UIToolkit/Popups/Dungeon/WorldBossResultPopup.uxml.
+	// 판 정보와 받은 보상을 늘어놓고 [나가기] · [포탈 화면] · [다시 열기] 를 고르게 한다. 처치 · 실패 모두 다시 열 수 있다.
 	public class WorldBossResultPopup : ToolkitScreen
 	{
 		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO
 
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private Label _title;
+		private Label _info;
 		private Label _desc;
 		private ScrollView _grid;
-		private Button _resummon;
-		private UniTaskCompletionSource<bool> _tcs;
+		private UniTaskCompletionSource<WorldBossResultChoice> _tcs;
 
 		protected override void OnBind(VisualElement root)
 		{
 			_title = root.Q<Label>("title");
+			_info = root.Q<Label>("info");
 			_desc = root.Q<Label>("desc");
 			_grid = root.Q<ScrollView>("grid");
 			_grid.AddManipulator(new ScrollDragManipulator(_grid));
-			_resummon = root.Q<Button>("resummon");
-
 			root.Q<Button>("exit").clicked += onExitClicked;
-			_resummon.clicked += onResummonClicked;
+			root.Q<Button>("portal").clicked += onPortalClicked;
+			root.Q<Button>("reopen").clicked += onReopenClicked;
 		}
 
 		public override bool OnBackPressed()
@@ -89,12 +107,13 @@ namespace ProjectOne.UI
 			base.OnDestroy();
 		}
 
-		public async UniTask<bool> ShowAsync(WorldBossResultData data, CancellationToken ct)
+		public async UniTask<WorldBossResultChoice> ShowAsync(WorldBossResultData data, CancellationToken ct)
 		{
 			_title.text = data.title;
+			_info.text = data.info;
+			_info.style.display = string.IsNullOrEmpty(data.info) ? DisplayStyle.None : DisplayStyle.Flex;
 			_desc.text = data.desc;
 			_desc.style.display = string.IsNullOrEmpty(data.desc) ? DisplayStyle.None : DisplayStyle.Flex;
-			_resummon.style.display = (data.canResummon == true) ? DisplayStyle.Flex : DisplayStyle.None;
 
 			CancellationToken cellCt = this.GetCancellationTokenOnDestroy();
 			int count = (data.rewards != null) ? data.rewards.Count : 0;
@@ -104,10 +123,10 @@ namespace ProjectOne.UI
 				addCell(data.rewards[i], cellCt);
 			}
 
-			_tcs = new UniTaskCompletionSource<bool>();
+			_tcs = new UniTaskCompletionSource<WorldBossResultChoice>();
 			PlayPopupOpen();
-			(bool canceled, bool resummon) = await _tcs.Task.AttachExternalCancellation(ct).SuppressCancellationThrow();
-			return canceled == false && resummon == true;
+			(bool canceled, WorldBossResultChoice choice) = await _tcs.Task.AttachExternalCancellation(ct).SuppressCancellationThrow();
+			return (canceled == true) ? WorldBossResultChoice.Leave : choice;
 		}
 
 		private void addCell(GrantedReward reward, CancellationToken ct)
@@ -132,17 +151,24 @@ namespace ProjectOne.UI
 
 		private void onExitClicked()
 		{
-			if (_tcs != null)
-			{
-				_tcs.TrySetResult(false);
-			}
+			choose(WorldBossResultChoice.Leave);
 		}
 
-		private void onResummonClicked()
+		private void onPortalClicked()
+		{
+			choose(WorldBossResultChoice.Portal);
+		}
+
+		private void onReopenClicked()
+		{
+			choose(WorldBossResultChoice.Reopen);
+		}
+
+		private void choose(WorldBossResultChoice choice)
 		{
 			if (_tcs != null)
 			{
-				_tcs.TrySetResult(true);
+				_tcs.TrySetResult(choice);
 			}
 		}
 	}

@@ -15,16 +15,23 @@ namespace ProjectOne.Dungeon
 	// 보호막 + 수정 — 2페이즈 진입(전환 시전이 끝난 때)과 이후 깨질 때마다 60초 뒤에 보호막을 두르고 수정 3개를 세운다.
 	//                 수정을 모두 부수면 보호막이 깨지고 보스가 6초 동안 무력화된다(브레이크 기절 — 받는 피해 증가 포함).
 	// 둘은 겹치지 않는다 — 보호막 중에는 소환 시계가 멈추고, 병사가 남아 있으면 보호막이 기다린다.
+	// 균열 고유 옵션 "왕의 호위"(균열 설계 5.2)를 켜면 병사가 정예 호위로 바뀐다 — 한 번에 5마리, 최대 체력 2배.
 	// 병사·수정은 처치 없이 걷어야 판이 끝나므로(AreMonstersCleared) 보스가 쓰러지면 남은 것을 풀로 돌린다.
 	public sealed class FallenKingGimmick
 	{
 		public const int MonsterId = 30401;
+
+		// 균열 고유 옵션 "왕의 호위" (RiftOption.ID)
+		public const int RoyalGuardOptionId = 101;
 
 		private const int SoldierId = 10401;
 		private const int CrystalId = 30402;
 
 		private const float SummonInterval = 45f;
 		private const int SoldierCount = 3;
+		private const int RoyalGuardCount = 5;
+		private const float RoyalGuardHpAmp = 1f;		// 최대 체력 증폭 +100%
+		private const string RoyalGuardSource = "RoyalGuard";
 		private const float SoldierSpawnRadius = 2.5f;
 		private const float SoldierLifetime = 15f;
 		private const float BlastTelegraph = 1.2f;
@@ -50,7 +57,8 @@ namespace ProjectOne.Dungeon
 		// 보스가 처음 선 자리 — 수정을 그 둘레(아레나 구석 방향)에 세운다.
 		private readonly Vector2 _arenaCenter;
 
-		private readonly List<Monster> _soldiers = new List<Monster>(SoldierCount);
+		private readonly bool _royalGuard;
+		private readonly List<Monster> _soldiers = new List<Monster>(RoyalGuardCount);
 		private readonly List<Monster> _crystals = new List<Monster>(CrystalCount);
 		private readonly List<UnitBase> _selfBuffer = new List<UnitBase>(1);
 
@@ -68,10 +76,11 @@ namespace ProjectOne.Dungeon
 
 		private bool _stopped;
 
-		public FallenKingGimmick(Monster boss, int level)
+		public FallenKingGimmick(Monster boss, int level, bool royalGuard)
 		{
 			_boss = boss;
 			_level = level;
+			_royalGuard = royalGuard;
 			// CachedPos 는 첫 Update 에서야 채워진다 — 스폰 직후라 트랜스폼을 읽는다.
 			_arenaCenter = boss.transform.position;
 			EventManager.Instance.Subscribe<SkillCastEvent>(onSkillCast);
@@ -163,10 +172,11 @@ namespace ProjectOne.Dungeon
 			_soldierTimer = SoldierLifetime;
 			_blasting = false;
 
+			int count = (_royalGuard == true) ? RoyalGuardCount : SoldierCount;
 			float startAngle = Random.Range(0f, 360f);
-			for (int i = 0; i < SoldierCount; i++)
+			for (int i = 0; i < count; i++)
 			{
-				float angle = (startAngle + i * 360f / SoldierCount) * Mathf.Deg2Rad;
+				float angle = (startAngle + i * 360f / count) * Mathf.Deg2Rad;
 				Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * SoldierSpawnRadius;
 				_pendingSoldiers++;
 				spawnSoldierAsync(resolvePosition(_boss.CachedPos + offset)).Forget();
@@ -225,7 +235,29 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
+			applyRoyalGuard(soldier);
 			_soldiers.Add(soldier);
+		}
+
+		// 풀에서 다시 꺼낸 병사의 이전 강화를 걷고, 왕의 호위면 체력을 올려 새 최대치로 채운다.
+		private void applyRoyalGuard(Monster soldier)
+		{
+			if (soldier.Stats == null)
+			{
+				return;
+			}
+
+			soldier.Stats.RemoveAllFromSource(RoyalGuardSource);
+			if (_royalGuard == false)
+			{
+				return;
+			}
+
+			soldier.Stats.AddModifier(StatDetail.StatDetail_MaxHp_Amp, RoyalGuardHpAmp, RoyalGuardSource);
+			if (soldier.Vitals != null)
+			{
+				soldier.Vitals.FullHeal();
+			}
 		}
 
 		// ── 보호막 + 수정 ─────────────────────────────────────────────

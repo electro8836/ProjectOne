@@ -71,10 +71,12 @@ namespace ProjectOne.Flow
 		}
 
 		// 접속 팝업 — 받지 않은 오프라인 보상(오프라인보상 설계 3장) → 이벤트 배너 → 새 공지(UI구조 설계 4.5) 순서.
+		// 균열 결과창에서 [포탈 화면] 을 골라 돌아왔으면 마지막에 포탈 화면을 연다(균열 설계 8장).
 		private static async UniTask showEntryPopupsAsync()
 		{
 			await OfflineRewardFlow.TryShowAsync();
 			await NoticeEntryFlow.TryShowAsync();
+			await WorldScreen.TryOpenPendingRiftAsync();
 		}
 
 		private void onSceneLoadProgress(float ratio)

@@ -11,6 +11,7 @@ using ProjectOne.Map;
 using ProjectOne.Reward;
 using ProjectOne.Shared;
 using ProjectOne.Localizing;
+using ProjectOne.Utils;
 
 namespace ProjectOne.UI
 {
@@ -196,6 +197,27 @@ namespace ProjectOne.UI
 
 			_icons.ReleaseAll();
 			base.OnDestroy();
+		}
+
+		// 결과창 [포탈 화면] — 사냥터로 돌아간 뒤 열 월드. 0 이면 없음.
+		private static int _pendingRiftWorld;
+
+		// 다음에 사냥터에 들어가면 포탈 화면을 연다(WorldState 접속 팝업 다음).
+		public static void SetPendingRift(int worldId)
+		{
+			_pendingRiftWorld = worldId;
+		}
+
+		public static async UniTask TryOpenPendingRiftAsync()
+		{
+			if (_pendingRiftWorld <= 0)
+			{
+				return;
+			}
+
+			int worldId = _pendingRiftWorld;
+			_pendingRiftWorld = 0;
+			await OpenRiftAsync(worldId, CancellationToken.None);
 		}
 
 		// 모험 탭을 균열 쪽으로 연다 — HUD 메뉴 [균열](worldId 0 = 마지막으로 연 월드) · 마지막 층 출구(그 월드).
@@ -627,7 +649,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			_bossRecord.text = Loc.Format(Localization.Rift_Record, options, formatTime((int)(ms / 1000)));
+			_bossRecord.text = Loc.Format(Localization.Rift_Record, options, NumberFormat.ToClock((int)(ms / 1000)));
 		}
 
 		// ── 균열 옵션 ─────────────────────────────────────────────────
@@ -690,7 +712,7 @@ namespace ProjectOne.UI
 			int[] options = collectOptions();
 			int bonus = (WorldBossRules.GetBonusPermille(options) - WorldBossRules.PermilleBase) / 10;
 			int timeLimit = WorldBossRules.GetTimeLimit(Table_WorldBoss.Get(_bossId), options);
-			_riftBonus.text = Loc.Format(Localization.Rift_OptionBonus, bonus, formatTime(timeLimit));
+			_riftBonus.text = Loc.Format(Localization.Rift_OptionBonus, bonus, NumberFormat.ToClock(timeLimit));
 		}
 
 		// 켜면 효과 설명을 잠깐 보인다.
@@ -761,12 +783,6 @@ namespace ProjectOne.UI
 			PlayerPrefs.Save();
 		}
 
-		// 초 → "m:ss"
-		private static string formatTime(int seconds)
-		{
-			return (seconds / 60).ToString() + ":" + (seconds % 60).ToString("00");
-		}
-
 		// 보상 칸 글 — 그룹의 구성품을 "이름 ×수량" 줄로 늘어놓는다. 비었으면 "없음".
 		private string buildRewardText(int groupId, int extraGroupId)
 		{
@@ -826,10 +842,9 @@ namespace ProjectOne.UI
 			refreshStoneUse();
 		}
 
-		// 소환석은 오늘 첫 처치 보상을 받은 뒤, 가진 것이 있을 때만 쓸 수 있다 (균열 설계 7.4).
 		private bool canUseStone()
 		{
-			return _bossId > 0 && FieldProgress.IsWorldBossDailyAvailable(_bossId) == false && CurrencyManager.Instance.GetAmount(EDT.Currency.WorldBossStone) >= WorldBossRules.StoneCost;
+			return WorldBossEntry.CanUseStone(_bossId);
 		}
 
 		private void refreshStoneUse()
@@ -888,7 +903,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			MapNavigator.StartWorldBoss(bossId, run.options, run.runId);
+			MapNavigator.StartWorldBoss(run);
 			UIManager.Instance.CloseWindowAsync().Forget();
 		}
 

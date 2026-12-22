@@ -71,13 +71,43 @@ namespace ProjectOne.Shared
 		}
 
 		// 그 보스의 균열에서 켤 수 있는 옵션인가 — 공통(WorldID 0) 또는 그 월드 고유이고, 효과가 구현된 옵션.
+		// 공통 옵션은 몬스터 스탯 변이(GetStatEffect)가 효과다. 월드 고유 옵션은 그 월드 보스의 패턴 강화라 보스 기믹이 처리한다
+		// (고유 옵션 행을 추가하면 그 보스 기믹도 같이 만든다). 효과 없이 보상 가산만 받는 옵션은 막는다.
 		public static bool IsOptionAllowed(Table_WorldBoss.Row boss, Table_RiftOption.Row option)
 		{
-			return boss != null && option != null && (option.WorldID == 0 || option.WorldID == boss.WorldID) && GetStatEffect(option) != null;
+			if (boss == null || option == null)
+			{
+				return false;
+			}
+
+			if (option.WorldID > 0)
+			{
+				return option.WorldID == boss.WorldID;
+			}
+
+			return GetStatEffect(option) != null;
+		}
+
+		// 그 옵션을 켰는가.
+		public static bool HasOption(int[] options, int optionId)
+		{
+			if (options == null)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < options.Length; i++)
+			{
+				if (options[i] == optionId)
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// 옵션이 아레나 몬스터에 거는 스탯 변이(방 변이 MonsterStat 행). 없으면 null.
-		// 효과가 구현된 옵션은 지금 이것뿐이라 IsOptionAllowed 도 이것으로 거른다 — 효과 없이 보상 가산만 받는 옵션은 막는다.
 		public static Table_RoomMutation.Row GetStatEffect(Table_RiftOption.Row option)
 		{
 			Table_RoomMutation.Row effect = (option != null && option.MutationID > 0) ? Table_RoomMutation.Get(option.MutationID) : null;

@@ -36,6 +36,12 @@ namespace ProjectOne.Field
 			return firstWorld > 0 && FieldProgress.IsWorldCleared(firstWorld) == true;
 		}
 
+		// 소환석은 오늘 첫 처치 보상을 받은 뒤, 가진 것이 있을 때만 쓸 수 있다 (균열 설계 7.4).
+		public static bool CanUseStone(int bossId)
+		{
+			return bossId > 0 && FieldProgress.IsWorldBossDailyAvailable(bossId) == false && CurrencyManager.Instance.GetAmount(EDT.Currency.WorldBossStone) >= WorldBossRules.StoneCost;
+		}
+
 		// 받은 판. 서버가 거절했으면 null.
 		public static async UniTask<WorldBossRunDto> StartAsync(int bossId, int[] options, bool useStone, CancellationToken ct)
 		{

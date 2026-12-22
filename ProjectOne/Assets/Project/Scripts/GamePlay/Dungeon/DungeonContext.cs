@@ -11,7 +11,7 @@
 	// 던전 진입 파라미터. DungeonState → DungeonDirector 로 전달된다.
 	//
 	// 승급 시험: Stage 는 시험을 보는 작위(MercenaryTrial.ID)이다.
-	// 월드보스: Stage 는 보스(WorldBoss.ID)다. 재소환하면 배수 · 판 번호가 바뀐다.
+	// 월드보스: Stage 는 보스(WorldBoss.ID)다. [다시 열기] 하면 판 번호 · 소환석 사용이 바뀐다.
 	public sealed class DungeonContext
 	{
 		public EDT.Dungeon DungeonType;
@@ -23,6 +23,7 @@
 		// 월드보스 균열 옵션(RiftOption.ID)과 판 번호(WorldBossStart 발급). 판 번호 0 은 로컬 판이라 정산하지 않는다.
 		public int[] WorldBossOptions = System.Array.Empty<int>();
 		public int WorldBossRunId;
+		public bool WorldBossUseStone;		// 소환석으로 하루 첫 처치 보상을 한 번 더 받는 판
 
 		public DungeonContext(EDT.Dungeon dungeonType, int stage)
 		{

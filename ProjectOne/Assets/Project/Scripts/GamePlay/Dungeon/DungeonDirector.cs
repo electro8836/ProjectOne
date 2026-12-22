@@ -23,7 +23,8 @@ namespace ProjectOne.Dungeon
 	// 던전 한 판의 오케스트레이터(씬 배치). 던전은 승급 시험과 월드보스다.
 	//
 	// 승급 시험: 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 승급 판정 → 마지막 사냥터. 부활·결과창은 없다.
-	// 월드보스 : 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 정산 → 결과창 → [재소환] 이면 로딩 없이 아레나 안에서 다시, [나가기] 면 마지막 사냥터.
+	// 월드보스 : 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 정산 → 결과창 → [다시 열기] 면 로딩 없이 아레나 안에서 다시,
+	//            [나가기] 면 마지막 사냥터, [포탈 화면] 이면 마지막 사냥터에서 포탈 화면을 연다.
 	public sealed class DungeonDirector : MonoBehaviour
 	{
 		// 히어로 배치 기준 위치
@@ -41,7 +42,7 @@ namespace ProjectOne.Dungeon
 		// 전투 수명 토큰 — 종료(클리어/패배/강제퇴장) 시 취소해 진행 루프를 결정적으로 중단한다.
 		private CancellationTokenSource _cts;
 
-		// 판(모드) 하나의 수명 토큰 — 월드보스 재소환 때 이전 판의 모드를 끊는다. _cts 에 묶여 있다.
+		// 판(모드) 하나의 수명 토큰 — 월드보스 [다시 열기] 때 이전 판의 모드를 끊는다. _cts 에 묶여 있다.
 		private CancellationTokenSource _stageCts;
 
 		// 월드보스 정산 응답 — 통신 실패면 null 로 끝난다.
@@ -238,7 +239,7 @@ namespace ProjectOne.Dungeon
 
 		// ── 진행 ──────────────────────────────────────────────────────
 
-		// 월드보스는 [재소환] 할 때마다 같은 루프로 다음 판을 감시한다.
+		// 월드보스는 [다시 열기] 할 때마다 같은 루프로 다음 판을 감시한다.
 		private async UniTaskVoid runGuardedAsync(CancellationToken ct)
 		{
 			while (true)
@@ -255,13 +256,13 @@ namespace ProjectOne.Dungeon
 					return;
 				}
 
-				(bool resultCancelled, bool resummoned) = await finishWorldBossAsync(victory, ct).SuppressCancellationThrow();
+				(bool resultCancelled, bool reopened) = await finishWorldBossAsync(victory, ct).SuppressCancellationThrow();
 				if (resultCancelled == true)
 				{
 					return;
 				}
 
-				if (resummoned == false)
+				if (reopened == false)
 				{
 					endDungeonAsync(false).Forget();
 					return;
@@ -327,7 +328,7 @@ namespace ProjectOne.Dungeon
 				return;
 			}
 
-			// 판마다 토큰을 새로 묶는다 — 재소환하면 이전 판의 모드가 남아 돌지 않게 끊는다.
+			// 판마다 토큰을 새로 묶는다 — 다시 열면 이전 판의 모드가 남아 돌지 않게 끊는다.
 			if (_stageCts != null)
 			{
 				_stageCts.Cancel();
@@ -494,8 +495,8 @@ namespace ProjectOne.Dungeon
 
 		// ── 월드보스 ──────────────────────────────────────────────────
 
-		// 판 끝 — 정산을 받고 결과창을 띄운다. [재소환] 으로 새 판을 받았으면 아레나 안에서 다시 시작하고 true.
-		// 서버가 거절하면 결과창으로 돌아간다.
+		// 판 끝 — 정산을 받고 결과창을 띄운다. [다시 열기] 로 새 판을 받았으면 아레나 안에서 다시 시작하고 true.
+		// 서버가 거절하면 결과창으로 돌아간다. [포탈 화면] 은 사냥터에 돌아간 뒤 포탈 화면을 열도록 맡겨 둔다.
 		private async UniTask<bool> finishWorldBossAsync(bool victory, CancellationToken ct)
 		{
 			_timerPaused = true;
@@ -506,13 +507,21 @@ namespace ProjectOne.Dungeon
 
 			while (true)
 			{
-				bool resummon = await UIManager.Instance.ShowWorldBossResultPopupAsync(data, ct);
-				if (resummon == false)
+				WorldBossResultChoice choice = await UIManager.Instance.ShowWorldBossResultPopupAsync(data, ct);
+				if (choice == WorldBossResultChoice.Portal)
+				{
+					Table_WorldBoss.Row boss = Table_WorldBoss.Get(_ctx.Stage);
+					WorldScreen.SetPendingRift((boss != null) ? boss.WorldID : 0);
+				}
+
+				if (choice != WorldBossResultChoice.Reopen)
 				{
 					break;
 				}
 
-				WorldBossRunDto run = await WorldBossEntry.StartAsync(_ctx.Stage, _ctx.WorldBossOptions, false, ct);
+				// 같은 옵션으로 다시 연다 — 소환석을 켠 판이었어도 지금 쓸 수 없으면 끄고 연다(균열 설계 8장).
+				bool useStone = _ctx.WorldBossUseStone == true && WorldBossEntry.CanUseStone(_ctx.Stage) == true;
+				WorldBossRunDto run = await WorldBossEntry.StartAsync(_ctx.Stage, _ctx.WorldBossOptions, useStone, ct);
 				if (run != null)
 				{
 					Time.timeScale = 1f;
@@ -536,7 +545,7 @@ namespace ProjectOne.Dungeon
 			if (_ctx.WorldBossRunId <= 0)
 			{
 				_worldBossSettled = true;
-				return (victory == true) ? WorldBossResultData.ForVictory(_granted, false) : failResult();
+				return (victory == true) ? WorldBossResultData.ForVictory(_granted, false, 0, 0, false, false) : failResult();
 			}
 
 			if (victory == false)
@@ -581,7 +590,7 @@ namespace ProjectOne.Dungeon
 			}
 
 			EventManager.Instance.Publish(new WorldBossKilledEvent(_ctx.Stage));
-			return WorldBossResultData.ForVictory(_granted, resp.firstKill);
+			return WorldBossResultData.ForVictory(_granted, resp.firstKill, resp.elapsedMs, _ctx.WorldBossOptions.Length, resp.daily, resp.newRecord);
 		}
 
 		private WorldBossResultData failResult()
@@ -618,10 +627,11 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
-		// 재소환 — 로딩 없이 아레나를 정리하고 새 판을 시작한다 (설계 6.3).
+		// 다시 열기 — 로딩 없이 아레나를 정리하고 새 판을 시작한다.
 		private void restartWorldBoss(WorldBossRunDto run)
 		{
 			_ctx.WorldBossOptions = (run.options != null) ? run.options : System.Array.Empty<int>();
+			_ctx.WorldBossUseStone = run.useStone;
 			_ctx.WorldBossRunId = run.runId;
 			_worldBossSettled = false;
 
@@ -631,9 +641,39 @@ namespace ProjectOne.Dungeon
 			}
 
 			ProjectileManager.Instance.Clear();
+			reviveDeadHeroes();
 			healAllHeroes();
 
 			startStage(WorldBossRules.GetTimeLimit(Table_WorldBoss.Get(_ctx.Stage), _ctx.WorldBossOptions));
+		}
+
+		// 패배한 판을 다시 열 때 — 쓰러진 히어로를 그 자리에서 되살리고 사망 연출 줌을 되돌린다(필드 부활과 같은 방식).
+		private static void reviveDeadHeroes()
+		{
+			if (UnitManager.HasInstance == false)
+			{
+				return;
+			}
+
+			bool revived = false;
+			IReadOnlyList<UnitBase> heroes = UnitManager.Instance.GetByType(UnitType.Hero);
+			for (int i = 0; i < heroes.Count; i++)
+			{
+				UnitBase hero = heroes[i];
+				if (hero == null || hero.IsDead == false)
+				{
+					continue;
+				}
+
+				hero.OnSpawnReset(hero.transform.position);
+				EventManager.Instance.Publish(new UnitSpawnedEvent(hero, UnitType.Hero, hero.GetID(), 0));
+				revived = true;
+			}
+
+			if (revived == true)
+			{
+				DeathSequence.ResetZoom();
+			}
 		}
 
 		// ── 정리 ──────────────────────────────────────────────────────

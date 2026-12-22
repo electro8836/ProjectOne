@@ -18,7 +18,7 @@ namespace ProjectOne.Dungeon
 	// 기믹 병사도 따로 챙기지 않아도 같은 옵션을 받는다.
 	public sealed class WorldBossMode : StageModeBase
 	{
-		// 입장 · 재소환 직후 보스가 나타나기까지의 지연(초) — 히어로가 자리를 잡을 시간.
+		// 입장 · 다시 열기 직후 보스가 나타나기까지의 지연(초) — 히어로가 자리를 잡을 시간.
 		private const float BossSpawnDelay = 2f;
 
 		// 옵션 수정자의 출처 — 풀에서 다시 꺼낸 몬스터의 이전 옵션을 걷어 낼 때 쓴다.
@@ -31,7 +31,7 @@ namespace ProjectOne.Dungeon
 		// 보스 전용 기믹 — 지금은 타락한 왕만 있다. 없으면 null.
 		private FallenKingGimmick _gimmick;
 
-		// 광폭화 버프 지속시간 — 판이 끝날 때까지 간다(재소환하면 풀 재사용 시 버프가 비워진다).
+		// 광폭화 버프 지속시간 — 판이 끝날 때까지 간다(다시 열면 풀 재사용 시 버프가 비워진다).
 		private const float BerserkDuration = 9999f;
 
 		private Monster _bossUnit;
@@ -59,7 +59,7 @@ namespace ProjectOne.Dungeon
 			_bossUnit = await SpawnGroupRunner.SpawnMonsterAsync(boss.MonsterID, boss.MonsterLevel);
 			if (_bossUnit != null && boss.MonsterID == FallenKingGimmick.MonsterId)
 			{
-				_gimmick = new FallenKingGimmick(_bossUnit, boss.MonsterLevel);
+				_gimmick = new FallenKingGimmick(_bossUnit, boss.MonsterLevel, WorldBossRules.HasOption(ctx.WorldBossOptions, FallenKingGimmick.RoyalGuardOptionId));
 			}
 
 			// 기믹이 부른 병사·수정도 몬스터라 보스가 쓰러지면 기믹이 먼저 걷어야 판이 끝난다.

@@ -47,12 +47,13 @@ namespace ProjectOne.Map
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
 
-		// 월드보스 진입 — bossId 는 WorldBoss.ID, runId 는 서버가 발급한 판(0 이면 로컬 판).
-		public static void StartWorldBoss(int bossId, int[] options, int runId)
+		// 월드보스(균열) 진입 — 받은 판(WorldBossEntry.StartAsync)으로 들어간다. runId 0 은 로컬 판이다.
+		public static void StartWorldBoss(ProjectOne.Shared.WorldBossRunDto run)
 		{
-			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.WorldBoss, bossId);
-			ctx.WorldBossOptions = (options != null) ? options : System.Array.Empty<int>();
-			ctx.WorldBossRunId = runId;
+			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.WorldBoss, run.bossId);
+			ctx.WorldBossOptions = (run.options != null) ? run.options : System.Array.Empty<int>();
+			ctx.WorldBossRunId = run.runId;
+			ctx.WorldBossUseStone = run.useStone;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
 	}

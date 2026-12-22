@@ -1970,8 +1970,8 @@ namespace ProjectOne.UI
 
 		private const string WORLD_BOSS_RESULT_POPUP_ADDRESS = "UIPrefab_WorldBossResultPopup";
 
-		// 월드보스 결과창 — [재소환] 을 고르면 true. 닫히거나 취소되면 false.
-		public async UniTask<bool> ShowWorldBossResultPopupAsync(WorldBossResultData data, CancellationToken ct)
+		// 균열(월드보스) 결과창 — 고른 버튼. 닫히거나 취소되면 Leave.
+		public async UniTask<WorldBossResultChoice> ShowWorldBossResultPopupAsync(WorldBossResultData data, CancellationToken ct)
 		{
 			_worldBossResultCts?.Cancel();
 			_worldBossResultCts?.Dispose();
@@ -1980,15 +1980,15 @@ namespace ProjectOne.UI
 			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(WORLD_BOSS_RESULT_POPUP_ADDRESS, _worldBossResultCts.Token);
 			if (prefab == null)
 			{
-				return false;
+				return WorldBossResultChoice.Leave;
 			}
 
 			GameObject go = spawnPopup(prefab);
 			WorldBossResultPopup popup = go.GetComponent<WorldBossResultPopup>();
-			bool resummon = false;
+			WorldBossResultChoice choice = WorldBossResultChoice.Leave;
 			if (popup != null)
 			{
-				resummon = await popup.ShowAsync(data, _worldBossResultCts.Token);
+				choice = await popup.ShowAsync(data, _worldBossResultCts.Token);
 			}
 
 			Destroy(go);
@@ -1997,7 +1997,7 @@ namespace ProjectOne.UI
 				ResourceManager.Instance.Release(WORLD_BOSS_RESULT_POPUP_ADDRESS);
 			}
 
-			return resummon;
+			return choice;
 		}
 
 		// 퀘스트 목록 팝업을 팝업 층(창보다 위)에 열고 닫힘을 기다린다.
