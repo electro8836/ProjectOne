@@ -45,16 +45,11 @@ namespace ProjectOne.Dungeon
 		// 판(모드) 하나의 수명 토큰 — 월드보스 [다시 열기] 때 이전 판의 모드를 끊는다. _cts 에 묶여 있다.
 		private CancellationTokenSource _stageCts;
 
-		// 월드보스 처치 판정 응답 — 통신 실패면 null 로 끝난다.
-		private UniTaskCompletionSource<WorldBossKillResponse> _worldBossKillTcs;
-
 		// 월드보스 정산 응답 대기.
 		private UniTaskCompletionSource _worldBossTcs;
 
-		// 이번 판의 보스 처치 판정 — 인정되면 보스 보상을 하루 첫 처치 · 첫 처치 여부로 굴려 떨어뜨린다.
-		private bool _bossCleared;
-		private bool _bossDaily;
-		private bool _bossFirstKill;
+		// 판을 시작한 시각(Time.timeAsDouble) — 보스 처치 시간을 잰다. timeScale 0 으로 멈춘 창(결과창 · 부활 창)의 시간만 빠진다.
+		private double _stageStartTime;
 
 		// 이번 월드보스 판의 정산을 보냈는가 — 안 보낸 채 나가면 실패로 닫는다.
 		private bool _worldBossSettled;
@@ -344,6 +339,7 @@ namespace ProjectOne.Dungeon
 		{
 			_hasTimeLimit = timeLimit > 0;
 			_remainTime = _hasTimeLimit ? timeLimit : 0f;
+			_stageStartTime = Time.timeAsDouble;
 			_timedOut = false;
 			_timerPaused = false;
 			_timerHeld = false;
@@ -524,7 +520,7 @@ namespace ProjectOne.Dungeon
 
 		// ── 월드보스 ──────────────────────────────────────────────────
 
-		// 판 끝. 보스를 쓰러뜨렸으면 서버에 처치 판정을 받아, 인정되면 보스 보상을 쓰러진 자리에 떨어뜨리고 나가는 포탈을 연다 —
+		// 판 끝. 보스를 쓰러뜨렸으면 입장 때 정한 하루 첫 처치 · 첫 처치로 보스 보상을 쓰러진 자리에 떨어뜨리고 나가는 포탈을 연다 —
 		// 히어로가 포탈에 닿으면 결과창을 띄우고, [닫기] 로 닫으면 포탈에서 물러났다 다시 닿을 때 또 띄운다. 쓰러져 판이 닫혔으면 바로 띄운다.
 		// 결과창은 주운 전리품을 보일 뿐 따로 주는 보상은 없다. [나가기] · [포탈 화면] · [다시 열기] 를 고르면 판을 정산한다(주운 것만 지급).
 		// [다시 열기] 로 새 판을 받았으면 아레나 안에서 다시 시작하고 true. 서버가 거절하면 결과창으로 돌아간다.
@@ -532,17 +528,13 @@ namespace ProjectOne.Dungeon
 		{
 			_timerPaused = true;
 
-			// 이전 판([다시 열기] 전)의 판정이 남지 않게 판마다 비운다 — 실패 판에 보스 보상이 떨어지면 안 된다.
-			_bossCleared = false;
-			_bossDaily = false;
-			_bossFirstKill = false;
 			WorldBossMode mode = _currentMode as WorldBossMode;
-			WorldBossResultData data = (victory == true) ? await judgeWorldBossAsync(ct) : failResult();
+			WorldBossResultData data = (victory == true) ? markWorldBossKilled() : failResult();
 
-			bool exitPortal = _bossCleared == true && mode != null && mode.HasExitPortal == true;
-			if (_bossCleared == true && mode != null)
+			bool exitPortal = victory == true && mode != null && mode.HasExitPortal == true;
+			if (victory == true && mode != null)
 			{
-				await mode.DropBossLootAsync(_bossDaily, _bossFirstKill, ct);
+				await mode.DropBossLootAsync(_ctx.WorldBossDaily, _ctx.WorldBossFirstKill, ct);
 			}
 
 			data.closable = exitPortal;
@@ -601,44 +593,17 @@ namespace ProjectOne.Dungeon
 			return false;
 		}
 
-		// 보스 처치 판정 — 인정되면 소환석 · 하루 첫 처치 기록 · 새로 열린 방 · 도감을 반영하고, 보스 보상을 굴릴 판정을 남긴다.
-		// 인정되지 않으면(통신 실패 · 시간 검증 실패) 보스 보상 없이 결과창으로 간다. 로컬 판(로그인 전)은 판정 없이 인정한다.
-		private async UniTask<WorldBossResultData> judgeWorldBossAsync(CancellationToken ct)
+		// 보스를 쓰러뜨렸다 — 처치 시간을 판 기록에 적고(정산이 서버에 보낸다), 하루 첫 처치 사용 · 옵션 기록 · 도감을 로컬에 먼저 반영한다.
+		// 서버 인정은 판 정산에서 하고, 그 응답(WorldBossEntry.ApplySettled)이 서버 값으로 다시 맞춘다.
+		private WorldBossResultData markWorldBossKilled()
 		{
-			if (_ctx.WorldBossRunId <= 0)
-			{
-				_bossCleared = true;
-				return WorldBossResultData.ForVictory(RiftLoot.Loot, false, 0, 0, false, false, RiftChain.Kills, RiftChain.BestChain);
-			}
+			long elapsedMs = (long)((Time.timeAsDouble - _stageStartTime) * 1000.0);
+			RiftLoot.MarkBossKilled(elapsedMs);
 
-			_worldBossKillTcs = new UniTaskCompletionSource<WorldBossKillResponse>();
-			NetworkManager.Instance.RequestWorldBossKill(_ctx.WorldBossRunId, onWorldBossKilled);
-			WorldBossKillResponse resp = await _worldBossKillTcs.Task.AttachExternalCancellation(ct);
-			_worldBossKillTcs = null;
+			bool useFreeDay = _ctx.WorldBossDaily == true && _ctx.WorldBossUseStone == false;
+			bool newRecord = FieldProgress.MarkWorldBossKilled(_ctx.Stage, useFreeDay, _ctx.WorldBossDay, _ctx.WorldBossOptions, elapsedMs);
 
-			if (resp == null || resp.cleared == false)
-			{
-				if (resp != null)
-				{
-					Debug.LogWarning($"[DungeonDirector] 월드보스 처치가 인정되지 않았습니다: {resp.error}");
-				}
-
-				WorldBossResultData rejected = WorldBossResultData.ForRejected(RiftChain.Kills, RiftChain.BestChain);
-				rejected.rewards = RiftLoot.Loot;
-				return rejected;
-			}
-
-			WorldBossEntry.ApplySpent(resp.spent);
-			FieldProgress.SetWorldBoss(resp.boss);
-			if (resp.rooms != null)
-			{
-				for (int i = 0; i < resp.rooms.Length; i++)
-				{
-					FieldProgress.SetRoom(resp.rooms[i]);
-				}
-			}
-
-			// 도감 처치 수(표시용) — 서버도 이 판정에서 센다.
+			// 도감 처치 수(표시용) — 서버도 정산에서 센다.
 			Table_WorldBoss.Row codexBoss = Table_WorldBoss.Get(_ctx.Stage);
 			if (codexBoss != null)
 			{
@@ -646,24 +611,7 @@ namespace ProjectOne.Dungeon
 			}
 
 			EventManager.Instance.Publish(new WorldBossKilledEvent(_ctx.Stage));
-			_bossCleared = true;
-			_bossDaily = resp.daily;
-			_bossFirstKill = resp.firstKill;
-			return WorldBossResultData.ForVictory(RiftLoot.Loot, resp.firstKill, resp.elapsedMs, _ctx.WorldBossOptions.Length, resp.daily, resp.newRecord, RiftChain.Kills, RiftChain.BestChain);
-		}
-
-		private void onWorldBossKilled(bool success, WorldBossKillResponse data, string error)
-		{
-			if (success == false || data == null)
-			{
-				Debug.LogError($"[DungeonDirector] 월드보스 처치 판정 실패: {error}");
-				data = null;
-			}
-
-			if (_worldBossKillTcs != null)
-			{
-				_worldBossKillTcs.TrySetResult(data);
-			}
+			return WorldBossResultData.ForVictory(RiftLoot.Loot, _ctx.WorldBossFirstKill, elapsedMs, _ctx.WorldBossOptions.Length, _ctx.WorldBossDaily, newRecord, RiftChain.Kills, RiftChain.BestChain);
 		}
 
 		// 실패 판 결과 — 주운 전리품을 함께 보인다.
@@ -702,7 +650,7 @@ namespace ProjectOne.Dungeon
 		}
 
 		// 정산하지 않고 나가는 판(HUD 나가기 등)도 정산한다 — 주운 것은 실패 판이라도 갖고 나간다(균열 설계 4.3).
-		// 나가기를 막지 않게 응답은 기다리지 않는다. 주운 것은 이미 받았으므로 응답으로 반영할 것이 없다.
+		// 나가기를 막지 않게 응답은 기다리지 않는다. 주운 것은 이미 받았고, 처치가 인정됐으면 응답이 오는 대로 기록을 맞춘다(onAbandonSettled).
 		private void abandonWorldBossRun()
 		{
 			if (_ctx.WorldBossRunId > 0 && _worldBossSettled == false)
@@ -713,12 +661,17 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
-		// 서버에 닿았으면 기기에 남긴 판 기록을 지운다(RiftRunStore).
+		// 서버에 닿았으면 기기에 남긴 판 기록을 지운다(RiftRunStore). 처치가 인정됐으면 서버의 기록으로 맞춘다.
 		private static void onAbandonSettled(bool success, WorldBossSettleResponse data, string error)
 		{
 			if (RiftLoot.IsSettleReached(success, data) == true)
 			{
 				RiftRunStore.Delete();
+			}
+
+			if (success == true)
+			{
+				WorldBossEntry.ApplySettled(data);
 			}
 
 			if (success == false)
@@ -743,6 +696,9 @@ namespace ProjectOne.Dungeon
 			_ctx.WorldBossUseStone = run.useStone;
 			_ctx.WorldBossChests = run.chests;
 			_ctx.WorldBossSeed = run.seed;
+			_ctx.WorldBossDay = run.day;
+			_ctx.WorldBossDaily = run.daily;
+			_ctx.WorldBossFirstKill = run.firstKill;
 			_ctx.WorldBossRunId = run.runId;
 			_worldBossSettled = false;
 

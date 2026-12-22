@@ -150,12 +150,13 @@ namespace BackendFunction
 		// costs — 보상과 함께 차감할 재화(월드보스 소환석). 모자라면 아무것도 저장하지 않고 null. 없으면 null.
 		public static FieldRewardResult GrantRolled(List<RolledReward> rolled, List<CurrencyCost> costs, FieldSessionDto field, TransactionValue extraTx, out string error)
 		{
-			return GrantRun(rolled, costs, null, null, 0, field, extraTx, out error);
+			return GrantRun(rolled, costs, false, null, null, 0, field, extraTx, out error);
 		}
 
 		// rolled(서버 채번 UID)와 kills(지정 UID)를 한 트랜잭션으로 지급한다. 결과에는 rolled 만 싣는다. 없으면 null.
 		// 균열 정산은 kills 만 쓴다 — 클라이언트가 주울 때 이미 받은 것이라 장비는 그때 매긴 UID(EquipmentUid.ForRiftDrop)를 그대로 쓴다. killExp 는 캐릭터 경험치다.
-		public static FieldRewardResult GrantRun(List<RolledReward> rolled, List<CurrencyCost> costs, List<RolledReward> kills, List<long> killUids, int killExp, FieldSessionDto field, TransactionValue extraTx, out string error)
+		// spendAvailable — 모자란 재화를 거절하지 않고 있는 만큼만 차감한다(costs 의 수량을 실제 차감량으로 줄인다).
+		public static FieldRewardResult GrantRun(List<RolledReward> rolled, List<CurrencyCost> costs, bool spendAvailable, List<RolledReward> kills, List<long> killUids, int killExp, FieldSessionDto field, TransactionValue extraTx, out string error)
 		{
 			error = null;
 
@@ -199,6 +200,16 @@ namespace BackendFunction
 			{
 				error = costumeErr;
 				return null;
+			}
+
+			if (costs != null && spendAvailable == true)
+			{
+				for (int i = 0; i < costs.Count; i++)
+				{
+					CurrencyCost cost = costs[i];
+					cost.amount = Math.Min(cost.amount, CurrencyUtil.GetAmount(currency, cost.currency));
+					costs[i] = cost;
+				}
 			}
 
 			if (costs != null && CurrencyUtil.TrySpendAll(currency, costs) == false)

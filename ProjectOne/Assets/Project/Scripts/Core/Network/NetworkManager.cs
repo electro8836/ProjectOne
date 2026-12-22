@@ -817,20 +817,6 @@ namespace ProjectOne.Network
 			_caller.Invoke<WorldBossStartRequest, WorldBossStartResponse>(FunctionName.WorldBossStart, request, callback, true, true, takeFieldSettle(true));
 		}
 
-		// 월드보스 보스 처치 판정 — 인정되면 하루 첫 처치 · 소환석 · 첫 처치 · 기록이 정해진다. 보스 보상은 클라이언트가 굴려 떨어뜨린다.
-		// 딤 요청이다 — 서버가 저장한 뒤 응답만 끊기면 같은 요청 번호로 다시 보내 그 판정을 받는다(판정은 판에 한 번뿐이라 다시 판정하지 않는다).
-		public void RequestWorldBossKill(int runId, ResponseCallback<WorldBossKillResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			WorldBossKillRequest request = new WorldBossKillRequest();
-			request.runId = runId;
-			_caller.Invoke<WorldBossKillRequest, WorldBossKillResponse>(FunctionName.WorldBossKill, request, callback);
-		}
-
 		// 월드보스 판 종료 — 서버가 판에 떨어진 드랍 가운데 주운 것만 지급한다(통로 처치 · 보물상자 · 보스). 승패와 상관없다.
 		// 요청은 RiftLoot.BuildRequest 가 만든다. 결과 연출 중이라 딤은 띄우지 않는다.
 		public void RequestWorldBossSettle(WorldBossSettleRequest request, ResponseCallback<WorldBossSettleResponse> callback)

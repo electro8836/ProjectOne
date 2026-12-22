@@ -389,6 +389,20 @@ namespace ProjectOne.Field
 			return boss != null && boss.firstKilled == true;
 		}
 
+		// 보스를 쓰러뜨린 순간 로컬 기록을 먼저 바꾼다 — 정산 응답(SetWorldBoss)이 서버 값으로 다시 맞춘다.
+		// 하루 첫 처치를 쓴 판이면 입장한 날(day)로 남긴다. 옵션 기록을 갱신했으면 true.
+		public static bool MarkWorldBossKilled(int bossId, bool useFreeDay, int day, int[] options, long elapsedMs)
+		{
+			WorldBossDto local = WorldBossRules.GetBoss(getState(), bossId, true);
+			if (useFreeDay == true)
+			{
+				local.freeDay = day;
+			}
+
+			local.firstKilled = true;
+			return WorldBossRules.UpdateRecord(local, options, elapsedMs);
+		}
+
 		// 서버가 돌려준 월드보스 기록으로 맞춘다.
 		public static void SetWorldBoss(WorldBossDto boss)
 		{

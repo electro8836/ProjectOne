@@ -373,7 +373,7 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 월드보스 처치 — 정산 응답에서 서버가 처치로 인정했을 때 1회. 배수와 무관하다(퀘스트 WorldBossKill 카운터).
+		// 월드보스 처치 — 보스를 쓰러뜨린 순간 1회(서버 인정은 판 정산에서). 퀘스트 WorldBossKill 카운터.
 		public readonly struct WorldBossKilledEvent
 		{
 				public readonly int BossId;

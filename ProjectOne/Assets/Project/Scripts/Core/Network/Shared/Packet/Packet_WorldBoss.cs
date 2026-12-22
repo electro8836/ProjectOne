@@ -1,9 +1,10 @@
 namespace ProjectOne.Shared
 {
-	// 월드보스 패킷 (균열 설계 9장) — 한 판 = 입장 1회 + (보스를 쓰러뜨렸으면 처치 판정 1회) + 정산 1회.
+	// 월드보스 패킷 (균열 설계 9장) — 한 판 = 입장 1회 + 정산 1회.
 	// 보상은 판 안에서 바닥에 떨어진 것 가운데 주운 것뿐이다. 정산이 주운 드랍 번호를 받아 같은 시드로 다시 굴려 지급한다.
 
-	// 입장 — 서버가 개방 · 옵션 · 소환석 조건을 확인하고 판을 발급한다. 소환석 차감은 처치한 정산에서 한다.
+	// 입장 — 서버가 개방 · 옵션 · 소환석 조건을 확인하고 판을 발급한다. 하루 첫 처치 · 첫 처치 여부는 입장 시각으로 정해 판에 적는다.
+	// 소환석 차감 · 하루 첫 처치 사용은 처치한 판의 정산에서 한다.
 	[System.Serializable]
 	public class WorldBossStartRequest
 	{
@@ -19,29 +20,9 @@ namespace ProjectOne.Shared
 		public WorldBossDto boss;
 	}
 
-	// 보스 처치 판정 — 경과 시간은 서버가 자기 시계로 잰다. 인정되면 하루 첫 처치 · 소환석 · 첫 처치 · 기록을 이때 정하고,
-	// 보스 보상은 클라이언트가 같은 판정으로 굴려 바닥에 떨어뜨린다(WorldBossRules.RollBoss). 지급은 정산이 한다.
-	[System.Serializable]
-	public class WorldBossKillRequest
-	{
-		public int runId;
-	}
-
-	[System.Serializable]
-	public class WorldBossKillResponse : ServerResponse
-	{
-		public bool cleared;				// 서버가 인정한 처치
-		public bool daily;					// 하루 첫 처치 보상(소환석 포함)으로 굴리는 판
-		public bool firstKill;				// 이번이 첫 처치라 첫 처치 보상을 같이 굴린다
-		public long elapsedMs;				// 서버가 잰 걸린 시간(판 시작부터)
-		public bool newRecord;				// 이 판으로 옵션 기록을 갱신했다
-		public WorldBossDto boss;			// 하루 첫 처치 보상을 쓰면 freeDay 가 오늘로 바뀐다
-		public CurrencyAmountDto[] spent;	// 처치로 쓴 소환석 (소환석 판이 아니면 비어 있다)
-		public FieldRoomDto[] rooms;		// 첫 처치로 새로 열린 방(다음 월드 첫 층 시작 방)
-	}
-
 	// 판 종료 — 나가거나 다시 열 때, 쓰러져 판이 닫힐 때 한 번. 주운 것만 지급한다(통로 처치 · 보물상자 · 보스).
 	// 통로 처치 경험치는 주운 것과 상관없이 칸별 처치 수로 준다.
+	// 보스를 쓰러뜨렸으면 처치 시간을 같이 싣는다 — 서버가 시간을 검사해 인정하면 하루 첫 처치 · 소환석 · 첫 처치 · 기록 · 도감을 이때 처리한다.
 	[System.Serializable]
 	public class WorldBossSettleRequest
 	{
@@ -51,11 +32,17 @@ namespace ProjectOne.Shared
 		public int[] picked;				// 주운 드랍 번호 (WorldBossRules.GetDropCode)
 		public int goldBonusPermille;		// 통로에 들어설 때의 Stat_GoldDropBonus (‰)
 		public int expBonusPermille;		// 통로에 들어설 때의 Stat_ExpBonus (‰)
+		public bool bossKilled;				// 보스를 쓰러뜨렸다
+		public long bossKillMs;				// 판을 시작해 보스를 쓰러뜨리기까지 걸린 시간(클라이언트가 잰 값)
 	}
 
-	// 지급한 것은 클라이언트가 주울 때 이미 받았다 — 응답에는 싣지 않는다.
+	// 지급한 것은 클라이언트가 주울 때 이미 받았다 — 보상은 싣지 않는다. 처치가 인정된 판이면 바뀐 기록을 돌려준다.
 	[System.Serializable]
 	public class WorldBossSettleResponse : ServerResponse
 	{
+		public bool cleared;				// 처치를 인정했다
+		public WorldBossDto boss;			// 보스 기록 — 인정되면 하루 첫 처치 사용 · 첫 처치 · 옵션 기록이 반영된 값, 거절됐으면 그대로의 값 (보스를 잡지 않은 판이면 null)
+		public CurrencyAmountDto[] spent;	// 쓴 소환석 (소환석 판이 아니면 비어 있다)
+		public FieldRoomDto[] rooms;		// 첫 처치로 새로 열린 방(다음 월드 첫 층 시작 방)
 	}
 }

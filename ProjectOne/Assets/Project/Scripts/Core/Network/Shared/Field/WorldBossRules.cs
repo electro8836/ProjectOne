@@ -340,7 +340,7 @@ namespace ProjectOne.Shared
 			RewardRoller.Roll(boss.ChestRewardGroupID, 0, bonusPermille, GetKillRandom(seed, ChestSlot, index), buffer, null);
 		}
 
-		// 보스 처치 보상 — 판 시드의 보스 칸 난수로 굴린다. 처치 판정(WorldBossKill)이 정한 하루 첫 처치 · 첫 처치를 쓴다.
+		// 보스 처치 보상 — 판 시드의 보스 칸 난수로 굴린다. 입장 때 판에 정한 하루 첫 처치 · 첫 처치를 쓴다.
 		public static void RollBoss(Table_WorldBoss.Row boss, long seed, bool daily, int bonusPermille, bool firstKill, List<RolledReward> buffer)
 		{
 			RollRewards(boss, daily, bonusPermille, firstKill, GetKillRandom(seed, BossSlot, 0), buffer);

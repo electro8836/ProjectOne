@@ -56,6 +56,9 @@ namespace ProjectOne.Map
 			ctx.WorldBossUseStone = run.useStone;
 			ctx.WorldBossChests = run.chests;
 			ctx.WorldBossSeed = run.seed;
+			ctx.WorldBossDay = run.day;
+			ctx.WorldBossDaily = run.daily;
+			ctx.WorldBossFirstKill = run.firstKill;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
 	}

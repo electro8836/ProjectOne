@@ -49,16 +49,6 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 서버가 처치로 인정하지 않았다(통신 실패 · 시간 검증 실패) — 보상 없이 끝난다.
-		public static WorldBossResultData ForRejected(int kills, int bestChain)
-		{
-			WorldBossResultData data = new WorldBossResultData();
-			data.title = Loc.Get(Localization.WorldBoss_SettleFailed);
-			data.desc = Loc.Get(Localization.WorldBoss_SettleFailedDesc);
-			data.info = killsInfo(kills, bestChain);
-			return data;
-		}
-
 		public static WorldBossResultData ForDefeat(int kills, int bestChain)
 		{
 			WorldBossResultData data = new WorldBossResultData();

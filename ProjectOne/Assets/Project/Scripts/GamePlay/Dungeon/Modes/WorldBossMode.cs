@@ -122,7 +122,7 @@ namespace ProjectOne.Dungeon
 		// 나가는 포탈이 있는 판인가 — 없으면 디렉터가 결과창을 바로 띄운다.
 		public bool HasExitPortal => _exitPortal != null;
 
-		// 처치가 인정된 판 — 처치 판정의 하루 첫 처치 · 첫 처치로 보스 보상을 굴려 쓰러진 자리에 떨어뜨리고 히어로에게 끌어온다.
+		// 보스를 쓰러뜨린 판 — 입장 때 정한 하루 첫 처치 · 첫 처치로 보스 보상을 굴려 쓰러진 자리에 떨어뜨리고 히어로에게 끌어온다.
 		// 나가는 포탈이 있으면 아레나 입구에 열고 그쪽으로 걷게 한다. 인벤토리가 가득 차 못 끌려온 장비는 바닥에 남는다.
 		public async UniTask DropBossLootAsync(bool daily, bool firstKill, CancellationToken ct)
 		{

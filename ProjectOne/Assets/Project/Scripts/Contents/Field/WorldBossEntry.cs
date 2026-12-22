@@ -127,6 +127,10 @@ namespace ProjectOne.Field
 			{
 				Debug.LogWarning($"[WorldBossEntry] 남은 균열 판 정산 실패: {error}");
 			}
+			else
+			{
+				ApplySettled(data);
+			}
 
 			if (_leftoverTcs != null)
 			{
@@ -145,6 +149,41 @@ namespace ProjectOne.Field
 			if (_startTcs != null)
 			{
 				_startTcs.TrySetResult(data);
+			}
+		}
+
+		// 판 정산 응답 — 서버의 보스 기록 · 쓴 소환석 · 첫 처치로 열린 방을 로컬에 맞춘다.
+		// 보스를 잡았는데 처치가 거절됐으면 보스 기록만 서버 값으로 되돌린다(처치 순간 먼저 바꾼 하루 첫 처치 · 기록).
+		// 응답을 기다리지 않는 나가기 정산은 씬이 바뀐 뒤나 종료 중에 올 수 있다.
+		public static void ApplySettled(WorldBossSettleResponse data)
+		{
+			if (data == null)
+			{
+				return;
+			}
+
+			FieldProgress.SetWorldBoss(data.boss);
+			if (data.cleared == false)
+			{
+				if (data.boss != null)
+				{
+					Debug.LogWarning($"[WorldBossEntry] 월드보스 처치가 인정되지 않았다 — 보스 {data.boss.bossId} 기록을 서버 값으로 되돌린다.");
+				}
+
+				return;
+			}
+
+			if (CurrencyManager.HasInstance == true)
+			{
+				ApplySpent(data.spent);
+			}
+
+			if (data.rooms != null)
+			{
+				for (int i = 0; i < data.rooms.Length; i++)
+				{
+					FieldProgress.SetRoom(data.rooms[i]);
+				}
 			}
 		}
 

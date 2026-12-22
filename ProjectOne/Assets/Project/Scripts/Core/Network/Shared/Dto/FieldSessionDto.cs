@@ -82,10 +82,9 @@ namespace ProjectOne.Shared
 		public long seed;				// 보상 굴림 시드
 		public int chests;				// 통로에 놓인 보물상자 수 (WorldBossRules.GetChestCount)
 		public long startUnixMs;
-		public bool judged;				// 보스 처치 판정을 받았다 — 한 판에 한 번
-		public bool cleared;			// 처치가 인정됐다 — 정산이 보스 보상을 굴린다
-		public bool daily;				// 하루 첫 처치 보상으로 굴린다
-		public bool firstKill;			// 첫 처치 보상을 같이 굴린다
+		public int day;					// 입장한 날(ResetDay) — 자정을 넘겨 처치해도 하루 첫 처치 사용은 이 날로 남긴다
+		public bool daily;				// 입장 때 정한 하루 첫 처치 판(남아 있었거나 소환석 판) — 처치하면 하루 첫 처치 보상으로 굴린다
+		public bool firstKill;			// 입장 때 그 보스를 아직 잡은 적 없다 — 처치하면 첫 처치 보상을 같이 굴린다
 		public bool settled;
 	}
 

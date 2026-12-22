@@ -40,6 +40,8 @@ namespace ProjectOne.Dungeon
 		private static int _expBonusPermille;
 		private static int _total;
 		private static int _chests;
+		private static bool _bossKilled;
+		private static long _bossKillMs;
 		private static bool _dirty;
 		private static float _saveElapsed;
 
@@ -64,6 +66,8 @@ namespace ProjectOne.Dungeon
 			_expBonusPermille = Mathf.Clamp(MonsterKillReward.GetExpBonusPermille(), 0, WorldBossRules.MaxKillBonusPermille);
 			_total = 0;
 			_chests = 0;
+			_bossKilled = false;
+			_bossKillMs = 0;
 			_dirty = false;
 			_saveElapsed = 0f;
 		}
@@ -110,7 +114,16 @@ namespace ProjectOne.Dungeon
 			drop(pos, WorldBossRules.ChestSlot, index);
 		}
 
-		// 처치가 인정된 보스 — 처치 판정(WorldBossKill)이 정한 하루 첫 처치 · 첫 처치로 보스 보상을 굴려 쓰러진 자리에 떨어뜨린다.
+		// 보스를 쓰러뜨렸다 — 처치 시간을 정산에 싣고 곧바로 기기에 적는다(직후 앱이 꺼져도 다음 접속 정산이 처치를 안다).
+		public static void MarkBossKilled(long elapsedMs)
+		{
+			_bossKilled = true;
+			_bossKillMs = (elapsedMs > 0) ? elapsedMs : 1;
+			_dirty = true;
+			Save();
+		}
+
+		// 쓰러뜨린 보스 — 입장 때 판에 정한 하루 첫 처치 · 첫 처치로 보스 보상을 굴려 쓰러진 자리에 떨어뜨린다.
 		public static void DropBoss(Vector2 pos, bool daily, bool firstKill)
 		{
 			if (_boss == null)
@@ -164,7 +177,7 @@ namespace ProjectOne.Dungeon
 			RiftRunStore.Save(NetworkManager.Instance.UserKey, BuildRequest(_runId));
 		}
 
-		// 판 정산 요청 — 연 상자 수 · 칸별 처치 수 · 주운 드랍 번호 · 고정한 보너스.
+		// 판 정산 요청 — 연 상자 수 · 칸별 처치 수 · 주운 드랍 번호 · 고정한 보너스 · 보스 처치 시간.
 		// 이 판을 아직 시작하지 않았으면(통로에 들어가기 전) 판 번호만 싣는다 — 이전 판의 기록을 섞지 않는다.
 		public static WorldBossSettleRequest BuildRequest(int runId)
 		{
@@ -180,6 +193,8 @@ namespace ProjectOne.Dungeon
 			request.picked = _picked.ToArray();
 			request.goldBonusPermille = _goldBonusPermille;
 			request.expBonusPermille = _expBonusPermille;
+			request.bossKilled = _bossKilled;
+			request.bossKillMs = _bossKillMs;
 			return request;
 		}
 

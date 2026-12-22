@@ -26,6 +26,9 @@
 		public bool WorldBossUseStone;		// 소환석으로 하루 첫 처치 보상을 한 번 더 받는 판
 		public int WorldBossChests;			// 통로에 놓을 보물상자 수(서버가 판을 열 때 정한다)
 		public long WorldBossSeed;			// 판 시드 — 통로 처치 보상을 굴린다(RiftLoot). 서버가 정산 때 같은 값으로 다시 굴린다
+		public int WorldBossDay;			// 입장한 날 — 하루 첫 처치 사용은 이 날로 남는다
+		public bool WorldBossDaily;			// 입장 때 정한 하루 첫 처치 판 — 처치하면 하루 첫 처치 보상을 떨어뜨린다
+		public bool WorldBossFirstKill;		// 입장 때 그 보스를 아직 잡은 적 없다 — 처치하면 첫 처치 보상을 같이 떨어뜨린다
 
 		public DungeonContext(EDT.Dungeon dungeonType, int stage)
 		{
