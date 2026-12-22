@@ -213,18 +213,13 @@ namespace ProjectOne.Dungeon
 			RewardGranter.FromRolled(_rolled, _granted, _indexes);
 
 			// 장비 UID 는 드랍 번호로 정한다 — 서버가 정산할 때 같은 값으로 지급한다.
-			// 균열 장비는 잠근 채로 떨어진다 — 자동 분해되지 않는다(서버는 UID 대역으로 같이 잠근다).
 			for (int i = 0; i < _granted.Count; i++)
 			{
 				int code = WorldBossRules.GetDropCode(slot, index, _indexes[i]);
 				_codes.Add(code);
-				if (_granted[i].equipment != null)
+				if (_granted[i].equipment != null && _runId > 0)
 				{
-					_granted[i].equipment.locked = true;
-					if (_runId > 0)
-					{
-						_granted[i].equipment.uid = EquipmentUid.ForRiftDrop(_runId, code);
-					}
+					_granted[i].equipment.uid = EquipmentUid.ForRiftDrop(_runId, code);
 				}
 			}
 

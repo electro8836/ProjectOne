@@ -183,7 +183,6 @@ namespace ProjectOne.Forge
 					return;
 				}
 
-				instance.locked = response.equipment.locked;
 				Account.Instance.Inventory.AddEquipment(instance);
 				return;
 			}

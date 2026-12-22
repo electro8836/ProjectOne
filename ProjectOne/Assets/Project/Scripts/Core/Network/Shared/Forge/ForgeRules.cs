@@ -67,6 +67,12 @@ namespace ProjectOne.Shared
 			return (row.Tier > 0) ? row.Tier : 1;
 		}
 
+		// 제작 장비(2티어 이상)인가 — 드랍 장비는 1티어뿐이다. 보상으로 들어오면 잠근 채로 넣어 자동 분해하지 않는다.
+		public static bool IsCraftEquipment(int itemId)
+		{
+			return GetTier(itemId) >= 2;
+		}
+
 		// ── 조합법 ────────────────────────────────────────────────────
 
 		public static ForgeRecipeKind GetKind(Table_ForgeRecipe.Row recipe)

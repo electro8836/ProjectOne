@@ -125,6 +125,9 @@ namespace ProjectOne.Reward
 					{
 						continue;
 					}
+
+					// 제작 장비는 잠근 채로 들어온다 — 서버 RewardApplier 와 같다.
+					granted.equipment.locked = ForgeRules.IsCraftEquipment(rolled.itemId);
 				}
 
 				buffer.Add(granted);
@@ -197,6 +200,7 @@ namespace ProjectOne.Reward
 			}
 
 			instance.uid = src.uid;
+			instance.locked = src.locked;
 			return instance;
 		}
 

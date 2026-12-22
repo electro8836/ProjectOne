@@ -55,7 +55,6 @@ namespace ProjectOne.UI
 				}
 
 				instance.level = dto.level;
-				instance.locked = dto.locked;
 				Account.Instance.Inventory.AddEquipment(instance);
 			}
 

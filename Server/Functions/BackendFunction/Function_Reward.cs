@@ -133,7 +133,7 @@ namespace BackendFunction
 				instance.level = 1;
 				instance.quality = rolled.quality;
 				instance.equippedSlot = (int)EquipSlotTypes.None;
-				instance.locked = EquipmentUid.IsRiftDrop(instance.uid);
+				instance.locked = ForgeRules.IsCraftEquipment(rolled.itemId);
 
 				if (equipmentUid == 0)
 				{
@@ -143,7 +143,7 @@ namespace BackendFunction
 				// 응답에는 그대로 싣는다 — 클라가 같은 조건으로 판정해 자동 분해분을 재화로 반영한다(RewardGranter).
 				_equipments.Add(instance);
 
-				// 자동 분해 — 인벤토리에 넣지 않고 환급 재화만 준다. 잠근 장비(균열 드랍)는 분해하지 않는다.
+				// 자동 분해 — 인벤토리에 넣지 않고 환급 재화만 준다. 잠근 장비(제작 장비)는 분해하지 않는다.
 				if (AutoDecompose == true && instance.locked == false && EquipmentDecomposeRules.IsAutoTarget(_inventory.decomposeSetting, rolled.grade, rolled.quality) == true)
 				{
 					EquipmentGrowthRules.GetDecomposeRefund(instance.itemId, rolled.grade, instance.level, _refundBuffer);
