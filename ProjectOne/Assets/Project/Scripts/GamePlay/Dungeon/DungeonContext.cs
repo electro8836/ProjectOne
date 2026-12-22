@@ -20,8 +20,8 @@
 		// 승급 시험 런 번호(MercenaryTrialStart 발급). 0 이면 로컬 런이라 정산 요청을 보내지 않는다.
 		public int TrialRunId;
 
-		// 월드보스 배수(WorldBossMultiplier.ID)와 판 번호(WorldBossStart 발급). 판 번호 0 은 로컬 판이라 정산하지 않는다.
-		public int WorldBossMultiplier = 1;
+		// 월드보스 균열 옵션(RiftOption.ID)과 판 번호(WorldBossStart 발급). 판 번호 0 은 로컬 판이라 정산하지 않는다.
+		public int[] WorldBossOptions = System.Array.Empty<int>();
 		public int WorldBossRunId;
 
 		public DungeonContext(EDT.Dungeon dungeonType, int stage)

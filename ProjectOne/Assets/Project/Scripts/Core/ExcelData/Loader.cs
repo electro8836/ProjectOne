@@ -425,11 +425,11 @@ namespace EDT {
             }
             #endregion
 
-            #region Table - WorldBossMultiplier
+            #region Table - RiftOption
             {
-                CurrentFile = Table_WorldBossMultiplier.Filename;
+                CurrentFile = Table_RiftOption.Filename;
                 reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_WorldBossMultiplier._parser ) == false ) {
+                if( Load( reader, Table_RiftOption._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

@@ -69,11 +69,11 @@ namespace ProjectOne.UI
 			return (next != null) ? Loc.Get(next.Name) : string.Empty;
 		}
 
-		// 월드보스 — 이번 판의 배수. 재소환하면 새 판의 시작 이벤트로 다시 쓴다.
+		// 월드보스 — 보스 이름.
 		private static string worldBossTitle()
 		{
-			int multiplier = DungeonDirector.HasInstance ? DungeonDirector.Instance.WorldBossMultiplier : 0;
-			return (multiplier > 0) ? Loc.Format(Localization.WorldBoss_Multiplier, multiplier) : string.Empty;
+			EDT.Table_WorldBoss.Row boss = DungeonDirector.HasInstance ? EDT.Table_WorldBoss.Get(DungeonDirector.Instance.Stage) : null;
+			return (boss != null) ? Loc.Get(boss.Name) : string.Empty;
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────

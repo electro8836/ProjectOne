@@ -368,10 +368,10 @@ namespace ProjectOne.Field
 
 		// ── 월드보스 ──────────────────────────────────────────────────
 
-		// 오늘 그 보스의 무료 입장이 남았는가. 기록이 없으면 남아 있다.
-		public static bool IsWorldBossFree(int bossId)
+		// 오늘 그 보스의 하루 첫 처치 보상이 남았는가. 기록이 없으면 남아 있다.
+		public static bool IsWorldBossDailyAvailable(int bossId)
 		{
-			return WorldBossRules.IsFreeAvailable(getState(), bossId, ResetDay.FromUtc(System.DateTime.UtcNow));
+			return WorldBossRules.IsDailyRewardAvailable(getState(), bossId, ResetDay.FromUtc(System.DateTime.UtcNow));
 		}
 
 		public static bool IsWorldBossFirstKilled(int bossId)

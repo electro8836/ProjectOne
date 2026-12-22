@@ -66,7 +66,7 @@ namespace ProjectOne.Shared
 	public class WorldBossDto
 	{
 		public int bossId;				// Table_WorldBoss ID
-		public int freeDay;				// 무료 입장을 쓴 갱신일(ResetDay). 오늘과 다르면 무료가 남아 있다
+		public int freeDay;				// 하루 첫 처치 보상을 받은 갱신일(ResetDay). 오늘과 다르면 남아 있다
 		public bool firstKilled;		// 첫 처치 보상을 받았다
 	}
 
@@ -75,7 +75,8 @@ namespace ProjectOne.Shared
 	{
 		public int runId;				// = 발급 당시 worldBossRunCounter
 		public int bossId;
-		public int multiplier;			// Table_WorldBossMultiplier ID (1 · 3 · 5)
+		public int[] options;			// 켠 균열 옵션 (Table_RiftOption ID)
+		public bool useStone;			// 소환석으로 하루 첫 처치 보상을 한 번 더 받는 판
 		public long seed;				// 보상 굴림 시드
 		public long startUnixMs;
 		public bool settled;

@@ -802,8 +802,8 @@ namespace ProjectOne.Network
 
 		// ── 월드보스 ──────────────────────────────────────────────────────
 
-		// 월드보스 입장 · 재소환 — 무료 입장 또는 배수만큼 소환석을 쓰고 판을 받는다.
-		public void RequestWorldBossStart(int bossId, int multiplier, ResponseCallback<WorldBossStartResponse> callback)
+		// 월드보스(균열) 입장 — 켠 옵션과 소환석 사용 여부로 판을 받는다. 소환석은 처치한 정산에서 차감된다.
+		public void RequestWorldBossStart(int bossId, int[] options, bool useStone, ResponseCallback<WorldBossStartResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
@@ -812,11 +812,12 @@ namespace ProjectOne.Network
 
 			WorldBossStartRequest request = new WorldBossStartRequest();
 			request.bossId = bossId;
-			request.multiplier = multiplier;
+			request.options = options;
+			request.useStone = useStone;
 			_caller.Invoke<WorldBossStartRequest, WorldBossStartResponse>(FunctionName.WorldBossStart, request, callback, true, true, takeFieldSettle(true));
 		}
 
-		// 월드보스 판 종료 — 처치면 서버가 배수 보상을 굴려 지급한다. 결과 연출 중이라 딤은 띄우지 않는다.
+		// 월드보스 판 종료 — 처치면 서버가 하루 첫 처치 · 반복 보상을 굴려 지급한다. 결과 연출 중이라 딤은 띄우지 않는다.
 		public void RequestWorldBossSettle(int runId, bool victory, ResponseCallback<WorldBossSettleResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)

@@ -51,12 +51,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 29a9e23e297e9f04f9e9f6d2c8f16003
-    m_Address: UIPrefab_WorldBossChallengePopup
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2bfd1459f091605488c9e3244aa50d72
     m_Address: UIPrefab_TalentPopup
     m_ReadOnly: 0

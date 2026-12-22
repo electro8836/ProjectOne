@@ -48,10 +48,10 @@ namespace ProjectOne.Map
 		}
 
 		// 월드보스 진입 — bossId 는 WorldBoss.ID, runId 는 서버가 발급한 판(0 이면 로컬 판).
-		public static void StartWorldBoss(int bossId, int multiplier, int runId)
+		public static void StartWorldBoss(int bossId, int[] options, int runId)
 		{
 			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(EDT.Dungeon.WorldBoss, bossId);
-			ctx.WorldBossMultiplier = multiplier;
+			ctx.WorldBossOptions = (options != null) ? options : System.Array.Empty<int>();
 			ctx.WorldBossRunId = runId;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}

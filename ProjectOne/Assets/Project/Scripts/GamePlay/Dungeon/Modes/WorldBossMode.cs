@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using EDT;
 using ProjectOne.Event;
+using ProjectOne.Shared;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
 
@@ -12,17 +14,18 @@ namespace ProjectOne.Dungeon
 	// 월드보스 한 판 (월드진행 설계 6장). Stage 는 보스(WorldBoss.ID)다.
 	// 보스를 소환하고 쓰러뜨리면 클리어다. 제한 시간은 DungeonDirector 가 센다.
 	//
-	// 배율(6.2) — 판 동안 스폰되는 몬스터 전부에 건다. 아레나에는 보스와 보스가 부르는 병사만 나오므로
-	// 기믹 병사도 따로 챙기지 않아도 같은 배율을 받는다.
+	// 균열 옵션(균열 설계 5장) — 판 동안 스폰되는 몬스터 전부에 건다. 아레나에는 보스와 보스가 부르는 병사만 나오므로
+	// 기믹 병사도 따로 챙기지 않아도 같은 옵션을 받는다.
 	public sealed class WorldBossMode : StageModeBase
 	{
 		// 입장 · 재소환 직후 보스가 나타나기까지의 지연(초) — 히어로가 자리를 잡을 시간.
 		private const float BossSpawnDelay = 2f;
 
-		// 배율 수정자의 출처 — 풀에서 다시 꺼낸 몬스터의 이전 배율을 걷어 낼 때 쓴다.
-		private const string MultiplierSource = "WorldBossMultiplier";
+		// 옵션 수정자의 출처 — 풀에서 다시 꺼낸 몬스터의 이전 옵션을 걷어 낼 때 쓴다.
+		private const string OptionSource = "RiftOption";
 
-		private Table_WorldBossMultiplier.Row _multiplier;
+		// 켠 옵션 중 몬스터 스탯을 바꾸는 방 변이 효과 행.
+		private readonly List<Table_RoomMutation.Row> _statEffects = new List<Table_RoomMutation.Row>(4);
 		private bool _subscribed;
 
 		// 보스 전용 기믹 — 지금은 타락한 왕만 있다. 없으면 null.
@@ -40,12 +43,13 @@ namespace ProjectOne.Dungeon
 		protected override async UniTask RunAsync(DungeonContext ctx, CancellationToken ct)
 		{
 			Table_WorldBoss.Row boss = Table_WorldBoss.Get(ctx.Stage);
-			_multiplier = Table_WorldBossMultiplier.Get(ctx.WorldBossMultiplier);
-			if (boss == null || _multiplier == null)
+			if (boss == null)
 			{
-				Debug.LogError($"[WorldBossMode] 데이터가 없습니다 — 보스 {ctx.Stage} 배수 {ctx.WorldBossMultiplier}");
+				Debug.LogError($"[WorldBossMode] 데이터가 없습니다 — 보스 {ctx.Stage}");
 				return;
 			}
+
+			collectStatEffects(ctx.WorldBossOptions);
 
 			EventManager.Instance.Subscribe<UnitSpawnedEvent>(onUnitSpawned);
 			_subscribed = true;
@@ -115,7 +119,26 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
-		// 체력은 크게, 공격력은 조금 — 배율 표 그대로 증폭(Amp) 계층에 곱한다. 스폰 직후라 체력을 새 최대치로 채운다.
+		// 옵션의 방 변이 효과 중 몬스터 스탯(MonsterStat)만 아레나에 건다. 정예 출몰은 통로 스폰 규칙이라 여기서는 없다.
+		private void collectStatEffects(int[] options)
+		{
+			_statEffects.Clear();
+			if (options == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < options.Length; i++)
+			{
+				Table_RoomMutation.Row effect = WorldBossRules.GetStatEffect(Table_RiftOption.Get(options[i]));
+				if (effect != null)
+				{
+					_statEffects.Add(effect);
+				}
+			}
+		}
+
+		// 방 변이와 같은 스탯 수정자를 건다. 스폰 직후라 체력을 새 최대치로 채운다.
 		private void onUnitSpawned(UnitSpawnedEvent e)
 		{
 			if (e.UnitType != UnitType.Monster || e.Unit == null || e.Unit.Stats == null)
@@ -124,9 +147,11 @@ namespace ProjectOne.Dungeon
 			}
 
 			StatContainer stats = e.Unit.Stats;
-			stats.RemoveAllFromSource(MultiplierSource);
-			stats.AddModifier(StatDetail.StatDetail_MaxHp_Amp, _multiplier.HpRate - 1f, MultiplierSource);
-			stats.AddModifier(StatDetail.StatDetail_Atk_Amp, _multiplier.AtkRate - 1f, MultiplierSource);
+			stats.RemoveAllFromSource(OptionSource);
+			for (int i = 0; i < _statEffects.Count; i++)
+			{
+				stats.AddModifier(_statEffects[i].StatDetailID, _statEffects[i].Value, OptionSource);
+			}
 
 			if (e.Unit.Vitals != null)
 			{

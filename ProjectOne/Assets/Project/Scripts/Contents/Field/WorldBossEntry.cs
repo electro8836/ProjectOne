@@ -10,39 +10,39 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
 {
-	// 월드보스 입장 · 재소환 (월드진행 설계 6.1 · 6.3) — 모험 탭 [도전] 과 아레나 결과창 [재소환] 이 같이 쓴다.
+	// 월드보스(균열) 입장 (균열 설계 2장 · 월드진행 설계 6.1) — 진입점과 결과창이 같이 쓴다.
 	//
-	// 배수 선택 창을 띄우고, 고르면 서버에서 판을 받는다. 무료 입장 · 소환석은 처치한 정산에서 차감된다. 로그인하지 않았으면 로컬 판(runId 0)이다.
+	// 켠 옵션과 소환석 사용 여부로 서버에서 판을 받는다. 소환석은 처치한 정산에서 차감된다. 로그인하지 않았으면 로컬 판(runId 0)이다.
 	public static class WorldBossEntry
 	{
 		private const Localization StartFailedMessage = Localization.WorldBoss_EnterFailed;
 
 		private static UniTaskCompletionSource<WorldBossStartResponse> _startTcs;
 
-		// 고른 배수로 받은 판. 창을 닫았거나 서버가 거절했으면 null.
-		public static async UniTask<WorldBossRunDto> ChooseAndStartAsync(int bossId, CancellationToken ct)
+		// 받은 판. 서버가 거절했으면 null.
+		public static async UniTask<WorldBossRunDto> StartAsync(int bossId, int[] options, bool useStone, CancellationToken ct)
 		{
 			if (_startTcs != null)
 			{
 				return null;
 			}
 
-			int multiplier = await UIManager.Instance.ShowWorldBossChallengePopupAsync(bossId, ct);
-			if (multiplier <= 0)
+			if (options == null)
 			{
-				return null;
+				options = System.Array.Empty<int>();
 			}
 
 			if (NetworkManager.Instance.IsLoggedIn == false)
 			{
 				WorldBossRunDto local = new WorldBossRunDto();
 				local.bossId = bossId;
-				local.multiplier = multiplier;
+				local.options = options;
+				local.useStone = useStone;
 				return local;
 			}
 
 			_startTcs = new UniTaskCompletionSource<WorldBossStartResponse>();
-			NetworkManager.Instance.RequestWorldBossStart(bossId, multiplier, onStartResponse);
+			NetworkManager.Instance.RequestWorldBossStart(bossId, options, useStone, onStartResponse);
 			(bool canceled, WorldBossStartResponse response) = await _startTcs.Task.AttachExternalCancellation(ct).SuppressCancellationThrow();
 			_startTcs = null;
 

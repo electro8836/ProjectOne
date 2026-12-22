@@ -103,9 +103,6 @@ namespace ProjectOne.Dungeon
 		// 진행 중인 단계. 아직 Begin 전이면 0 이다.
 		public int Stage => (_ctx != null) ? _ctx.Stage : 0;
 
-		// 진행 중인 월드보스 판의 배수. 월드보스가 아니면 0 이다.
-		public int WorldBossMultiplier => (_ctx != null && _ctx.DungeonType == EDT.Dungeon.WorldBoss) ? _ctx.WorldBossMultiplier : 0;
-
 		// 진행 중인 모드. 모드별 HUD 가 진행 상태를 읽는다. 없으면 null.
 		public IStageMode CurrentMode => _currentMode;
 
@@ -341,7 +338,7 @@ namespace ProjectOne.Dungeon
 			_currentMode.SetupAsync(_ctx, _stageCts.Token).Forget();
 		}
 
-		// 단계 행에서 맵과 제한 시간을 찾는다 — 승급 시험은 MercenaryTrial, 월드보스는 WorldBoss · 배수 표.
+		// 단계 행에서 맵과 제한 시간을 찾는다 — 승급 시험은 MercenaryTrial, 월드보스는 WorldBoss + 균열 옵션.
 		private static bool resolveStage(DungeonContext ctx, out int mapId, out int timeLimit)
 		{
 			mapId = 0;
@@ -350,15 +347,14 @@ namespace ProjectOne.Dungeon
 			if (ctx.DungeonType == EDT.Dungeon.WorldBoss)
 			{
 				Table_WorldBoss.Row boss = Table_WorldBoss.Get(ctx.Stage);
-				Table_WorldBossMultiplier.Row multiplier = Table_WorldBossMultiplier.Get(ctx.WorldBossMultiplier);
-				if (boss == null || multiplier == null || boss.MapID <= 0)
+				if (boss == null || boss.MapID <= 0)
 				{
-					Debug.LogError($"[DungeonDirector] 월드보스 행 없음 — 보스 {ctx.Stage} 배수 {ctx.WorldBossMultiplier}");
+					Debug.LogError($"[DungeonDirector] 월드보스 행 없음 — 보스 {ctx.Stage}");
 					return false;
 				}
 
 				mapId = boss.MapID;
-				timeLimit = multiplier.TimeLimit;
+				timeLimit = WorldBossRules.GetTimeLimit(boss, ctx.WorldBossOptions);
 				return true;
 			}
 
@@ -499,7 +495,7 @@ namespace ProjectOne.Dungeon
 		// ── 월드보스 ──────────────────────────────────────────────────
 
 		// 판 끝 — 정산을 받고 결과창을 띄운다. [재소환] 으로 새 판을 받았으면 아레나 안에서 다시 시작하고 true.
-		// 배수 선택 창을 닫았거나 서버가 거절하면 결과창으로 돌아간다.
+		// 서버가 거절하면 결과창으로 돌아간다.
 		private async UniTask<bool> finishWorldBossAsync(bool victory, CancellationToken ct)
 		{
 			_timerPaused = true;
@@ -516,7 +512,7 @@ namespace ProjectOne.Dungeon
 					break;
 				}
 
-				WorldBossRunDto run = await WorldBossEntry.ChooseAndStartAsync(_ctx.Stage, ct);
+				WorldBossRunDto run = await WorldBossEntry.StartAsync(_ctx.Stage, _ctx.WorldBossOptions, false, ct);
 				if (run != null)
 				{
 					Time.timeScale = 1f;
@@ -625,7 +621,7 @@ namespace ProjectOne.Dungeon
 		// 재소환 — 로딩 없이 아레나를 정리하고 새 판을 시작한다 (설계 6.3).
 		private void restartWorldBoss(WorldBossRunDto run)
 		{
-			_ctx.WorldBossMultiplier = run.multiplier;
+			_ctx.WorldBossOptions = (run.options != null) ? run.options : System.Array.Empty<int>();
 			_ctx.WorldBossRunId = run.runId;
 			_worldBossSettled = false;
 
@@ -637,8 +633,7 @@ namespace ProjectOne.Dungeon
 			ProjectileManager.Instance.Clear();
 			healAllHeroes();
 
-			Table_WorldBossMultiplier.Row multiplier = Table_WorldBossMultiplier.Get(run.multiplier);
-			startStage((multiplier != null) ? multiplier.TimeLimit : 0);
+			startStage(WorldBossRules.GetTimeLimit(Table_WorldBoss.Get(_ctx.Stage), _ctx.WorldBossOptions));
 		}
 
 		// ── 정리 ──────────────────────────────────────────────────────

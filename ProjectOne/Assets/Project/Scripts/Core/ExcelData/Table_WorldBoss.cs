@@ -23,6 +23,8 @@ namespace EDT {
             public int BulkRewardGroupID { get; set; } = 0;
             public int ProductRewardGroupID { get; set; } = 0;
             public int FirstKillRewardGroupID { get; set; } = 0;
+            public int TimeLimit { get; set; } = 0;
+            public int RepeatRewardGroupID { get; set; } = 0;
         }
 
         public const string Filename = "edt_worldboss.bytes";
@@ -61,6 +63,8 @@ namespace EDT {
                 row.BulkRewardGroupID = reader.ReadInt32();
                 row.ProductRewardGroupID = reader.ReadInt32();
                 row.FirstKillRewardGroupID = reader.ReadInt32();
+                row.TimeLimit = reader.ReadInt32();
+                row.RepeatRewardGroupID = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

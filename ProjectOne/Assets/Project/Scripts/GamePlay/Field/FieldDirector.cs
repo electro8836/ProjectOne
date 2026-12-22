@@ -383,7 +383,7 @@ namespace ProjectOne.Field
 		{
 			_worldBossPending = true;
 			cancelWalk();
-			WorldBossRunDto run = await WorldBossEntry.ChooseAndStartAsync(bossId, ct);
+			WorldBossRunDto run = await WorldBossEntry.StartAsync(bossId, null, false, ct);
 			_worldBossPending = false;
 			if (run == null || ct.IsCancellationRequested == true)
 			{
@@ -393,7 +393,7 @@ namespace ProjectOne.Field
 			}
 
 			_transitioning = true;
-			MapNavigator.StartWorldBoss(bossId, run.multiplier, run.runId);
+			MapNavigator.StartWorldBoss(bossId, run.options, run.runId);
 		}
 
 		// 출구가 열렸는가 — 다음 층이 열렸거나, 마지막 층이면 그 월드를 완료했다(월드보스가 열린다).

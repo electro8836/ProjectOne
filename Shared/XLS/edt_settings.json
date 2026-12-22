@@ -5911,6 +5911,46 @@
     "RoomMutationRisk.BonusRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "WorldBoss.TimeLimit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.RepeatRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.WorldID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.Desc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.Icon": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.MutationID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.RewardPermille": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RiftOption.TimeBonus": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

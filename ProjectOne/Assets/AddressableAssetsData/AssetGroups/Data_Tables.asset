@@ -291,6 +291,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 905a3e04a381a7442bd00ce6d16254a9
+    m_Address: edt_riftoption.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 92f021aee4bc16d448214a985907a214
     m_Address: edt_worldboss.bytes
     m_ReadOnly: 0
@@ -419,12 +425,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e5cfda93a3730f343bdb2635569ba219
     m_Address: edt_monsterspawn.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e714cd113fe6f2542b8b69a4410275fc
-    m_Address: edt_worldbossmultiplier.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

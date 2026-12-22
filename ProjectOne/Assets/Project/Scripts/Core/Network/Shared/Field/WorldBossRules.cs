@@ -3,16 +3,20 @@ using EDT;
 
 namespace ProjectOne.Shared
 {
-	// 월드보스 규칙 (월드진행 설계 6장). 클라 표시와 서버 판정이 같은 규칙을 쓴다.
+	// 월드보스 규칙 (균열 설계 · 월드진행 설계 6장). 클라 표시와 서버 판정이 같은 규칙을 쓴다.
 	//
-	//   입장   : 보스마다 하루 1회 무료(소환석 1개 몫), 그 뒤로는 배수만큼 소환석. 재소환도 같다.
-	//   개방   : 그 월드의 마지막 층 보스를 처치하면 월드보스가 열린다.
-	//   정산   : 확정 그룹은 수량 × 배수, 확률 그룹(대량 · 완제품)은 배수만큼 굴린다. 첫 처치 보상은 배수와 무관하게 한 번.
-	//   첫 처치: 그 월드의 월드보스 중 아무나 처음 잡으면 다음 월드가 열린다.
+	//   입장   : 무료 · 무제한. 그 월드의 마지막 층 보스를 처치하면 그 월드의 균열(월드보스)이 열린다.
+	//   옵션   : 공통 옵션 + 그 월드 고유 옵션을 켜고 끈다. 켠 옵션의 보상 증가(‰)를 더해 옵션 보너스로 쓴다.
+	//   큰 보상: 보스마다 하루 첫 처치 — 확정 · 대량 · 완제품 그룹. 그 뒤 처치는 반복 보상 그룹만.
+	//   소환석 : 하루 첫 처치 보상을 이미 받았으면 1개를 써서 그 판을 하루 첫 처치 보상으로 받는다(처치했을 때만 차감).
+	//   첫 처치: 그 월드의 월드보스를 처음 잡으면 첫 처치 보상과 다음 월드 개방.
 	public static class WorldBossRules
 	{
-		// 무료 입장 1회가 대신하는 소환석 수 (6.2).
-		public const int FreeStoneValue = 1;
+		// 옵션 보너스 단위 — ×1. 보너스는 RoomMutationRules.ScaleCount 로 수량에 곱하므로 그 기준값을 그대로 쓴다.
+		public const int PermilleBase = RoomMutationRules.NoMultiplier;
+
+		// 하루 첫 처치 보상을 한 번 더 받는 데 드는 소환석 수.
+		public const int StoneCost = 1;
 
 		// 제한 시간에 더해 주는 여유(초) — 로딩 · 결과 연출 · 통신 지연 몫.
 		public const int SettleSlackSeconds = 30;
@@ -38,23 +42,11 @@ namespace ProjectOne.Shared
 			return boss;
 		}
 
-		// 오늘(today = ResetDay) 무료 입장이 남았는가.
-		public static bool IsFreeAvailable(FieldSessionDto dto, int bossId, int today)
+		// 오늘(today = ResetDay) 하루 첫 처치 보상이 남았는가.
+		public static bool IsDailyRewardAvailable(FieldSessionDto dto, int bossId, int today)
 		{
 			WorldBossDto boss = GetBoss(dto, bossId, false);
 			return boss == null || boss.freeDay != today;
-		}
-
-		// 그 배수로 들어갈 때 드는 소환석 수 — 무료 입장이 남았으면 1개를 뺀다.
-		public static int GetStoneCost(Table_WorldBossMultiplier.Row multiplier, bool free)
-		{
-			if (multiplier == null)
-			{
-				return 0;
-			}
-
-			int cost = multiplier.StoneCost - ((free == true) ? FreeStoneValue : 0);
-			return (cost > 0) ? cost : 0;
 		}
 
 		// 도전할 수 있는가 — 그 월드를 완료했다.
@@ -63,20 +55,108 @@ namespace ProjectOne.Shared
 			return boss != null && FieldRoomRules.IsWorldCleared(dto, boss.WorldID);
 		}
 
-		// 처치로 인정하는가 — 승리했고, 경과 시간이 제한 시간(+여유) 이하다. 빨리 잡은 판은 막지 않는다.
-		public static bool IsSuccess(Table_WorldBossMultiplier.Row multiplier, bool victory, long elapsedMs)
+		// 그 보스의 균열에서 켤 수 있는 옵션인가 — 공통(WorldID 0) 또는 그 월드 고유이고, 효과가 구현된 옵션.
+		public static bool IsOptionAllowed(Table_WorldBoss.Row boss, Table_RiftOption.Row option)
 		{
-			if (victory == false || multiplier == null)
+			return boss != null && option != null && (option.WorldID == 0 || option.WorldID == boss.WorldID) && GetStatEffect(option) != null;
+		}
+
+		// 옵션이 아레나 몬스터에 거는 스탯 변이(방 변이 MonsterStat 행). 없으면 null.
+		// 효과가 구현된 옵션은 지금 이것뿐이라 IsOptionAllowed 도 이것으로 거른다 — 효과 없이 보상 가산만 받는 옵션은 막는다.
+		public static Table_RoomMutation.Row GetStatEffect(Table_RiftOption.Row option)
+		{
+			Table_RoomMutation.Row effect = (option != null && option.MutationID > 0) ? Table_RoomMutation.Get(option.MutationID) : null;
+			return (effect != null && effect.EffectType == RoomMutationEffect.MonsterStat) ? effect : null;
+		}
+
+		// 옵션 목록 검사 — 모두 그 보스에서 켤 수 있고 겹치지 않는다. 비어 있으면 통과.
+		public static bool AreOptionsValid(Table_WorldBoss.Row boss, int[] options)
+		{
+			if (options == null)
+			{
+				return true;
+			}
+
+			for (int i = 0; i < options.Length; i++)
+			{
+				if (IsOptionAllowed(boss, Table_RiftOption.Get(options[i])) == false)
+				{
+					return false;
+				}
+
+				for (int j = 0; j < i; j++)
+				{
+					if (options[j] == options[i])
+					{
+						return false;
+					}
+				}
+			}
+
+			return true;
+		}
+
+		// 옵션 보너스(‰) — 1000 + 켠 옵션의 보상 증가 합.
+		public static int GetBonusPermille(int[] options)
+		{
+			int permille = PermilleBase;
+			if (options == null)
+			{
+				return permille;
+			}
+
+			for (int i = 0; i < options.Length; i++)
+			{
+				Table_RiftOption.Row row = Table_RiftOption.Get(options[i]);
+				if (row != null)
+				{
+					permille += row.RewardPermille;
+				}
+			}
+
+			return permille;
+		}
+
+		// 제한 시간(초) — 보스 기본 + 켠 옵션의 시간 연장. 0 이면 제한 없음.
+		public static int GetTimeLimit(Table_WorldBoss.Row boss, int[] options)
+		{
+			if (boss == null || boss.TimeLimit <= 0)
+			{
+				return 0;
+			}
+
+			int seconds = boss.TimeLimit;
+			if (options != null)
+			{
+				for (int i = 0; i < options.Length; i++)
+				{
+					Table_RiftOption.Row row = Table_RiftOption.Get(options[i]);
+					if (row != null)
+					{
+						seconds += row.TimeBonus;
+					}
+				}
+			}
+
+			return seconds;
+		}
+
+		// 처치로 인정하는가 — 승리했고, 경과 시간이 제한 시간(+여유) 이하다. 빨리 잡은 판은 막지 않는다.
+		public static bool IsSuccess(int timeLimitSeconds, bool victory, long elapsedMs)
+		{
+			if (victory == false)
 			{
 				return false;
 			}
 
-			return multiplier.TimeLimit <= 0 || elapsedMs <= (multiplier.TimeLimit + SettleSlackSeconds) * 1000L;
+			return timeLimitSeconds <= 0 || elapsedMs <= (timeLimitSeconds + SettleSlackSeconds) * 1000L;
 		}
 
 		// 한 판의 보상을 굴려 buffer 에 누적한다.
-		// 확정 그룹은 한 번 굴려 수량에 배수를 곱한다 — 장비는 인스턴스라 곱하지 않는다(확정 그룹에 장비를 넣지 않는다).
-		public static void RollRewards(Table_WorldBoss.Row boss, int multiplier, bool firstKill, IRandomSource rng, List<RolledReward> buffer)
+		//   daily  : 하루 첫 처치 보상 — 확정 그룹 수량 × 보너스, 대량 · 완제품 그룹은 보너스만큼 굴린다(×1.5 = 1번 + 50% 로 1번 더).
+		//   아니면 : 반복 보상 그룹 수량 × 보너스.
+		// 장비는 인스턴스라 수량을 곱하지 않는다(확정 · 반복 그룹에 장비를 넣지 않는다).
+		public static void RollRewards(Table_WorldBoss.Row boss, bool daily, int bonusPermille, bool firstKill, IRandomSource rng, List<RolledReward> buffer)
 		{
 			if (boss == null || buffer == null)
 			{
@@ -84,21 +164,25 @@ namespace ProjectOne.Shared
 			}
 
 			int start = buffer.Count;
-			RewardRoller.Roll(boss.FixedRewardGroupID, 0, rng, buffer, null);
+			RewardRoller.Roll((daily == true) ? boss.FixedRewardGroupID : boss.RepeatRewardGroupID, 0, rng, buffer, null);
 			for (int i = start; i < buffer.Count; i++)
 			{
 				RolledReward rolled = buffer[i];
 				if (rolled.isEquipment == false)
 				{
-					rolled.count *= multiplier;
+					rolled.count = RoomMutationRules.ScaleCount(rolled.count, bonusPermille, rng);
 					buffer[i] = rolled;
 				}
 			}
 
-			for (int i = 0; i < multiplier; i++)
+			if (daily == true)
 			{
-				RewardRoller.Roll(boss.BulkRewardGroupID, 0, rng, buffer, null);
-				RewardRoller.Roll(boss.ProductRewardGroupID, 0, rng, buffer, null);
+				int rolls = RoomMutationRules.ScaleCount(1, bonusPermille, rng);
+				for (int i = 0; i < rolls; i++)
+				{
+					RewardRoller.Roll(boss.BulkRewardGroupID, 0, rng, buffer, null);
+					RewardRoller.Roll(boss.ProductRewardGroupID, 0, rng, buffer, null);
+				}
 			}
 
 			if (firstKill == true)

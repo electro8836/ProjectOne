@@ -614,10 +614,10 @@ namespace ProjectOne.UI
 			return (row != null) ? Loc.Get(row.Name) : string.Empty;
 		}
 
-		// 오늘 무료 입장 — 하루 1회, 소환석 1개 몫 (설계 6.1).
+		// 오늘 첫 처치 보상 — 보스마다 하루 1회 (균열 설계 7.3).
 		private void refreshBossFree()
 		{
-			bool free = _bossId > 0 && FieldProgress.IsWorldBossFree(_bossId) == true;
+			bool free = _bossId > 0 && FieldProgress.IsWorldBossDailyAvailable(_bossId) == true;
 			_bossFree.text = (free == true) ? Loc.Get(Localization.World_BossFreeLeft) : Loc.Get(Localization.World_BossFreeUsed);
 			_bossFree.EnableInClassList("boss-stone__sub--free", free);
 		}
@@ -673,7 +673,7 @@ namespace ProjectOne.UI
 		private async UniTaskVoid challengeBossAsync(int bossId)
 		{
 			_bossPending = true;
-			WorldBossRunDto run = await WorldBossEntry.ChooseAndStartAsync(bossId, _ct);
+			WorldBossRunDto run = await WorldBossEntry.StartAsync(bossId, null, false, _ct);
 			_bossPending = false;
 			if (run == null || _ct.IsCancellationRequested == true)
 			{
@@ -685,7 +685,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			MapNavigator.StartWorldBoss(bossId, run.multiplier, run.runId);
+			MapNavigator.StartWorldBoss(bossId, run.options, run.runId);
 			UIManager.Instance.CloseWindowAsync().Forget();
 		}
 
