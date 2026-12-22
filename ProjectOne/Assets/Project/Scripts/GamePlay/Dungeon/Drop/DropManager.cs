@@ -175,7 +175,13 @@ namespace ProjectOne.Dungeon
 		// killIndex 가 0 이상이면 필드 배치 정산 대상이다 — 드랍마다 (killIndex, 보상 인덱스) 를 실어 원장에 결과를 남긴다.
 		public void SpawnRewardDrops(Vector2 center, List<GrantedReward> rewards, int killIndex)
 		{
-			spawnDrops(center, rewards, killIndex);
+			spawnDrops(center, rewards, killIndex, null);
+		}
+
+		// 균열 드랍(통로 처치 · 보물상자 · 보스)을 떨어뜨린다 — codes 는 보상마다 드랍 번호다. 주운 것만 판 정산이 지급한다.
+		public void SpawnRunDrops(Vector2 center, List<GrantedReward> rewards, List<int> codes)
+		{
+			spawnDrops(center, rewards, -1, codes);
 		}
 
 		// 바닥에 남은 보상 드랍을 모두 획득한다 — 필드 방·제단 종료 시점.
@@ -289,7 +295,7 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
-		private void spawnDrops(Vector2 center, List<GrantedReward> rewards, int killIndex)
+		private void spawnDrops(Vector2 center, List<GrantedReward> rewards, int killIndex, List<int> runCodes)
 		{
 			if (rewards == null || rewards.Count == 0)
 			{
@@ -325,6 +331,10 @@ namespace ProjectOne.Dungeon
 				drop.SetPayload(_single);
 
 				drop.SetLedgerTag(killIndex, i);
+				if (runCodes != null)
+				{
+					drop.SetRunCode(runCodes[i]);
+				}
 
 				_rewardDrops.Add(drop);
 			}

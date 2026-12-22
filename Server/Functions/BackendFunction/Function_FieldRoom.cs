@@ -146,9 +146,16 @@ namespace BackendFunction
 			return GrantRolled(rolled, null, field, null, out error);
 		}
 
-		// 이미 굴린 보상을 지급한다 — 여러 그룹을 배수만큼 굴리는 월드보스 정산이 쓴다.
-		// costs — 보상과 함께 차감할 재화(월드보스 입장 소환석). 모자라면 아무것도 저장하지 않고 null. 없으면 null.
+		// 이미 굴린 보상을 지급한다 — 월드보스 정산 · 보물상자가 쓴다.
+		// costs — 보상과 함께 차감할 재화(월드보스 소환석). 모자라면 아무것도 저장하지 않고 null. 없으면 null.
 		public static FieldRewardResult GrantRolled(List<RolledReward> rolled, List<CurrencyCost> costs, FieldSessionDto field, TransactionValue extraTx, out string error)
+		{
+			return GrantRun(rolled, costs, null, null, 0, field, extraTx, out error);
+		}
+
+		// rolled(서버 채번 UID)와 kills(지정 UID)를 한 트랜잭션으로 지급한다. 결과에는 rolled 만 싣는다. 없으면 null.
+		// 균열 정산은 kills 만 쓴다 — 클라이언트가 주울 때 이미 받은 것이라 장비는 그때 매긴 UID(EquipmentUid.ForRiftDrop)를 그대로 쓴다. killExp 는 캐릭터 경험치다.
+		public static FieldRewardResult GrantRun(List<RolledReward> rolled, List<CurrencyCost> costs, List<RolledReward> kills, List<long> killUids, int killExp, FieldSessionDto field, TransactionValue extraTx, out string error)
 		{
 			error = null;
 
@@ -203,7 +210,28 @@ namespace BackendFunction
 			RewardApplier applier = new RewardApplier(inventory, currency, pet, costume);
 			applier.AutoDecompose = true;
 			applier.Runes = rune;
-			applier.ApplyAll(rolled);
+			if (rolled != null)
+			{
+				applier.ApplyAll(rolled);
+			}
+
+			// 결과(Granted)에 rolled 만 남도록 kills 는 그 다음에 지급한다.
+			FieldRewardResult result = new FieldRewardResult();
+			result.rewards = applier.Granted;
+			result.equipments = applier.Equipments;
+			if (kills != null)
+			{
+				for (int i = 0; i < kills.Count; i++)
+				{
+					applier.Apply(kills[i], killUids[i]);
+				}
+			}
+
+			int levelKeyBefore = RankOps.LevelKey(character);
+			if (killExp > 0)
+			{
+				CharacterRules.AddExp(character, killExp);
+			}
 
 			List<TransactionValue> tx = new List<TransactionValue>();
 			tx.Add(TransactionValue.SetUpdate("USER_FIELD", new Where(), MyData.ToParam(field)));
@@ -225,6 +253,11 @@ namespace BackendFunction
 				tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), MyData.ToParam(rune)));
 			}
 
+			if (killExp > 0)
+			{
+				tx.Add(TransactionValue.SetUpdate("USER_CHARACTER", new Where(), MyData.ToParam(character)));
+			}
+
 			if (extraTx != null)
 			{
 				tx.Add(extraTx);
@@ -237,15 +270,12 @@ namespace BackendFunction
 				return null;
 			}
 
-			// 펫을 얻었으면 전투력이 바뀐다.
-			if (applier.PetChanged == true)
+			// 펫을 얻었거나 레벨이 올랐으면 전투력 · 레벨 순위가 바뀐다.
+			if (applier.PetChanged == true || RankOps.LevelKey(character) != levelKeyBefore)
 			{
 				RankOps.Refresh(loadout, inventory, character, rune, pet, costume);
 			}
 
-			FieldRewardResult result = new FieldRewardResult();
-			result.rewards = applier.Granted;
-			result.equipments = applier.Equipments;
 			return result;
 		}
 	}

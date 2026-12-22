@@ -5931,6 +5931,22 @@
     "WorldBoss.ChestRewardGroupID": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "WorldBoss.NormalKillRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.EliteKillRewardGroupID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.NormalKillExp": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "WorldBoss.EliteKillExp": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

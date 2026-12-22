@@ -55,6 +55,7 @@ namespace ProjectOne.Map
 			ctx.WorldBossRunId = run.runId;
 			ctx.WorldBossUseStone = run.useStone;
 			ctx.WorldBossChests = run.chests;
+			ctx.WorldBossSeed = run.seed;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
 	}

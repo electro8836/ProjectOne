@@ -36,6 +36,33 @@ namespace ProjectOne.Shared
 		public const int MinChests = 1;
 		public const int MaxChests = 2;
 
+		// 통로 처치 칸 — 등급(일반 · 정예) × 연쇄 구간(구간 전 · 구간 1 ~ 3). 정산 요청의 kills 는 칸마다 처치 수다 (설계 7.1).
+		// 칸 안 몇 번째 처치인지와 판 시드로 보상을 굴려, 클라이언트(처치할 때)와 서버(정산할 때)가 같은 결과를 얻는다.
+		public const int KillGrades = 2;
+		public static readonly int KillSlotCount = KillGrades * (_chainSteps.Length + 1);
+
+		// 처치 칸 다음의 드랍 칸 — 보물상자(칸 안 순번 = 연 순서), 보스(순번 0).
+		public static readonly int ChestSlot = KillSlotCount;
+		public static readonly int BossSlot = KillSlotCount + 1;
+
+		// 한 판 통로 처치 수 상한 — 서버 검증. 정예 출몰을 다 켠 통로보다 넉넉하게 둔다. 드랍 번호의 순번(10비트) 안이다.
+		public const int MaxCorridorKills = 1000;
+
+		// 판을 연 뒤 지난 시간 1초당 인정하는 통로 처치 수 — 필드 처치 검증과 같은 값.
+		public const int MaxCorridorKillsPerSecond = 10;
+
+		// 정산 요청의 주운 드랍 번호 수 상한 — 서버 검증.
+		public const int MaxPickedDrops = 8192;
+
+		// 드랍 번호 — 칸(4비트) · 칸 안 순번(10비트) · 그 굴림 안 보상 인덱스(8비트). 주운 드랍을 정산 요청에 이 번호로 싣는다.
+		public static int GetDropCode(int slot, int index, int rewardIndex)
+		{
+			return (slot << 18) | (index << 8) | rewardIndex;
+		}
+
+		// 처치 보너스(경험치 · 골드) 상한(퍼밀) — 필드 처치 검증과 같은 값.
+		public const int MaxKillBonusPermille = 1000;
+
 		public static WorldBossDto GetBoss(FieldSessionDto dto, int bossId, bool create)
 		{
 			for (int i = 0; i < dto.worldBosses.Count; i++)
@@ -164,41 +191,135 @@ namespace ProjectOne.Shared
 			return (limit > 0) ? limit + CorridorAllowanceSeconds : 0;
 		}
 
-		// 연쇄 수의 통로 전리품 배율(퍼밀)
-		public static int GetChainPermille(int chain)
+		// 연쇄 수가 속한 구간 — 0 은 첫 구간 전(배율 없음).
+		public static int GetChainStep(int chain)
 		{
-			int permille = PermilleBase;
+			int step = 0;
 			for (int i = 0; i < _chainSteps.Length; i++)
 			{
 				if (chain >= _chainSteps[i])
 				{
-					permille = _chainPermilles[i];
+					step = i + 1;
 				}
 			}
 
-			return permille;
+			return step;
 		}
 
-		// 통로 처치 1건에 붙을 수 있는 가장 큰 배율 — 최고 연쇄 배율 × 모든 옵션을 켠 보상 증가. 서버 처치 검증이 쓴다.
-		// 테이블은 프로세스당 한 번 읽으므로 처음 구한 값을 둔다 — 서버가 처치마다 부른다.
-		private static int _maxKillLootPermille;
-
-		public static int GetMaxKillLootPermille()
+		// 구간의 통로 전리품 배율(퍼밀)
+		public static int GetStepPermille(int step)
 		{
-			if (_maxKillLootPermille > 0)
+			return (step > 0) ? _chainPermilles[step - 1] : PermilleBase;
+		}
+
+		// 처치한 몬스터의 등급 — 정예면 1, 그 밖은 0.
+		public static int GetKillGrade(int monsterId)
+		{
+			Table_Monster.Row monster = Table_Monster.Get(monsterId);
+			return (monster != null && monster.MonsterType == MonsterType.Elite) ? 1 : 0;
+		}
+
+		// 등급 · 연쇄 구간의 처치 칸 번호
+		public static int GetKillSlot(int grade, int step)
+		{
+			return grade * (_chainSteps.Length + 1) + step;
+		}
+
+		// 처치 칸의 보상 그룹 — 등급(일반 · 정예) 그룹
+		public static int GetKillRewardGroup(Table_WorldBoss.Row boss, int slot)
+		{
+			if (boss == null)
 			{
-				return _maxKillLootPermille;
+				return 0;
 			}
 
-			int optionPermille = PermilleBase;
-			Dictionary<int, Table_RiftOption.Row>.Enumerator e = Table_RiftOption.All().GetEnumerator();
-			while (e.MoveNext() == true)
+			return (slot / (_chainSteps.Length + 1) == 1) ? boss.EliteKillRewardGroupID : boss.NormalKillRewardGroupID;
+		}
+
+		// 처치 칸의 수량 배율(퍼밀) — 연쇄 구간 배율 × 옵션 보너스
+		public static int GetKillCountPermille(int slot, int bonusPermille)
+		{
+			return GetStepPermille(slot % (_chainSteps.Length + 1)) * bonusPermille / PermilleBase;
+		}
+
+		// 처치 칸의 index 번째 처치 난수 — 판 시드 · 칸 · 칸 안 순번에서 만든다. 처치 순서가 달라도 칸별 수만 같으면 같은 결과다.
+		public static DeterministicRandom GetKillRandom(long seed, int slot, int index)
+		{
+			return new DeterministicRandom(KillSeed.Derive(seed, index, slot));
+		}
+
+		// 처치 칸의 index 번째 처치 보상 — 서버 정산이 쓴다. 클라이언트도 이것을 불러 RewardGranter.FromRolled 로 바꿔 떨어뜨린다(RiftLoot).
+		public static void RollKill(Table_WorldBoss.Row boss, long seed, int slot, int index, int goldBonusPermille, int bonusPermille, List<RolledReward> buffer)
+		{
+			if (boss == null || buffer == null)
 			{
-				optionPermille += e.Current.Value.RewardPermille;
+				return;
 			}
 
-			_maxKillLootPermille = _chainPermilles[_chainPermilles.Length - 1] * optionPermille / PermilleBase;
-			return _maxKillLootPermille;
+			RewardRoller.Roll(GetKillRewardGroup(boss, slot), goldBonusPermille, GetKillCountPermille(slot, bonusPermille), GetKillRandom(seed, slot, index), buffer, null);
+		}
+
+		// 처치 칸의 처치 1건 경험치 — 등급 경험치에 경험치 보너스를 건다.
+		public static int GetKillExp(Table_WorldBoss.Row boss, int slot, int expBonusPermille)
+		{
+			if (boss == null)
+			{
+				return 0;
+			}
+
+			int baseExp = (slot / (_chainSteps.Length + 1) == 1) ? boss.EliteKillExp : boss.NormalKillExp;
+			return (baseExp > 0) ? Permille.Apply(baseExp, expBonusPermille) : 0;
+		}
+
+		// 칸별 처치 수 검사 — 칸 수 · 상한 · 판을 연 뒤 지난 시간(elapsedMs)의 처치 속도, 그리고 연쇄 구간은 그 구간까지 이어 온 처치가 있어야 한다.
+		// 구간 s 이상의 처치가 n 건이면 그 앞에 구간 시작 연쇄 수만큼의 처치가 있었다. 비어 있으면 통과(통로를 지나지 않은 판).
+		public static bool AreKillsValid(int[] kills, long elapsedMs)
+		{
+			if (kills == null || kills.Length == 0)
+			{
+				return true;
+			}
+
+			if (kills.Length != KillSlotCount)
+			{
+				return false;
+			}
+
+			int total = 0;
+			for (int i = 0; i < kills.Length; i++)
+			{
+				if (kills[i] < 0)
+				{
+					return false;
+				}
+
+				total += kills[i];
+			}
+
+			if (total > MaxCorridorKills || total > (elapsedMs / 1000 + 1) * MaxCorridorKillsPerSecond)
+			{
+				return false;
+			}
+
+			int steps = _chainSteps.Length + 1;
+			for (int s = 1; s < steps; s++)
+			{
+				int atOrAbove = 0;
+				for (int grade = 0; grade < KillGrades; grade++)
+				{
+					for (int t = s; t < steps; t++)
+					{
+						atOrAbove += kills[GetKillSlot(grade, t)];
+					}
+				}
+
+				if (atOrAbove > 0 && atOrAbove + _chainSteps[s - 1] > total)
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		// 판 시드로 정하는 보물상자 수 — 서버가 판을 열 때 정해 판에 적는다.
@@ -208,18 +329,21 @@ namespace ProjectOne.Shared
 			return MinChests + (int)((ulong)seed % span);
 		}
 
-		// 연 보물상자 보상 — 상자 그룹을 상자 수만큼, 수량에 옵션 보너스를 걸어 굴린다 (설계 7.1).
-		public static void RollChests(Table_WorldBoss.Row boss, int chests, int bonusPermille, IRandomSource rng, List<RolledReward> buffer)
+		// index 번째로 연 보물상자 보상 — 상자 그룹을 수량에 옵션 보너스를 걸어 굴린다 (설계 7.1).
+		public static void RollChest(Table_WorldBoss.Row boss, long seed, int index, int bonusPermille, List<RolledReward> buffer)
 		{
 			if (boss == null || buffer == null)
 			{
 				return;
 			}
 
-			for (int i = 0; i < chests; i++)
-			{
-				RewardRoller.Roll(boss.ChestRewardGroupID, 0, bonusPermille, rng, buffer, null);
-			}
+			RewardRoller.Roll(boss.ChestRewardGroupID, 0, bonusPermille, GetKillRandom(seed, ChestSlot, index), buffer, null);
+		}
+
+		// 보스 처치 보상 — 판 시드의 보스 칸 난수로 굴린다. 처치 판정(WorldBossKill)이 정한 하루 첫 처치 · 첫 처치를 쓴다.
+		public static void RollBoss(Table_WorldBoss.Row boss, long seed, bool daily, int bonusPermille, bool firstKill, List<RolledReward> buffer)
+		{
+			RollRewards(boss, daily, bonusPermille, firstKill, GetKillRandom(seed, BossSlot, 0), buffer);
 		}
 
 		// 옵션 목록 검사 — 모두 그 보스에서 켤 수 있고 겹치지 않는다. 비어 있으면 통과.

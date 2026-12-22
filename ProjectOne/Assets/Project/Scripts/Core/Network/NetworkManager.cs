@@ -817,18 +817,29 @@ namespace ProjectOne.Network
 			_caller.Invoke<WorldBossStartRequest, WorldBossStartResponse>(FunctionName.WorldBossStart, request, callback, true, true, takeFieldSettle(true));
 		}
 
-		// 월드보스 판 종료 — 처치면 서버가 하루 첫 처치 · 반복 보상을 굴려 지급한다. 결과 연출 중이라 딤은 띄우지 않는다.
-		public void RequestWorldBossSettle(int runId, bool victory, int chests, ResponseCallback<WorldBossSettleResponse> callback)
+		// 월드보스 보스 처치 판정 — 인정되면 하루 첫 처치 · 소환석 · 첫 처치 · 기록이 정해진다. 보스 보상은 클라이언트가 굴려 떨어뜨린다.
+		// 딤 요청이다 — 서버가 저장한 뒤 응답만 끊기면 같은 요청 번호로 다시 보내 그 판정을 받는다(판정은 판에 한 번뿐이라 다시 판정하지 않는다).
+		public void RequestWorldBossKill(int runId, ResponseCallback<WorldBossKillResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
 				return;
 			}
 
-			WorldBossSettleRequest request = new WorldBossSettleRequest();
+			WorldBossKillRequest request = new WorldBossKillRequest();
 			request.runId = runId;
-			request.victory = victory;
-			request.chests = chests;
+			_caller.Invoke<WorldBossKillRequest, WorldBossKillResponse>(FunctionName.WorldBossKill, request, callback);
+		}
+
+		// 월드보스 판 종료 — 서버가 판에 떨어진 드랍 가운데 주운 것만 지급한다(통로 처치 · 보물상자 · 보스). 승패와 상관없다.
+		// 요청은 RiftLoot.BuildRequest 가 만든다. 결과 연출 중이라 딤은 띄우지 않는다.
+		public void RequestWorldBossSettle(WorldBossSettleRequest request, ResponseCallback<WorldBossSettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
 			_caller.Invoke<WorldBossSettleRequest, WorldBossSettleResponse>(FunctionName.WorldBossSettle, request, callback, false);
 		}
 
@@ -956,6 +967,12 @@ namespace ProjectOne.Network
 			_fieldSyncInFlight = true;
 			_savedSettleCallback = callback;
 			_caller.Invoke<FieldSettleRequest, ServerResponse>(FunctionName.FieldSettle, null, null, false, true, JsonUtility.ToJson(request));
+		}
+
+		// 균열 판 정산 응답을 기다리는 중인가 — 남은 판을 다시 보내기 전에 앞 정산이 끝나길 기다린다.
+		public bool IsWorldBossSettling()
+		{
+			return _caller.IsInFlight(FunctionName.WorldBossSettle);
 		}
 
 		// 필드 정산 응답을 기다리는 중인가 — 정산은 한 번에 하나만 싣는다.

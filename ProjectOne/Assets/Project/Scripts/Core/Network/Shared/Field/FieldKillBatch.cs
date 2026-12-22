@@ -80,7 +80,6 @@ namespace ProjectOne.Shared
 				kill.expBonusPermille = group.expBonusPermille;
 				kill.goldBonusPermille = group.goldBonusPermille;
 				kill.roomId = group.roomId;
-				kill.lootPermille = group.lootPermille;
 				kill.pickedMask = batch.pickedMasks[i];
 				kills.Add(kill);
 			}
@@ -113,7 +112,7 @@ namespace ProjectOne.Shared
 			{
 				FieldKillGroupDto group = groups[i];
 				if (group.monsterId == kill.monsterId && group.level == kill.level && group.roomId == kill.roomId
-					&& group.spawnRewardGroupId == kill.spawnRewardGroupId && group.lootPermille == kill.lootPermille
+					&& group.spawnRewardGroupId == kill.spawnRewardGroupId
 					&& group.expBonusPermille == kill.expBonusPermille && group.goldBonusPermille == kill.goldBonusPermille)
 				{
 					return i;
@@ -132,7 +131,6 @@ namespace ProjectOne.Shared
 			group.expBonusPermille = kill.expBonusPermille;
 			group.goldBonusPermille = kill.goldBonusPermille;
 			group.roomId = kill.roomId;
-			group.lootPermille = kill.lootPermille;
 			return group;
 		}
 	}

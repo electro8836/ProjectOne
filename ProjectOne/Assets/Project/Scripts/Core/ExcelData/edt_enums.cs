@@ -2628,6 +2628,7 @@ namespace EDT {
         Rift_ChainCount,
         Rift_Frenzy,
         Rift_ChestOpened,
+        Common_Close,
     }
 
     public enum Dungeon {

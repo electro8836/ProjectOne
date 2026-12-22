@@ -2,6 +2,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using ProjectOne.Dungeon;
 using ProjectOne.Event;
 using ProjectOne.Loading;
 using ProjectOne.Localizing;
@@ -95,7 +96,8 @@ namespace ProjectOne.Flow
 				await warmUpAsync();
 
 				// 계정을 불러오면 서버가 새 필드 세션을 발급해 옛 처치를 더는 받지 않는다 — 남은 처치부터 정산한다.
-				if (await settleSavedKillsAsync(attempt == MaxLoadAttempts) == true)
+				// 판 도중 꺼진 균열 판도 먼저 정산해, 불러온 계정에 그 판의 통로 전리품이 들어 있게 한다.
+				if (await settleSavedKillsAsync(attempt == MaxLoadAttempts) == true && await settleSavedRiftAsync(attempt == MaxLoadAttempts) == true)
 				{
 					await requestGetUserDataAsync();
 				}
@@ -204,6 +206,61 @@ namespace ProjectOne.Flow
 
 			FieldKillStore.Delete();
 			return true;
+		}
+
+		// 판 도중 꺼진 균열 판을 실패 판으로 정산한다(연 보물상자 · 통로 처치 보상). 서버에 닿지 않으면 false — 기록은 남는다.
+		// 서버가 처리했든 거절했든(이미 정산한 판 · 다음 판이 덮은 판) 닿았으면 기록을 지운다. 마지막 시도면 닿지 않아도 지운다.
+		private static async UniTask<bool> settleSavedRiftAsync(bool isLastAttempt)
+		{
+			if (NetworkManager.Instance.IsLoggedIn == false)
+			{
+				return true;
+			}
+
+			// 타이틀로 돌아오기 전에 보낸 판 정산이 아직 응답을 기다리는 중일 수 있다 — 겹쳐 보내면 버려진다.
+			await UniTask.WaitWhile(NetworkManager.Instance.IsWorldBossSettling);
+
+			if (RiftRunStore.TryLoad(NetworkManager.Instance.UserKey, out WorldBossSettleRequest request) == false)
+			{
+				return true;
+			}
+
+			SavedRiftHandler handler = new SavedRiftHandler();
+			NetworkManager.Instance.RequestWorldBossSettle(request, handler.OnSettled);
+			bool reached = await handler.Task;
+			if (reached == false && isLastAttempt == false)
+			{
+				return false;
+			}
+
+			if (reached == false)
+			{
+				Debug.LogError($"[DataLoadState] 지난 균열 판 {request.runId} 을 정산하지 못해 기록을 버린다.");
+			}
+
+			RiftRunStore.Delete();
+			return true;
+		}
+
+		// 지난 균열 판 정산 응답(콜백 → UniTask). 서버에 닿았는가를 돌려준다.
+		private sealed class SavedRiftHandler
+		{
+			private readonly UniTaskCompletionSource<bool> _tcs = new UniTaskCompletionSource<bool>();
+
+			public UniTask<bool> Task
+			{
+				get { return _tcs.Task; }
+			}
+
+			public void OnSettled(bool success, WorldBossSettleResponse data, string error)
+			{
+				if (success == false)
+				{
+					Debug.LogWarning($"[DataLoadState] 지난 균열 판 정산 실패: {error}");
+				}
+
+				_tcs.TrySetResult(RiftLoot.IsSettleReached(success, data));
+			}
 		}
 
 		// 펑션 깨우기 응답(콜백 → UniTask).

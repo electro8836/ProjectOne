@@ -6,6 +6,7 @@ using UnityEngine;
 using EDT;
 using ProjectOne.CameraSystem;
 using ProjectOne.Event;
+using ProjectOne.Field;
 using ProjectOne.Shared;
 using ProjectOne.Map;
 using ProjectOne.Unit;
@@ -19,6 +20,8 @@ namespace ProjectOne.Dungeon
 	// 한 판에 포탈 3번 — 쓰러지면 포탈 하나를 쓰고 마지막으로 지난 자리(보스 구역이면 아레나 입구)에서 다시 시작한다(설계 4.3).
 	//
 	// 균열 옵션(균열 설계 5장) — 판 동안 스폰되는 몬스터 전부(통로 무리 · 보스 · 기믹 병사)에 건다.
+	// 처치가 인정되면 보스 보상이 쓰러진 자리에 떨어져 히어로에게 끌려오고, 아레나 입구에 나가는 포탈이 열린다(DungeonDirector).
+	// 보상은 판 안에서 주운 것뿐이다(RiftLoot) — 인벤토리가 가득 차 못 줍거나 두고 간 것은 없다.
 	public sealed class WorldBossMode : StageModeBase
 	{
 		// 보스 구역에 들어온 뒤 보스가 나타나기까지의 지연(초) — 히어로가 자리를 잡을 시간.
@@ -27,9 +30,24 @@ namespace ProjectOne.Dungeon
 		// 한 판의 포탈 수 (설계 4.3)
 		public const int PortalCount = 3;
 
+		// 보스 보상 연출 — 바닥에 흩어진 뒤 끌려오기 시작하기까지 / 끌려오는 동안(초)
+		private const float LootScatterSeconds = 1.2f;
+		private const float LootPullSeconds = 1f;
+
+		// 나가는 포탈 — 이 거리 안에 들어오면 닿은 것, 이보다 멀어지면 물러난 것(닫은 뒤 다시 띄울 때)
+		private const float ExitTouchRadius = 1f;
+		private const float ExitLeaveRadius = 1.8f;
+
 		private RiftCorridor _corridor;
 		private int _portalsLeft = PortalCount;
-		private int _chestsOpened;
+
+		// 나가는 포탈 — 통로의 보스 포탈을 복제해 숨겨 두었다가 처치가 인정되면 연다. 통로가 없던 판이면 null.
+		// 모드는 보스가 쓰러지면 끝나지만 포탈은 결과창까지 쓴다 — 판 토큰이 끊길 때(다시 열기 · 던전 종료) 파괴한다.
+		private FieldDoor _exitPortal;
+		private CancellationTokenRegistration _exitPortalCleanup;
+
+		// 보스가 마지막으로 서 있던 자리 — 보스 보상을 떨어뜨린다.
+		private Vector2 _bossPos;
 
 		// 옵션 수정자의 출처 — 풀에서 다시 꺼낸 몬스터의 이전 옵션을 걷어 낼 때 쓴다.
 		private const string OptionSource = "RiftOption";
@@ -68,6 +86,7 @@ namespace ProjectOne.Dungeon
 
 			await UniTask.Delay(TimeSpan.FromSeconds(BossSpawnDelay), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
 
+			_bossPos = DungeonDirector.HeroStartPosition;
 			_bossUnit = await SpawnGroupRunner.SpawnMonsterAsync(boss.MonsterID, boss.MonsterLevel);
 			if (_bossUnit != null && boss.MonsterID == FallenKingGimmick.MonsterId)
 			{
@@ -77,6 +96,13 @@ namespace ProjectOne.Dungeon
 			// 기믹이 부른 병사·수정도 몬스터라 보스가 쓰러지면 기믹이 먼저 걷어야 판이 끝난다.
 			while (AreMonstersCleared() == false)
 			{
+				if (_bossUnit != null && _bossUnit.IsDead == false)
+				{
+					_bossPos = _bossUnit.CachedPos;
+				}
+
+				RiftLoot.Tick(Time.deltaTime);
+
 				if (_gimmick != null)
 				{
 					_gimmick.Tick(Time.deltaTime);
@@ -93,19 +119,75 @@ namespace ProjectOne.Dungeon
 			_result = DungeonResult.Cleared;
 		}
 
-		// 통로에서 판이 끝났다(실패 · 나가기) — 그때까지 바닥에 남은 전리품도 갖고 나간다(설계 4.3 · 7.2).
-		// 디렉터가 바닥 드랍을 비우기(cleanupAll) 전에 부른다. 통로를 이미 지났으면 보스 포탈에서 주웠으므로 할 일이 없다.
-		public void CollectCorridorDrops()
+		// 나가는 포탈이 있는 판인가 — 없으면 디렉터가 결과창을 바로 띄운다.
+		public bool HasExitPortal => _exitPortal != null;
+
+		// 처치가 인정된 판 — 처치 판정의 하루 첫 처치 · 첫 처치로 보스 보상을 굴려 쓰러진 자리에 떨어뜨리고 히어로에게 끌어온다.
+		// 나가는 포탈이 있으면 아레나 입구에 열고 그쪽으로 걷게 한다. 인벤토리가 가득 차 못 끌려온 장비는 바닥에 남는다.
+		public async UniTask DropBossLootAsync(bool daily, bool firstKill, CancellationToken ct)
 		{
-			// 종료 중(씬 해제)에는 DropManager 가 먼저 사라질 수 있다.
-			if (_corridor != null && DropManager.HasInstance == true)
+			RiftLoot.DropBoss(_bossPos, daily, firstKill);
+
+			await UniTask.Delay(TimeSpan.FromSeconds(LootScatterSeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+
+			Hero hero = findHero();
+			if (hero != null && DropManager.HasInstance == true)
 			{
-				DropManager.Instance.CollectAllRewardDrops();
+				DropManager.Instance.PullAllRewardDrops(hero);
+			}
+
+			await UniTask.Delay(TimeSpan.FromSeconds(LootPullSeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+			if (_exitPortal == null)
+			{
+				return;
+			}
+
+			Vector2 pos = DungeonDirector.HeroStartPosition;
+			_exitPortal.transform.position = pos;
+			_exitPortal.SetState(FieldDoorState.Open);
+			HeroAutoMover.SetAdvance(pos);
+		}
+
+		// 히어로가 나가는 포탈에 닿을 때까지 기다린다. 히어로가 없거나 쓰러졌으면 바로 끝낸다.
+		public async UniTask WaitExitPortalAsync(CancellationToken ct)
+		{
+			Hero hero = findHero();
+			while (hero != null && hero.IsDead == false && isNearExit(hero, ExitTouchRadius) == false)
+			{
+				RiftLoot.Tick(Time.deltaTime);
+				await UniTask.Yield(PlayerLoopTiming.Update, ct);
+			}
+
+			HeroAutoMover.ClearAdvance();
+		}
+
+		// 결과창을 닫은 뒤 — 히어로가 포탈에서 물러날 때까지 기다린다. 다시 다가가면 결과창이 또 뜬다.
+		public async UniTask WaitLeaveExitPortalAsync(CancellationToken ct)
+		{
+			Hero hero = findHero();
+			while (hero != null && hero.IsDead == false && isNearExit(hero, ExitLeaveRadius) == true)
+			{
+				RiftLoot.Tick(Time.deltaTime);
+				await UniTask.Yield(PlayerLoopTiming.Update, ct);
 			}
 		}
 
-		// 통로에서 연 보물상자 수 — 정산 요청에 싣는다.
-		public int ChestsOpened => _chestsOpened;
+		// 판 토큰이 끊겼다 — 나가는 포탈을 걷고 포탈로 걷던 자동 전진을 지운다.
+		private void destroyExitPortal()
+		{
+			_exitPortalCleanup.Dispose();
+			HeroAutoMover.ClearAdvance();
+			if (_exitPortal != null)
+			{
+				UnityEngine.Object.Destroy(_exitPortal.gameObject);
+				_exitPortal = null;
+			}
+		}
+
+		private bool isNearExit(Hero hero, float radius)
+		{
+			return (hero.HitCenter - (Vector2)_exitPortal.transform.position).sqrMagnitude <= radius * radius;
+		}
 
 		// 남은 포탈 — HUD 가 읽는다.
 		public int PortalsLeft => _portalsLeft;
@@ -133,6 +215,7 @@ namespace ProjectOne.Dungeon
 		private async UniTask runCorridorAsync(Table_WorldBoss.Row boss, DungeonContext ctx, CancellationToken ct)
 		{
 			RiftChain.ClearStats();
+			RiftLoot.Begin(boss, ctx.WorldBossRunId, ctx.WorldBossSeed, WorldBossRules.GetBonusPermille(ctx.WorldBossOptions));
 			Hero hero = findHero();
 			if (hero == null)
 			{
@@ -152,16 +235,13 @@ namespace ProjectOne.Dungeon
 			}
 
 			moveHero(hero, _corridor.StartPosition);
-			RiftChain.Begin(this, hero, WorldBossRules.GetBonusPermille(ctx.WorldBossOptions));
+			RiftChain.Begin(this, hero);
 			while (_corridor.Tick(hero) == false)
 			{
 				RiftChain.Tick(Time.deltaTime);
-				_chestsOpened = _corridor.ChestsOpened;
+				RiftLoot.Tick(Time.deltaTime);
 				await UniTask.Yield(PlayerLoopTiming.Update, ct);
 			}
-
-			// 포탈에 닿은 프레임에 연 상자도 센다.
-			_chestsOpened = _corridor.ChestsOpened;
 
 			RiftChain.End(this);
 
@@ -175,10 +255,20 @@ namespace ProjectOne.Dungeon
 
 			MonsterSpawnManager.Instance.ClearAlive();
 
-			// 통로 바닥에 남은 전리품은 자동으로 줍는다(균열 설계 7.2) — 보스 구역으로 따라오지 않는다.
+			// 통로 바닥에 남은 전리품 가운데 주울 수 있는 것은 자동으로 줍는다(균열 설계 7.2) — 인벤토리가 가득 차 못 줍는 장비는 두고 간다.
+			// 보스 구역에서 앱이 꺼져도 통로 몫은 정산되게 바로 적는다.
 			if (DropManager.HasInstance == true)
 			{
-				DropManager.Instance.CollectAllRewardDrops();
+				DropManager.Instance.CollectPickableRewardDrops();
+				DropManager.Instance.DiscardRewardDrops();
+			}
+
+			RiftLoot.Save();
+
+			_exitPortal = _corridor.CreateExitPortal();
+			if (_exitPortal != null)
+			{
+				_exitPortalCleanup = ct.Register(destroyExitPortal);
 			}
 
 			_corridor.Release();

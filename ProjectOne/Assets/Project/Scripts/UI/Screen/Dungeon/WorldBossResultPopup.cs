@@ -15,7 +15,8 @@ namespace ProjectOne.UI
 	{
 		Leave = 0,
 		Portal,		// 마지막 사냥터로 나가서 포탈 화면을 연다
-		Reopen		// 같은 월드 · 옵션으로 바로 다시 연다
+		Reopen,		// 같은 월드 · 옵션으로 바로 다시 연다
+		Close		// 창만 닫고 보스 구역에 남는다 — 나가는 포탈에 다시 닿으면 또 뜬다
 	}
 
 	// 월드보스 결과창 표시 데이터. 문구는 팩토리에 모은다(ContinuePopupData 와 같은 관례).
@@ -25,6 +26,9 @@ namespace ProjectOne.UI
 		public string info;
 		public string desc;
 		public IReadOnlyList<GrantedReward> rewards;
+
+		// 나가는 포탈에서 띄운 창 — [포탈 화면] 대신 [닫기] 를 둔다.
+		public bool closable;
 
 		// 처치 — 판 정보 줄: "걸린 시간 · 옵션 N개 · 하루 첫 처치 보상 / 그 뒤 처치 보상 · 새 기록!" + "처치 수 · 최고 연쇄" (균열 설계 8장).
 		// elapsedMs 가 0 이면(로컬 판) 판 정보 줄을 비운다.
@@ -81,7 +85,8 @@ namespace ProjectOne.UI
 	}
 
 	// 균열(월드보스) 결과창(UIPrefab_WorldBossResultPopup, 균열 설계 8장). 레이아웃은 UIToolkit/Popups/Dungeon/WorldBossResultPopup.uxml.
-	// 판 정보와 받은 보상을 늘어놓고 [나가기] · [포탈 화면] · [다시 열기] 를 고르게 한다. 처치 · 실패 모두 다시 열 수 있다.
+	// 판 정보와 이번 판 전리품을 늘어놓고 [나가기] · [포탈 화면] · [다시 열기] 를 고르게 한다. 처치 · 실패 모두 다시 열 수 있다.
+	// 나가는 포탈에서 띄우면 [포탈 화면] 자리에 [닫기] 를 둔다.
 	public class WorldBossResultPopup : ToolkitScreen
 	{
 		[SerializeField] private ItemGradeColorTable _gradeColors;	// 등급 색상 SO
@@ -91,6 +96,9 @@ namespace ProjectOne.UI
 		private Label _info;
 		private Label _desc;
 		private ScrollView _grid;
+		private Button _portal;
+		private Button _close;
+		private bool _closable;	// 나가는 포탈에서 띄운 창 — 뒤로가기는 [닫기]
 		private UniTaskCompletionSource<WorldBossResultChoice> _tcs;
 
 		protected override void OnBind(VisualElement root)
@@ -101,13 +109,16 @@ namespace ProjectOne.UI
 			_grid = root.Q<ScrollView>("grid");
 			_grid.AddManipulator(new ScrollDragManipulator(_grid));
 			root.Q<Button>("exit").clicked += onExitClicked;
-			root.Q<Button>("portal").clicked += onPortalClicked;
 			root.Q<Button>("reopen").clicked += onReopenClicked;
+			_portal = root.Q<Button>("portal");
+			_portal.clicked += onPortalClicked;
+			_close = root.Q<Button>("close");
+			_close.clicked += onCloseClicked;
 		}
 
 		public override bool OnBackPressed()
 		{
-			return PressButton("exit");
+			return PressButton((_closable == true) ? "close" : "exit");
 		}
 
 		protected override void OnDestroy()
@@ -123,6 +134,9 @@ namespace ProjectOne.UI
 			_info.style.display = string.IsNullOrEmpty(data.info) ? DisplayStyle.None : DisplayStyle.Flex;
 			_desc.text = data.desc;
 			_desc.style.display = string.IsNullOrEmpty(data.desc) ? DisplayStyle.None : DisplayStyle.Flex;
+			_closable = data.closable;
+			_portal.style.display = (data.closable == true) ? DisplayStyle.None : DisplayStyle.Flex;
+			_close.style.display = (data.closable == true) ? DisplayStyle.Flex : DisplayStyle.None;
 
 			CancellationToken cellCt = this.GetCancellationTokenOnDestroy();
 			int count = (data.rewards != null) ? data.rewards.Count : 0;
@@ -171,6 +185,11 @@ namespace ProjectOne.UI
 		private void onReopenClicked()
 		{
 			choose(WorldBossResultChoice.Reopen);
+		}
+
+		private void onCloseClicked()
+		{
+			choose(WorldBossResultChoice.Close);
 		}
 
 		private void choose(WorldBossResultChoice choice)

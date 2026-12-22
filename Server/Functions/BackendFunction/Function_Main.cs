@@ -179,6 +179,8 @@ namespace BackendFunction
 					return new MercenaryFunctions().MercenaryTrialSettle();
 				case FunctionName.WorldBossStart:
 					return new WorldBossFunctions().WorldBossStart();
+				case FunctionName.WorldBossKill:
+					return new WorldBossFunctions().WorldBossKill();
 				case FunctionName.WorldBossSettle:
 					return new WorldBossFunctions().WorldBossSettle();
 				case FunctionName.CodexClaim:

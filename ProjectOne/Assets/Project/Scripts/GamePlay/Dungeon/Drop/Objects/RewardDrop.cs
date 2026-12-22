@@ -38,6 +38,8 @@ namespace ProjectOne.Dungeon
 		// 필드 배치 정산 좌표 — 이 드랍이 몇 번째 처치의 몇 번째 보상인가. -1 이면 정산 대상 아님(오프라인)
 		private int _killIndex = -1;
 		private int _rewardIndex;
+		// 균열 드랍 번호(WorldBossRules.GetDropCode) — 주우면 판 정산에 싣는다. -1 이면 균열 드랍 아님
+		private int _runCode = -1;
 
 		// 펫이 이미 누군가 가져간 드랍을 타겟으로 잡지 않도록 공개한다.
 		public bool IsClaimed { get { return _isClaimed; } }
@@ -81,7 +83,14 @@ namespace ProjectOne.Dungeon
 			_isPetOwned = false;
 			_killIndex = -1;
 			_rewardIndex = 0;
+			_runCode = -1;
 			_payload.Clear();
+		}
+
+		// 균열 드랍 번호를 단다. SetPayload 직후 DropManager 가 호출한다.
+		public void SetRunCode(int code)
+		{
+			_runCode = code;
 		}
 
 		// 원장 좌표를 단다. SetPayload 직후 DropManager 가 호출한다.
@@ -242,6 +251,13 @@ namespace ProjectOne.Dungeon
 			}
 
 			RewardGranter.ApplyAll(_payload, true);
+
+			// 균열 드랍 — 주운 번호를 판 정산에 싣고, 실제로 받은 것(자동 분해 반영)을 전리품으로 남긴다.
+			if (_runCode >= 0)
+			{
+				RiftLoot.MarkPicked(_runCode, _payload);
+			}
+
 			_payload.Clear();
 		}
 	}

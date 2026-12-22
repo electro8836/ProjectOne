@@ -10,9 +10,9 @@ namespace ProjectOne.Dungeon
 {
 	// 균열 처치 연쇄 · 광란 (균열 설계 6장) — 통로에 있는 동안만 센다. WorldBossMode 가 통로에 들어갈 때 Begin, 나올 때 End 한다.
 	//
-	// 연쇄 : 마지막 처치 뒤 ChainWindow 초 안에 다음 처치가 없으면 끊긴다. 처치하는 순간의 연쇄 수로 통로 전리품 배율이 정해진다.
-	//        배율은 처치 원장에 실려 서버가 같은 값으로 다시 굴린다(MonsterKillReward · FieldKillDto.lootPermille).
-	// 광란 : 연쇄가 기준을 넘으면 끊길 때까지 이동속도가 오르고, 처치한 몬스터가 작게 터져 주변에 피해를 준다.
+	// 연쇄 : 마지막 처치 뒤 ChainWindow 초 안에 다음 처치가 없으면 끊긴다. 그 처치 직전까지 이어 온 연쇄의 구간으로
+	//        통로 전리품 배율이 정해진다 — 처치마다 구간을 RiftLoot 에 넘긴 뒤 연쇄를 올린다.
+	// 광란 : 연쇄가 기준에 닿으면 끊길 때까지 이동속도가 오르고, 처치한 몬스터가 작게 터져 주변에 피해를 준다.
 	//        폭발은 무기 공격이 아니다 — 적중 효과를 일으키지 않는다(TriggersOnHit false).
 	public static class RiftChain
 	{
@@ -30,7 +30,6 @@ namespace ProjectOne.Dungeon
 		private static readonly List<UnitBase> _targets = new List<UnitBase>(16);
 
 		private static bool _active;
-		private static int _optionPermille = RoomMutationRules.NoMultiplier;
 		private static Hero _hero;
 		private static object _owner;
 		private static bool _frenzy;
@@ -53,20 +52,6 @@ namespace ProjectOne.Dungeon
 			get { return _frenzy; }
 		}
 
-		// 지금 처치하면 붙을 통로 전리품 배율(퍼밀) — 연쇄 배율 × 옵션 보너스. 통로 밖이면 0(배율 없음).
-		public static int LootPermille
-		{
-			get
-			{
-				if (_active == false)
-				{
-					return 0;
-				}
-
-				return WorldBossRules.GetChainPermille(Chain) * _optionPermille / RoomMutationRules.NoMultiplier;
-			}
-		}
-
 		// 판을 시작할 때 — 처치 수 · 최고 연쇄를 비운다. 결과창이 읽으므로 End 에서는 지우지 않는다.
 		// 이전 판이 아직 켜 둔 연쇄가 있어도 끈다 — 새 판이 연쇄를 가져간다.
 		public static void ClearStats()
@@ -77,12 +62,11 @@ namespace ProjectOne.Dungeon
 		}
 
 		// owner — 연쇄를 켠 판(모드). 다시 열기 때 이전 판이 늦게 End 를 불러도 새 판 연쇄를 끄지 않게 한다.
-		public static void Begin(object owner, Hero hero, int optionPermille)
+		public static void Begin(object owner, Hero hero)
 		{
 			ClearStats();
 			_owner = owner;
 			_hero = hero;
-			_optionPermille = optionPermille;
 			_active = true;
 			EventManager.Instance.Subscribe<MonsterKillEvent>(onMonsterKill);
 		}
@@ -135,6 +119,8 @@ namespace ProjectOne.Dungeon
 
 		private static void onMonsterKill(MonsterKillEvent e)
 		{
+			RiftLoot.OnKill(e, WorldBossRules.GetChainStep(Chain));
+
 			Chain++;
 			Kills++;
 			Remain = ChainWindow;

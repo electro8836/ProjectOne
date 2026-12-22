@@ -99,10 +99,16 @@ namespace ProjectOne.Reward
 
 			_rolled.Clear();
 			RewardRoller.Roll(groupId, currencyBonusPermille, countPermille, rng, _rolled, logRoll);
+			FromRolled(_rolled, buffer, null);
+		}
 
-			for (int i = 0; i < _rolled.Count; i++)
+		// 공유 코어가 굴린 결과를 지급 목록으로 바꾼다. 장비 인스턴스를 만들지 못한 항목은 건너뛴다.
+		// rolledIndexes 가 있으면 담은 항목마다 굴림 결과 안의 인덱스를 같이 담는다 — 서버와 같은 번호로 드랍을 가리킬 때 쓴다.
+		public static void FromRolled(List<RolledReward> rolledList, List<GrantedReward> buffer, List<int> rolledIndexes)
+		{
+			for (int i = 0; i < rolledList.Count; i++)
 			{
-				RolledReward rolled = _rolled[i];
+				RolledReward rolled = rolledList[i];
 
 				GrantedReward granted = default(GrantedReward);
 				granted.type = rolled.type;
@@ -122,6 +128,10 @@ namespace ProjectOne.Reward
 				}
 
 				buffer.Add(granted);
+				if (rolledIndexes != null)
+				{
+					rolledIndexes.Add(i);
+				}
 			}
 		}
 

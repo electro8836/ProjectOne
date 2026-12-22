@@ -82,6 +82,10 @@ namespace ProjectOne.Shared
 		public long seed;				// 보상 굴림 시드
 		public int chests;				// 통로에 놓인 보물상자 수 (WorldBossRules.GetChestCount)
 		public long startUnixMs;
+		public bool judged;				// 보스 처치 판정을 받았다 — 한 판에 한 번
+		public bool cleared;			// 처치가 인정됐다 — 정산이 보스 보상을 굴린다
+		public bool daily;				// 하루 첫 처치 보상으로 굴린다
+		public bool firstKill;			// 첫 처치 보상을 같이 굴린다
 		public bool settled;
 	}
 

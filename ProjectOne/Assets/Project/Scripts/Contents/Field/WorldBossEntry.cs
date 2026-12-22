@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using EDT;
 using ProjectOne.Currency;
+using ProjectOne.Dungeon;
 using ProjectOne.Network;
 using ProjectOne.Shared;
 using ProjectOne.UI;
@@ -19,6 +20,7 @@ namespace ProjectOne.Field
 		private const Localization StartFailedMessage = Localization.WorldBoss_EnterFailed;
 
 		private static UniTaskCompletionSource<WorldBossStartResponse> _startTcs;
+		private static UniTaskCompletionSource<bool> _leftoverTcs;
 
 		// 균열이 열렸는가 — 첫 월드(왕성)의 마지막 층 보스를 처치했다 (균열 설계 2.1).
 		public static bool IsRiftUnlocked()
@@ -64,6 +66,13 @@ namespace ProjectOne.Field
 				return local;
 			}
 
+			// 정산이 서버에 닿지 못한 판이 기기에 남아 있으면 먼저 보낸다 — 새 판이 서버의 판을 덮으면 그 판에서 주운 것을 받지 못한다.
+			if (await settleLeftoverAsync(ct) == false)
+			{
+				UIManager.Instance.ShowAlertMessage(Loc.Get(StartFailedMessage));
+				return null;
+			}
+
 			_startTcs = new UniTaskCompletionSource<WorldBossStartResponse>();
 			NetworkManager.Instance.RequestWorldBossStart(bossId, options, useStone, onStartResponse);
 			(bool canceled, WorldBossStartResponse response) = await _startTcs.Task.AttachExternalCancellation(ct).SuppressCancellationThrow();
@@ -82,6 +91,47 @@ namespace ProjectOne.Field
 
 			FieldProgress.SetWorldBoss(response.boss);
 			return response.run;
+		}
+
+		// 기기에 남은 판을 정산한다. 남은 판이 없거나 서버에 닿았으면 true — 닿지 못했으면 기록을 두고 false.
+		private static async UniTask<bool> settleLeftoverAsync(CancellationToken ct)
+		{
+			// 버린 판의 정산이 아직 응답 전일 수 있다 — 같은 요청을 겹쳐 보내면 버려지므로 끝나길 기다린다. 닿았으면 기록은 그쪽이 지운다.
+			if (await UniTask.WaitWhile(NetworkManager.Instance.IsWorldBossSettling, cancellationToken: ct).SuppressCancellationThrow() == true)
+			{
+				return false;
+			}
+
+			if (RiftRunStore.TryLoad(NetworkManager.Instance.UserKey, out WorldBossSettleRequest request) == false)
+			{
+				return true;
+			}
+
+			_leftoverTcs = new UniTaskCompletionSource<bool>();
+			NetworkManager.Instance.RequestWorldBossSettle(request, onLeftoverSettled);
+			(bool canceled, bool reached) = await _leftoverTcs.Task.AttachExternalCancellation(ct).SuppressCancellationThrow();
+			_leftoverTcs = null;
+
+			if (canceled == true || reached == false)
+			{
+				return false;
+			}
+
+			RiftRunStore.Delete();
+			return true;
+		}
+
+		private static void onLeftoverSettled(bool success, WorldBossSettleResponse data, string error)
+		{
+			if (success == false)
+			{
+				Debug.LogWarning($"[WorldBossEntry] 남은 균열 판 정산 실패: {error}");
+			}
+
+			if (_leftoverTcs != null)
+			{
+				_leftoverTcs.TrySetResult(RiftLoot.IsSettleReached(success, data));
+			}
 		}
 
 		private static void onStartResponse(bool success, WorldBossStartResponse data, string error)

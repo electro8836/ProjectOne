@@ -42,6 +42,7 @@ namespace BackendFunction
 				case FunctionName.FieldAltarStart:
 				case FunctionName.FieldAltarSettle:
 				case FunctionName.WorldBossStart:
+				case FunctionName.WorldBossKill:
 				case FunctionName.WorldBossSettle:
 				case FunctionName.CodexClaim:
 				case FunctionName.RuneSummon:

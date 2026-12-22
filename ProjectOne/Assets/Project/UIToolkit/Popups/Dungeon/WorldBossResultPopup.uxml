@@ -4,7 +4,7 @@
 	<Style src="../Reward/RewardPopup.uss" />
 	<Style src="WorldBoss.uss" />
 
-	<!-- 균열 결과 (균열 설계 8장) — 획득 보상 팝업과 같은 어두운 덮개 · 제목 · 금선 · 판 정보(걸린 시간 · 옵션 · 기록) · 칸 격자, 아래에 [나가기] · [포탈 화면] · [다시 열기] -->
+	<!-- 균열 결과 (균열 설계 8장) — 획득 보상 팝업과 같은 어두운 덮개 · 제목 · 금선 · 판 정보(걸린 시간 · 옵션 · 기록) · 칸 격자, 아래에 [나가기] · [포탈 화면] 또는 [닫기] · [다시 열기] -->
 	<ui:VisualElement name="popup" class="popup theme-violet reward wb-result">
 		<ui:VisualElement class="popup__dim" />
 		<ui:VisualElement class="reward__body wb-result__body" picking-mode="Ignore">
@@ -17,6 +17,7 @@
 		<ui:VisualElement class="wb-result__buttons">
 			<ui:Button name="exit" text="#Common_Leave" class="btn popup__button" />
 			<ui:Button name="portal" text="#Rift_PortalScreen" class="btn popup__button" />
+			<ui:Button name="close" text="#Common_Close" class="btn popup__button" />
 			<ui:Button name="reopen" text="#Rift_Reopen" class="btn btn--green popup__button" />
 		</ui:VisualElement>
 	</ui:VisualElement>

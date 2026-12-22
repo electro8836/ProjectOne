@@ -49,6 +49,7 @@ namespace ProjectOne.Shared
 		public const string MercenaryTrialStart = "MercenaryTrialStart";
 		public const string MercenaryTrialSettle = "MercenaryTrialSettle";
 		public const string WorldBossStart = "WorldBossStart";
+		public const string WorldBossKill = "WorldBossKill";
 		public const string WorldBossSettle = "WorldBossSettle";
 		public const string CodexClaim = "CodexClaim";
 		public const string SaveTalent = "SaveTalent";

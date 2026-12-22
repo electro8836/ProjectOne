@@ -398,6 +398,19 @@ namespace ProjectOne.Dungeon
 			return true;
 		}
 
+		// 보스 구역의 나가는 포탈 — 보스 포탈 문을 복제해 숨겨 둔다. 통로를 걷어도 남으며, 받은 쪽(WorldBossMode)이 파괴한다.
+		public FieldDoor CreateExitPortal()
+		{
+			if (_portal == null)
+			{
+				return null;
+			}
+
+			FieldDoor exit = Object.Instantiate(_portal);
+			exit.SetState(FieldDoorState.Hidden);
+			return exit;
+		}
+
 		// 마지막 웨이포인트는 보스 포탈 문 앞이다.
 		private void buildWaypoints()
 		{
@@ -523,7 +536,9 @@ namespace ProjectOne.Dungeon
 				float dist = ((Vector2)chest.transform.position - heroPos).magnitude;
 				if (dist <= ChestOpenDistance)
 				{
+					// 연 순서가 상자 번호다 — 상자 보상을 그 자리에 떨어뜨린다(RiftLoot).
 					chest.SetActive(false);
+					RiftLoot.OpenChest(ChestsOpened, chest.transform.position);
 					ChestsOpened++;
 					if (UIManager.HasInstance == true)
 					{

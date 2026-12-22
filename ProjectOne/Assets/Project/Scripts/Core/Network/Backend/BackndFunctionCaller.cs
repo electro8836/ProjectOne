@@ -73,6 +73,12 @@ namespace ProjectOne.Network
 			_fieldSettleHandler = handler;
 		}
 
+		// 그 action 의 요청이 응답 전인가 — 진행 중에 같은 action 을 다시 보내면 콜백 없이 버려진다(Invoke).
+		public bool IsInFlight(string action)
+		{
+			return _inFlight.ContainsKey(action);
+		}
+
 		// 함수 호출 진입점 — 콜백 API. SendQueue 에 적재하고 결과를 콜백으로 돌려준다.
 		// showOverlay: 응답 대기 동안 네트워크 딤(UIManager)을 띄울지. 백그라운드 flush 등은 false.
 		//              딤을 띄우는 요청(유저가 직접 누른 요청)만 통신 실패 시 다시 보내고 실패를 화면에 안내한다.
