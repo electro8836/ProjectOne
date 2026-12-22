@@ -2622,6 +2622,8 @@ namespace EDT {
         Rift_PortalScreen,
         Rift_ResultInfo,
         Rift_ResultInfoRecord,
+        Rift_PortalLeftDesc,
+        Rift_PortalCount,
     }
 
     public enum Dungeon {

@@ -134,7 +134,7 @@ namespace BackendFunction
 				run.settled = true;
 
 				long elapsedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - run.startUnixMs;
-				bool cleared = WorldBossRules.IsSuccess(WorldBossRules.GetTimeLimit(boss, run.options), req.victory, elapsedMs);
+				bool cleared = WorldBossRules.IsSuccess(WorldBossRules.GetSettleTimeLimit(boss, run.options), req.victory, elapsedMs);
 
 				WorldBossDto record = WorldBossRules.GetBoss(field, boss.ID, true);
 				WorldBossSettleResponse response = new WorldBossSettleResponse();

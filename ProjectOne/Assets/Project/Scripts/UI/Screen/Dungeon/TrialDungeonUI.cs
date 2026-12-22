@@ -16,6 +16,9 @@ namespace ProjectOne.UI
 	{
 		private Label _stageText;
 		private Label _timeText;
+		private Label _portalText;
+		private VisualElement _portalRow;
+		private int _lastPortals = -1;
 
 		private Action<DungeonStageStartedEvent> _onStageStarted;
 
@@ -29,6 +32,8 @@ namespace ProjectOne.UI
 		{
 			_stageText = root.Q<Label>("stage");
 			_timeText = root.Q<Label>("time");
+			_portalText = root.Q<Label>("portals");
+			_portalRow = root.Q<VisualElement>("portal-row");
 
 			_onStageStarted = onStageStarted;
 			EventManager.Instance.Subscribe<DungeonStageStartedEvent>(_onStageStarted);
@@ -47,6 +52,7 @@ namespace ProjectOne.UI
 		private void Update()
 		{
 			refreshRemainTime();
+			refreshPortals();
 		}
 
 		// ── 이벤트 ────────────────────────────────────────────────────
@@ -60,6 +66,11 @@ namespace ProjectOne.UI
 			}
 
 			_lastRemainSecond = -1;
+			_lastPortals = -1;
+			if (_portalRow != null)
+			{
+				_portalRow.style.display = (evt.DungeonType == EDT.Dungeon.WorldBoss) ? DisplayStyle.Flex : DisplayStyle.None;
+			}
 		}
 
 		// 시험을 보는 작위 → 올라갈 작위 이름.
@@ -77,6 +88,24 @@ namespace ProjectOne.UI
 		}
 
 		// ── 표시 ──────────────────────────────────────────────────────
+
+		// 균열 남은 포탈 — 바뀔 때만 다시 쓴다.
+		private void refreshPortals()
+		{
+			if (_portalText == null || DungeonDirector.HasInstance == false)
+			{
+				return;
+			}
+
+			WorldBossMode mode = DungeonDirector.Instance.CurrentMode as WorldBossMode;
+			if (mode == null || mode.PortalsLeft == _lastPortals)
+			{
+				return;
+			}
+
+			_lastPortals = mode.PortalsLeft;
+			_portalText.text = Loc.Format(Localization.Rift_PortalCount, _lastPortals, WorldBossMode.PortalCount);
+		}
 
 		// 남은 시간의 소유자는 DungeonDirector 다 — 여기서 따로 세지 않는다.
 		private void refreshRemainTime()

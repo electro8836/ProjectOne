@@ -8,6 +8,7 @@ namespace ProjectOne.Unit
 	//
 	//   적이 있으면   : 가장 가까운 적에게 사거리 안쪽까지 다가가 멈춘다 (공격은 HeroAutoBehavior)
 	//   적이 없으면   : 제자리에 선다 — 방 이동은 유저만 한다 (월드진행 설계 7.1)
+	//                   균열 통로에서는 다음 웨이포인트로 걷는다 (균열 설계 4.1, RiftCorridor 가 SetAdvance 로 정한다)
 	//
 	// 길은 몬스터용 플로우필드를 거꾸로 따라가 찾는다. 그 필드는 히어로를 향해 구워져 있으므로
 	// 목표 칸에서 흐름을 따라 히어로 쪽으로 걸어오다 히어로 바로 옆 칸에 닿으면, 그 칸이 히어로의 다음 걸음이다.
@@ -26,12 +27,35 @@ namespace ProjectOne.Unit
 		// 흐름을 거슬러 걷는 최대 칸 수 — 가장 큰 방(32칸)의 대각선보다 길다.
 		private const int MaxTraceSteps = 64;
 
+		// 자동 전진 목표에 이만큼 붙으면 선다
+		private const float AdvanceArriveDistance = 0.3f;
+
+		// 균열 통로의 자동 전진 목표 — 통로를 벗어나면 ClearAdvance 로 지운다.
+		private static bool _advancing;
+		private static Vector2 _advancePoint;
+
+		public static void SetAdvance(Vector2 point)
+		{
+			_advancing = true;
+			_advancePoint = point;
+		}
+
+		public static void ClearAdvance()
+		{
+			_advancing = false;
+		}
+
 		public static Vector2 GetMove(Hero hero)
 		{
 			UnitBase target = TargetResolver.FindNearestEnemy(hero, hero.CachedPos, SearchRange, null);
 			if (target != null)
 			{
 				return approach(hero, target.CachedPos);
+			}
+
+			if (_advancing == true && (_advancePoint - hero.CachedPos).sqrMagnitude > AdvanceArriveDistance * AdvanceArriveDistance)
+			{
+				return Steer(hero.CachedPos, _advancePoint);
 			}
 
 			return Vector2.zero;

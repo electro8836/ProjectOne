@@ -3,6 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using EDT;
+using ProjectOne.CameraSystem;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Map;
@@ -83,6 +84,9 @@ namespace ProjectOne.Dungeon
 		// 사망 애니메이션과 카메라 줌이 돈다. 그 구간에도 타이머는 멈춰 있어야 한다.
 		private bool _timerPaused;
 
+		// 균열 통로 동안 제한 시간을 세지 않는다 — 시계는 보스 구역에 들어가서 돈다(균열 설계 4.3).
+		private bool _timerHeld;
+
 		// 플로우필드 재베이크 임계값 — 기준 히어로가 다른 셀로 이동했을 때만 재계산
 		private Vector3Int _lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
 
@@ -103,6 +107,15 @@ namespace ProjectOne.Dungeon
 
 		// 진행 중인 단계. 아직 Begin 전이면 0 이다.
 		public int Stage => (_ctx != null) ? _ctx.Stage : 0;
+
+		// 히어로가 서는 아레나 입구 — 균열 보스 구역으로 넘어올 때도 여기에 선다.
+		public static Vector2 HeroStartPosition => HeroBasePos;
+
+		// 균열 통로 동안 제한 시간을 멈춘다 / 다시 센다.
+		public void HoldTimeLimit(bool hold)
+		{
+			_timerHeld = hold;
+		}
 
 		// 진행 중인 모드. 모드별 HUD 가 진행 상태를 읽는다. 없으면 null.
 		public IStageMode CurrentMode => _currentMode;
@@ -186,7 +199,7 @@ namespace ProjectOne.Dungeon
 		// 제한시간 카운트다운. 0 에 닿으면 진행 루프가 다음 프레임에 실패로 종료한다.
 		private void updateRemainTime()
 		{
-			if (_hasTimeLimit == false || _timedOut == true || _ending == true || _timerPaused == true)
+			if (_hasTimeLimit == false || _timedOut == true || _ending == true || _timerPaused == true || _timerHeld == true)
 			{
 				return;
 			}
@@ -297,10 +310,19 @@ namespace ProjectOne.Dungeon
 				}
 
 				// 부활이 없다 — 패배를 알리고 마지막 사냥터로 보낸다. 승급 시험은 잃는 것이 없고, 월드보스는 결과창이 알린다.
+				// 균열은 포탈이 남아 있으면 마지막으로 지난 자리에서 다시 시작한다(균열 설계 4.3).
 				if (result == DungeonResult.Defeat)
 				{
 					_timerPaused = true;
 					await DeathSequence.PlayAsync(ct);
+					if (worldBossMode != null && worldBossMode.TryUsePortal() == true)
+					{
+						await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForRiftDeath(worldBossMode.PortalsLeft), ct);
+						reviveHeroesAt(worldBossMode.RespawnPosition);
+						_timerPaused = false;
+						continue;
+					}
+
 					if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
 					{
 						await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForTrialDefeat(), ct);
@@ -319,6 +341,7 @@ namespace ProjectOne.Dungeon
 			_remainTime = _hasTimeLimit ? timeLimit : 0f;
 			_timedOut = false;
 			_timerPaused = false;
+			_timerHeld = false;
 
 			EventManager.Instance.Publish(new DungeonStageStartedEvent(_ctx.DungeonType, _ctx.Stage));
 
@@ -647,6 +670,30 @@ namespace ProjectOne.Dungeon
 			startStage(WorldBossRules.GetTimeLimit(Table_WorldBoss.Get(_ctx.Stage), _ctx.WorldBossOptions));
 		}
 
+		// 균열에서 쓰러졌다 포탈로 다시 시작 — 쓰러진 히어로를 pos 에 되살린다.
+		private static void reviveHeroesAt(Vector2 pos)
+		{
+			if (UnitManager.HasInstance == false)
+			{
+				return;
+			}
+
+			IReadOnlyList<UnitBase> heroes = UnitManager.Instance.GetByType(UnitType.Hero);
+			for (int i = 0; i < heroes.Count; i++)
+			{
+				UnitBase hero = heroes[i];
+				if (hero != null && hero.IsDead == true)
+				{
+					hero.transform.position = pos;
+					CameraManager.Instance.SetFollowTarget(hero.transform);
+				}
+			}
+
+			// 옮긴 자리에서 바로 굽는다 — 칸이 바뀔 때만 굽는 진행 루프를 기다리지 않게(WorldBossMode.moveHero 와 같은 규칙).
+			MapManager.Instance.BakeFlowField(pos);
+			reviveDeadHeroes();
+		}
+
 		// 패배한 판을 다시 열 때 — 쓰러진 히어로를 그 자리에서 되살리고 사망 연출 줌을 되돌린다(필드 부활과 같은 방식).
 		private static void reviveDeadHeroes()
 		{
@@ -682,6 +729,9 @@ namespace ProjectOne.Dungeon
 		// 전투씬 수명 매니저는 씬과 함께 파괴되지만, 영속(DontDestroyOnLoad) 매니저는 명시적으로 비운다.
 		private void cleanupAll()
 		{
+			// 균열 통로의 자동 전진 목표 — 모드가 예외로 끝나 통로 해제를 건너뛰어도 필드로 남지 않게 여기서도 지운다.
+			HeroAutoMover.ClearAdvance();
+
 			if (UnitManager.HasInstance == true)
 			{
 				UnitManager.Instance.ClearAll();

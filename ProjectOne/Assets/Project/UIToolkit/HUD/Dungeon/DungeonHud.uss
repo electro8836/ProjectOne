@@ -43,6 +43,7 @@
 
 .picto-stage { background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Thunder.Png"); }
 .picto-time { background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Timer.Png"); }
+.picto-portal { background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Health.Png"); }
 .picto-kill { background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Skull.Png"); }
 
 /* ── 던전 메시지 배너 — 위에서 350 가운데, 750x220 ── */

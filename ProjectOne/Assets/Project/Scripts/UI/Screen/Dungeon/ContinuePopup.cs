@@ -44,6 +44,17 @@ namespace ProjectOne.UI
 			return data;
 		}
 
+		// 균열 사망 — 남은 포탈로 마지막으로 지난 자리에서 다시 시작한다 (균열 설계 4.3).
+		public static ContinuePopupData ForRiftDeath(int portalsLeft)
+		{
+			ContinuePopupData data = new ContinuePopupData();
+			data.title = Loc.Get(Localization.Continue_Dead);
+			data.desc = Loc.Format(Localization.Rift_PortalLeftDesc, portalsLeft);
+			data.showRevive = true;
+			data.autoReviveSeconds = FieldReviveSeconds;
+			return data;
+		}
+
 		// 공략 중 사망 · 수호자 · 층 보스 패배 — 마지막 사냥터에서 부활하고 그 방의 공략은 처음부터다 (월드진행 설계 4.5).
 		public static ContinuePopupData ForClearDefeat(bool encounter)
 		{

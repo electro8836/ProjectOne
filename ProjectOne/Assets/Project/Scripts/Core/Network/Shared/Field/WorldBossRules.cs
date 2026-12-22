@@ -21,6 +21,10 @@ namespace ProjectOne.Shared
 		// 제한 시간에 더해 주는 여유(초) — 로딩 · 결과 연출 · 통신 지연 몫.
 		public const int SettleSlackSeconds = 30;
 
+		// 통로를 지나는 시간 몫(초) — 통로에는 시간 제한이 없고 쓰러져 다시 시작하는 시간 · 손을 놓은 시간도 들어가므로 넉넉히 둔다(균열 설계 4.3).
+		// 전투 결과 시간 검증은 보안 강화 때 다시 정한다(설계 9장).
+		public const int CorridorAllowanceSeconds = 3600;
+
 		public static WorldBossDto GetBoss(FieldSessionDto dto, int bossId, bool create)
 		{
 			for (int i = 0; i < dto.worldBosses.Count; i++)
@@ -71,7 +75,7 @@ namespace ProjectOne.Shared
 		}
 
 		// 그 보스의 균열에서 켤 수 있는 옵션인가 — 공통(WorldID 0) 또는 그 월드 고유이고, 효과가 구현된 옵션.
-		// 공통 옵션은 몬스터 스탯 변이(GetStatEffect)가 효과다. 월드 고유 옵션은 그 월드 보스의 패턴 강화라 보스 기믹이 처리한다
+		// 공통 옵션은 몬스터 스탯 변이(GetStatEffect) 또는 통로 정예 무리 배수(GetEliteEffect, 정예 출몰)가 효과다. 월드 고유 옵션은 그 월드 보스의 패턴 강화라 보스 기믹이 처리한다
 		// (고유 옵션 행을 추가하면 그 보스 기믹도 같이 만든다). 효과 없이 보상 가산만 받는 옵션은 막는다.
 		public static bool IsOptionAllowed(Table_WorldBoss.Row boss, Table_RiftOption.Row option)
 		{
@@ -85,7 +89,7 @@ namespace ProjectOne.Shared
 				return option.WorldID == boss.WorldID;
 			}
 
-			return GetStatEffect(option) != null;
+			return GetStatEffect(option) != null || GetEliteEffect(option) != null;
 		}
 
 		// 그 옵션을 켰는가.
@@ -112,6 +116,41 @@ namespace ProjectOne.Shared
 		{
 			Table_RoomMutation.Row effect = (option != null && option.MutationID > 0) ? Table_RoomMutation.Get(option.MutationID) : null;
 			return (effect != null && effect.EffectType == RoomMutationEffect.MonsterStat) ? effect : null;
+		}
+
+		// 옵션이 통로 정예 무리를 늘리는 방 변이(EliteRate 행)면 그 행. 없으면 null.
+		public static Table_RoomMutation.Row GetEliteEffect(Table_RiftOption.Row option)
+		{
+			Table_RoomMutation.Row effect = (option != null && option.MutationID > 0) ? Table_RoomMutation.Get(option.MutationID) : null;
+			return (effect != null && effect.EffectType == RoomMutationEffect.EliteRate) ? effect : null;
+		}
+
+		// 통로 정예 무리 배수 — 정예 출몰(설계 5.1)을 켰으면 그 값, 아니면 1.
+		public static int GetEliteMultiplier(int[] options)
+		{
+			int multiplier = 1;
+			if (options == null)
+			{
+				return multiplier;
+			}
+
+			for (int i = 0; i < options.Length; i++)
+			{
+				Table_RoomMutation.Row effect = GetEliteEffect(Table_RiftOption.Get(options[i]));
+				if (effect != null)
+				{
+					multiplier *= System.Math.Max((int)effect.Value, 1);
+				}
+			}
+
+			return multiplier;
+		}
+
+		// 정산이 처치로 인정하는 한도(초) — 보스 제한 시간에 통로를 지나는 시간을 더한다. 통로는 시간 제한이 없다.
+		public static int GetSettleTimeLimit(Table_WorldBoss.Row boss, int[] options)
+		{
+			int limit = GetTimeLimit(boss, options);
+			return (limit > 0) ? limit + CorridorAllowanceSeconds : 0;
 		}
 
 		// 옵션 목록 검사 — 모두 그 보스에서 켤 수 있고 겹치지 않는다. 비어 있으면 통과.
