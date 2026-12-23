@@ -107,8 +107,9 @@ namespace ProjectOne.Upgrade
 		// 갓 얻은 장비가 자동 분해 대상이면 인벤토리에 넣는 대신 환급 재화를 더하고 true.
 		// 서버(RewardApplier)가 같은 조건으로 같은 처리를 하므로 요청을 보내지 않는다.
 		// 드랍·던전 보상에만 부른다 — 상점·퀘스트·우편 등으로 얻은 장비는 자동 분해하지 않는다.
-		// 분해했으면 환급 내역이 refunds 에 남는다(호출자가 버퍼를 소유) — 결과 표시가 장비 대신 이 재화를 보여준다.
-		public static bool TryAutoDecompose(EquipmentInstance instance, List<CurrencyCost> refunds)
+		// 분해했으면 환급 재화가 refunds, 제작비 환급 재료가 refundItems 에 남는다(호출자가 버퍼를 소유) —
+		// 결과 표시가 장비 대신 이것들을 보여준다. 환급은 수동 분해와 같다.
+		public static bool TryAutoDecompose(EquipmentInstance instance, List<CurrencyCost> refunds, List<ItemCost> refundItems)
 		{
 			// 잠근 장비(제작 장비)는 분해하지 않는다 — 서버 RewardApplier 와 같다.
 			if (instance.locked == true)
@@ -129,9 +130,16 @@ namespace ProjectOne.Upgrade
 			EventManager.Instance.Publish(new EquipmentAutoDecomposedEvent(instance.itemId, instance.grade, instance.quality));
 
 			EquipmentGrowthRules.GetDecomposeRefund(instance.itemId, instance.grade, instance.level, refunds);
+			refundItems.Clear();
+			ForgeRules.AddDecomposeRefund(instance.itemId, refundItems, refunds);
 			for (int i = 0; i < refunds.Count; i++)
 			{
 				addCurrency(refunds[i].currency, refunds[i].amount);
+			}
+
+			for (int i = 0; i < refundItems.Count; i++)
+			{
+				addItem(refundItems[i].itemId, refundItems[i].count);
 			}
 
 			return true;
@@ -188,9 +196,15 @@ namespace ProjectOne.Upgrade
 
 			for (int i = 0; i < gained.Length; i++)
 			{
-				Account.Instance.Inventory.Add(gained[i].itemId, gained[i].count);
-				EventManager.Instance.Publish(new RewardAcquiredEvent(RewardType.Item, gained[i].itemId, EDT.Currency.None, gained[i].count, ItemGradeType.None, 0, false));
+				addItem(gained[i].itemId, gained[i].count);
 			}
+		}
+
+		// 환급 재료를 더한다. 획득 로그가 여기서 찍힌다.
+		private static void addItem(int itemId, int count)
+		{
+			Account.Instance.Inventory.Add(itemId, count);
+			EventManager.Instance.Publish(new RewardAcquiredEvent(RewardType.Item, itemId, EDT.Currency.None, count, ItemGradeType.None, 0, false));
 		}
 
 		// 환급 재화를 더한다. 획득 로그가 여기서 찍힌다.

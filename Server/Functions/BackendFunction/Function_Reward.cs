@@ -20,8 +20,9 @@ namespace BackendFunction
 		private readonly List<GrantedRewardDto> _granted = new List<GrantedRewardDto>();
 		private readonly List<EquipmentInstanceDto> _equipments = new List<EquipmentInstanceDto>();
 
-		// 자동 분해 환급 계산용 버퍼
-		private readonly List<CurrencyCost> _refundBuffer = new List<CurrencyCost>(1);
+		// 자동 분해 환급 계산용 버퍼 — 재화(강화·승급 + 제작비 마력의 결정), 재료(제작비)
+		private readonly List<CurrencyCost> _refundBuffer = new List<CurrencyCost>(2);
+		private readonly List<ItemCost> _refundItemBuffer = new List<ItemCost>(4);
 
 		public RewardApplier(InventoryDto inventory, CurrencyDto currency)
 			: this(inventory, currency, null, null)
@@ -116,11 +117,17 @@ namespace BackendFunction
 				// 전부 분해 — 인벤토리를 거치지 않는다. 환급은 재화 지급으로 내려가 클라가 그대로 반영한다.
 				if (DecomposeAllEquipment == true)
 				{
-					EquipmentGrowthRules.GetDecomposeRefund(rolled.itemId, rolled.grade, 1, _refundBuffer);
+					fillDecomposeRefund(rolled.itemId, rolled.grade, 1);
 					for (int i = 0; i < _refundBuffer.Count; i++)
 					{
 						addCurrency((int)_refundBuffer[i].currency, _refundBuffer[i].amount);
 						_granted.Add(makeGranted(RewardType.Currency, (int)_refundBuffer[i].currency, _refundBuffer[i].amount));
+					}
+
+					for (int i = 0; i < _refundItemBuffer.Count; i++)
+					{
+						addItem(_refundItemBuffer[i].itemId, _refundItemBuffer[i].count);
+						_granted.Add(makeGranted(RewardType.Item, _refundItemBuffer[i].itemId, _refundItemBuffer[i].count));
 					}
 
 					return;
@@ -146,10 +153,16 @@ namespace BackendFunction
 				// 자동 분해 — 인벤토리에 넣지 않고 환급 재화만 준다. 잠근 장비(제작 장비)는 분해하지 않는다.
 				if (AutoDecompose == true && instance.locked == false && EquipmentDecomposeRules.IsAutoTarget(_inventory.decomposeSetting, rolled.grade, rolled.quality) == true)
 				{
-					EquipmentGrowthRules.GetDecomposeRefund(instance.itemId, rolled.grade, instance.level, _refundBuffer);
+					// 클라(EquipmentDecompose.TryAutoDecompose)가 같은 계산으로 재화·재료를 반영하므로 지급 목록에 싣지 않는다.
+					fillDecomposeRefund(instance.itemId, rolled.grade, instance.level);
 					for (int i = 0; i < _refundBuffer.Count; i++)
 					{
 						addCurrency((int)_refundBuffer[i].currency, _refundBuffer[i].amount);
+					}
+
+					for (int i = 0; i < _refundItemBuffer.Count; i++)
+					{
+						addItem(_refundItemBuffer[i].itemId, _refundItemBuffer[i].count);
 					}
 
 					return;
@@ -248,6 +261,14 @@ namespace BackendFunction
 			}
 
 			return null;
+		}
+
+		// 분해 환급 — 수동 분해(Function_Equipment)와 같다: 강화·승급 재화 + 제작비 80%(재료 · 마력의 결정).
+		private void fillDecomposeRefund(int itemId, ItemGradeType grade, int level)
+		{
+			_refundItemBuffer.Clear();
+			EquipmentGrowthRules.GetDecomposeRefund(itemId, grade, level, _refundBuffer);
+			ForgeRules.AddDecomposeRefund(itemId, _refundItemBuffer, _refundBuffer);
 		}
 
 		private void addItem(int itemId, int count)

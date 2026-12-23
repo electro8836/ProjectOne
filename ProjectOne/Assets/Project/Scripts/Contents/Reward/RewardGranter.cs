@@ -56,7 +56,8 @@ namespace ProjectOne.Reward
 		private static readonly List<RolledReward> _rolled = new List<RolledReward>(8);
 
 		// 자동 분해 환급 내역 재사용 버퍼
-		private static readonly List<CurrencyCost> _refunds = new List<CurrencyCost>(1);
+		private static readonly List<CurrencyCost> _refunds = new List<CurrencyCost>(2);
+		private static readonly List<ItemCost> _refundItems = new List<ItemCost>(4);
 
 		// 그룹 하나를 굴려 즉시 지급하고 결과를 buffer 에 채운다(호출자가 버퍼를 소유).
 		// buffer 를 비우지 않고 **누적**한다 — 고유 드랍 + 지역 드랍처럼 두 그룹을 이어 굴릴 수 있다.
@@ -163,7 +164,7 @@ namespace ProjectOne.Reward
 
 				// 자동 분해 대상이면 인벤토리에 넣지 않는다 — 환급 재화와 그 획득 로그는 안에서 처리된다.
 				if (autoDecompose == true && reward.equipment != null
-					&& ProjectOne.Upgrade.EquipmentDecompose.TryAutoDecompose(reward.equipment, _refunds) == true)
+					&& ProjectOne.Upgrade.EquipmentDecompose.TryAutoDecompose(reward.equipment, _refunds, _refundItems) == true)
 				{
 					rewards.RemoveAt(i);
 					for (int r = 0; r < _refunds.Count; r++)
@@ -175,8 +176,17 @@ namespace ProjectOne.Reward
 						rewards.Insert(i + r, refund);
 					}
 
+					for (int r = 0; r < _refundItems.Count; r++)
+					{
+						GrantedReward refundItem = default(GrantedReward);
+						refundItem.type = RewardType.Item;
+						refundItem.itemId = _refundItems[r].itemId;
+						refundItem.count = _refundItems[r].count;
+						rewards.Insert(i + _refunds.Count + r, refundItem);
+					}
+
 					// 넣은 환급 항목은 이미 지급됐다 — 건너뛴다.
-					i += _refunds.Count - 1;
+					i += _refunds.Count + _refundItems.Count - 1;
 					continue;
 				}
 
