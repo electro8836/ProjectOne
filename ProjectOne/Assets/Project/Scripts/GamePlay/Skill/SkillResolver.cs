@@ -31,6 +31,10 @@ namespace ProjectOne.Skill
 
 		private bool _collectedDirty = true;
 
+		// 시전 때 정해지는 범위 배율 — 특수공격(대검 마나 비례 · 장비 충전 강화), 평타 한 번(장비 N번째 스윙).
+		// 무효화와 무관한 상태라 Invalidate 가 지우지 않는다. 바뀐 스킬의 캐시만 버린다.
+		private readonly Dictionary<EDT.Skill, float> _areaScales = new Dictionary<EDT.Skill, float>();
+
 		// 룬 모듈 합 — 형태(AttackForm)별, 평타 / 특수기 경로별 (스킬성장 설계 12장).
 		// 무기 교체·슬롯 변경·장착 모듈 성장 때 Invalidate 로 다시 모은다.
 		private const int FORM_COUNT = (int)AttackForm.Summon + 1;
@@ -57,6 +61,37 @@ namespace ProjectOne.Skill
 			_cache.Clear();
 			_collectedDirty = true;
 			Version++;
+		}
+
+		// 스킬 하나의 범위 배율을 정한다 — 1 이면 해제.
+		public void SetAreaScale(EDT.Skill id, float scale)
+		{
+			if (id == EDT.Skill.None)
+			{
+				return;
+			}
+
+			if (Mathf.Approximately(getAreaScale(id), scale) == true)
+			{
+				return;
+			}
+
+			if (Mathf.Approximately(scale, 1f) == true)
+			{
+				_areaScales.Remove(id);
+			}
+			else
+			{
+				_areaScales[id] = scale;
+			}
+
+			_cache.Remove(id);
+		}
+
+		private float getAreaScale(EDT.Skill id)
+		{
+			float scale;
+			return (_areaScales.TryGetValue(id, out scale) == true) ? scale : 1f;
 		}
 
 		// 리졸브 결과를 얻는다. 데이터가 없으면 null.
@@ -97,8 +132,10 @@ namespace ProjectOne.Skill
 			// 이 공격에 붙는 룬 모듈 — 요청한 ID 가 장착 무기의 평타·특수기일 때만 있다.
 			AttackModule module = findModule(requestedId, source.Form);
 
-			// 건드릴 모디파이어도 모듈도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
-			if (hasAnyModifier(finalId, source) == false && module.IsEmpty == true)
+			float areaScale = getAreaScale(requestedId);
+
+			// 건드릴 모디파이어도 모듈도 범위 배율도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
+			if (hasAnyModifier(finalId, source) == false && module.IsEmpty == true && areaScale == 1f)
 			{
 				ResolvedSkill passthrough = ResolvedSkill.CreatePassthrough(finalId);
 				return passthrough;
@@ -122,6 +159,12 @@ namespace ProjectOne.Skill
 
 			// [7] 룬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
 			ApplyModule(resolved, module);
+
+			// [8] 시전 때 정해진 범위 배율 — 모듈과 같은 자리에 곱한다
+			if (areaScale != 1f)
+			{
+				scaleArea(resolved.Row, areaScale);
+			}
 
 			// 검기는 타격을 투사체로도 내보낸다 — 그 투사체에는 같은 경로의 투사체 형태 모듈이 붙는다 (설계 12.3).
 			if (module.wave > 0f)
@@ -163,26 +206,32 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			switch (resolved.Row.Form)
+			scaleArea(resolved.Row, module.SizeScale);
+		}
+
+		// 형태별로 크기를 정하는 자리에 배율을 곱한다.
+		private static void scaleArea(Table_Skill.Row row, float scale)
+		{
+			switch (row.Form)
 			{
 				case AttackForm.Strike:
-					resolved.Row.ScanRange *= module.SizeScale;
+					row.ScanRange *= scale;
 					break;
 
 				case AttackForm.Beam:
-					resolved.Row.ScanParam *= module.SizeScale;
+					row.ScanParam *= scale;
 					break;
 
 				// 지점에서 터지는 공격의 피격 반경은 ScanParam 이다 (EffectOrigin=Location).
 				// 전이는 ScanRange 가 튀는 거리, 시전자 주변을 치는 원형은 ScanRange 가 반경이다.
 				case AttackForm.Area:
-					if (resolved.Row.ScanType == SkillScanTypes.Jump || resolved.Row.ScanType == SkillScanTypes.Circle)
+					if (row.ScanType == SkillScanTypes.Jump || row.ScanType == SkillScanTypes.Circle)
 					{
-						resolved.Row.ScanRange *= module.SizeScale;
+						row.ScanRange *= scale;
 						break;
 					}
 
-					resolved.Row.ScanParam *= module.SizeScale;
+					row.ScanParam *= scale;
 					break;
 			}
 		}

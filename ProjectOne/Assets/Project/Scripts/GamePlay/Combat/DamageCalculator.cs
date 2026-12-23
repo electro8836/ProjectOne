@@ -179,6 +179,13 @@ namespace ProjectOne.Combat
 				damageReduction += t.GetStat(Stat.Stat_PeriodicDamageReduction);
 			}
 
+			// 체력이 높을 때 받는 피해 감소 (장비 성채 갑주)
+			float highHpReduction = t.GetStat(Stat.Stat_HighHpDamageReduction);
+			if (highHpReduction > 0f && GetHpRatio(target) >= SkillConstants.HIGH_HP_RATIO)
+			{
+				damageReduction += highHpReduction;
+			}
+
 			if (damageReduction > MAX_DAMAGE_REDUCTION)
 			{
 				damageReduction = MAX_DAMAGE_REDUCTION;

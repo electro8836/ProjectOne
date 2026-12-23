@@ -453,6 +453,13 @@ namespace ProjectOne.UI
 
 		// ── 등급 해금 옵션 ────────────────────────────────────────────────
 
+		// 효과 장비의 등급 옵션 — 장비 효과 수치를 키우는 모디파이어 옵션
+		private static bool isGradeEffectBonus(Option option)
+		{
+			OptionCatalog.Entry entry;
+			return option != Option.None && OptionCatalog.TryGet(option, out entry) == true && entry.type == OptionTypes.Modifier;
+		}
+
 		// Normal~Mythic 6칸 고정. 아이템 등급보다 높은 등급은 미해금으로 표시한다.
 		private void buildGradeOptions(EquipmentInstance instance, Table_Equipment.Row equip)
 		{
@@ -485,6 +492,12 @@ namespace ProjectOne.UI
 					line.text = StatOptionText.FormatStat(detail, value, line.unlocked == false);
 					line.rangeText = StatOptionText.FormatRange(detail, row.UnlockOpt_MinVal, row.UnlockOpt_MaxVal);
 					line.hasRange = true;	// 범위는 능력치 옵션일 때만 — 여기 도달했다는 것이 곧 스탯이라는 뜻이다
+				}
+				else if (row != null && isGradeEffectBonus(row.UnlockOpt_ID) == true)
+				{
+					// 전설 · 신화 — 효과 수치 +30% (빌드 지침 8.3). 품질과 무관한 고정값이다.
+					line.hasOption = true;
+					line.text = Loc.Format(Localization.Equip_GradeEffectBonus, "+" + UnityEngine.Mathf.RoundToInt(row.UnlockOpt_MinVal * 100f) + "%");
 				}
 
 				_gradeLines.Add(line);

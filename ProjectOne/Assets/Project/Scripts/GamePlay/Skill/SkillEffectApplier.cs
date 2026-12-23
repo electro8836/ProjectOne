@@ -131,21 +131,27 @@ namespace ProjectOne.Skill
 					case SkillEffectTypes.BuffCheck:
 						succeeded = applyBuffCheck(row, caster);
 						break;
-					case SkillEffectTypes.RandomOne:
-						// 연쇄 중 하나만 고른다 — 성공으로 두면 연쇄 전부가 나가므로 여기서 직접 적용한다.
-						applyRandomOne(row, caster, skillId, scanned, depth);
-						break;
 					case SkillEffectTypes.Shield:
 						succeeded = applyShield(row, targets);
 						break;
 					case SkillEffectTypes.SelfHurt:
 						succeeded = applySelfHurt(row, caster, skillId, damageScale);
 						break;
-					case SkillEffectTypes.RuneCooldown:
-						succeeded = applyRuneCooldown(row, caster);
-						break;
 					case SkillEffectTypes.RepeatHit:
 						succeeded = applyRepeatHit(caster, skillId, targets);
+						break;
+					case SkillEffectTypes.ManaRestore:
+						succeeded = applyManaRestore(row, caster);
+						break;
+					case SkillEffectTypes.SpecialBoost:
+						succeeded = applySpecialBoost(row, caster);
+						break;
+					case SkillEffectTypes.SwingArea:
+						// 범위는 스윙을 시작할 때 SkillContainer 가 이미 걸었다 — 적용 시점에는 할 일이 없다.
+						succeeded = true;
+						break;
+					case SkillEffectTypes.Cleanse:
+						succeeded = applyCleanse(targets);
 						break;
 					default:
 						Debug.LogError($"[SkillEffectApplier] 알 수 없는 EffectType — Effect:{row.ID} Type:{row.EffectType}");
@@ -538,7 +544,34 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			caster.SkillContainer.NotifyNormalAttackHit(skillId, origin, victims);
+			int ownerSwing = (_currentSwing != 0) ? getSwingOwner(_currentSwing) : caster.SkillContainer.CurrentSwing;
+			caster.SkillContainer.NotifyNormalAttackHit(skillId, origin, victims, ownerSwing);
+		}
+
+		// 공격 번호 → 그 공격을 낸 평타 스윙 번호. 날아가는 발이 늦게 맞아도 자기 스윙으로 센다.
+		// 히어로의 공격만 기록한다 — 몬스터 투사체가 칸을 밀어내지 않게.
+		static readonly int[] _swingOwnerKeys = new int[32];
+		static readonly int[] _swingOwnerValues = new int[32];
+		static int _swingOwnerIndex;
+
+		static void recordSwingOwner(int swing, UnitBase caster)
+		{
+			_swingOwnerKeys[_swingOwnerIndex] = swing;
+			_swingOwnerValues[_swingOwnerIndex] = (caster.SkillContainer != null) ? caster.SkillContainer.CurrentSwing : 0;
+			_swingOwnerIndex = (_swingOwnerIndex + 1) % _swingOwnerKeys.Length;
+		}
+
+		static int getSwingOwner(int swing)
+		{
+			for (int i = 0; i < _swingOwnerKeys.Length; i++)
+			{
+				if (_swingOwnerKeys[i] == swing)
+				{
+					return _swingOwnerValues[i];
+				}
+			}
+
+			return 0;
 		}
 
 		// 공격 번호 — 투사체를 내는 효과가 발동할 때마다 1씩 오른다. 그 공격의 모든 발(연사·메아리 포함)이 같은 번호를 갖는다.
@@ -635,6 +668,12 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
+			// 장비 주기 방호 — 몬스터 투사체 1발 무효 · 정화 직후 지속 피해 무시 (빌드 지침 8.2 형식 14)
+			if (blocksByGearWard(caster, target) == true)
+			{
+				return false;
+			}
+
 			// 튕긴 투사체의 후속 적중은 온히트(적중 시 발동·흡혈)를 켜지 않는다 — 한 발이 연달아 발동을 일으키지 않게.
 			bool triggersOnHit = row.OnHitTrigger == true && _followUpHitDepth == 0;
 
@@ -683,11 +722,10 @@ namespace ProjectOne.Skill
 				moduleScale *= 1f + hero.Stats.GetStat(Stat.Stat_PeriodicDamageBonus);
 			}
 
-			// 룬 공격 — 룬 피해량 스탯 (비술 장비). 다음 룬 2배는 SkillContainer 가 예약 효과의 배율에 싣는다
-			bool isRuneAttack = hero != null && RuneCatalog.IsRuneAttack(skillId) == true;
-			if (isRuneAttack == true)
+			// 특수공격 — 발동 때 정한 피해 배율 (대검 마나 비례 · 장비 강화)
+			if (isSpecial == true)
 			{
-				moduleScale *= hero.Runes.RuneDamageScale;
+				moduleScale *= hero.Mana.SpecialDamageScale;
 			}
 
 			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
@@ -719,6 +757,20 @@ namespace ProjectOne.Skill
 			}
 
 			int finalDamage = applySkillHitGuard(attacker, target, result.Damage, isNormal, isPeriodic);
+
+			// 급소 표식 — 히어로의 치명이 표식을 소모하고 피해를 키운다. 표식은 발동이 끝난 뒤 거둔다 —
+			// 이 치명이 부르는 표식 발동이 같은 자리에 다시 표식을 걸지 못하게 (버프는 이미 있으면 무시).
+			bool consumedMark = false;
+			if (isCriticalHit == true && hero != null && attacker == hero && isPeriodic == false)
+			{
+				float markBonus = getVitalMarkBonus(hero, target);
+				if (markBonus > 0f)
+				{
+					finalDamage = Mathf.RoundToInt(finalDamage * (1f + markBonus));
+					consumedMark = true;
+					_consumingMarks.Add(target);
+				}
+			}
 
 			DamageInfo info = default(DamageInfo);
 			info.Attacker = attacker;
@@ -761,21 +813,15 @@ namespace ProjectOne.Skill
 				hero.Runes.OnDamageDealt(finalDamage);
 			}
 
-			// 룬 공격 적중 — 비술 장비 효과의 발동 (지속 피해 틱은 제외)
-			if (isRuneAttack == true && finalDamage > 0 && isPeriodic == false)
-			{
-				hero.Runes.OnRuneHit(target, finalDamage);
-			}
-
 			// 온히트 계열 발동 — 다단히트에는 TRUE 를 넣지 않는 것이 데이터 규약이다 (설계 5.7)
 			if (triggersOnHit == true && attacker.SkillContainer != null)
 			{
 				// 발동될 스킬이 좌표 고정형이면 이 대상 자리에서 터진다.
 				Vector2 hitOrigin = target.HitCenter;
-				attacker.SkillContainer.TriggerOnHit(hitOrigin);
+				attacker.SkillContainer.TriggerOnHit(target);
 				if (result.IsCritical == true)
 				{
-					attacker.SkillContainer.TriggerOnCrit(hitOrigin);
+					attacker.SkillContainer.TriggerOnCrit(target, finalDamage);
 				}
 
 				// 각인 위압 — 히어로의 적중에만
@@ -800,11 +846,134 @@ namespace ProjectOne.Skill
 			// 장비 효과 "특수기 적중 시" — 히어로가 직접 낸 특수기만, 맞은 대상마다 (빌드 지침 8.5)
 			if (isSpecial == true && hero.SkillContainer != null)
 			{
-				hero.SkillContainer.TriggerOnSpecialHit(target.HitCenter);
+				hero.SkillContainer.TriggerOnSpecialHit(target);
+			}
+
+			if (consumedMark == true)
+			{
+				_consumingMarks.Remove(target);
+				if (target.BuffContainer != null)
+				{
+					target.BuffContainer.Remove(SkillConstants.VITAL_MARK_BUFF);
+				}
 			}
 
 			// 위의 발동들이 낸 중첩 피해가 값을 덮어썼을 수 있다 — 이 피해의 결과로 되돌린다.
 			LastHitCritical = isCriticalHit;
+			return true;
+		}
+
+		// 장비 주기 방호 — 히어로가 받는 피해를 통째로 막는다.
+		//   화살막이  몬스터 투사체 1발을 막고 버프를 거둔다
+		//   정화      버프가 있는 동안 지속 피해를 무시한다
+		static bool blocksByGearWard(UnitBase caster, UnitBase target)
+		{
+			if (target.BuffContainer == null || (target is Hero) == false)
+			{
+				return false;
+			}
+
+			if (_periodicTickDepth > 0)
+			{
+				return target.BuffContainer.Has(SkillConstants.DOT_IMMUNE_BUFF);
+			}
+
+			UnitBase attacker = (caster.Owner != null) ? caster.Owner : caster;
+			if (_projectileHitDepth > 0 && attacker.GetUnitType() == UnitType.Monster && target.BuffContainer.Has(SkillConstants.ARROW_WARD_BUFF) == true)
+			{
+				target.BuffContainer.Remove(SkillConstants.ARROW_WARD_BUFF);
+				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, true));
+				return true;
+			}
+
+			return false;
+		}
+
+		// 지금 소모 중인 급소 표식의 대상 — 표식을 거두기 전 발동이 같은 대상에게 다시 치명을 내도 배율을 한 번만 준다
+		static readonly HashSet<UnitBase> _consumingMarks = new HashSet<UnitBase>();
+
+		// 히어로가 건 급소 표식의 피해 증가 — 표식이 없으면 0. 증가량은 표식을 건 효과의 Ratio 다.
+		static float getVitalMarkBonus(Hero hero, UnitBase target)
+		{
+			if (target.BuffContainer == null || _consumingMarks.Contains(target) == true)
+			{
+				return 0f;
+			}
+
+			BuffRuntime mark = target.BuffContainer.GetRuntime(SkillConstants.VITAL_MARK_BUFF);
+			if (mark == null || mark.Source != hero)
+			{
+				return 0f;
+			}
+
+			return mark.ValueScale;
+		}
+
+		// 장비 효과 — 히어로 마나 고정량 회복
+		static bool applyManaRestore(Table_SkillEffect.Row row, UnitBase caster)
+		{
+			Hero hero = caster as Hero;
+			ManaRestoreParams p;
+			if (hero == null || SkillEffectParams.TryParseManaRestore(row, out p) == false)
+			{
+				return false;
+			}
+
+			hero.Mana.Gain(p.FlatValue);
+			return true;
+		}
+
+		// 장비 효과 — 지금 발동하는 특수공격을 강화한다 ("특수공격 발동 시" 발동 중에만 의미가 있다)
+		static bool applySpecialBoost(Table_SkillEffect.Row row, UnitBase caster)
+		{
+			Hero hero = caster as Hero;
+			SpecialBoostParams p;
+			if (hero == null || SkillEffectParams.TryParseSpecialBoost(row, out p) == false)
+			{
+				return false;
+			}
+
+			hero.Mana.AddBoost(p.DamageRatio, p.AreaRatio, p.IdlePerSecond, p.IdleCap);
+			return true;
+		}
+
+		// 정화가 지울 디버프를 모아 두는 버퍼 — 순회 중 제거를 피한다
+		static readonly List<EDT.Buff> _cleanseBuffer = new List<EDT.Buff>(4);
+
+		// 정화 — 대상의 지속 피해 디버프(주기 발동 디버프)를 모두 지운다
+		static bool applyCleanse(List<UnitBase> targets)
+		{
+			if (targets == null)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < targets.Count; i++)
+			{
+				UnitBase target = targets[i];
+				if (target == null || target.BuffContainer == null)
+				{
+					continue;
+				}
+
+				IReadOnlyList<EDT.Buff> debuffs = target.BuffContainer.GetDebuffs();
+				for (int d = debuffs.Count - 1; d >= 0; d--)
+				{
+					_cleanseBuffer.Add(debuffs[d]);
+				}
+
+				for (int d = 0; d < _cleanseBuffer.Count; d++)
+				{
+					Table_Buff.Row buff = Table_Buff.Get(_cleanseBuffer[d]);
+					if (buff != null && buff.TickInterval > 0f)
+					{
+						target.BuffContainer.Remove(_cleanseBuffer[d]);
+					}
+				}
+
+				_cleanseBuffer.Clear();
+			}
+
 			return true;
 		}
 
@@ -853,7 +1022,7 @@ namespace ProjectOne.Skill
 
 		// 자기 체력을 깎고 피격으로 처리한다 (룬 피의 서약) — 막기 · 회피 판정 없이 들어간다.
 		// MinHpRatio 아래로는 깎지 않는다. 깎을 것이 없으면 피격도 아니다.
-		// damageScale 은 이 발동의 피해 배율(다음 룬 2배 등) — 서약 각성 폭발이 받는다.
+		// damageScale 은 이 발동의 피해 배율(메아리 등) — 서약 각성 폭발이 받는다.
 		static bool applySelfHurt(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, float damageScale)
 		{
 			SelfHurtParams p;
@@ -918,30 +1087,7 @@ namespace ProjectOne.Skill
 			return 1f - Mathf.Clamp01(caster.Stats.GetStat(Stat.Stat_TickIntervalReduction));
 		}
 
-		// 장착 룬 쿨 감소 — 전부 FlatValue 초, 그리고 무작위 ResetCount 개를 즉시 완료 (비술 장비).
-		static bool applyRuneCooldown(Table_SkillEffect.Row row, UnitBase caster)
-		{
-			RuneCooldownParams p;
-			if (SkillEffectParams.TryParseRuneCooldown(row, out p) == false || caster.SkillContainer == null)
-			{
-				return false;
-			}
-
-			bool any = false;
-			if (p.FlatValue > 0f)
-			{
-				any = caster.SkillContainer.ReduceRuneCooldowns(p.FlatValue) == true || any;
-			}
-
-			for (int i = 0; i < p.ResetCount; i++)
-			{
-				any = caster.SkillContainer.ResetRandomRuneCooldown() == true || any;
-			}
-
-			return any;
-		}
-
-		// 방금 발동을 일으킨 피해를 같은 대상에게 한 번 더 (비술 목걸이). 추가분은 룬 공격이 아니라 다시 발동하지 않는다.
+		// 방금 치명 발동을 일으킨 피해를 같은 대상에게 한 번 더 (급소의 반지). 추가분은 다시 발동하지 않는다.
 		static bool applyRepeatHit(UnitBase caster, EDT.Skill skillId, List<UnitBase> targets)
 		{
 			int damage = (caster.SkillContainer != null) ? caster.SkillContainer.LastTriggerDamage : 0;
@@ -988,21 +1134,6 @@ namespace ProjectOne.Skill
 			}
 
 			return caster.BuffContainer.Has(p.RefID);
-		}
-
-		// 연쇄 효과 중 하나를 무작위로 골라 적용한다 (장비 효과 "무작위 효과").
-		static void applyRandomOne(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> scanned, int depth)
-		{
-			if (row.ChainEffectIDs == null || row.ChainEffectIDs.Length == 0)
-			{
-				return;
-			}
-
-			SkillEffect chosen = row.ChainEffectIDs[Random.Range(0, row.ChainEffectIDs.Length)];
-			if (chosen != SkillEffect.None)
-			{
-				Apply(chosen, caster, skillId, scanned, depth + 1);
-			}
 		}
 
 		// 평타 피해인가 — 평타 스킬(SkillCategory=Normal)이 낸 피해만 평타다.
@@ -1108,7 +1239,7 @@ namespace ProjectOne.Skill
 			return true;
 		}
 
-		// damageScale 은 이 발동의 피해 배율 — 룬이 건 버프만 지속 피해에 싣는다(다음 룬 2배).
+		// damageScale 은 이 발동의 피해 배율 — 룬이 건 버프만 1 보다 큰 배율을 지속 피해에 싣는다.
 		// 메아리처럼 1 보다 작은 배율은 싣지 않는다 — 지속 피해는 메아리로 약해지지 않는다.
 		static bool applyBuff(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, float damageScale)
 		{
@@ -1309,6 +1440,10 @@ namespace ProjectOne.Skill
 
 			// 룬 — 메아리는 그 묶음을 늦게 약하게 한 번 더 쏜다 (설계 12.4).
 			int swing = ++_swingSerial;
+			if (caster is Hero)
+			{
+				recordSwingOwner(swing, caster);
+			}
 			fireVolley(row, caster, skillId, targets, projectile, p, 0f, 0f, 1f, swing);
 			for (int k = 1; k <= module.echo; k++)
 			{
@@ -1696,7 +1831,7 @@ namespace ProjectOne.Skill
 		// RangeRatio 만큼 키워 지금 다시 탐색하고, Circle 이면 같은 거리의 원형으로 바꾼다.
 		// 연쇄(ChainEffectIDs)는 이 재탐색 대상에게 건다 — 시전 시점 탐색 결과는 평타 범위와 무관하다.
 		// 좌표 고정(Location)이면 다시 탐색하지 않고 그 자리에서 탐색한 대상(균열 안의 적)에게 평타 판정을 낸다.
-		// 들어온 배율(메아리 · 다음 룬 2배 등)은 평타 피해 배율에 곱한다.
+		// 들어온 배율(메아리 등)은 평타 피해 배율에 곱한다.
 		static void applyNormalAttack(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int depth, float damageScale)
 		{
 			NormalAttackParams p;

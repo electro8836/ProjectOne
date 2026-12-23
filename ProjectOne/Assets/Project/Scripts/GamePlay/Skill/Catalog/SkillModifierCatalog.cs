@@ -238,6 +238,7 @@ namespace ProjectOne.Skill
 			{
 				case SkillCastingTypes.Casting:		return paramKey == "CastTime";
 				case SkillCastingTypes.OnCombo:		return paramKey == "ComboCount";
+				case SkillCastingTypes.OnSwing:		return paramKey == "SwingCount";
 				case SkillCastingTypes.OnLowHP:		return paramKey == "HPThreshold";
 				case SkillCastingTypes.Aura:		return paramKey == "TickInterval";
 
@@ -251,6 +252,7 @@ namespace ProjectOne.Skill
 				case SkillCastingTypes.OnSpecial:
 				case SkillCastingTypes.OnSpecialHit:
 				case SkillCastingTypes.OnEmpoweredHit:
+				case SkillCastingTypes.OnManaFull:
 					return paramKey == "TriggerChance";
 			}
 

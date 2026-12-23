@@ -37,7 +37,7 @@ namespace ProjectOne.Buff
 		// 이 버프가 거는 StatChange 의 Value 에 곱해지는 배율. 부여한 SkillEffect 의 Ratio 에서 온다.
 		public float ValueScale { get; private set; }
 
-		// 이 인스턴스의 지속 피해에 곱해지는 배율 — 건 발동의 피해 배율(다음 룬 2배 등)
+		// 이 인스턴스의 지속 피해에 곱해지는 배율 — 건 발동의 피해 배율
 		public float TickScale { get; private set; }
 
 		// 갱신으로 다시 걸렸을 때 — 지속 피해 배율을 새로 건 발동의 값으로 바꾼다.

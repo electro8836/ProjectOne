@@ -114,11 +114,25 @@ namespace ProjectOne.Skill
 		public float MinHpRatio;
 	}
 
-	// RuneCooldown — 장착 룬 쿨을 FlatValue 초 줄이고, 무작위 ResetCount 개를 즉시 완료
-	public struct RuneCooldownParams
+	// ManaRestore — 히어로 마나 고정량 회복 (장비 효과)
+	public struct ManaRestoreParams
 	{
 		public float FlatValue;
-		public int ResetCount;
+	}
+
+	// SpecialBoost — 이번 특수공격의 피해 · 범위 증가, 쉰 시간 비례 피해 증가 (장비 효과)
+	public struct SpecialBoostParams
+	{
+		public float DamageRatio;
+		public float AreaRatio;
+		public float IdlePerSecond;
+		public float IdleCap;
+	}
+
+	// SwingArea — 이번 스윙의 평타 범위 증가 (장비 N번째 스윙)
+	public struct SwingAreaParams
+	{
+		public float Ratio;
 	}
 
 	// Execute — 체력 비율이 HpThreshold 이하인 대상에게만 피해
@@ -410,19 +424,57 @@ namespace ProjectOne.Skill
 			return true;
 		}
 
-		public static bool TryParseRuneCooldown(Table_SkillEffect.Row row, out RuneCooldownParams p)
+		public static bool TryParseManaRestore(Table_SkillEffect.Row row, out ManaRestoreParams p)
 		{
-			p = default(RuneCooldownParams);
+			p = default(ManaRestoreParams);
 			if (row == null)
 			{
 				return false;
 			}
 
 			p.FlatValue = readFloat(row, "FlatValue", 0f);
-			p.ResetCount = readInt(row, "ResetCount", 0);
-			if (p.FlatValue <= 0f && p.ResetCount <= 0)
+			if (p.FlatValue <= 0f)
 			{
 				logMissing(row, "FlatValue");
+				return false;
+			}
+
+			return true;
+		}
+
+		public static bool TryParseSpecialBoost(Table_SkillEffect.Row row, out SpecialBoostParams p)
+		{
+			p = default(SpecialBoostParams);
+			if (row == null)
+			{
+				return false;
+			}
+
+			p.DamageRatio = readFloat(row, "DamageRatio", 0f);
+			p.AreaRatio = readFloat(row, "AreaRatio", 0f);
+			p.IdlePerSecond = readFloat(row, "IdlePerSecond", 0f);
+			p.IdleCap = readFloat(row, "IdleCap", 0f);
+			if (p.DamageRatio <= 0f && p.AreaRatio <= 0f && p.IdlePerSecond <= 0f)
+			{
+				logMissing(row, "DamageRatio");
+				return false;
+			}
+
+			return true;
+		}
+
+		public static bool TryParseSwingArea(Table_SkillEffect.Row row, out SwingAreaParams p)
+		{
+			p = default(SwingAreaParams);
+			if (row == null)
+			{
+				return false;
+			}
+
+			p.Ratio = readFloat(row, "Ratio", 0f);
+			if (p.Ratio <= 0f)
+			{
+				logMissing(row, "Ratio");
 				return false;
 			}
 

@@ -43,9 +43,6 @@ namespace ProjectOne.Unit
 		private const EDT.Skill OathBurst = EDT.Skill.Skill_Rune_Oath_Burst;
 		private const SkillEffect OathBurstEffect = SkillEffect.SE_Rune_Oath_Burst_Damage;
 
-		// 비술 유물 — 다음 룬 발동 한 번의 피해 2배 (빌드 지침 8.5). 배율은 SkillContainer 가 그 발동의 예약 효과에 싣는다.
-		private const EDT.Buff DoubleNextRuneBuff = EDT.Buff.BUFF_Eq_DiceRune;
-
 		private readonly Hero _hero;
 
 		private float _fangRate;
@@ -188,33 +185,6 @@ namespace ProjectOne.Unit
 			}
 		}
 
-		// 룬 공격 피해 배율 — 룬 피해량 스탯 (비술 장비, 빌드 지침 8.4)
-		public float RuneDamageScale
-		{
-			get { return 1f + ((_hero.Stats != null) ? _hero.Stats.GetStat(Stat.Stat_RuneDamageBonus) : 0f); }
-		}
-
-		// 룬이 발동하기 직전 SkillContainer 가 부른다 — 다음 룬 2배를 이 발동에 쓴다. 썼으면 true.
-		public bool OnRuneCast()
-		{
-			if (_hero.BuffContainer == null || _hero.BuffContainer.Has(DoubleNextRuneBuff) == false)
-			{
-				return false;
-			}
-
-			_hero.BuffContainer.Remove(DoubleNextRuneBuff);
-			return true;
-		}
-
-		// 룬 공격이 적에게 피해를 준 뒤 SkillEffectApplier 가 부른다 — 장비 효과의 룬 적중 발동.
-		public void OnRuneHit(UnitBase target, int damage)
-		{
-			if (_hero.SkillContainer != null)
-			{
-				_hero.SkillContainer.TriggerOnRuneHit(target, damage);
-			}
-		}
-
 		// 끓는 심장 각성 — 대체평타가 끝날 때 HeroMana 가 부른다.
 		public void OnEmpowerEnd()
 		{
@@ -242,7 +212,7 @@ namespace ProjectOne.Unit
 			SkillExecutor.Execute(BleedBurst, _hero, 1f, true, origin);
 		}
 
-		// 피의 서약 각성 — 자해한 체력 × 각성 값만큼 주변 적에게 피해. damageScale 은 그 발동의 피해 배율(다음 룬 2배).
+		// 피의 서약 각성 — 자해한 체력 × 각성 값만큼 주변 적에게 피해. damageScale 은 그 발동의 피해 배율.
 		public void OnSelfHurt(int amount, float damageScale)
 		{
 			if (_oathScale <= 0f || amount <= 0)

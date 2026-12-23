@@ -55,7 +55,7 @@ namespace ProjectOne.Buff
 
 		// duration / stackMax 는 부여하는 SkillEffect 가 정한다 (설계 8.3).
 		// valueScale 은 버프가 거는 StatChange 의 Value 에 곱해지는 배율이다 — 같은 버프를 세기만 달리 걸 때 쓴다.
-		// tickScale 은 이 인스턴스의 지속 피해에 곱해지는 배율이다 — 다음 룬 2배처럼 건 발동의 피해 배율을 잇는다.
+		// tickScale 은 이 인스턴스의 지속 피해에 곱해지는 배율이다 — 건 발동의 피해 배율을 잇는다.
 		public void Apply(EDT.Buff id, float duration, int stackMax, UnitBase source, EDT.Skill sourceSkill, float valueScale = 1f, float tickScale = 1f)
 		{
 			if (id == EDT.Buff.None)
