@@ -74,11 +74,11 @@
 				<ui:Label name="forge-empty" text="#Craft_PickRecipe" class="forge-empty" />
 			</ui:VisualElement>
 
-			<!-- 재련: 보호석 · 칸 · 재련석. 돌 칸(칸 + 개수 + 이름)은 CraftUI 가 만들고, 누르면 넣기/빼기 -->
+			<!-- 재련: 보호석 · 칸 · 빈 자리(가운데 맞춤). 보호석 칸(칸 + 개수 + 이름)은 CraftUI 가 만들고, 누르면 넣기/빼기 -->
 			<ui:VisualElement name="panel-1" class="craft-panel">
 				<ui:VisualElement name="reforge-protect" class="forge-mat reforge-stone" />
 				<ui:VisualElement name="slot-reforge" class="craft-slot"><ui:Label text="#Common_EquipSelect" class="craft-slot__hint" picking-mode="Ignore" /></ui:VisualElement>
-				<ui:VisualElement name="reforge-stone" class="forge-mat reforge-stone" />
+				<ui:VisualElement class="forge-mat reforge-stone" picking-mode="Ignore" />
 			</ui:VisualElement>
 
 			<!-- 강화: 칸 하나 -->

@@ -84,9 +84,8 @@ namespace ProjectOne.UI
 		private long _sourceUid;
 		private long _targetUid;
 
-		// 재련에 보호석·재련석을 넣을지. 모자라면 다시 그릴 때 꺼진다.
+		// 재련에 보호석을 넣을지. 모자라면 다시 그릴 때 꺼진다.
 		private bool _useProtect;
-		private bool _useStone;
 		private int _reforgeFromQuality;	// 응답 문구용 — 요청 시점 품질
 
 		// 이번 rebuild 끝에 실행 성공 연출을 재생할지. 실행 성공 응답에서만 채운다.
@@ -370,7 +369,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			if (ForgeService.IsReforgeAffordable(instance, _useProtect, _useStone) == false)
+			if (ForgeService.IsReforgeAffordable(instance, _useProtect) == false)
 			{
 				return;
 			}
@@ -379,13 +378,12 @@ namespace ProjectOne.UI
 			request.uid = instance.uid;
 			request.fromQuality = instance.quality;
 			request.useProtect = _useProtect;
-			request.useStone = _useStone;
 			_reforgeFromQuality = instance.quality;
 			_pendingGrowth = true;
 			NetworkManager.Instance.RequestForgeReforge(request, onReforgeResponse);
 		}
 
-		// 돌 칸 — 넣기/빼기. 모자라면 넣지 않고 알린다.
+		// 보호석 칸 — 넣기/빼기. 모자라면 넣지 않고 알린다.
 		private void onReforgeStoneClicked(int index)
 		{
 			EquipmentInstance instance = findEquipment(_reforgeUid);
@@ -394,31 +392,20 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			bool isProtect = index == CraftUI.REFORGE_PROTECT;
-			bool turnOn = isProtect ? (_useProtect == false) : (_useStone == false);
+			bool turnOn = _useProtect == false;
 			if (turnOn == true)
 			{
 				ForgeItemCost protect;
-				ForgeItemCost stone;
-				ForgeService.GetReforgeStones(instance, out protect, out stone);
-				ForgeItemCost cost = isProtect ? protect : stone;
-				if (cost.IsEnough == false)
+				ForgeService.GetReforgeProtect(instance, out protect);
+				if (protect.IsEnough == false)
 				{
-					Table_Item.Row row = Table_Item.Get(cost.itemId);
+					Table_Item.Row row = Table_Item.Get(protect.itemId);
 					UIManager.Instance.ShowAlertMessage(Loc.Format(Localization.Craft_NotEnoughItem, (row != null) ? Loc.Get(row.Name) : string.Empty));
 					return;
 				}
 			}
 
-			if (isProtect == true)
-			{
-				_useProtect = turnOn;
-			}
-			else
-			{
-				_useStone = turnOn;
-			}
-
+			_useProtect = turnOn;
 			rebuild();
 		}
 
@@ -629,7 +616,6 @@ namespace ProjectOne.UI
 			string info = Loc.Get(Localization.Craft_ReforgeGuide);
 			bool canRun = false;
 			ForgeItemCost protect = new ForgeItemCost();
-			ForgeItemCost stone = new ForgeItemCost();
 			_reforgeItems.Clear();
 			_costs.Clear();
 			if (instance != null)
@@ -647,19 +633,18 @@ namespace ProjectOne.UI
 				}
 				else
 				{
-					ForgeService.GetReforgeStones(instance, out protect, out stone);
+					ForgeService.GetReforgeProtect(instance, out protect);
 
-					// 넣기로 한 돌이 다 떨어졌으면 끈다.
+					// 넣기로 한 보호석이 다 떨어졌으면 끈다.
 					_useProtect = _useProtect && protect.IsEnough;
-					_useStone = _useStone && stone.IsEnough;
 
 					ForgeService.GetReforgeCosts(instance, _reforgeItems, _costs);
-					canRun = ForgeService.IsReforgeAffordable(instance, _useProtect, _useStone);
+					canRun = ForgeService.IsReforgeAffordable(instance, _useProtect);
 				}
 			}
 
 			view.SetReforgeInfo(info);
-			await view.RenderReforgeStonesAsync(protect.itemId > 0, protect, _useProtect, stone, _useStone, ct);
+			await view.RenderReforgeProtectAsync(protect.itemId > 0, protect, _useProtect, ct);
 			await view.RenderRequirementAsync(CraftMode.Reforge, instance != null, _reforgeItems, _costs, disableMessage, ct);
 
 			view.SetActionInteractable(CraftMode.Reforge, canRun);
@@ -1039,7 +1024,6 @@ namespace ProjectOne.UI
 		{
 			_reforgeUid = 0;
 			_useProtect = false;
-			_useStone = false;
 			_enhanceUid = 0;
 			_promoteUid = 0;
 			_sourceUid = 0;

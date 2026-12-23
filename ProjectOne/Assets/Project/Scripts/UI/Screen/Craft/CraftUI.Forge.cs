@@ -59,15 +59,14 @@ namespace ProjectOne.UI
 		public event Action OnMaterialListClicked;
 		public event Action OnTreeClicked;
 		public event Action<ItemCellView> OnForgeCellClicked;
-		public event Action<int> OnReforgeStoneClicked;	// 재련 칸 양옆 — REFORGE_PROTECT / REFORGE_STONE	// 트리의 칸 — 무엇인지는 칸의 Tag(FORGE_TAG_* · 재료 itemId · 재화)로 가린다
+		public event Action<int> OnReforgeStoneClicked;	// 재련 칸 옆 보호석 — REFORGE_PROTECT	// 트리의 칸 — 무엇인지는 칸의 Tag(FORGE_TAG_* · 재료 itemId · 재화)로 가린다
 
 		// 트리 칸 Tag — 재료 칸은 itemId(int), 재화 칸은 EDT.Currency 를 싣는다
 		public const string FORGE_TAG_RESULT = "result";
 		public const string FORGE_TAG_SOURCE = "source";
 
-		// 재련 칸 양옆 돌 칸 순서
+		// 재련 칸 옆 보호석 칸
 		public const int REFORGE_PROTECT = 0;
-		public const int REFORGE_STONE = 1;
 
 		private readonly Button[] _recipeTabs = new Button[RECIPE_TAB_COUNT];
 		private readonly List<ForgeMatView> _matViews = new List<ForgeMatView>();
@@ -93,7 +92,7 @@ namespace ProjectOne.UI
 		private Label _recipeEmpty;
 		private ScrollView _recipeList;
 		private Label _reforgeInfo;
-		private readonly ForgeMatView[] _stoneViews = new ForgeMatView[2];
+		private ForgeMatView _protectView;
 
 		private void bindForge(VisualElement root)
 		{
@@ -134,8 +133,7 @@ namespace ProjectOne.UI
 			_recipeList.AddManipulator(new ScrollDragManipulator(_recipeList));
 
 			_reforgeInfo = root.Q<Label>("reforge-info");
-			_stoneViews[REFORGE_PROTECT] = createStoneView(root.Q("reforge-protect"), REFORGE_PROTECT);
-			_stoneViews[REFORGE_STONE] = createStoneView(root.Q("reforge-stone"), REFORGE_STONE);
+			_protectView = createStoneView(root.Q("reforge-protect"), REFORGE_PROTECT);
 		}
 
 		// ── Presenter 가 호출하는 표시 API ─────────────────────────────────
@@ -169,13 +167,12 @@ namespace ProjectOne.UI
 			_reforgeInfo.text = text;
 		}
 
-		// 재련 칸 양옆 보호석·재련석. 넣기로 하면 금색 테두리 + 체크, 안 넣으면 흐리게, 모자라면 빨간 개수.
-		// shown 이 false 면(재련할 장비가 없음) 자리만 남기고 숨긴다.
-		public UniTask RenderReforgeStonesAsync(bool shown, ForgeItemCost protect, bool protectOn, ForgeItemCost stone, bool stoneOn, CancellationToken ct)
+		// 재련 칸 옆 보호석(선택). 넣기로 하면 금색 테두리 + 체크, 안 넣으면 흐리게, 모자라면 빨간 개수.
+		// shown 이 false 면(재련할 장비가 없음) 자리만 남기고 숨긴다. 재련석은 필수 재료라 아래 비용 줄에 나온다.
+		public UniTask RenderReforgeProtectAsync(bool shown, ForgeItemCost protect, bool protectOn, CancellationToken ct)
 		{
 			_forgeTasks.Clear();
-			bindStone(_stoneViews[REFORGE_PROTECT], shown, protect, protectOn, ct);
-			bindStone(_stoneViews[REFORGE_STONE], shown, stone, stoneOn, ct);
+			bindStone(_protectView, shown, protect, protectOn, ct);
 			return UniTask.WhenAll(_forgeTasks).SuppressCancellationThrow();
 		}
 

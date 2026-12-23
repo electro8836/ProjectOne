@@ -78,15 +78,14 @@ namespace ProjectOne.Shared
 		// EquipQuality 가중치가 없으면 false 와 함께 품질 1.0% 를 돌려준다. 드랍·기초 제작은 보정 없이 굴린다.
 		public static bool TryRollQuality(IRandomSource rng, out int quality)
 		{
-			return TryRollQuality(rng, 0, false, out quality);
+			return TryRollQuality(rng, 0, out quality);
 		}
 
 		// 보정을 얹어 굴린다 (제작시스템 설계 3.5·4장). 보정은 구간 가중치에 더하는 퍼센트다.
 		//   prevQuality > 0 : 티어 올리기 — 구간마다 UpgradeBonus × 이전 품질 비율 (이전 품질 100% 일 때 UpgradeBonus 그대로)
-		//   useStone        : 재련석 — 구간마다 StoneBonus
 		// 위 구간일수록 UpgradeBonus 가 커서, 이전 품질이 높을수록 어느 기준으로 보든 높은 품질이 더 잘 나온다.
 		// 정수만 쓰려고 가중치를 AssignWeight × (100 × Max + 보정 × Max) 로 둔다 — 비율은 같다.
-		public static bool TryRollQuality(IRandomSource rng, int prevQuality, bool useStone, out int quality)
+		public static bool TryRollQuality(IRandomSource rng, int prevQuality, out int quality)
 		{
 			_qualityWeights.Clear();
 			_qualityRows.Clear();
@@ -103,10 +102,6 @@ namespace ProjectOne.Shared
 			{
 				Table_EquipQuality.Row band = e.Current.Value;
 				int scaled = 100 * EquipmentQuality.Max + band.UpgradeBonus * prev;
-				if (useStone == true)
-				{
-					scaled += band.StoneBonus * EquipmentQuality.Max;
-				}
 
 				_qualityRows.Add(band);
 				_qualityWeights.Add(band.AssignWeight * scaled);

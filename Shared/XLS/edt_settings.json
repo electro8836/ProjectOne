@@ -5947,6 +5947,10 @@
     "WorldBoss.EliteKillExp": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "ForgeReforge.CrystalCount": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

@@ -13,7 +13,6 @@ namespace EDT {
             public int AssignWeight { get; set; } = 0;
             public float CalcRate { get; set; } = 0f;
             public int UpgradeBonus { get; set; } = 0;
-            public int StoneBonus { get; set; } = 0;
         }
 
         public const string Filename = "edt_equipquality.bytes";
@@ -42,7 +41,6 @@ namespace EDT {
                 row.AssignWeight = reader.ReadInt32();
                 row.CalcRate = reader.ReadSingle();
                 row.UpgradeBonus = reader.ReadInt32();
-                row.StoneBonus = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

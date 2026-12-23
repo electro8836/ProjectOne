@@ -9,7 +9,7 @@ namespace EDT {
         public class Row {
             public int ID { get; set; } = 0;
             public int Tier { get; set; } = 0;
-            public int CostRate { get; set; } = 0;
+            public int CrystalCount { get; set; } = 0;
             public int ProtectItemID { get; set; } = 0;
             public int ProtectCount { get; set; } = 0;
             public int StoneItemID { get; set; } = 0;
@@ -38,7 +38,7 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.Tier = reader.ReadInt32();
-                row.CostRate = reader.ReadInt32();
+                row.CrystalCount = reader.ReadInt32();
                 row.ProtectItemID = reader.ReadInt32();
                 row.ProtectCount = reader.ReadInt32();
                 row.StoneItemID = reader.ReadInt32();

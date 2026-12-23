@@ -26,14 +26,13 @@ namespace ProjectOne.Shared
 	}
 
 	// 재련 — 품질을 새로 굴린다. 서버 품질이 fromQuality 와 다르면 바꾸지 않고 현재 상태를 돌려준다.
-	// useProtect: 보호석 — 낮게 나오면 지금 품질 유지. useStone: 재련석 — 높은 구간 가중치 보정.
+	// useProtect: 보호석 — 낮게 나오면 지금 품질 유지. 재련석 · 마력의 결정은 항상 든다.
 	[System.Serializable]
 	public class ForgeReforgeRequest
 	{
 		public long uid;
 		public int fromQuality;
 		public bool useProtect;
-		public bool useStone;
 	}
 
 	// rolled 는 굴린 품질(0.1% 단위), 상태만 맞춘 응답이면 0. 보호석으로 지켰으면 equipment.quality 가 rolled 보다 높다.

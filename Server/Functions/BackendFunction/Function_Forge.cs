@@ -104,7 +104,7 @@ namespace BackendFunction
 						{
 							// 같은 UID — 등급·강화는 그대로, 장비 행은 다음 티어로 바뀌고 품질은 이전 품질 보정을 얹어 새로 굴린다.
 							int quality;
-							EquipmentRoll.TryRollQuality(rng, target.quality, false, out quality);
+							EquipmentRoll.TryRollQuality(rng, target.quality, out quality);
 							target.itemId = recipe.ResultItemID;
 							CodexRules.RegisterEquipment(inventory.codexEquipments, target.itemId);
 							target.quality = quality;
@@ -178,10 +178,10 @@ namespace BackendFunction
 					return FuncResult.Error("cannot reforge: " + block);
 				}
 
-				// 재료(보호석·재련석 포함) → 재화 순으로 검사를 끝낸 뒤 차감한다.
+				// 재료(재련석 · 보호석) → 재화 순으로 검사를 끝낸 뒤 차감한다.
 				List<ItemCost> itemCosts = new List<ItemCost>(6);
 				List<CurrencyCost> costs = new List<CurrencyCost>(2);
-				ForgeRules.GetReforgeItemCosts(target.itemId, req.useProtect, req.useStone, itemCosts, costs);
+				ForgeRules.GetReforgeItemCosts(target.itemId, req.useProtect, itemCosts, costs);
 				if (hasItems(inventory, itemCosts) == false)
 				{
 					return FuncResult.Error("not enough items");
@@ -198,7 +198,7 @@ namespace BackendFunction
 				}
 
 				int rolled;
-				target.quality = ForgeRules.RollReforge(target.quality, req.useProtect, req.useStone, new ServerRandomSource(), out rolled);
+				target.quality = ForgeRules.RollReforge(target.quality, req.useProtect, new ServerRandomSource(), out rolled);
 				response.rolled = rolled;
 				response.spentItems = toItemDto(itemCosts);
 				response.spent = CurrencyUtil.ToSpentDto(costs);

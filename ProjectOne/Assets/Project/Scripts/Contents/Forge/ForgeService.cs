@@ -202,7 +202,7 @@ namespace ProjectOne.Forge
 			return ForgeRules.GetReforgeBlock(instance.itemId, instance.quality);
 		}
 
-		// 기본 비용(보호석·재련석 제외) — 재료는 보유량을 붙여 준다.
+		// 기본 비용(재련석 + 마력의 결정, 보호석 제외) — 재료는 보유량을 붙여 준다.
 		public static void GetReforgeCosts(EquipmentInstance instance, List<ForgeItemCost> items, List<UpgradeCost> currencies)
 		{
 			items.Clear();
@@ -217,20 +217,18 @@ namespace ProjectOne.Forge
 			EquipmentUpgrade.FillCosts(_rawCurrencies, currencies);
 		}
 
-		// 그 장비 티어의 보호석·재련석 1회분(보유량 포함).
-		public static void GetReforgeStones(EquipmentInstance instance, out ForgeItemCost protect, out ForgeItemCost stone)
+		// 그 장비 티어의 보호석 1회분(보유량 포함).
+		public static void GetReforgeProtect(EquipmentInstance instance, out ForgeItemCost protect)
 		{
 			ItemCost rawProtect;
-			ItemCost rawStone;
-			ForgeRules.GetReforgeStones(instance.itemId, out rawProtect, out rawStone);
+			ForgeRules.GetReforgeProtect(instance.itemId, out rawProtect);
 			protect = toForgeItemCost(rawProtect);
-			stone = toForgeItemCost(rawStone);
 		}
 
-		// 보호석·재련석까지 넣어 실행할 수 있는지 (재료·재화 보유량).
-		public static bool IsReforgeAffordable(EquipmentInstance instance, bool useProtect, bool useStone)
+		// 보호석까지 넣어 실행할 수 있는지 (재료·재화 보유량).
+		public static bool IsReforgeAffordable(EquipmentInstance instance, bool useProtect)
 		{
-			ForgeRules.GetReforgeItemCosts(instance.itemId, useProtect, useStone, _rawItems, _rawCurrencies);
+			ForgeRules.GetReforgeItemCosts(instance.itemId, useProtect, _rawItems, _rawCurrencies);
 			for (int i = 0; i < _rawItems.Count; i++)
 			{
 				if (Account.Instance.Inventory.GetCount(_rawItems[i].itemId) < _rawItems[i].count)

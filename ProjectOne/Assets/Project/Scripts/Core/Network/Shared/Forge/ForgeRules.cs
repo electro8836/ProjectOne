@@ -15,7 +15,7 @@ namespace ProjectOne.Shared
 	{
 		Invalid,
 		Material,	// 재료 → 상위 재료 (항상 성공, 묶음 제작 가능)
-		Base,		// 재료 + 재화 → 1티어 기초 장비
+		Base,		// 재료 + 재화 → 장비 직접 제작 (무기는 1티어, 방어구 · 장신구는 전 티어)
 		Upgrade,	// 이전 티어 장비 + 재료 + 재화 → 다음 티어 장비 (같은 UID)
 	}
 
@@ -193,9 +193,8 @@ namespace ProjectOne.Shared
 
 		// ── 재련 ──────────────────────────────────────────────────────
 		//
-		// 지금 티어 장비의 품질을 새로 굴린다 (제작시스템 설계 4장). 비용은 그 장비의 제작법(1티어는 기초 제작법) 재료·재화에
-		// 티어별 CostRate(%) 를 곱해 올림한다. 보호석을 넣으면 지금보다 낮게 나와도 품질을 지키고,
-		// 재련석을 넣으면 구간 가중치에 StoneBonus 가 붙는다.
+		// 지금 티어 장비의 품질을 새로 굴린다 (제작시스템 설계 4장). 비용은 티어별 재련석 + 마력의 결정이고,
+		// 보호석을 넣으면(선택) 지금보다 낮게 나와도 품질을 지킨다. 굴림은 드랍과 같은 분포다.
 
 		public static Table_ForgeReforge.Row GetReforgeRow(int tier)
 		{
@@ -214,7 +213,7 @@ namespace ProjectOne.Shared
 			return row;
 		}
 
-		// 재련 비용의 기준이 되는 제작법 — 그 장비를 결과로 내는 기초 제작·티어 올리기 제작법. 없으면 null.
+		// 재련할 수 있는 장비인가의 기준 — 그 장비를 결과로 내는 직접 제작·티어 올리기 제작법. 없으면 null.
 		public static Table_ForgeRecipe.Row GetReforgeRecipe(int itemId)
 		{
 			Table_ForgeRecipe.Row recipe = FindRecipeByResult(itemId);
@@ -242,35 +241,26 @@ namespace ProjectOne.Shared
 			return ReforgeBlock.None;
 		}
 
-		// 기본 비용(보호석·재련석 제외)을 buffer 에 채운다.
+		// 기본 비용(재련석 + 마력의 결정, 보호석 제외)을 buffer 에 채운다.
 		public static void GetReforgeCosts(int itemId, List<ItemCost> items, List<CurrencyCost> currencies)
 		{
 			items.Clear();
 			currencies.Clear();
 
-			Table_ForgeRecipe.Row recipe = GetReforgeRecipe(itemId);
 			Table_ForgeReforge.Row row = GetReforgeRow(GetTier(itemId));
-			if (recipe == null || row == null)
+			if (row == null)
 			{
 				return;
 			}
 
-			addRateItem(items, recipe.Mat1_ID, recipe.Mat1_Count, row.CostRate);
-			addRateItem(items, recipe.Mat2_ID, recipe.Mat2_Count, row.CostRate);
-			addRateItem(items, recipe.Mat3_ID, recipe.Mat3_Count, row.CostRate);
-			addRateItem(items, recipe.Mat4_ID, recipe.Mat4_Count, row.CostRate);
-			addRateItem(items, recipe.Mat5_ID, recipe.Mat5_Count, row.CostRate);
-			addRateItem(items, recipe.Mat6_ID, recipe.Mat6_Count, row.CostRate);
-			addRateItem(items, recipe.Mat7_ID, recipe.Mat7_Count, row.CostRate);
-			addRateCurrency(currencies, recipe.Cur1_ID, recipe.Cur1_Count, row.CostRate);
-			addRateCurrency(currencies, recipe.Cur2_ID, recipe.Cur2_Count, row.CostRate);
+			mergeItem(items, row.StoneItemID, row.StoneCount);
+			mergeCurrency(currencies, EDT.Currency.MagicCrystal, row.CrystalCount);
 		}
 
-		// 그 티어의 보호석·재련석 1회분. 행이 없으면 둘 다 0개.
-		public static void GetReforgeStones(int itemId, out ItemCost protect, out ItemCost stone)
+		// 그 티어의 보호석 1회분. 행이 없으면 0개.
+		public static void GetReforgeProtect(int itemId, out ItemCost protect)
 		{
 			protect = new ItemCost();
-			stone = new ItemCost();
 
 			Table_ForgeReforge.Row row = GetReforgeRow(GetTier(itemId));
 			if (row == null)
@@ -280,33 +270,24 @@ namespace ProjectOne.Shared
 
 			protect.itemId = row.ProtectItemID;
 			protect.count = row.ProtectCount;
-			stone.itemId = row.StoneItemID;
-			stone.count = row.StoneCount;
 		}
 
-		// 기본 비용 + 넣기로 한 보호석·재련석을 한 목록으로 — 보유 검사·차감용.
-		public static void GetReforgeItemCosts(int itemId, bool useProtect, bool useStone, List<ItemCost> items, List<CurrencyCost> currencies)
+		// 기본 비용 + 넣기로 한 보호석을 한 목록으로 — 보유 검사·차감용.
+		public static void GetReforgeItemCosts(int itemId, bool useProtect, List<ItemCost> items, List<CurrencyCost> currencies)
 		{
 			GetReforgeCosts(itemId, items, currencies);
-
-			ItemCost protect;
-			ItemCost stone;
-			GetReforgeStones(itemId, out protect, out stone);
 			if (useProtect == true)
 			{
+				ItemCost protect;
+				GetReforgeProtect(itemId, out protect);
 				mergeItem(items, protect.itemId, protect.count);
-			}
-
-			if (useStone == true)
-			{
-				mergeItem(items, stone.itemId, stone.count);
 			}
 		}
 
 		// 새 품질을 굴린다 — 서버 전용. rolled 는 굴린 값, 반환값은 적용할 품질(보호석이면 낮게 나와도 지금 품질).
-		public static int RollReforge(int quality, bool useProtect, bool useStone, IRandomSource rng, out int rolled)
+		public static int RollReforge(int quality, bool useProtect, IRandomSource rng, out int rolled)
 		{
-			EquipmentRoll.TryRollQuality(rng, 0, useStone, out rolled);
+			EquipmentRoll.TryRollQuality(rng, out rolled);
 			if (useProtect == true && rolled < quality)
 			{
 				return quality;
@@ -317,9 +298,9 @@ namespace ProjectOne.Shared
 
 		// ── 분해 환급 ─────────────────────────────────────────────────
 		//
-		// 티어 올리기 제작비의 일부를 돌려준다 (제작시스템 설계 7장). 쓴 내역을 저장하지 않고 테이블로 계산한다.
-		//   그 장비를 결과로 내는 티어 올리기 조합법을 이전 장비 쪽으로 거슬러 올라가며 재료·재화를 합하고,
-		//   합계 × DecomposeRefundRate 를 버림한다. 1티어 기초 제작비·재련비·실패로 잃은 재료는 돌려주지 않는다.
+		// 제작비의 일부를 돌려준다 (제작시스템 설계 7장). 쓴 내역을 저장하지 않고 테이블로 계산한다.
+		//   그 장비를 결과로 내는 제작법을 이전 장비 쪽으로 거슬러 올라가며(무기 티어 올리기 사슬) 재료·재화를 합하고,
+		//   직접 제작 제작법에서 멈춘다. 합계 × DecomposeRefundRate 를 버림한다. 재련비·실패로 잃은 재료는 돌려주지 않는다.
 
 		// 환급분을 items·currencies 에 더한다 (같은 ID 는 합친다). 비우지 않으므로 일괄 분해 합계에 바로 쓴다.
 		public static void AddDecomposeRefund(int itemId, List<ItemCost> items, List<CurrencyCost> currencies)
@@ -333,7 +314,8 @@ namespace ProjectOne.Shared
 			for (int i = 0; i < steps; i++)
 			{
 				Table_ForgeRecipe.Row recipe = FindRecipeByResult(current);
-				if (recipe == null || GetKind(recipe) != ForgeRecipeKind.Upgrade)
+				ForgeRecipeKind kind = GetKind(recipe);
+				if (kind != ForgeRecipeKind.Upgrade && kind != ForgeRecipeKind.Base)
 				{
 					break;
 				}
@@ -353,6 +335,11 @@ namespace ProjectOne.Shared
 				mergeItem(chainItems, recipe.Mat7_ID, recipe.Mat7_Count);
 				mergeCurrency(chainCurrencies, recipe.Cur1_ID, recipe.Cur1_Count);
 				mergeCurrency(chainCurrencies, recipe.Cur2_ID, recipe.Cur2_Count);
+
+				if (kind == ForgeRecipeKind.Base)
+				{
+					break;
+				}
 
 				current = recipe.SourceItemID;
 			}
@@ -421,33 +408,6 @@ namespace ProjectOne.Shared
 			cost.currency = currency;
 			cost.amount = amount;
 			buffer.Add(cost);
-		}
-
-		// 비율(%)을 곱해 올림한다. 0 이 되지 않게 최소 1.
-		private static int applyRate(int amount, int rate)
-		{
-			int value = (amount * rate + 99) / 100;
-			return (value < 1) ? 1 : value;
-		}
-
-		private static void addRateItem(List<ItemCost> buffer, int itemId, int amount, int rate)
-		{
-			if (itemId <= 0 || amount <= 0)
-			{
-				return;
-			}
-
-			mergeItem(buffer, itemId, applyRate(amount, rate));
-		}
-
-		private static void addRateCurrency(List<CurrencyCost> buffer, EDT.Currency currency, int amount, int rate)
-		{
-			if (currency == EDT.Currency.None || amount <= 0)
-			{
-				return;
-			}
-
-			mergeCurrency(buffer, currency, applyRate(amount, rate));
 		}
 
 		private static void ensureIndex()
