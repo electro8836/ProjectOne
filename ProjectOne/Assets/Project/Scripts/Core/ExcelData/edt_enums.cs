@@ -91,6 +91,16 @@ namespace EDT {
         Crit,
     }
 
+    public enum EquipTendency {
+        None,
+        Finisher,
+        Strike,
+        Vital,
+        Survival,
+        Support,
+        Stat,
+    }
+
     public enum ItemMainCategory {
         None,
         Equipment,
@@ -2696,6 +2706,9 @@ namespace EDT {
         Item_1020300204_Desc,
         Item_1020300205_Name,
         Item_1020300205_Desc,
+        Craft_TendencySurvival,
+        Craft_TendencySupport,
+        Craft_TendencyStat,
     }
 
     public enum Dungeon {

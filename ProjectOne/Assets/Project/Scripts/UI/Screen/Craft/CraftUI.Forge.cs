@@ -15,7 +15,7 @@ namespace ProjectOne.UI
 	// 아래 조합법 목록. 표시와 입력 전달만 하고, 무엇을 그릴지는 CraftPresenter(Forge) 가 정한다.
 	public partial class CraftUI
 	{
-		private const int RECIPE_TAB_COUNT = 5;
+		private const int RECIPE_TAB_COUNT = 4;
 		private const string RECIPE_TAB_ON = "tab--selected";
 
 		// 재료 칸 1개 — 칸(ItemCellView) 위에 보유량/필요량·체크·부족 테두리를 얹고 아래에 이름을 단다.
@@ -131,6 +131,7 @@ namespace ProjectOne.UI
 			_recipeEmpty = root.Q<Label>("recipe-empty");
 			_recipeList = root.Q<ScrollView>("recipe-list");
 			_recipeList.AddManipulator(new ScrollDragManipulator(_recipeList));
+			bindGear(root);
 
 			_reforgeInfo = root.Q<Label>("reforge-info");
 			_protectView = createStoneView(root.Q("reforge-protect"), REFORGE_PROTECT);
@@ -179,6 +180,7 @@ namespace ProjectOne.UI
 		public async UniTask RenderRecipeListAsync(IReadOnlyList<RecipeRowData> data, IReadOnlyList<RecipeCostIcon> costs, int selectedId, CancellationToken ct)
 		{
 			_forgeTasks.Clear();
+			hideGearList();
 			for (int i = 0; i < data.Count; i++)
 			{
 				RecipeRowView row = getOrCreateRow(i);

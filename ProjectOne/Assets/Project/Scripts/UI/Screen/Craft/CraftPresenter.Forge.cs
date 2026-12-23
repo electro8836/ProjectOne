@@ -42,6 +42,31 @@ namespace ProjectOne.UI
 		public bool ready;
 	}
 
+	// 방어구 · 장신구 목록 1줄 — 티어 묶음 머리줄이거나 장비 행 (빌드 지침 8.8).
+	public struct GearEntryData
+	{
+		public bool isHeader;
+		public int tier;
+		public bool open;		// 머리줄 — 묶음이 펼쳐졌는가
+		public bool locked;		// 그 티어 재료를 주는 월드가 아직 열리지 않음
+
+		public int recipeId;
+		public int resultItemId;
+		public ItemGradeType grade;
+		public string name;
+		public string tag;		// 성향 태그
+		public string effect;	// 효과 한 줄(깡스탯은 형별 스탯)
+		public RecipeState state;
+		public int owned;
+	}
+
+	// 방어구 · 장신구 행을 펼친 제작 칸의 글 — 재료 · 버튼은 ForgeStageData 를 함께 쓴다.
+	public sealed class GearDetailData
+	{
+		public string stats;
+		public string effect;
+	}
+
 	// 조합법 트리 렌더 데이터 — 결과 · (티어 올리기면) 이전 장비 · 재료 · 재화 · 버튼.
 	public sealed class ForgeStageData
 	{
@@ -72,28 +97,41 @@ namespace ProjectOne.UI
 	public sealed partial class CraftPresenter
 	{
 		// 조합법 분류 탭 — CraftScreen.uxml 의 recipe-tab-N 순서
-		private const int RECIPE_TAB_MATERIAL = 0;
-		private const int RECIPE_TAB_WEAPON = 1;
-		private const int RECIPE_TAB_ARMOR = 2;
-		private const int RECIPE_TAB_ACCESSORY = 3;
-		private const int RECIPE_TAB_RELIC = 4;
+		private const int RECIPE_TAB_WEAPON = 0;
+		private const int RECIPE_TAB_ARMOR = 1;
+		private const int RECIPE_TAB_ACCESSORY = 2;
+		private const int RECIPE_TAB_MATERIAL = 3;
 
-		// 분류 탭 아래 세부 선택(분할 막대). 재료·유물은 세부 선택이 없다. 방어구·장신구의 0번은 전체.
+		// 분류 탭 아래 세부 선택(분할 막대). 재료는 세부 선택이 없다. 방어구 · 장신구는 파츠.
 		private static readonly Localization[] SUBS_NONE = new Localization[0];
 		// 무기 종류 — 장비 트리 팝업의 종류 탭도 함께 쓴다
 		internal static readonly Localization[] SUBS_WEAPON = { Localization.WeaponType_GreatSword, Localization.WeaponType_Blade, Localization.WeaponType_Dagger };
 		internal static readonly WeaponType[] SUB_WEAPON_TYPES = { WeaponType.GreatSword, WeaponType.Blade, WeaponType.Dagger };
-		private static readonly Localization[] SUBS_ARMOR = { Localization.Common_All, Localization.EquipSlot_Helmet, Localization.EquipSlot_Armor, Localization.EquipSlot_Gloves, Localization.EquipSlot_Boots };
-		private static readonly EquipSlotTypes[] SUB_ARMOR_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Helmet, EquipSlotTypes.Armor, EquipSlotTypes.Gloves, EquipSlotTypes.Boots };
-		private static readonly Localization[] SUBS_ACCESSORY = { Localization.Common_All, Localization.EquipSlot_Ring, Localization.EquipSlot_Amulet };
-		private static readonly EquipSlotTypes[] SUB_ACCESSORY_SLOTS = { EquipSlotTypes.None, EquipSlotTypes.Ring, EquipSlotTypes.Amulet };
+		private static readonly Localization[] SUBS_ARMOR = { Localization.EquipSlot_Helmet, Localization.EquipSlot_Armor, Localization.EquipSlot_Gloves, Localization.EquipSlot_Boots };
+		private static readonly EquipSlotTypes[] SUB_ARMOR_SLOTS = { EquipSlotTypes.Helmet, EquipSlotTypes.Armor, EquipSlotTypes.Gloves, EquipSlotTypes.Boots };
+		private static readonly Localization[] SUBS_ACCESSORY = { Localization.EquipSlot_Ring, Localization.EquipSlot_Amulet, Localization.Craft_Relic };
+		private static readonly EquipSlotTypes[] SUB_ACCESSORY_SLOTS = { EquipSlotTypes.Ring, EquipSlotTypes.Amulet, EquipSlotTypes.Relic };
+
+		// 방어구 · 장신구 성향 필터 — 0번은 전체. 공격 성향은 잘 맞는 무기 이름으로 보인다 (빌드 지침 8.8)
+		private static readonly Localization[] TENDENCY_LABELS = { Localization.Common_All, Localization.WeaponType_GreatSword, Localization.WeaponType_Blade, Localization.WeaponType_Dagger, Localization.Craft_TendencySurvival, Localization.Craft_TendencySupport, Localization.Craft_TendencyStat };
+		private static readonly EquipTendency[] TENDENCY_VALUES = { EquipTendency.None, EquipTendency.Finisher, EquipTendency.Strike, EquipTendency.Vital, EquipTendency.Survival, EquipTendency.Support, EquipTendency.Stat };
+		private const int MAX_TIER = 5;
 
 		private const Localization HINT_UPGRADE = Localization.Craft_HintUpgrade;
 		private const Localization HINT_BASE = Localization.Craft_HintBase;
 
-		private int _recipeTab = RECIPE_TAB_MATERIAL;
-		private int _recipeSub;
+		private int _recipeTab = RECIPE_TAB_WEAPON;
+		private int _recipeSub = -1;	// -1 이면 처음 열 때 장착 무기 종류로 정한다
 		private int _selectedRecipeId;
+
+		// 방어구 · 장신구 — 성향 필터 칸, 티어 묶음 펼침(인덱스 = 티어). 파츠를 바꾸면 열린 가장 높은 티어만 펼친다.
+		private int _tendency;
+		private readonly bool[] _tierOpen = new bool[MAX_TIER + 1];
+		private readonly bool[] _tierLocked = new bool[MAX_TIER + 1];
+		private bool _tierOpenDirty = true;
+		private readonly List<GearEntryData> _gearEntries = new List<GearEntryData>();
+		private readonly GearDetailData _gearDetail = new GearDetailData();
+		private readonly System.Text.StringBuilder _textBuilder = new System.Text.StringBuilder();
 
 		// 재료 조합 수량. 제작법을 바꾸면 1로 돌아가고, 보유량으로 만들 수 있는 횟수를 넘지 않게 buildStage 가 맞춘다.
 		private int _craftCount = 1;
@@ -116,6 +154,8 @@ namespace ProjectOne.UI
 			view.OnForgeCellClicked += onForgeCellClicked;
 			view.OnMaterialListClicked += onMaterialListClicked;
 			view.OnTreeClicked += onTreeClicked;
+			view.OnTendencySelected += onTendencySelected;
+			view.OnGearTierClicked += onGearTierClicked;
 		}
 
 		private void disposeForge()
@@ -129,6 +169,8 @@ namespace ProjectOne.UI
 			view.OnForgeCellClicked -= onForgeCellClicked;
 			view.OnMaterialListClicked -= onMaterialListClicked;
 			view.OnTreeClicked -= onTreeClicked;
+			view.OnTendencySelected -= onTendencySelected;
+			view.OnGearTierClicked -= onGearTierClicked;
 		}
 
 		// ── 입력 ──────────────────────────────────────────────────────
@@ -139,7 +181,8 @@ namespace ProjectOne.UI
 			_recipeSub = getDefaultSub(index);
 			_selectedRecipeId = 0;
 			_craftCount = 1;
-			view.SetRecipeSubs(getSubLabels(_recipeTab), _recipeSub);
+			_tierOpenDirty = true;
+			applyRecipeTabView();
 			rebuild();
 		}
 
@@ -147,13 +190,34 @@ namespace ProjectOne.UI
 		{
 			_recipeSub = index;
 			_selectedRecipeId = 0;
+			_tierOpenDirty = true;
 			rebuild();
 		}
 
+		// 방어구 · 장신구 행은 다시 누르면 접는다.
 		private void onRecipeSelected(int recipeId)
 		{
-			_selectedRecipeId = recipeId;
+			_selectedRecipeId = (isGearTab(_recipeTab) == true && recipeId == _selectedRecipeId) ? 0 : recipeId;
 			_craftCount = 1;
+			rebuild();
+		}
+
+		private void onTendencySelected(int index)
+		{
+			_tendency = index;
+			_selectedRecipeId = 0;
+			rebuild();
+		}
+
+		// 티어 묶음 머리줄 — 펼치기/접기
+		private void onGearTierClicked(int tier)
+		{
+			if (tier < 0 || tier > MAX_TIER)
+			{
+				return;
+			}
+
+			_tierOpen[tier] = _tierOpen[tier] == false;
 			rebuild();
 		}
 
@@ -197,15 +261,35 @@ namespace ProjectOne.UI
 			_recipeSub = getRecipeSub(recipe, _recipeTab);
 			_selectedRecipeId = recipeId;
 			_craftCount = 1;
+
+			// 방어구 · 장신구 — 필터에 가리지 않게 전체로, 그 티어 묶음을 펼친다.
+			if (isGearTab(_recipeTab) == true && recipe != null)
+			{
+				_tendency = 0;
+				resetTierOpen();
+				_tierOpen[Mathf.Clamp(ForgeRules.GetTier(recipe.ResultItemID), 0, MAX_TIER)] = true;
+			}
+
 			applyRecipeTabView();
 			rebuild();
 		}
 
-		// 분류 탭·세부 선택 표시를 지금 값으로 맞춘다.
+		// 분류 탭·세부 선택 표시를 지금 값으로 맞춘다. 처음 열 때는 무기 탭의 장착 무기 종류다.
 		private void applyRecipeTabView()
 		{
+			if (_recipeSub < 0)
+			{
+				_recipeSub = getDefaultSub(_recipeTab);
+			}
+
 			view.SelectRecipeTab(_recipeTab);
 			view.SetRecipeSubs(getSubLabels(_recipeTab), _recipeSub);
+			view.SetGearMode(isGearTab(_recipeTab), TENDENCY_LABELS, _tendency);
+		}
+
+		private static bool isGearTab(int tab)
+		{
+			return tab == RECIPE_TAB_ARMOR || tab == RECIPE_TAB_ACCESSORY;
 		}
 
 		private static Localization[] getSubLabels(int tab)
@@ -266,10 +350,8 @@ namespace ProjectOne.UI
 
 				case EquipSlotTypes.Ring:
 				case EquipSlotTypes.Amulet:
-					return RECIPE_TAB_ACCESSORY;
-
 				case EquipSlotTypes.Relic:
-					return RECIPE_TAB_RELIC;
+					return RECIPE_TAB_ACCESSORY;
 			}
 
 			return RECIPE_TAB_MATERIAL;
@@ -465,6 +547,18 @@ namespace ProjectOne.UI
 
 		private async UniTask renderForgeAsync(CancellationToken ct)
 		{
+			// 처음 열기 전에 다시 그려지더라도 세부 선택이 정해져 있게 한다.
+			if (_recipeSub < 0)
+			{
+				_recipeSub = getDefaultSub(_recipeTab);
+			}
+
+			if (isGearTab(_recipeTab) == true)
+			{
+				await renderGearAsync(ct);
+				return;
+			}
+
 			buildRecipeRows();
 			await view.RenderRecipeListAsync(_recipeRows, _rowCosts, _selectedRecipeId, ct);
 			if (ct.IsCancellationRequested == true)
@@ -646,10 +740,10 @@ namespace ProjectOne.UI
 					return equipment.WeaponType == SUB_WEAPON_TYPES[_recipeSub];
 
 				case RECIPE_TAB_ARMOR:
-					return _recipeSub == 0 || equipment.EquipSlotType == SUB_ARMOR_SLOTS[_recipeSub];
+					return equipment.EquipSlotType == SUB_ARMOR_SLOTS[_recipeSub] && matchesTendency(equipment);
 
 				case RECIPE_TAB_ACCESSORY:
-					return _recipeSub == 0 || equipment.EquipSlotType == SUB_ACCESSORY_SLOTS[_recipeSub];
+					return equipment.EquipSlotType == SUB_ACCESSORY_SLOTS[_recipeSub] && matchesTendency(equipment);
 			}
 
 			return true;

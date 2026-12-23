@@ -136,16 +136,20 @@
 
 		<!-- 조합법 분류 탭 — 제작 모드. 순서는 CraftPresenter 의 RECIPE_TAB_* 와 같다 -->
 		<ui:VisualElement class="tabs forge-only recipe-tabs">
-			<ui:Button name="recipe-tab-0" text="#Common_Material" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-1" text="#Costume_Weapon" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-2" text="#Craft_Armor" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-3" text="#Craft_Accessory" class="tab recipe-tab" />
-			<ui:Button name="recipe-tab-4" text="#Craft_Relic" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-0" text="#Costume_Weapon" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-1" text="#Craft_Armor" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-2" text="#Craft_Accessory" class="tab recipe-tab" />
+			<ui:Button name="recipe-tab-3" text="#Common_Material" class="tab recipe-tab" />
 		</ui:VisualElement>
 
-		<!-- 조합법 목록 — 제작 모드. 위 세부 선택(분할 막대, 무기 종류 · 부위)과 행은 CraftUI 가 만든다 -->
+		<!-- 조합법 목록 — 제작 모드. 위 세부 선택(분할 막대, 무기 종류 · 파츠)과 행은 CraftUI 가 만든다.
+		     방어구 · 장신구는 위 트리 대신 성향 필터 줄 · 티어 묶음 · 펼치는 제작 칸을 쓴다 -->
 		<ui:VisualElement class="px-paper bag forge-only recipe-bag">
 			<ui:VisualElement name="recipe-subs" class="recipe-subs" />
+			<ui:VisualElement name="gear-bar" class="gear-bar">
+				<ui:VisualElement name="recipe-tendency" class="recipe-subs recipe-tendency" />
+				<ui:Button name="gear-material-button" text="#Common_Material" class="btn btn--small btn--gold gear-material-button" />
+			</ui:VisualElement>
 			<ui:Label name="recipe-empty" text="#Craft_NoRecipe" class="recipe-empty" />
 			<ui:ScrollView name="recipe-list" class="recipe-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 		</ui:VisualElement>

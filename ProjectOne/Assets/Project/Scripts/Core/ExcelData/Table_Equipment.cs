@@ -32,6 +32,7 @@ namespace EDT {
             public bool SpecialHoldOnMove { get; set; } = false;
             public Skill[] EffectSkills { get; set; } = Array.Empty<Skill>();
             public Localization EffectDesc { get; set; } = Localization.None;
+            public EquipTendency Tendency { get; set; } = EquipTendency.None;
         }
 
         public const string Filename = "edt_equipment.bytes";
@@ -79,6 +80,7 @@ namespace EDT {
                 row.SpecialHoldOnMove = reader.ReadBoolean();
                 { int _n = reader.ReadInt32(); row.EffectSkills = new Skill[_n]; for(int _i=0;_i<_n;_i++) row.EffectSkills[_i] = (Skill)reader.ReadInt32(); }
                 row.EffectDesc = (Localization)reader.ReadInt32();
+                row.Tendency = (EquipTendency)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

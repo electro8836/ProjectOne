@@ -893,3 +893,178 @@
 .forge-stage--empty .forge-material-button {
 	visibility: visible;
 }
+
+/* ── 제작: 방어구 · 장신구 목록 — 위 트리 대신 성향 필터 · 티어 묶음 · 펼치는 제작 칸 (빌드 지침 8.8) ── */
+
+.craft--gear .forge-stage {
+	display: none;
+}
+
+.gear-bar {
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	margin: 0 18px 14px 18px;
+}
+
+.gear-bar .recipe-tendency {
+	flex-grow: 1;
+	margin: 0;
+}
+
+.recipe-tendency .recipe-sub {
+	font-size: 24px;
+}
+
+.craft .gear-material-button {
+	height: 76px;
+	margin: 0 0 0 14px;
+}
+
+/* 티어 묶음 머리줄 — 누르면 펼치기/접기. 화살표는 테두리 두 변을 돌린 것 */
+.gear-tier {
+	flex-direction: row;
+	align-items: center;
+	height: 72px;
+	margin: 4px 0 12px 0;
+	padding: 0 28px 0 22px;
+	border-width: 3px;
+	border-color: #483E78;
+	border-radius: 18px;
+	background-color: #1E1A38;
+}
+
+.gear-tier__title {
+	flex-grow: 1;
+	margin: 0;
+	font-size: 32px;
+	color: #F0C850;
+	-unity-text-outline-width: 0;
+	text-shadow: 0 3px 0 #0A0814;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.gear-tier--locked .gear-tier__title {
+	color: #8E93B8;
+}
+
+.gear-tier__chevron {
+	width: 18px;
+	height: 18px;
+	border-right-width: 5px;
+	border-bottom-width: 5px;
+	border-color: #CED3FB;
+	rotate: -45deg;
+}
+
+.gear-tier--open .gear-tier__chevron {
+	rotate: 45deg;
+}
+
+/* 장비 행 — 이름 + 성향 태그, 효과 한 줄(넘치면 말줄임), 오른쪽 상태 알약 + 보유 수 */
+.gear-row {
+	height: auto;
+	min-height: 140px;
+	padding-top: 12px;
+	padding-bottom: 12px;
+}
+
+.gear-row .recipe-row__texts {
+	flex-shrink: 1;
+	overflow: hidden;
+	margin-right: 14px;
+}
+
+.gear-row__head {
+	flex-direction: row;
+	align-items: center;
+}
+
+.gear-row .recipe-row__name {
+	flex-shrink: 1;
+}
+
+.gear-row__tag {
+	flex-shrink: 0;
+	margin: 0 0 0 12px;
+	padding: 2px 12px 3px 12px;
+	border-radius: 12px;
+	background-color: #483E78;
+	font-size: 22px;
+	color: #E6E2FF;
+	-unity-text-outline-width: 0;
+}
+
+.gear-row__effect {
+	margin: 8px 0 0 0;
+	font-size: 24px;
+	color: #A8A2CC;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	-unity-text-outline-width: 0;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+.gear-row__side {
+	flex-shrink: 0;
+	align-items: center;
+}
+
+.gear-row__owned {
+	margin: 6px 0 0 0;
+	font-size: 22px;
+	color: #CED3FB;
+	-unity-text-outline-width: 0;
+}
+
+/* 펼친 제작 칸 — 고른 행 바로 아래. 재료 칸은 트리 칸과 같은 모양(연결선 없이) */
+.gear-detail {
+	margin: -4px 0 16px 0;
+	padding: 20px 20px 24px 20px;
+	border-width: 3px;
+	border-color: #F0C850;
+	border-radius: 22px;
+	background-color: #221C3E;
+}
+
+.gear-detail__stats {
+	margin: 0;
+	font-size: 28px;
+	color: #FFFFFF;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+}
+
+.gear-detail__effect {
+	margin: 12px 0 0 0;
+	font-size: 26px;
+	color: #CED3FB;
+	white-space: normal;
+	-unity-text-outline-width: 0;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+}
+
+.gear-detail .forge-mats {
+	padding-top: 18px;
+}
+
+.gear-detail .forge-mat__stub {
+	display: none;
+}
+
+/* 재료 이름 — 칸 폭 안에서 줄바꿈 */
+.gear-detail .forge-name {
+	width: 166px;
+	font-size: 22px;
+	white-space: normal;
+}
+
+.gear-detail .forge-control {
+	margin-top: 20px;
+}
+
+.craft .gear-detail .forge-action {
+	width: 420px;
+	height: 112px;
+}

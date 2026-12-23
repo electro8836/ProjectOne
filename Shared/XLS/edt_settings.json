@@ -5951,6 +5951,10 @@
     "ForgeReforge.CrystalCount": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Equipment.Tendency": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }
