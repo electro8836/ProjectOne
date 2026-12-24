@@ -6,7 +6,7 @@ namespace ProjectOne.Utils
 {
 	// 번개 줄기 연출 — 한 점에서 대상까지 꺾인 줄을 긋고 짧게 사라진다 (스킬성장 설계 3.5 뇌전 지팡이).
 	//
-	// 도착점은 그릴 때의 대상 위치를 읽는다 — 메아리처럼 늦게 긋는 줄도 움직인 대상에게 닿는다.
+	// 도착점은 그릴 때의 대상 위치를 읽는다 — 늦게 긋는 줄도 움직인 대상에게 닿는다.
 	// 사라지는 동안만 Update 가 돈다. 다 쓴 줄은 숨겨 두었다가 다시 쓴다.
 	public sealed class LightningVfx : MonoSingleton<LightningVfx>
 	{

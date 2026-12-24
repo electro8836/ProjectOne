@@ -52,7 +52,7 @@
 				</ui:VisualElement>
 			</ui:VisualElement>
 
-			<!-- 룬 목록 — 소환 버튼 + 정렬 버튼(등급순 ↔ 레벨순) + 행(RuneRow.uxml) -->
+			<!-- 룬 목록 — 소환 버튼 + 정렬 버튼(등급순 ↔ 레벨순) + 5열 칸(RuneCell.uxml) -->
 			<ui:VisualElement class="s-section">
 				<ui:VisualElement class="s-section__bar" />
 				<ui:Label name="list-title" text="#Rune_List" class="s-section__title" />

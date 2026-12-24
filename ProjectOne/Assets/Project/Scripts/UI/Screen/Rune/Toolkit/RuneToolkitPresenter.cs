@@ -16,7 +16,7 @@ namespace ProjectOne.UI
 	// 룬 화면(UI Toolkit) Presenter — 룬 슬롯 장착 + 목록 + 상세 팝업(강화·성급 승급) (스킬성장 설계 10장).
 	//
 	// 장착 흐름:
-	//   룬 행(또는 룬이 든 칸)을 누르면 상세 팝업이 뜬다.
+	//   목록 칸(또는 룬이 든 장착 칸)을 누르면 상세 팝업이 뜬다.
 	//   팝업의 [장착] 은 빈 칸을 찾아 넣고, 빈 칸이 없으면 팝업을 닫고 바꿀 칸을 고르게 한다
 	//   (넣을 수 있는 칸이 금색으로 빛나고, 그 칸을 누르면 장착 — 다른 칸에 있던 룬이면 맞바꿈).
 	//   장착 중인 룬이면 같은 버튼이 [해제] 다.
@@ -44,7 +44,7 @@ namespace ProjectOne.UI
 
 		private readonly List<Table_Rune.Row> _rows = new List<Table_Rune.Row>();
 		private readonly List<RuneSlotViewData> _slotData = new List<RuneSlotViewData>();
-		private readonly List<RuneRowViewData> _rowData = new List<RuneRowViewData>();
+		private readonly List<RuneCellViewData> _cellData = new List<RuneCellViewData>();
 		private readonly StringBuilder _builder = new StringBuilder();
 
 		// 비교자가 RuneBook 을 봐야 해서 필드에 걸어 둔다 (람다를 쓰지 않는 대신).
@@ -119,7 +119,7 @@ namespace ProjectOne.UI
 			UIManager.Instance.ShowRuneSummonPopupAsync(view.GetDestroyToken()).Forget();
 		}
 
-		// 룬 행 → 상세 팝업 (행 순서는 정렬한 _rows 순서)
+		// 목록 칸 → 상세 팝업 (칸 순서는 정렬한 _rows 순서)
 		private void onRuneClicked(int index)
 		{
 			if (index < 0 || index >= _rows.Count)
@@ -311,43 +311,31 @@ namespace ProjectOne.UI
 
 			sortRows(book);
 
-			_rowData.Clear();
+			_cellData.Clear();
 			for (int i = 0; i < _rows.Count; i++)
 			{
-				_rowData.Add(buildRow(book, _rows[i]));
+				_cellData.Add(buildCell(book, _rows[i]));
 			}
 
 			view.SetSlotHintVisible(_awaitingSlot);
 			view.RenderPopup(buildPopup(book));
-			view.RenderAsync(_slotData, _rowData, view.GetDestroyToken()).Forget();
+			view.RenderAsync(_slotData, _cellData, view.GetDestroyToken()).Forget();
 		}
 
-		private RuneRowViewData buildRow(RuneBook book, Table_Rune.Row row)
+		private RuneCellViewData buildCell(RuneBook book, Table_Rune.Row row)
 		{
 			Table_Skill.Row skillRow = Table_Skill.Get(row.SkillID);
 			OwnedRuneDto owned = book.Find(row.ID);
 			ItemGradeType grade = book.GetGrade(row.ID);
 
-			RuneRowViewData data;
+			RuneCellViewData data;
 			data.iconAddress = skillRow != null ? skillRow.Icon : string.Empty;
 			data.grade = grade;
 			data.name = skillRow != null ? Loc.Get(skillRow.Name) : row.SkillID.ToString();
-			data.categoryLabel = getCategoryLabel(row.Category);
+			data.levelText = owned != null ? starLevelText(owned.star, owned.level) : string.Empty;
 			data.isOwned = owned != null;
 			data.isEquipped = owned != null && book.IndexOfSlot(row.ID) >= 0;
 			data.isSelected = row.ID == _selectedId;
-
-			if (owned == null)
-			{
-				data.infoText = gradeText(grade);
-				data.stateText = Loc.Get(Localization.Common_Unowned);
-			}
-			else
-			{
-				data.infoText = gradeText(grade) + " · " + starLevelText(owned.star, owned.level) + " · " + Loc.Format(Localization.Common_OwnedCount, owned.count);
-				data.stateText = data.isEquipped ? Loc.Get(Localization.Common_Equipped) : string.Empty;
-			}
-
 			return data;
 		}
 

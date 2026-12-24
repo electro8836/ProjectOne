@@ -45,5 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.SkillToolkitUI
   _layout: {fileID: 9197481963319205126, guid: 3a85471a1c6f104489964ad3f27471b2, type: 3}
-  _runeRowTemplate: {fileID: 9197481963319205126, guid: b5e5b89ab7fce4345944cc30069105c3, type: 3}
+  _runeCellTemplate: {fileID: 9197481963319205126, guid: b5e5b89ab7fce4345944cc30069105c3, type: 3}
   _gradeColors: {fileID: 11400000, guid: 9d4f27a1c6b3418e85f0d3c72a91e64b, type: 2}

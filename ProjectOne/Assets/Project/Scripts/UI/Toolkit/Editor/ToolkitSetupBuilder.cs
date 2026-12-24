@@ -276,7 +276,7 @@ namespace ProjectOne.Editor
 			UI.RuneToolkitUI view = go.AddComponent<UI.RuneToolkitUI>();
 			SerializedObject so = new SerializedObject(view);
 			so.FindProperty("_layout").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Rune/RuneScreen.uxml");
-			so.FindProperty("_runeRowTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Rune/RuneRow.uxml");
+			so.FindProperty("_runeCellTemplate").objectReferenceValue = loadUxml("Assets/Project/UIToolkit/Rune/RuneCell.uxml");
 			so.FindProperty("_gradeColors").objectReferenceValue = loadGradeColors();
 			so.ApplyModifiedPropertiesWithoutUndo();
 

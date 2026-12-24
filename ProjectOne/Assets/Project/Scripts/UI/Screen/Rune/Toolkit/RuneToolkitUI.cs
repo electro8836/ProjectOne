@@ -22,18 +22,16 @@ namespace ProjectOne.UI
 		public bool isSealed;		// 작위가 아직 열지 않은 칸 — label 에 여는 작위
 	}
 
-	// 룬 목록 1행 렌더 데이터.
-	public struct RuneRowViewData
+	// 룬 목록 1칸 렌더 데이터.
+	public struct RuneCellViewData
 	{
 		public string iconAddress;
 		public ItemGradeType grade;
 		public string name;
-		public string categoryLabel;	// 룬 계열 — 무기 / 특수기 / 반응 / 주기 / 연계
-		public string infoText;		// "희귀 · 3★ Lv.12 · 보유 3" — 등급색 리치텍스트
-		public string stateText;	// "장착 중" / "미보유"
+		public string levelText;	// "3★ Lv.12" — 미보유는 빈 문자열
 		public bool isOwned;
 		public bool isEquipped;
-		public bool isSelected;
+		public bool isSelected;		// 상세를 열었거나 넣을 칸을 고르는 중인 룬
 	}
 
 	// 레벨업·승급 버튼 한쪽의 비용 표시.
@@ -76,13 +74,13 @@ namespace ProjectOne.UI
 		private static readonly Color LackColor = new Color(1f, 0.35f, 0.35f);
 		private static readonly Color EmptyBorder = new Color32(61, 69, 102, 255);
 
-		[SerializeField] private VisualTreeAsset _runeRowTemplate;		// RuneRow.uxml
+		[SerializeField] private VisualTreeAsset _runeCellTemplate;		// RuneCell.uxml
 		[SerializeField] private ItemGradeColorTable _gradeColors;
 
 		// ── 입력 이벤트 (Presenter 가 구독) ────────────────────────────────
 		public event Action OnSortClicked;
 		public event Action OnSummonClicked;		// 룬 상점(소환) 팝업 열기
-		public event Action<int> OnRuneClicked;	// 룬 목록 행 인덱스
+		public event Action<int> OnRuneClicked;	// 룬 목록 칸 인덱스
 		public event Action<int> OnSlotClicked;		// 칸 인덱스 0~5
 		public event Action OnEquipClicked;			// 장착 / 해제 공용 — 무엇을 할지는 Presenter 가 안다
 		public event Action OnLevelUpClicked;
@@ -94,15 +92,13 @@ namespace ProjectOne.UI
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private readonly List<UniTask> _iconTasks = new List<UniTask>();
 
-		private sealed class RuneRowRefs
+		private sealed class RuneCellRefs
 		{
 			public VisualElement root;
 			public VisualElement frame;
 			public VisualElement icon;
 			public Label name;
-			public Label category;
-			public Label info;
-			public Label state;
+			public Label level;
 		}
 
 		private sealed class SlotRefs
@@ -124,7 +120,7 @@ namespace ProjectOne.UI
 
 		private Button _sortButton;
 		private ScrollView _skillList;
-		private readonly List<RuneRowRefs> _runeRows = new List<RuneRowRefs>();
+		private readonly List<RuneCellRefs> _runeCells = new List<RuneCellRefs>();
 
 		private VisualElement _slotHint;
 
@@ -255,7 +251,7 @@ namespace ProjectOne.UI
 		}
 
 		// 칸·목록. 아이콘만 비동기라 나머지는 먼저 채운다.
-		public async UniTask RenderAsync(IReadOnlyList<RuneSlotViewData> slots, IReadOnlyList<RuneRowViewData> skills, CancellationToken ct)
+		public async UniTask RenderAsync(IReadOnlyList<RuneSlotViewData> slots, IReadOnlyList<RuneCellViewData> skills, CancellationToken ct)
 		{
 			_iconTasks.Clear();
 
@@ -275,26 +271,24 @@ namespace ProjectOne.UI
 
 			for (int i = 0; i < skills.Count; i++)
 			{
-				RuneRowRefs row = getOrCreateRuneRow(i);
-				RuneRowViewData data = skills[i];
+				RuneCellRefs cell = getOrCreateRuneCell(i);
+				RuneCellViewData data = skills[i];
 
-				row.root.style.display = DisplayStyle.Flex;
-				row.name.text = data.name;
-				row.category.text = data.categoryLabel;
-				row.info.text = data.infoText;
-				row.state.text = data.stateText;
+				cell.root.style.display = DisplayStyle.Flex;
+				cell.name.text = data.name;
+				cell.level.text = data.levelText;
 
-				row.root.EnableInClassList("skill-row--locked", data.isOwned == false);
-				row.root.EnableInClassList("skill-row--equipped", data.isEquipped);
-				row.root.EnableInClassList("skill-row--selected", data.isSelected);
-				setGradeBorder(row.frame, data.isOwned ? data.grade : ItemGradeType.None);
+				cell.root.EnableInClassList("rune-cell--locked", data.isOwned == false);
+				cell.root.EnableInClassList("rune-cell--equipped", data.isEquipped);
+				cell.root.EnableInClassList("rune-cell--selected", data.isSelected);
+				setGradeBorder(cell.frame, data.isOwned ? data.grade : ItemGradeType.None);
 
-				_iconTasks.Add(_icons.SetAsync(row.icon, data.iconAddress, ct));
+				_iconTasks.Add(_icons.SetAsync(cell.icon, data.iconAddress, ct));
 			}
 
-			for (int i = skills.Count; i < _runeRows.Count; i++)
+			for (int i = skills.Count; i < _runeCells.Count; i++)
 			{
-				_runeRows[i].root.style.display = DisplayStyle.None;
+				_runeCells[i].root.style.display = DisplayStyle.None;
 			}
 
 			await UniTask.WhenAll(_iconTasks);
@@ -397,30 +391,28 @@ namespace ProjectOne.UI
 			}
 		}
 
-		private RuneRowRefs getOrCreateRuneRow(int index)
+		private RuneCellRefs getOrCreateRuneCell(int index)
 		{
-			if (index < _runeRows.Count)
+			if (index < _runeCells.Count)
 			{
-				return _runeRows[index];
+				return _runeCells[index];
 			}
 
-			// Instantiate 는 TemplateContainer 로 감싸 준다 — 껍데기 없이 행 요소만 목록에 붙인다.
-			VisualElement root = _runeRowTemplate.Instantiate().Q(className: "skill-row");
+			// Instantiate 는 TemplateContainer 로 감싸 준다 — 껍데기 없이 칸 요소만 목록에 붙인다.
+			VisualElement root = _runeCellTemplate.Instantiate().Q(className: "rune-cell");
 			root.userData = index;
-			root.RegisterCallback<ClickEvent>(onRuneRowClicked);
+			root.RegisterCallback<ClickEvent>(onRuneCellClicked);
 			root.AddToClassList("sfx-click");	// 클릭음 대상(UIManager)
 			_skillList.Add(root);
 
-			RuneRowRefs row = new RuneRowRefs();
-			row.root = root;
-			row.frame = root.Q("icon-frame");
-			row.icon = root.Q("icon");
-			row.name = root.Q<Label>("name");
-			row.category = root.Q<Label>("category");
-			row.info = root.Q<Label>("info");
-			row.state = root.Q<Label>("state");
-			_runeRows.Add(row);
-			return row;
+			RuneCellRefs cell = new RuneCellRefs();
+			cell.root = root;
+			cell.frame = root.Q("icon-frame");
+			cell.icon = root.Q("icon");
+			cell.name = root.Q<Label>("name");
+			cell.level = root.Q<Label>("level");
+			_runeCells.Add(cell);
+			return cell;
 		}
 
 		// ── 내부: 입력 → 이벤트 ────────────────────────────────────────────
@@ -446,7 +438,7 @@ namespace ProjectOne.UI
 			OnSlotClicked.Invoke((int)target.userData);
 		}
 
-		private void onRuneRowClicked(ClickEvent evt)
+		private void onRuneCellClicked(ClickEvent evt)
 		{
 			VisualElement target = evt.currentTarget as VisualElement;
 			if (target == null || OnRuneClicked == null)

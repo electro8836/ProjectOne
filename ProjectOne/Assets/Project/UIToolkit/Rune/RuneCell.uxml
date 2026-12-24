@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<!-- 룬 목록 1칸(사각형). 스타일은 RuneScreen.uss 가 화면 루트에서 내려준다. -->
+	<ui:VisualElement class="rune-cell">
+		<ui:VisualElement name="icon-frame" class="rune-cell__frame" picking-mode="Ignore">
+			<ui:VisualElement name="icon" class="icon rune-cell__icon" />
+			<ui:Label name="name" text="" class="rune-cell__name" picking-mode="Ignore" />
+		</ui:VisualElement>
+		<ui:Label name="level" text="" class="rune-cell__level" picking-mode="Ignore" />
+		<ui:VisualElement class="rune-cell__equip" picking-mode="Ignore" />
+	</ui:VisualElement>
+</ui:UXML>
