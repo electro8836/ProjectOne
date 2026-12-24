@@ -17,11 +17,6 @@ namespace ProjectOne.Shared
 			return (Table_MercenaryRank.Get(rank) != null) ? rank : FirstRank;
 		}
 
-		public static Table_MercenaryRank.Row GetRow(MercenaryDto dto)
-		{
-			return Table_MercenaryRank.Get(GetRank(dto));
-		}
-
 		// 시작 작위부터 이 작위까지 받은 스탯 옵션 — 같은 옵션은 더해 한 칸으로 묶는다 (작위 설계 2.2).
 		public static void CollectBonuses(int rank, List<KeyValuePair<Option, float>> result)
 		{

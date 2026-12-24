@@ -15,7 +15,7 @@ namespace ProjectOne.Shared
 	//   1. 기본 스탯   CharacterStat — 캐릭터 레벨 반영          (StatContainerFactory.ForCharacter)
 	//   2. 장비        장착 장비의 기본·해금 옵션                 (EquipmentAspect / EquipmentOptionCalculator)
 	//   3. 펫          보유 펫의 옵션                             (PetAspect)
-	//   4. 작위        현재 작위의 옵션                           (MercenaryAspect)
+	//   4. 작위        시작 작위부터 지금 작위까지의 옵션         (MercenaryAspect)
 	//   5. 도감        받은 완성 보너스의 옵션                    (CodexAspect)
 	//   6. 특성        특성마다 넣은 점수의 옵션
 	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 룬은 장착한 칸만 태생 등급·강화도·성급 점수로 센다(RuneRules.GetBattlePower).
@@ -234,7 +234,7 @@ namespace ProjectOne.Shared
 			}
 		}
 
-		// 현재 작위 행의 옵션 2개 — 행이 그 작위까지의 누적 값을 가진다.
+		// 시작 작위부터 지금 작위까지 받은 스탯 옵션.
 		private static void applyMercenaryRank(Dictionary<Stat, Bucket> buckets, MercenaryDto mercenary)
 		{
 			List<KeyValuePair<Option, float>> bonuses = new List<KeyValuePair<Option, float>>();

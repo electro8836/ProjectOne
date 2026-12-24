@@ -50,9 +50,9 @@ MonoBehaviour:
   _fill: {fileID: 5038773285604757849}
   _bg: {fileID: 2794749826150514068}
   _border: {fileID: 1510625880888189705}
-  _breakFill: {fileID: 0}
-  _breakBg: {fileID: 0}
-  _breakBorder: {fileID: 0}
+  _manaFill: {fileID: 0}
+  _manaBg: {fileID: 0}
+  _manaBorder: {fileID: 0}
 --- !u!1 &7176904496480297434
 GameObject:
   m_ObjectHideFlags: 0

@@ -98,7 +98,7 @@ namespace ProjectOne.Unit
 				_runes.Tick(dt);
 				if (_healthBar != null)
 				{
-					_healthBar.SetBreakRatio(_mana.DisplayRatio);
+					_healthBar.SetManaRatio(_mana.DisplayRatio);
 				}
 			}
 

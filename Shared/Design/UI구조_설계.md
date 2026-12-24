@@ -40,7 +40,7 @@
 | System | `PanelSettings_System` | 400 | 알림 메시지, 획득 로그, 방치 모드, 네트워크 딤 |
 | Loading | `PanelSettings_Loading` | 999 | 로딩 화면 — 층 구조의 유일한 예외 |
 | World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지 |
-| World | (캔버스 없음, 정렬 레이어 `UI` 순서 1000 ~ 1003) | — | 피해 숫자, 회복 · MISS · BLOCK · BREAK |
+| World | (캔버스 없음, 정렬 레이어 `UI` 순서 1000 ~ 1003) | — | 피해 숫자, 회복 · MISS · BLOCK |
 
 - HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 시험 HUD → 던전 메시지. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
 - 타이틀(`TitleHUD`)은 2.Title 씬에 놓인 화면이라 `Start` 에서 `UIManager.AttachToHudLayer` 로 스스로 붙고, 씬이 내려가면 떨어진다.
@@ -152,7 +152,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 | 정보 | 버전(`Application.version`), 오픈소스 고지 | — |
 
 - 값은 이 기기에만 저장한다. 소리는 막대를 끄는 동안 적용만 하고, 기기 저장은 팝업이 닫힐 때 한 번 한다.
-- 피해 숫자를 끄면 회복 · MISS · BLOCK · BREAK 도 뜨지 않는다.
+- 피해 숫자를 끄면 회복 · MISS · BLOCK 도 뜨지 않는다.
 - 언어를 바꾸면 확인을 받고 타이틀로 돌아간다 (`다국어_설계.md` 3.2).
 - 오픈소스 고지의 본문은 `Popups/Settings/OpenSourceNotices.txt` 다. 게임에 넣는 서드파티가 늘면 저장소 루트의 `THIRD_PARTY_NOTICES.md` 와 함께 고친다.
 
@@ -292,7 +292,7 @@ Assets/Project/Scripts/UI/
 | 종류 | 그리는 방법 | 모양을 정하는 곳 |
 |---|---|---|
 | 몬스터 일반 · 치명타, 히어로 피격 | `DamageNumberBatch` — 떠 있는 숫자 전부를 한 메시로 묶어 한 번에 그린다 | `DamageTextManager` 프리팹의 `DamageNumberBatch` (색 · 등장 배율 · 떠오르는 높이) |
-| 회복 · MISS · BLOCK · BREAK | DamageNumbersPro 프리팹 | `Prefabs/UI/FloatingText/` |
+| 회복 · MISS · BLOCK | DamageNumbersPro 프리팹 | `Prefabs/UI/FloatingText/` |
 
 - 동시에 뜨는 수를 제한하지 않는다. 버퍼가 모자라면 두 배로 늘리고, 한 번 늘린 뒤로는 메모리를 새로 할당하지 않는다.
 - 겹치면 몬스터 일반 → 치명타 → 히어로 피격 순으로 위에 그리고, 같은 종류는 나중에 뜬 것이 위다.

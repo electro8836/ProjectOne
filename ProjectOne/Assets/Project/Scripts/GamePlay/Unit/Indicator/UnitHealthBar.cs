@@ -21,20 +21,20 @@ namespace ProjectOne.Unit
 		[Tooltip("체력바 테두리 스프라이트")]
 		[SerializeField] private SpriteRenderer _border;
 
-		[Tooltip("체력바 아래 보조 게이지 Fill 스프라이트 — 엘리트는 브레이크, 히어로는 마나. 없는 유닛은 비워 둔다")]
-		[SerializeField] private SpriteRenderer _breakFill;
+		[Tooltip("체력바 아래 마나 게이지 Fill 스프라이트 — 히어로만 있다. 없는 유닛은 비워 둔다")]
+		[SerializeField] private SpriteRenderer _manaFill;
 
-		[Tooltip("보조 게이지 배경 스프라이트")]
-		[SerializeField] private SpriteRenderer _breakBg;
+		[Tooltip("마나 게이지 배경 스프라이트")]
+		[SerializeField] private SpriteRenderer _manaBg;
 
-		[Tooltip("보조 게이지 테두리 스프라이트")]
-		[SerializeField] private SpriteRenderer _breakBorder;
+		[Tooltip("마나 게이지 테두리 스프라이트")]
+		[SerializeField] private SpriteRenderer _manaBorder;
 
 		// 체력이 가득 찼을 때의 가로 길이. 프리팹 초기값을 기준으로 삼는다.
 		private float _fullWidth = 1f;
 
-		// 브레이크 게이지가 가득 찼을 때의 가로 길이. 위와 같은 규칙이다.
-		private float _breakFullWidth = 1f;
+		// 마나 게이지가 가득 찼을 때의 가로 길이. 위와 같은 규칙이다.
+		private float _manaFullWidth = 1f;
 
 		private UnitBase _owner;
 
@@ -44,7 +44,7 @@ namespace ProjectOne.Unit
 		// 마지막으로 반영한 비율 — 값이 바뀔 때만 size 를 대입한다.
 		private float _lastRatio = -1f;
 
-		private float _lastBreakRatio = -1f;
+		private float _lastManaRatio = -1f;
 
 		private void Awake()
 		{
@@ -59,10 +59,10 @@ namespace ProjectOne.Unit
 
 			_fullWidth = _fill.size.x;
 
-			// 보조 게이지는 엘리트(브레이크) · 히어로(마나)에만 있다 — 없으면 그냥 놔둔다.
-			if (_breakFill != null)
+			// 마나 게이지는 히어로에만 있다 — 없으면 그냥 놔둔다.
+			if (_manaFill != null)
 			{
-				_breakFullWidth = _breakFill.size.x;
+				_manaFullWidth = _manaFill.size.x;
 			}
 		}
 
@@ -70,7 +70,7 @@ namespace ProjectOne.Unit
 		{
 			// 풀에서 재사용되면 유닛의 체력이 리셋된다 — 다음 통지를 반드시 반영하도록 캐시를 비운다.
 			_lastRatio = -1f;
-			_lastBreakRatio = -1f;
+			_lastManaRatio = -1f;
 
 			if (_owner != null)
 			{
@@ -125,43 +125,43 @@ namespace ProjectOne.Unit
 				_border.sortingOrder = order + 3;
 			}
 
-			// 브레이크 게이지는 체력바 위 단계에 얹는다 — 같은 유닛 안에서 순서가 겹치지 않게.
-			if (_breakBg != null)
+			// 마나 게이지는 체력바 위 단계에 얹는다 — 같은 유닛 안에서 순서가 겹치지 않게.
+			if (_manaBg != null)
 			{
-				_breakBg.sortingOrder = order + 4;
+				_manaBg.sortingOrder = order + 4;
 			}
 
-			if (_breakFill != null)
+			if (_manaFill != null)
 			{
-				_breakFill.sortingOrder = order + 5;
+				_manaFill.sortingOrder = order + 5;
 			}
 
-			if (_breakBorder != null)
+			if (_manaBorder != null)
 			{
-				_breakBorder.sortingOrder = order + 6;
+				_manaBorder.sortingOrder = order + 6;
 			}
 		}
 
-		// 보조 게이지 비율(0~1)을 Fill 가로 길이에 반영한다.
-		// 체력과 달리 통지 이벤트가 없어 MonsterBreak(브레이크) · Hero(마나)가 직접 밀어 넣는다.
-		public void SetBreakRatio(float ratio)
+		// 마나 게이지 비율(0~1)을 Fill 가로 길이에 반영한다.
+		// 체력과 달리 통지 이벤트가 없어 Hero 가 직접 밀어 넣는다.
+		public void SetManaRatio(float ratio)
 		{
-			if (_breakFill == null)
+			if (_manaFill == null)
 			{
 				return;
 			}
 
 			float clamped = Mathf.Clamp01(ratio);
-			if (Mathf.Approximately(clamped, _lastBreakRatio) == true)
+			if (Mathf.Approximately(clamped, _lastManaRatio) == true)
 			{
 				return;
 			}
 
-			_lastBreakRatio = clamped;
+			_lastManaRatio = clamped;
 
-			Vector2 size = _breakFill.size;
-			size.x = _breakFullWidth * clamped;
-			_breakFill.size = size;
+			Vector2 size = _manaFill.size;
+			size.x = _manaFullWidth * clamped;
+			_manaFill.size = size;
 		}
 
 		// 유닛의 체력/최대체력이 바뀐 프레임에 1회 불린다 (UnitBase.HpChanged).

@@ -71,7 +71,7 @@ namespace ProjectOne.Buff
 
 			// 상태이상 면역 — 엘리트/보스는 행동을 막는 버프(BlockFlags 보유)에 걸리지 않는다.
 			// 받는 피해 증가처럼 스탯만 건드리는 디버프는 그대로 걸린다 — 디버프 빌드가 통해야 한다.
-			// 반드시 걸려야 하는 것만 Buff.IgnoreImmune 로 예외 처리한다 (브레이크 강제 기절).
+			// 반드시 걸려야 하는 것만 Buff.IgnoreImmune 로 예외 처리한다 (기믹 성공 기절).
 			if (row.IgnoreImmune == false && _owner != null && isBlockedByImmunity(row) == true)
 			{
 				return;

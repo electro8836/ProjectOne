@@ -82,7 +82,6 @@ namespace ProjectOne.Skill
 			dst.SkillSFX = src.SkillSFX;
 			dst.SkillVFXFacing = src.SkillVFXFacing;
 			dst.SkillVFXOffset = src.SkillVFXOffset;
-			dst.BreakDamage = src.BreakDamage;
 			dst.ComboSteps = src.ComboSteps;
 			dst.Form = src.Form;
 			dst.Range = src.Range;

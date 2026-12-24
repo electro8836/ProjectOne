@@ -205,7 +205,7 @@ namespace ProjectOne.Unit
 		//
 		// 넉백은 버프가 아니라 물리 임펄스라 BuffContainer 로는 막히지 않는다. 두 경로가
 		// 같은 규칙을 봐야 하므로 판정을 여기 한 곳에 둔다.
-		// 유일한 예외는 Buff.IgnoreImmune(브레이크 강제 기절)이고, 그건 BuffContainer 가 판단한다.
+		// 유일한 예외는 Buff.IgnoreImmune(기믹 성공 기절)이고, 그건 BuffContainer 가 판단한다.
 		public bool IsCrowdControlImmune
 		{
 			get { return MonsterType == EDT.MonsterType.Elite || MonsterType == EDT.MonsterType.Boss; }
@@ -354,7 +354,7 @@ namespace ProjectOne.Unit
 		}
 
 		// UnitSimulator 가 프레임당 1회 호출 — 개별 MonoBehaviour.LateUpdate 콜백 오버헤드 제거.
-		// (애니메이션/CC/Buff/Skill/AI/브레이크게이지 갱신)
+		// (애니메이션/CC/Buff/Skill/AI 갱신)
 		public virtual void ManualTick(float dt)
 		{
 			// 발밑 Y 기준 sortingOrder 갱신 — 개별 UnitAnimator.LateUpdate 콜백 N개를 중앙 일괄 구동으로 대체
@@ -405,7 +405,7 @@ namespace ProjectOne.Unit
 					_animator.SetDebuff(IsDead == false && _buffContainer != null && _buffContainer.HasDebuffMotion == true);
 				}
 
-				// 1초 주기 자동 회복 (브레이크 게이지 / 스테미너 / HP)
+				// 1초 주기 자동 회복 (HP)
 				if (_vitals != null && _stats != null)
 				{
 					if (_secondTimer.Tick(deltaTime, 1f) > 0)
@@ -516,7 +516,7 @@ namespace ProjectOne.Unit
 				}
 
 				// 면역 대상은 밀려나지도, 시전이 끊기지도 않는다 — 넉백으로 보스 패턴을
-				// 스킵하는 것을 막는다. 끊을 수 있는 것은 브레이크 강제 기절뿐이다.
+				// 스킵하는 것을 막는다. 끊을 수 있는 것은 기믹 성공 기절뿐이다.
 				if (info.KnockbackPower > 0f && _mover != null && IsCrowdControlImmune == false)
 				{
 					_mover.AddImpulse(info.KnockbackDir * info.KnockbackPower);

@@ -14,7 +14,7 @@ namespace ProjectOne.Settings
 		public bool useFloatingJoystick = true;
 		// 자동전투 — true 면 조이스틱을 놓은 동안 히어로가 스스로 적에게 다가가고, 방을 비우면 가까운 문으로 간다
 		public bool useAutoBattle = true;
-		// 피해·회복 숫자와 MISS·BLOCK·BREAK 문구 표시 여부
+		// 피해·회복 숫자와 MISS·BLOCK 문구 표시 여부
 		public bool showDamageNumbers = true;
 		// 카메라 흔들림 사용 여부
 		public bool useCameraShake = true;

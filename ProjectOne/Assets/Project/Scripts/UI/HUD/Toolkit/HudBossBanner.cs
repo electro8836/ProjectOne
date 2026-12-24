@@ -12,7 +12,7 @@ namespace ProjectOne.UI
 	// - 보스 몬스터(Table_Monster.MonsterType == Boss) 등장 시 후보로 모으고, 어느 보스를 띄울지는 Tick 에서 정한다
 	//   (띄운 보스가 사라지면 살아 있는 다른 후보로 바꾼다)
 	// - 체력은 UnitBase.HpChanged 로 갱신 (게이지 / 현재·최대 수치 / 퍼센트)
-	// - 버프 상태(피해 면역·브레이크 기절)는 부착/해제 이벤트가 없어 Tick 에서 폴링한다
+	// - 버프 상태(피해 면역·기믹 성공 기절)는 부착/해제 이벤트가 없어 Tick 에서 폴링한다
 	// - 보스 사망 시 USS 전환으로 0.25초 동안 사라진다
 	// - 떠 있는 동안 HUD 루트에 hud--boss 를 붙여 같은 자리를 쓰는 미니맵·퀘스트를 숨긴다
 	public sealed class HudBossBanner
@@ -26,16 +26,12 @@ namespace ProjectOne.UI
 		private readonly VisualElement _hpFill;
 		private readonly Label _hpText;
 		private readonly Label _hpPercent;
-		private readonly VisualElement _breakRow;
-		private readonly VisualElement _breakFill;
 		private readonly Label _state;
 
 		// 지금 배너에 붙은 보스. 후보 중 띄울 조건을 만족한 하나다.
 		private UnitBase _boss;
 		// 살아 있는 보스 후보 — 스폰 이벤트로 넣고 사망·회수 시 뺀다.
 		private readonly List<UnitBase> _candidates = new List<UnitBase>(4);
-		// 보스의 브레이크 컴포넌트 — 스폰 시 1회만 잡는다(풀 개체라 수명 내내 유지된다).
-		private MonsterBreak _break;
 		private IVisualElementScheduledItem _fadeStep;
 		private bool _showing;
 		private bool _fading;
@@ -44,9 +40,8 @@ namespace ProjectOne.UI
 		private float _lastMaxHp = -1f;
 		private int _lastPercent = -1;
 		private bool _lastInvincible;
-		private bool _lastBreakStun;
+		private bool _lastStun;
 		private bool _stateInitialized;
-		private float _lastBreakRatio = -1f;
 
 		// 배너가 화면에 떠 있는가. 던전 웨이브 배너가 자리를 비켜줄지 판단하는 근거다(보스 우선).
 		public bool IsShowing
@@ -63,8 +58,6 @@ namespace ProjectOne.UI
 			_hpFill = root.Q("boss-hp-fill");
 			_hpText = root.Q<Label>("boss-hp-text");
 			_hpPercent = root.Q<Label>("boss-hp-percent");
-			_breakRow = root.Q("boss-break-row");
-			_breakFill = root.Q("boss-break-fill");
 			_state = root.Q<Label>("boss-state");
 
 			EventManager.Instance.Subscribe<UnitSpawnedEvent>(onUnitSpawned);
@@ -146,14 +139,11 @@ namespace ProjectOne.UI
 			}
 
 			_boss = boss;
-			_break = _boss.GetComponent<MonsterBreak>();
-			_breakRow.style.display = (_break != null) ? DisplayStyle.Flex : DisplayStyle.None;
 
 			// 새 보스는 이전 보스와 수치가 같을 수 있다 — 캐시를 비워 첫 갱신을 보장한다.
 			_lastHp = -1f;
 			_lastMaxHp = -1f;
 			_lastPercent = -1;
-			_lastBreakRatio = -1f;
 			_stateInitialized = false;
 
 			Table_Monster.Row row = Table_Monster.Get(_boss.GetTableID());
@@ -174,7 +164,6 @@ namespace ProjectOne.UI
 			}
 
 			_boss = null;
-			_break = null;
 			_stateInitialized = false;
 			applyStateVisual(false, false);
 		}
@@ -216,53 +205,31 @@ namespace ProjectOne.UI
 		// 상태가 바뀐 프레임에만 클래스·문구를 바꾼다.
 		private void refreshState()
 		{
-			// 게이지는 회복 중 매 프레임 변한다 — 상태 비교 게이트 앞에 둔다.
-			refreshBreakGauge();
-
 			bool invincible = _boss.IsInvincible;
-			bool breakStun = (_boss.BuffContainer != null && _boss.BuffContainer.Has(EDT.Buff.BUFF_BreakStun));
-			if (_stateInitialized == true && invincible == _lastInvincible && breakStun == _lastBreakStun)
+			bool stunned = (_boss.BuffContainer != null && _boss.BuffContainer.Has(EDT.Buff.BUFF_BreakStun));
+			if (_stateInitialized == true && invincible == _lastInvincible && stunned == _lastStun)
 			{
 				return;
 			}
 
 			_stateInitialized = true;
 			_lastInvincible = invincible;
-			_lastBreakStun = breakStun;
-			applyStateVisual(invincible, breakStun);
-		}
-
-		private void refreshBreakGauge()
-		{
-			if (_break == null)
-			{
-				return;
-			}
-
-			float max = _break.Max;
-			float ratio = (max > 0f) ? Mathf.Clamp01(_break.Current / max) : 0f;
-			if (ratio == _lastBreakRatio)
-			{
-				return;
-			}
-
-			_lastBreakRatio = ratio;
-			_breakFill.style.width = Length.Percent(ratio * 100f);
+			_lastStun = stunned;
+			applyStateVisual(invincible, stunned);
 		}
 
 		// 면역 우선 — 둘 다 걸려 있으면 면역 문구·칩을 보여준다(USS 에서 면역 칩 규칙이 뒤에 있어 이긴다).
-		// 브레이크 테두리는 무적이 아니라 기절을 본다 — 패턴 전환(무적) 중에 켜지면 안 된다.
 		// 클래스(boss--immune / boss--stun)가 게이지 색·테두리와 상태 칩 표시·아이콘을 바꾼다.
-		private void applyStateVisual(bool invincible, bool breakStun)
+		private void applyStateVisual(bool invincible, bool stunned)
 		{
 			_banner.EnableInClassList("boss--immune", invincible);
-			_banner.EnableInClassList("boss--stun", breakStun);
+			_banner.EnableInClassList("boss--stun", stunned);
 
 			if (invincible == true)
 			{
 				_state.text = getBuffDesc(EDT.Buff.BUFF_Invincible);
 			}
-			else if (breakStun == true)
+			else if (stunned == true)
 			{
 				_state.text = getBuffDesc(EDT.Buff.BUFF_BreakStun);
 			}

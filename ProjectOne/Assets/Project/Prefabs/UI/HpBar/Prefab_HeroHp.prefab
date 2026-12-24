@@ -233,9 +233,9 @@ MonoBehaviour:
   _fill: {fileID: 2499040805531837348}
   _bg: {fileID: 8339454957066342109}
   _border: {fileID: 83338736130829566}
-  _breakFill: {fileID: 7910069512291365446}
-  _breakBg: {fileID: 8198216352083775333}
-  _breakBorder: {fileID: 97815504559177788}
+  _manaFill: {fileID: 7910069512291365446}
+  _manaBg: {fileID: 8198216352083775333}
+  _manaBorder: {fileID: 97815504559177788}
 --- !u!1 &5208394899636761910
 GameObject:
   m_ObjectHideFlags: 0

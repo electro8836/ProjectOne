@@ -845,43 +845,7 @@
 	-unity-text-align: middle-right;
 }
 
-/* 브레이크 게이지 — 번개 아이콘 + 노란 얇은 게이지 */
-.boss__break-row {
-	flex-direction: row;
-	align-items: center;
-	margin-top: 14px;
-}
-
-.boss__break-icon {
-	width: 28px;
-	height: 28px;
-	margin-right: 8px;
-	background-image: url("../../Violet/icon_thunder.png");
-	-unity-background-scale-mode: scale-to-fit;
-	-unity-background-image-tint-color: #FAC428;
-}
-
-.boss__break {
-	flex-grow: 1;
-	height: 18px;
-	background-color: #3E3460;
-	border-width: 2px;
-	border-color: #0A0814;
-	border-radius: 4px;
-	overflow: hidden;
-}
-
-.boss__break-fill {
-	position: absolute;
-	left: 0;
-	top: 0;
-	bottom: 0;
-	width: 0;
-	background-color: #FAC428;
-	border-radius: 2px;
-}
-
-/* 상태 칩 — 무적·브레이크 기절일 때만 판 아래 가운데에 뜬다 */
+/* 상태 칩 — 무적·기절일 때만 판 아래 가운데에 뜬다 */
 .boss__state {
 	display: none;
 	flex-direction: row;
@@ -923,12 +887,7 @@
 	display: flex;
 }
 
-/* 브레이크 기절 — 브레이크 게이지 흰 테두리 + 번개 칩 */
-.boss--stun .boss__break {
-	border-width: 3px;
-	border-color: #FFFFFF;
-}
-
+/* 기믹 성공 기절 — 번개 칩 */
 .boss--stun .boss__state {
 	background-color: #D2820A;
 }

@@ -387,12 +387,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: ee33e8869052c4c44894ee12ef876f99
-    m_Address: BreakText
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: eebc1bbe6b2ec514d8744ce21aad6221
     m_Address: UIPrefab_Joystick
     m_ReadOnly: 0

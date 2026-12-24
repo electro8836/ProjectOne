@@ -311,13 +311,6 @@ namespace ProjectOne.Unit.AI
 			_selfBuffer.Add(self);
 			SkillEffectApplier.Apply(SkillEffect.SE_Boss_Break_Stun_Buff, self, EDT.Skill.None, _selfBuffer, 0);
 			_selfBuffer.Clear();
-
-			// 게이지도 함께 파훼된다 — 남아 있던 양과 무관하게 0에서 다시 차오른다.
-			MonsterBreak breakComponent = self.GetComponent<MonsterBreak>();
-			if (breakComponent != null)
-			{
-				breakComponent.NotifyForcedBreak();
-			}
 		}
 
 		private static float hpRatio(UnitBase self)

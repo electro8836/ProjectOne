@@ -27,7 +27,6 @@ namespace EDT {
             public bool SkillVFXFacing { get; set; } = false;
             public float SkillVFXOffset { get; set; } = 0f;
             public string SkillSFX { get; set; } = string.Empty;
-            public float BreakDamage { get; set; } = 0f;
             public int ComboSteps { get; set; } = 0;
             public AttackForm Form { get; set; } = AttackForm.None;
             public AttackRange Range { get; set; } = AttackRange.None;
@@ -73,7 +72,6 @@ namespace EDT {
                 row.SkillVFXFacing = reader.ReadBoolean();
                 row.SkillVFXOffset = reader.ReadSingle();
                 row.SkillSFX = reader.ReadString();
-                row.BreakDamage = reader.ReadSingle();
                 row.ComboSteps = reader.ReadInt32();
                 row.Form = (AttackForm)reader.ReadInt32();
                 row.Range = (AttackRange)reader.ReadInt32();
