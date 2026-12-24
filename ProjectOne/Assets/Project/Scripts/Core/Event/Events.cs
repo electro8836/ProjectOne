@@ -122,7 +122,7 @@ namespace ProjectOne.Event
 		{
 				public readonly UnitBase Target;
 				public readonly UnitBase Attacker;
-				public readonly bool IsBlocked;   // false=회피(MISS), true=막기(BLOCK) — 막기는 피해가 줄어든 채 들어가고 표시만 함께 낸다
+				public readonly bool IsBlocked;   // false=회피(MISS), true=장비 화살막이가 투사체를 막음(BLOCK)
 
 				public DamageAvoidedEvent(UnitBase target, UnitBase attacker, bool isBlocked)
 				{
@@ -276,7 +276,7 @@ namespace ProjectOne.Event
 		{
 		}
 
-		// 재능 변경 알림 — 노드 활성화 · 계열 선택 · 초기화. 재능 화면과 전투력 표시가 구독한다.
+		// 특성 변경 알림 — 점수 넣기 · 각인 노드 · 계열 선택 · 초기화. 특성 화면과 전투력 표시가 구독한다.
 		public readonly struct TalentChangedEvent
 		{
 		}

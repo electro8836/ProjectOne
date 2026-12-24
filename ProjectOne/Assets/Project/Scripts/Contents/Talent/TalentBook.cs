@@ -9,7 +9,7 @@ using ProjectOne.UserData;
 
 namespace ProjectOne.Talents
 {
-	// 재능 도메인 모델 — 재능 보드 · 각인 보드의 활성 노드와 계열 (재능 설계). 서버(USER_TALENT)가 권위값을 가진다.
+	// 특성 도메인 모델 — 특성마다 넣은 점수와 각인 계열 · 노드 (특성 설계). 서버(USER_TALENT)가 권위값을 가진다.
 	//
 	// 변경은 여기서 바로 반영하고, 화면 닫기 · 일시정지 · 종료 때 최종 상태를 한 번에 보낸다(NetworkManager.FlushTalentIfDirty).
 	// 판정은 서버와 같은 TalentRules 로 한다.
@@ -68,11 +68,26 @@ namespace ProjectOne.Talents
 
 		public TalentNodeState GetState(int nodeId)
 		{
-			return TalentRules.GetState(_data, nodeId, Account.Instance.Character.Level, Account.Instance.Quests.ClearedQuestId);
+			return TalentRules.GetState(_data, nodeId, Account.Instance.Quests.ClearedQuestId);
 		}
 
 		// ── 변경 ──────────────────────────────────────────────────────
 
+		// 특성에 1점을 넣는다.
+		public bool TryAddPoint(int traitId)
+		{
+			Table_TalentTrait.Row row = Table_TalentTrait.Get(traitId);
+			if (IsLocked == true || row == null || RemainPoint <= 0 || TalentRules.GetTraitPoint(_data, traitId) >= row.MaxPoint)
+			{
+				return false;
+			}
+
+			addPoint(traitId);
+			onChanged();
+			return true;
+		}
+
+		// 각인 노드를 켠다.
 		public bool TryActivate(int nodeId)
 		{
 			if (IsLocked == true || GetState(nodeId) != TalentNodeState.Available)
@@ -80,8 +95,7 @@ namespace ProjectOne.Talents
 				return false;
 			}
 
-			List<int> nodes = (Table_TalentNode.Get(nodeId).Board == TalentBoard.Engrave) ? _data.engraveNodes : _data.nodes;
-			nodes.Add(nodeId);
+			_data.engraveNodes.Add(nodeId);
 			onChanged();
 			return true;
 		}
@@ -101,14 +115,14 @@ namespace ProjectOne.Talents
 			return true;
 		}
 
-		public bool TryResetCommon()
+		public bool TryResetTraits()
 		{
-			if (IsLocked == true || _data.nodes.Count == 0)
+			if (IsLocked == true || _data.traits.Count == 0)
 			{
 				return false;
 			}
 
-			_data.nodes.Clear();
+			_data.traits.Clear();
 			onChanged();
 			return true;
 		}
@@ -161,6 +175,23 @@ namespace ProjectOne.Talents
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
+		private void addPoint(int traitId)
+		{
+			for (int i = 0; i < _data.traits.Count; i++)
+			{
+				if (_data.traits[i].id == traitId)
+				{
+					_data.traits[i].point++;
+					return;
+				}
+			}
+
+			TraitPointDto entry = new TraitPointDto();
+			entry.id = traitId;
+			entry.point = 1;
+			_data.traits.Add(entry);
+		}
+
 		private void onChanged()
 		{
 			_dirty = true;
@@ -191,9 +222,13 @@ namespace ProjectOne.Talents
 			}
 
 			copy.line = dto.line;
-			if (dto.nodes != null)
+			int count = (dto.traits != null) ? dto.traits.Count : 0;
+			for (int i = 0; i < count; i++)
 			{
-				copy.nodes.AddRange(dto.nodes);
+				TraitPointDto entry = new TraitPointDto();
+				entry.id = dto.traits[i].id;
+				entry.point = dto.traits[i].point;
+				copy.traits.Add(entry);
 			}
 
 			if (dto.engraveNodes != null)

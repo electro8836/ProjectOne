@@ -38,7 +38,7 @@ namespace ProjectOne.Projectile
 		// 유도 발사체가 관통을 시작한 뒤 더 날아가는 거리 (사거리 배율을 곱한다)
 		private const float HOMING_PIERCE_DISTANCE = 3f;
 
-		// 직선 발사체의 튕김(룬 도탄) 탐색 반경 — 유도 발사체보다 멀리 날아가므로 넓게 본다.
+		// 직선 발사체의 튕김 탐색 반경 — 유도 발사체보다 멀리 날아가므로 넓게 본다.
 		private const float DIRECT_BOUNCE_RANGE = 3f;
 
 		private PoolBase<Projectile> _ownerPool;
@@ -61,18 +61,13 @@ namespace ProjectOne.Projectile
 		// 적중 효과 적용용 재사용 버퍼 (할당 방지)
 		private readonly List<UnitBase> _hitBuffer = new List<UnitBase>(1);
 
-		// 프리팹 원래 크기 — 거대화 배율의 기준. 발사 속도는 튕김 재발사에 다시 쓴다.
+		// 프리팹 원래 크기. 발사 속도는 튕김 재발사에 다시 쓴다.
 		private Vector3 _baseScale;
-		private Vector3 _activeScale;
 		private float _launchSpeed;
 
-		// 이번 발사의 수명·사거리 — 프리팹 값에 룬 장거리 배율을 곱한 것
-		private float _activeLifeTime;
+		// 이번 발사의 사거리 — 유도 발사체가 관통을 시작하면 바뀐다
 		private float _activeMaxDistance;
 
-		// 룬 부메랑 상태
-		private int _returnLeft;
-		private bool _returning;
 		private Vector2 _lastFacing;
 
 		// 유도 발사체의 관통 — 첫 적중 뒤 직진하는 중인가, 그 전에 튕긴 적이 있는가
@@ -126,13 +121,6 @@ namespace ProjectOne.Projectile
 				return;
 			}
 
-			// 부메랑 — 돌아오는 동안은 궤적 대신 시전자 쪽으로 직접 움직인다.
-			if (_returning == true)
-			{
-				tickReturn();
-				return;
-			}
-
 			Vector3 pos = transform.position;
 			Vector2 facing;
 			float step = _trajectory.Tick(Time.deltaTime, ref pos, out facing);
@@ -182,7 +170,7 @@ namespace ProjectOne.Projectile
 			transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
 			float grown = 1f - Mathf.Clamp01(_summonTimer / _summonDelay);
-			transform.localScale = _activeScale * Mathf.Lerp(0.4f, 1f, grown);
+			transform.localScale = _baseScale * Mathf.Lerp(0.4f, 1f, grown);
 			if (_summonTimer > 0f)
 			{
 				return;
@@ -193,7 +181,7 @@ namespace ProjectOne.Projectile
 			launch.startPos = transform.position;
 			launch.direction = new Vector3(dir.x, dir.y, 0f);
 			_lastFacing = dir;
-			_trajectory.OnLaunch(launch, _launchSpeed, _activeMaxDistance, _activeLifeTime);
+			_trajectory.OnLaunch(launch, _launchSpeed, _activeMaxDistance, _lifeTime);
 			_collider.enabled = true;
 		}
 
@@ -248,50 +236,6 @@ namespace ProjectOne.Projectile
 			_stuckUnit = null;
 		}
 
-		// 부메랑 — 시전자에게 닿으면 사라진다. 돌아오는 길에 닿는 적은 한 번씩 다시 맞는다.
-		private void tickReturn()
-		{
-			if (_data.caster == null || _data.caster.IsDead == true)
-			{
-				returnToPool("returned");
-				return;
-			}
-
-			Vector2 pos = transform.position;
-			Vector2 toCaster = (Vector2)_data.caster.HitCenter - pos;
-			float dist = toCaster.magnitude;
-			float step = _launchSpeed * Time.deltaTime;
-			if (dist <= step || dist < 0.2f)
-			{
-				returnToPool("returned");
-				return;
-			}
-
-			Vector2 dir = toCaster / dist;
-			transform.position += new Vector3(dir.x, dir.y, 0f) * step;
-			float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - _spriteForwardAngle;
-			transform.rotation = Quaternion.Euler(0f, 0f, angle);
-		}
-
-		private void beginReturn()
-		{
-			_returnLeft--;
-			_returning = true;
-			_hitCount = 0;
-			_homingPierce = false;
-			_bouncedUnits.Clear();
-			if (_lifeCoroutine != null)
-			{
-				StopCoroutine(_lifeCoroutine);
-				_lifeCoroutine = null;
-			}
-
-			if (_activeLifeTime > 0f)
-			{
-				_lifeCoroutine = StartCoroutine(lifetimeRoutine());
-			}
-		}
-
 		// 궤적 종료 지점 피격판정. hitRadius>0 이면 그 위치 원형 범위에, 아니면 잠금된 타겟에 단일 적용.
 		// - 포물선 착지: 타겟 생존 → 단일(또는 AoE)
 		// - 유도 종료(타겟 소실): 타겟 사망/없음 → 단일 폴백 무효 → AoE(hitRadius>0)일 때만 적용
@@ -305,34 +249,17 @@ namespace ProjectOne.Projectile
 			SkillEffectApplier.EnterProjectileHit();
 			if (_data.hitRadius > 0f)
 			{
-				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale(), sizeScale());
+				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius);
 			}
 			else if (_data.target != null && _data.target.IsTargetable == true)
 			{
 				// 발사 시점에 잠근 대상이라 그 사이 무적이 됐을 수 있다 — 유도/포물선의 누수 지점이다.
 				_hitBuffer.Clear();
 				_hitBuffer.Add(_data.target);
-				SkillEffectApplier.Apply(_data.hitEffect, _data.caster, _data.skillId, _hitBuffer, 0, damageScale: damageScale());
+				SkillEffectApplier.Apply(_data.hitEffect, _data.caster, _data.skillId, _hitBuffer, 0);
 			}
 
 			SkillEffectApplier.ExitProjectileHit();
-		}
-
-		// 기본 배율 × 관통 가산(이미 뚫은 적 수) × 돌아오는 길 가산 — 둘 다 룬 각성이다.
-		private float damageScale()
-		{
-			float scale = (_data.damageScale > 0f) ? _data.damageScale : 1f;
-			if (_returning == true)
-			{
-				return scale * (1f + _data.returnDamage);
-			}
-
-			return scale * (1f + _data.pierceDamage * _hitCount);
-		}
-
-		private float sizeScale()
-		{
-			return (_data.sizeScale > 0f) ? _data.sizeScale : 1f;
 		}
 
 		private void OnTriggerEnter2D(Collider2D other)
@@ -348,7 +275,7 @@ namespace ProjectOne.Projectile
 			{
 				// 유도 발사체는 비행 중 타겟만 판정 — 타겟 외 유닛은 통과, 타겟 소실 비행 중엔 모두 통과(AoE는 종료 시 처리)
 				// 관통을 시작한 뒤에는 직선 발사체처럼 닿는 적을 모두 판정한다.
-				if (_homing != null && _returning == false && _homingPierce == false)
+				if (_homing != null && _homingPierce == false)
 				{
 					if (_homing.IsTargetLost == true || unit != _homing.Target)
 					{
@@ -362,17 +289,9 @@ namespace ProjectOne.Projectile
 					return;
 				}
 
-				// 직선 발사체가 튕겨 나온 대상은 다시 맞히지 않는다 (돌아오는 부메랑도 같은 적은 한 번만)
-				if ((_homing == null || _returning == true || _homingPierce == true) && _bouncedUnits.Contains(unit) == true)
+				// 직선 발사체가 튕겨 나온 대상은 다시 맞히지 않는다
+				if ((_homing == null || _homingPierce == true) && _bouncedUnits.Contains(unit) == true)
 				{
-					return;
-				}
-
-				// 부메랑 — 돌아오는 길의 적중은 관통·튕김·분열 없이 후속 적중으로 맞히고 지나간다.
-				if (_returning == true)
-				{
-					_bouncedUnits.Add(unit);
-					applyHit(unit, true);
 					return;
 				}
 
@@ -419,7 +338,6 @@ namespace ProjectOne.Projectile
 		{
 			int outerSwing = SkillEffectApplier.EnterSwing(_data.swingId);
 			SkillEffectApplier.EnterProjectileHit();
-			followUp = followUp || _data.followUp;
 			if (followUp == true)
 			{
 				SkillEffectApplier.EnterFollowUpHit();
@@ -427,13 +345,13 @@ namespace ProjectOne.Projectile
 
 			if (_data.hitRadius > 0f)
 			{
-				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius, damageScale(), sizeScale());
+				SkillEffectApplier.ApplyAtPosition(_data.hitEffect, _data.caster, _data.skillId, transform.position, _data.hitRadius);
 			}
 			else
 			{
 				_hitBuffer.Clear();
 				_hitBuffer.Add(unit);
-				SkillEffectApplier.Apply(_data.hitEffect, _data.caster, _data.skillId, _hitBuffer, 0, damageScale: damageScale());
+				SkillEffectApplier.Apply(_data.hitEffect, _data.caster, _data.skillId, _hitBuffer, 0);
 			}
 
 			if (followUp == true)
@@ -485,20 +403,20 @@ namespace ProjectOne.Projectile
 			}
 		}
 
-		// 유도 발사체의 관통 — 유도를 멈추고 날아온 방향으로 곧게 나아가며 관통 수만큼 더 맞힌다 (스킬성장 설계 12.4).
+		// 유도 발사체의 관통 — 유도를 멈추고 날아온 방향으로 곧게 나아가며 관통 수만큼 더 맞힌다.
 		private void beginHomingPierce(UnitBase hitUnit)
 		{
 			_homingPierce = true;
 			_hitCount = 1;
 			_traveledDistance = 0f;
-			_activeMaxDistance = HOMING_PIERCE_DISTANCE * ((_data.rangeScale > 0f) ? _data.rangeScale : 1f);
+			_activeMaxDistance = HOMING_PIERCE_DISTANCE;
 			_homing.GoStraight();
 
 			ContactFilter2D filter = ContactFilter2D.noFilter;
 			filter.useTriggers = true;
 			_overlaps.Clear();
 			_collider.Overlap(filter, _overlaps);
-			for (int i = 0; i < _overlaps.Count && _isReleased == false && _isStuck == false && _returning == false; i++)
+			for (int i = 0; i < _overlaps.Count && _isReleased == false && _isStuck == false; i++)
 			{
 				UnitBase unit = _overlaps[i].GetComponentInParent<UnitBase>();
 				if (unit != null && unit.IsTargetable == true && _bouncedUnits.Contains(unit) == false
@@ -512,7 +430,7 @@ namespace ProjectOne.Projectile
 		private void hitWhilePiercing(UnitBase unit)
 		{
 			_bouncedUnits.Add(unit);
-			applyHit(unit, _hasBounced);	// 관통 피해 가산은 이미 뚫은 적 수로 센다 — 증가보다 먼저
+			applyHit(unit, _hasBounced);
 			_hitCount++;
 			if (_hitCount > _data.pierce)
 			{
@@ -520,10 +438,10 @@ namespace ProjectOne.Projectile
 			}
 		}
 
-		// 마지막 적중으로 끝난다 — 박히는 발사체는 잠깐 남았다가 사라진다. 돌아올 부메랑이면 박히지 않는다.
+		// 마지막 적중으로 끝난다 — 박히는 발사체는 잠깐 남았다가 사라진다.
 		private void endByHit(UnitBase unit)
 		{
-			if (_stickTime > 0f && _returnLeft <= 0 && unit != null)
+			if (_stickTime > 0f && unit != null)
 			{
 				beginStick(unit);
 				return;
@@ -548,7 +466,7 @@ namespace ProjectOne.Projectile
 			ProjectileData relaunch = _data;
 			relaunch.direction = new Vector3(dir.x, dir.y, 0f);
 			relaunch.startPos = transform.position;
-			_trajectory.OnLaunch(relaunch, _launchSpeed, _activeMaxDistance, _activeLifeTime);
+			_trajectory.OnLaunch(relaunch, _launchSpeed, _activeMaxDistance, _lifeTime);
 			_traveledDistance = 0f;
 			return true;
 		}
@@ -564,15 +482,10 @@ namespace ProjectOne.Projectile
 			_bounceLeft = data.bounce;
 			_bouncedUnits.Clear();
 
-			float rangeScale = (data.rangeScale > 0f) ? data.rangeScale : 1f;
-			_activeLifeTime = _lifeTime * rangeScale;
-			_activeMaxDistance = _maxDistance * rangeScale;
-			_returnLeft = data.returnCount;
-			_returning = false;
+			_activeMaxDistance = _maxDistance;
 			_lastFacing = new Vector2(data.direction.x, data.direction.y);
 			transform.position = data.startPos;
-			_activeScale = (data.sizeScale > 0f) ? _baseScale * data.sizeScale : _baseScale;
-			transform.localScale = _activeScale;
+			transform.localScale = _baseScale;
 			_homingPierce = false;
 			_hasBounced = false;
 			_isStuck = false;
@@ -586,7 +499,7 @@ namespace ProjectOne.Projectile
 				// SkillEffect 의 SpeedRate 로 프리팹 속도를 배율 조정한다 (설계 5.5).
 				float speed = (data.speedRate > 0f) ? _speed * data.speedRate : _speed;
 				_launchSpeed = speed;
-				_trajectory.OnLaunch(data, speed, _activeMaxDistance, _activeLifeTime);
+				_trajectory.OnLaunch(data, speed, _activeMaxDistance, _lifeTime);
 			}
 
 			if (_summonBack > 0f)
@@ -613,7 +526,7 @@ namespace ProjectOne.Projectile
 		public void OnActivate()
 		{
 			// _lifeTime 0 이하 = 수명 무한 (코루틴 미시작). maxDistance 0 = 사거리 무한.
-			if (_activeLifeTime > 0f)
+			if (_lifeTime > 0f)
 			{
 				_lifeCoroutine = StartCoroutine(lifetimeRoutine());
 			}
@@ -639,13 +552,6 @@ namespace ProjectOne.Projectile
 				return;
 			}
 
-			// 부메랑 — 벽에 막힌 것 말고는 사라지는 대신 시전자에게 돌아온다.
-			if (_returnLeft > 0 && _returning == false && reason != "blocked" && _data.caster != null && _data.caster.IsDead == false)
-			{
-				beginReturn();
-				return;
-			}
-
 			_isReleased = true;
 
 			// 적중 외(수명/사거리 만료)로 사라질 때 소멸 연출 — 효과 행에서 받은 VFX/SFX 출력.
@@ -668,7 +574,7 @@ namespace ProjectOne.Projectile
 
 		private IEnumerator lifetimeRoutine()
 		{
-			yield return new WaitForSeconds(_activeLifeTime);
+			yield return new WaitForSeconds(_lifeTime);
 			returnToPool("lifetime");
 		}
 	}

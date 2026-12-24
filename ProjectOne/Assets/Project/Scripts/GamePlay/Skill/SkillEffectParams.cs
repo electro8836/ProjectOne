@@ -107,13 +107,6 @@ namespace ProjectOne.Skill
 		public EDT.Buff RefID;
 	}
 
-	// SelfHurt — 현재 체력 비례로 자기 체력을 깎고 피격으로 처리한다. MinHpRatio 아래로는 깎지 않는다
-	public struct SelfHurtParams
-	{
-		public float Ratio;
-		public float MinHpRatio;
-	}
-
 	// ManaRestore — 히어로 마나 고정량 회복 (장비 효과)
 	public struct ManaRestoreParams
 	{
@@ -399,25 +392,6 @@ namespace ProjectOne.Skill
 			if (p.Ratio <= 0f || p.Duration <= 0f)
 			{
 				logMissing(row, "Ratio/Duration");
-				return false;
-			}
-
-			return true;
-		}
-
-		public static bool TryParseSelfHurt(Table_SkillEffect.Row row, out SelfHurtParams p)
-		{
-			p = default(SelfHurtParams);
-			if (row == null)
-			{
-				return false;
-			}
-
-			p.Ratio = readFloat(row, "Ratio", 0f);
-			p.MinHpRatio = readFloat(row, "MinHpRatio", 0f);
-			if (p.Ratio <= 0f)
-			{
-				logMissing(row, "Ratio");
 				return false;
 			}
 

@@ -4,19 +4,20 @@ using System.IO;
 
 namespace EDT {
 
-    public static class Table_RuneLevel
+    public static class Table_TalentTrait
     {
         public class Row {
             public int ID { get; set; } = 0;
-            public int RuneID { get; set; } = 0;
-            public SkillModifier ModifierID { get; set; } = SkillModifier.None;
-            public float BaseValue { get; set; } = 0f;
-            public float PerLevel { get; set; } = 0f;
-            public bool Awaken { get; set; } = false;
+            public TalentTraitType Trait { get; set; } = TalentTraitType.None;
+            public Localization Name { get; set; } = Localization.None;
+            public string Icon { get; set; } = string.Empty;
+            public Option Opt_ID { get; set; } = Option.None;
+            public float Opt_ValPerPoint { get; set; } = 0f;
+            public int MaxPoint { get; set; } = 0;
         }
 
-        public const string Filename = "edt_runelevel.bytes";
-        public const TableType Type = TableType.TableRuneLevel;
+        public const string Filename = "edt_talenttrait.bytes";
+        public const TableType Type = TableType.TableTalentTrait;
         static Dictionary<int, Row> _all = new Dictionary<int, Row>();
 
         public static Row Get( int id )
@@ -36,11 +37,12 @@ namespace EDT {
             try {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
-                row.RuneID = reader.ReadInt32();
-                row.ModifierID = (SkillModifier)reader.ReadInt32();
-                row.BaseValue = reader.ReadSingle();
-                row.PerLevel = reader.ReadSingle();
-                row.Awaken = reader.ReadBoolean();
+                row.Trait = (TalentTraitType)reader.ReadInt32();
+                row.Name = (Localization)reader.ReadInt32();
+                row.Icon = reader.ReadString();
+                row.Opt_ID = (Option)reader.ReadInt32();
+                row.Opt_ValPerPoint = reader.ReadSingle();
+                row.MaxPoint = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

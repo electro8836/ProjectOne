@@ -11,7 +11,6 @@ namespace EDT {
             public Skill SkillID { get; set; } = Skill.None;
             public ItemGradeType Grade { get; set; } = ItemGradeType.None;
             public RuneCategory Category { get; set; } = RuneCategory.None;
-            public RuneTarget Target { get; set; } = RuneTarget.None;
         }
 
         public const string Filename = "edt_rune.bytes";
@@ -38,7 +37,6 @@ namespace EDT {
                 row.SkillID = (Skill)reader.ReadInt32();
                 row.Grade = (ItemGradeType)reader.ReadInt32();
                 row.Category = (RuneCategory)reader.ReadInt32();
-                row.Target = (RuneTarget)reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

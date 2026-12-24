@@ -3,7 +3,6 @@ using EDT;
 using UnityEngine;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
-using ProjectOne.RuneBooks;
 
 namespace ProjectOne.Skill
 {
@@ -25,7 +24,8 @@ namespace ProjectOne.Skill
 			HealTick,			// 지속 회복의 2틱 이후
 			ProjectileShot,		// 연속 발사의 2발 이후
 			RemoveModifier,		// 한시 StatChange 회수
-			RevokeSkill			// 한시 SkillGrant 회수
+			RevokeSkill,		// 한시 SkillGrant 회수
+			RepeatSwing			// 신속 특성 연타 — 평타 한 번 더
 		}
 
 		// 지연 발동 예약 — 코루틴 대신 Tick 에서 카운트다운 (동시 다수 스킬 부하/할당 회피)
@@ -55,15 +55,17 @@ namespace ProjectOne.Skill
 			// 발동 시점에 시전자 기준으로 범위를 다시 탐색한다 (캐스팅형)
 			public bool rescan;
 
-			// 룬 메아리 · 분열의 피해 배율, 사방 발사 방향(도) — 0 이하 배율은 1로 본다
+			// 좌표 고정 효과의 피해 배율
 			public float damageScale;
-			public float angle;
 
 			// ProjectileShot 전용 — 이 발이 속한 공격의 번호
 			public int swing;
 
 			// 예약한 시점의 평타 스윙 번호 — 지연 적중이 어느 스윙의 것인지 (N번째 스윙 발동)
 			public int ownerSwing;
+
+			// RepeatSwing 전용 — 원래 평타의 사용 속도
+			public float useSpeed;
 		}
 
 		// N번째 스윙에서 적중을 기다리는 발동과 그 스윙 번호
@@ -421,6 +423,10 @@ namespace ProjectOne.Skill
 			}
 
 			SkillExecutor.Execute(castId, _owner, useSpeed);
+			if (rt.IsNormal == true)
+			{
+				tryRepeatSwing(castId, useSpeed);
+			}
 
 			// Casting 은 BeginCasting 이 이동/스킬을 이미 잠갔고, 코드 스킬(behavior)은 스스로 이동을 제어한다.
 			// 모션 없는 스킬은 진행 중인 평타의 동작 시간을 덮어쓰지 않는다.
@@ -434,6 +440,26 @@ namespace ProjectOne.Skill
 
 			rt.StartCooldown(useSpeed);
 			return true;
+		}
+
+		// 신속 특성 연타 — 확률로 같은 평타를 조금 뒤에 한 번 더 낸다. 쿨타임 · 동작 시간은 쓰지 않는다.
+		// 연타로 나간 평타도 휘두르기 · 적중 · 치명을 모두 평타로 세고, 연타만 다시 굴리지 않는다 (특성 설계 3장).
+		void tryRepeatSwing(EDT.Skill castId, float useSpeed)
+		{
+			Hero hero = _owner as Hero;
+			if (hero == null || Random.value >= hero.Traits.RepeatChance)
+			{
+				return;
+			}
+
+			PendingEffect p = default(PendingEffect);
+			p.kind = PendingKind.RepeatSwing;
+			p.remaining = SkillConstants.REPEAT_SWING_DELAY / Mathf.Max(0.1f, useSpeed);
+			p.repeat = 1;
+			p.skillId = castId;
+			p.useSpeed = useSpeed;
+			p.targets = rentTargetList(null);
+			_pending.Add(p);
 		}
 
 		// 평타 한 번을 휘두르기 직전 — N번째 스윙 발동을 센다 (허공 휘두르기 포함).
@@ -786,7 +812,6 @@ namespace ProjectOne.Skill
 				_auraRetrying.Remove(id);
 				_auraTimers[id] = (isRune == true) ? interval / getRuneCooldownSpeed() : interval;
 				SkillExecutor.Execute(id, _owner, 1f);
-				tryMirror(rt, false, Vector2.zero);
 			}
 		}
 
@@ -899,12 +924,6 @@ namespace ProjectOne.Skill
 			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false, 1f);
 		}
 
-		// 피해 배율을 실어 보내는 예약 — 룬 메아리 · 분열 갈래처럼 같은 효과를 약하게 다시 낼 때.
-		public void ScheduleEffect(float delay, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale)
-		{
-			scheduleEffectInternal(delay, skillId, effectId, targets, false, Vector2.zero, false, damageScale);
-		}
-
 		// 재탐색 예약 — 대상 스냅샷을 싣지 않는다. 발동 시점에 시전자 기준으로 다시 탐색하므로
 		// 캐스팅 도중 범위를 벗어난 적은 맞지 않고, 뒤늦게 들어온 적은 맞는다 (캐스팅형 전용).
 		public void ScheduleRescanEffect(float delay, EDT.Skill skillId, SkillEffect effectId)
@@ -949,7 +968,7 @@ namespace ProjectOne.Skill
 		// 반복 예약 — count 회를 interval 간격으로. 첫 발동은 delay 뒤다.
 		// 다단히트 2타 이후 / 지속 회복 2틱 이후 / 연속 발사 2발 이후가 이 경로를 쓴다.
 		public void ScheduleRepeat(PendingKind kind, float delay, float interval, int count, int startIndex,
-			EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float damageScale = 1f, float angle = 0f, int swing = 0)
+			EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, int swing = 0)
 		{
 			if (count <= 0)
 			{
@@ -965,8 +984,7 @@ namespace ProjectOne.Skill
 			p.skillId = skillId;
 			p.effectId = effectId;
 			p.targets = rentTargetList(targets);
-			p.damageScale = damageScale;
-			p.angle = angle;
+			p.damageScale = 1f;
 			p.swing = swing;
 			p.ownerSwing = CurrentSwing;
 
@@ -1053,7 +1071,7 @@ namespace ProjectOne.Skill
 					break;
 
 				case PendingKind.ProjectileShot:
-					SkillEffectApplier.RunProjectileShot(p.effectId, _owner, p.skillId, p.targets, p.index, p.angle, (p.damageScale > 0f) ? p.damageScale : 1f, p.swing);
+					SkillEffectApplier.RunProjectileShot(p.effectId, _owner, p.skillId, p.targets, p.index, p.swing);
 					break;
 
 				case PendingKind.RemoveModifier:
@@ -1062,6 +1080,19 @@ namespace ProjectOne.Skill
 
 				case PendingKind.RevokeSkill:
 					Unregister(p.skillId);
+					break;
+
+				case PendingKind.RepeatSwing:
+					// 예약한 뒤 스킬이 막혔으면(스턴 등) 내지 않는다
+					if (_owner.IsSkillBlocked == true)
+					{
+						break;
+					}
+
+					// 새 스윙이다 — 예약한 스윙 번호를 물려받지 않는다
+					_dispatchSwing = 0;
+					beginSwing(p.skillId);
+					SkillExecutor.Execute(p.skillId, _owner, p.useSpeed, false, Vector2.zero, null, false);
 					break;
 			}
 		}
@@ -1346,12 +1377,6 @@ namespace ProjectOne.Skill
 			triggerByChance(SkillCastingTypes.OnDamaged, origin);
 		}
 
-		// 막기 성공 시 — origin 은 막은 공격의 공격자 위치다.
-		public void TriggerOnBlock(Vector2 origin)
-		{
-			triggerByChance(SkillCastingTypes.OnBlock, origin);
-		}
-
 		// 회피 성공 시 — origin 은 피한 공격의 공격자 위치다.
 		public void TriggerOnEvade(Vector2 origin)
 		{
@@ -1391,12 +1416,6 @@ namespace ProjectOne.Skill
 			triggerByChance(type, target.HitCenter, victims);
 			_lastTriggerDamage = outerDamage;
 			releaseTargetList(victims);
-		}
-
-		// 강화형 특수기의 강화 중 히어로의 공격이 적을 때렸을 때 — 맞은 대상마다 한 번 (룬 끓는 심장).
-		public void TriggerOnEmpoweredHit(Vector2 origin)
-		{
-			triggerByChance(SkillCastingTypes.OnEmpoweredHit, origin);
 		}
 
 		// 지금 발동 중인 치명 발동을 일으킨 피해 — RepeatHit 효과가 같은 양을 다시 넣는다.
@@ -1488,6 +1507,7 @@ namespace ProjectOne.Skill
 			if (hero != null)
 			{
 				hero.Engrave.OnNormalHit(id);
+				hero.Runes.OnSwingHit(id);
 				hero.Mana.OnNormalHit(id, origin, victims);
 			}
 		}
@@ -1542,22 +1562,6 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			// 평타 기반 확률 발동(OnHit·OnSwingHit)만 추가 판정을 받는다.
-			// 발동 확률 증가는 평타 기반 발동과, 룬 · 장비 효과의 모든 확률 발동에 붙는다 (빌드 지침 8.2).
-			bool isNormalTrigger = type == SkillCastingTypes.OnHit || type == SkillCastingTypes.OnSwingHit;
-			float chanceBonus = (_owner.Stats != null) ? _owner.Stats.GetStat(Stat.Stat_TriggerChanceBonus) : 0f;
-
-			rollTriggers(type, origin, isNormalTrigger, chanceBonus, victims);
-
-			// 추가 판정 — 같은 발동 조건으로 확률을 한 번 더 굴린다. 확률 증가와 곱으로 쌓인다.
-			if (isNormalTrigger == true && _owner.Stats != null && Random.value < _owner.Stats.GetStat(Stat.Stat_ExtraTriggerRate))
-			{
-				rollTriggers(type, origin, isNormalTrigger, chanceBonus, victims);
-			}
-		}
-
-		void rollTriggers(SkillCastingTypes type, Vector2 origin, bool isNormalTrigger, float chanceBonus, List<UnitBase> victims)
-		{
 			for (int i = 0; i < _ordered.Count; i++)
 			{
 				SkillRuntime rt = _ordered[i];
@@ -1567,7 +1571,7 @@ namespace ProjectOne.Skill
 				}
 
 				// 모든 확률은 0~1 배율이다 (설계 3.3)
-				if (Random.value >= rt.CastingParam * getChanceScale(rt, isNormalTrigger, chanceBonus))
+				if (Random.value >= rt.CastingParam * getChanceScale(rt))
 				{
 					continue;
 				}
@@ -1575,24 +1579,19 @@ namespace ProjectOne.Skill
 				bool isRune = isRuneSkill(rt);
 				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin, victims);
 				rt.StartCooldown((isRune == true) ? getRuneCooldownSpeed() : 1f);
-				tryMirror(rt, true, origin);
 			}
 		}
 
-		// 확률 발동 배율.
-		//   룬 · 장비 효과  (1 + 발동 확률) × 현자 통찰
-		//   그 밖          평타 기반 발동만 1 + 발동 확률
-		float getChanceScale(SkillRuntime rt, bool isNormalTrigger, float chanceBonus)
+		// 확률 발동 배율 — 룬 · 장비 효과의 발동에 현자 통찰이 붙는다.
+		float getChanceScale(SkillRuntime rt)
 		{
-			bool isRune = isRuneSkill(rt);
-			bool isEquipment = rt.Source == EquipmentAspect.Source;
 			Hero hero = _owner as Hero;
-			if ((isRune == false && isEquipment == false) || hero == null || hero.Stats == null)
+			if (hero == null || (isRuneSkill(rt) == false && rt.Source != EquipmentAspect.Source))
 			{
-				return (isNormalTrigger == true) ? 1f + chanceBonus : 1f;
+				return 1f;
 			}
 
-			return (1f + chanceBonus) * hero.Engrave.InsightScale;
+			return hero.Engrave.InsightScale;
 		}
 
 		// 장착 룬 스킬인가 — 무기 평타도 같은 출처(RuneBook)로 등록되므로 평타는 뺀다.
@@ -1601,7 +1600,7 @@ namespace ProjectOne.Skill
 			return rt.Source == SkillAspect.Source && rt.IsNormal == false;
 		}
 
-		// 룬 쿨 · 주기 진행 배속 — 룬 가속(1 + 가속/100) ÷ (1 - 룬 쿨 감소). 감소는 룬 쿨 감소 스탯 + 현자.
+		// 룬 쿨 · 주기 진행 배속 — 1 ÷ (1 - 룬 쿨 감소). 감소는 룬 쿨 감소 스탯 + 현자.
 		float getRuneCooldownSpeed()
 		{
 			Hero hero = _owner as Hero;
@@ -1610,38 +1609,8 @@ namespace ProjectOne.Skill
 				return 1f;
 			}
 
-			float haste = 1f + hero.Stats.GetStat(Stat.Stat_RuneHaste) / 100f;
 			float reduction = Mathf.Clamp(hero.Stats.GetStat(Stat.Stat_RuneCooldownReduction) + hero.Engrave.RuneCooldownReduction, 0f, MAX_RUNE_COOLDOWN_REDUCTION);
-			return haste / (1f - reduction);
-		}
-
-		// 거울 파편 — 반응 · 주기 룬이 발동하면 확률로 한 번 더 발동한다. 추가분은 다시 굴리지 않는다 (빌드 지침 7.2).
-		void tryMirror(SkillRuntime rt, bool hasOrigin, Vector2 origin)
-		{
-			Hero hero = _owner as Hero;
-			if (hero == null || hero.Runes.MirrorChance <= 0f || rt.Source != SkillAspect.Source)
-			{
-				return;
-			}
-
-			Table_Rune.Row rune = RuneCatalog.GetBySkill(rt.Id);
-			if (rune == null || (rune.Category != RuneCategory.Reaction && rune.Category != RuneCategory.Periodic))
-			{
-				return;
-			}
-
-			if (Random.value >= hero.Runes.MirrorChance)
-			{
-				return;
-			}
-
-			if (hasOrigin == true)
-			{
-				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin);
-				return;
-			}
-
-			SkillExecutor.Execute(rt.Id, _owner, 1f);
+			return 1f / (1f - reduction);
 		}
 
 		// CooldownReduce 효과가 호출 — 대상이 쿨다운 중이 아니면 무시된다.

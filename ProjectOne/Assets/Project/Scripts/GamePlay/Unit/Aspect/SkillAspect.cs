@@ -12,16 +12,13 @@ namespace ProjectOne.Unit
 	//
 	//   장착 무기의 NormalAttackSkill   평타
 	//   장착 무기의 SpecialSkill        특수공격 — 등록하지 않고 HeroMana 가 발동 조건에 맞춰 쓴다
-	//   룬 슬롯의 효과가 있는 룬 스킬  룬이 스스로 발동하는 스킬 (반응 · 주기, 특수기 계열 일부) (설계 12.1)
+	//   룬 슬롯의 효과가 있는 룬 스킬  룬이 스스로 발동하는 스킬 (서리 결정 · 수호 결계석)
 	//
-	// 무기 · 특수기 계열 룬의 모듈 값과 강화도·성급 수치는 여기서 넣지 않는다 — SkillResolver 가 리졸브 사본에 반영한다 (설계 8.4·12.6).
-	// 코드로 처리하는 룬 값(흡혈 · 거울)은 HeroRunes 에 넣는다.
+	// 평타 모양을 바꾸는 룬과 룬 스킬의 강화도 · 성급 수치는 SkillResolver 가 리졸브 사본에 반영하고 (설계 8.4),
+	// 스탯을 바꾸는 룬과 코드로 처리하는 룬은 HeroRunes 가 건다.
 	public sealed class SkillAspect : IHeroAspect
 	{
 		public const string Source = "RuneBook";
-
-		// 회전 칼날이 부르는 소환물
-		private const EDT.Summon RuneSummon = EDT.Summon.Summon_Rune_Blade;
 
 		// 마지막으로 적용한 무기 — 무기를 바꿨을 때만 소환물을 버린다(강화·승급 재적용은 이어 간다).
 		private long _weaponUid;
@@ -73,12 +70,6 @@ namespace ProjectOne.Unit
 			if (hero.SkillContainer != null)
 			{
 				hero.SkillContainer.RemoveAllFromSource(Source);
-			}
-
-			// 룬이 부른 소환물(회전 칼날)은 스킬이 빠져도 남으므로 함께 거둔다 — 다시 등록되면 새로 부른다.
-			if (SummonManager.HasInstance == true)
-			{
-				SummonManager.Instance.Release(hero, RuneSummon);
 			}
 		}
 
@@ -144,8 +135,8 @@ namespace ProjectOne.Unit
 			return weapon;
 		}
 
-		// 슬롯에 낀 룬 중 효과가 있는 스킬만 등록한다 — 룬이 스스로 발동하는 공격이다 (설계 12.1).
-		// 효과가 없는 룬(무기 계열 · 모듈형 특수기 계열 · 코드 처리 룬)은 SkillResolver · HeroRunes 가 맡는다 (설계 12.6).
+		// 슬롯에 낀 룬 중 효과가 있는 스킬만 등록한다 — 룬이 스스로 발동한다.
+		// 효과가 없는 룬은 SkillResolver · HeroRunes 가 맡는다.
 		private void registerSlots(Hero hero, RuneBook book)
 		{
 			for (int i = 0; i < RuneRules.SlotCount; i++)

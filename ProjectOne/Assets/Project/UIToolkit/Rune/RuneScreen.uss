@@ -344,30 +344,6 @@
 	color: #8C90AA;
 }
 
-/* 장착했지만 지금 무기에 적용 대상이 없는 모듈 — 회색 카드 + 상태 글자 */
-.skill-row--inapplicable {
-	background-color: #2A2C38;
-	border-color: #50546C;
-}
-
-.skill-row--inapplicable .icon {
-	-unity-background-image-tint-color: #7A7A84;
-}
-
-.skill-row--inapplicable .s-chip {
-	background-color: #50546C;
-}
-
-.skill-row--inapplicable .skill-row__bar {
-	background-color: #50546C;
-}
-
-.skill-row--inapplicable .skill-row__state {
-	background-color: #141624;
-	color: #8C90AA;
-	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-
 .skill-row--selected {
 	border-color: #FFFFFF;
 }

@@ -19,6 +19,14 @@ namespace ProjectOne.Unit
 			get { return _skillResolver; }
 		}
 
+		// 특성 50점 정점의 규칙 효과(연타 · 두 번 굴림 · 마력 개방). 값은 TalentAspect 가 넣는다.
+		private readonly HeroTraits _traits = new HeroTraits();
+
+		public HeroTraits Traits
+		{
+			get { return _traits; }
+		}
+
 		// 각인 효과(투지 · 지배 · 위압 · 패도). 값은 TalentAspect 가 넣는다.
 		private HeroEngrave _engrave;
 
@@ -27,7 +35,7 @@ namespace ProjectOne.Unit
 			get { return _engrave; }
 		}
 
-		// 코드로 처리하는 룬 효과(흡혈 · 거울 · 보호막). 값은 SkillAspect 가 넣는다.
+		// 장착 룬의 효과 합과 상태. 값은 SkillAspect 가 넣는다.
 		private HeroRunes _runes;
 
 		public HeroRunes Runes
@@ -193,19 +201,6 @@ namespace ProjectOne.Unit
 					Die();
 				}
 			}
-		}
-
-		// 자기 체력을 깎는다 (룬 피의 서약) — 보호막 · 막기 · 회피 · 넉백 없이 체력에서 바로 깎고 피해 숫자만 낸다.
-		// 피격 발동은 호출자가 낸다. 죽을 만큼은 깎지 않는 것이 호출자의 책임이다.
-		public void TakeSelfDamage(int damage, EDT.Skill skillId)
-		{
-			if (IsDead == true || _vitals == null || damage <= 0)
-			{
-				return;
-			}
-
-			EventManager.Instance.Publish(new DamageTakenEvent(this, this, damage, (int)skillId, false));
-			_vitals.ModifyHp(-damage);
 		}
 	}
 }

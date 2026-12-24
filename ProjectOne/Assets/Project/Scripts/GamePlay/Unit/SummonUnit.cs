@@ -42,9 +42,6 @@ namespace ProjectOne.Unit
 		// 풀에서 생성될 때의 부모(SummonPool). 궤도형이 주인 밑으로 옮겨 갔다가 반환될 때 되돌아올 자리다.
 		private Transform _homeParent;
 
-		// 리졸브 캐시를 만든 때의 주인 모듈 버전 — 슬롯·각인 강화로 모듈이 바뀌면 캐시를 버린다.
-		private int _moduleVersion = -1;
-
 		// 이 인스턴스 전용 리졸브 캐시. 전역 패스스루 캐시에 쓰면 테이블이 오염된다.
 		private readonly Dictionary<EDT.Skill, ResolvedSkill> _resolveCache = new Dictionary<EDT.Skill, ResolvedSkill>();
 
@@ -147,18 +144,10 @@ namespace ProjectOne.Unit
 		// 소환물은 SkillResolver 를 쓰지 않는다 — 모디파이어 출처가 없고,
 		// 주인의 옵션이 소환물 스킬을 오염시켜서도 안 된다 (설계 11.2).
 		//
-		// 사본을 만드는 이유는 둘 — ScanRange=0 을 소환 반경으로 채울 때와,
-		// 특수기가 부른 소환물의 공격(형태 태그가 있다)에 주인의 특수기 모듈을 붙일 때다 (스킬성장 설계 12.4).
+		// ScanRange=0 을 소환 반경으로 채울 때만 사본을 만든다.
 		// 패스스루는 테이블 원본을 직참조하는 전역 캐시라 여기에 쓰면 다른 유닛까지 오염된다.
 		public override ResolvedSkill Resolve(EDT.Skill id)
 		{
-			Hero hero = _owner as Hero;
-			if (hero != null && hero.SkillResolver.Version != _moduleVersion)
-			{
-				_moduleVersion = hero.SkillResolver.Version;
-				_resolveCache.Clear();
-			}
-
 			ResolvedSkill cached;
 			if (_resolveCache.TryGetValue(id, out cached) == true)
 			{
@@ -171,11 +160,8 @@ namespace ProjectOne.Unit
 				return null;
 			}
 
-			AttackModule module = (hero != null) ? hero.SkillResolver.GetSummonModule(passthrough.Row.Form) : default(AttackModule);
-			bool needsRadius = passthrough.Row.ScanRange <= 0f && _spawnRadius > 0f;
-
 			// 채울 것이 없으면 전역 캐시를 그대로 쓴다 — 할당이 생기지 않는다.
-			if (needsRadius == false && module.IsEmpty == true)
+			if (passthrough.Row.ScanRange > 0f || _spawnRadius <= 0f)
 			{
 				_resolveCache[id] = passthrough;
 				return passthrough;
@@ -184,17 +170,12 @@ namespace ProjectOne.Unit
 			ResolvedSkill copy = new ResolvedSkill();
 			copy.Id = passthrough.Id;
 			copy.Row = ResolvedSkill.CopySkill(passthrough.Row);
-			if (needsRadius == true)
-			{
-				copy.Row.ScanRange = _spawnRadius;
-			}
+			copy.Row.ScanRange = _spawnRadius;
 
 			for (int i = 0; i < passthrough.Effects.Count; i++)
 			{
 				copy.Effects.Add(passthrough.Effects[i]);
 			}
-
-			SkillResolver.ApplyModule(copy, module);
 
 			_resolveCache[id] = copy;
 			return copy;

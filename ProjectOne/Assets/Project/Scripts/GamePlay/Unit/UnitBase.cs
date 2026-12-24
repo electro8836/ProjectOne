@@ -230,7 +230,7 @@ namespace ProjectOne.Unit
 
 		// 무적 — 보스 패턴처럼 아예 개입할 수 없어야 하는 구간. BUFF_Invincible 이 켜고 끈다.
 		//
-		// 피해감소 스탯으로 표현하지 않는 이유 — Stat_DamageReduction 은 상한이 0.8 이라
+		// 방어율 스탯으로 표현하지 않는 이유 — Stat_DefRate 는 상한이 0.8 이라
 		// 100% 에 도달할 수 없다(StatCatalog.ApplyClamp). 상한을 올리면 히어로 빌드 상한까지 풀린다.
 		public bool IsInvincible
 		{

@@ -744,22 +744,11 @@ namespace EDT {
             }
             #endregion
 
-            #region Table - RuneLevel
+            #region Table - RuneEffect
             {
-                CurrentFile = Table_RuneLevel.Filename;
+                CurrentFile = Table_RuneEffect.Filename;
                 reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_RuneLevel._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - RuneModule
-            {
-                CurrentFile = Table_RuneModule.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_RuneModule._parser ) == false ) {
+                if( Load( reader, Table_RuneEffect._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }
@@ -892,6 +881,28 @@ namespace EDT {
                 CurrentFile = Table_TalentEngravePoint.Filename;
                 reader = open_file_functor( CurrentFile );
                 if( Load( reader, Table_TalentEngravePoint._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - TalentTrait
+            {
+                CurrentFile = Table_TalentTrait.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_TalentTrait._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - TalentStep
+            {
+                CurrentFile = Table_TalentStep.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_TalentStep._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

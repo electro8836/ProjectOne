@@ -3,23 +3,22 @@ using EDT;
 
 namespace ProjectOne.Shared
 {
-	// 노드 하나를 지금 어떻게 보여 줄지 (재능 설계 6.4).
+	// 각인 노드 하나를 지금 어떻게 보여 줄지 (특성 설계 6.3).
 	public enum TalentNodeState
 	{
 		Locked,			// 이어지지 않았거나 포인트가 모자라다
 		Available,		// 지금 찍을 수 있다
 		Active,
-		Excluded		// 택1 그룹의 다른 쪽이 활성이거나, 고르지 않은 계열이다
+		Excluded		// 고르지 않은 계열이다
 	}
 
-	// 재능 규칙 — 포인트 계산 · 노드 활성화 조건 · 최종 상태 검증. 클라·서버 공용 (재능 설계 2~5장).
+	// 특성 · 각인 규칙 — 포인트 계산 · 점수와 노드 조건 · 최종 상태 검증. 클라·서버 공용 (특성 설계 2~5장).
 	//
-	// 선행 관계는 중앙에서 바깥으로만 이어지므로, 노드마다 "선행 중 하나가 활성인가"만 보면 시작 노드까지의 연결이 보장된다.
-	// 각인 계열의 시작 노드는 포인트 없이 계열을 고를 때 함께 찍힌다 (4.1).
+	// 특성은 레벨 = 포인트이고, 점수마다 스탯이 오르고 정해진 점수에서 단계 효과(TalentStep)가 켜진다.
+	// 각인은 선행 노드로 이어지는 한 줄 트리다. 계열의 시작 노드는 포인트 없이 계열을 고를 때 함께 찍힌다 (4.1).
 	public static class TalentRules
 	{
 		private static readonly Dictionary<int, int> _lineStartNodes = new Dictionary<int, int>();	// EngraveLine → 시작 노드 ID
-		private static int _startNode;
 		private static bool _built;
 
 		// ── 포인트 ────────────────────────────────────────────────────
@@ -41,10 +40,22 @@ namespace ProjectOne.Shared
 			return sum;
 		}
 
-		// 남은 재능포인트 = 캐릭터 레벨 − 쓴 포인트 (2장)
+		// 남은 특성 포인트 = 캐릭터 레벨 − 넣은 점수 합 (2장)
 		public static int GetRemainPoint(TalentDto dto, int characterLevel)
 		{
-			return characterLevel - GetSpent((dto != null) ? dto.nodes : null);
+			return characterLevel - GetSpentTrait(dto);
+		}
+
+		public static int GetSpentTrait(TalentDto dto)
+		{
+			int sum = 0;
+			int count = getTraitCount(dto);
+			for (int i = 0; i < count; i++)
+			{
+				sum += dto.traits[i].point;
+			}
+
+			return sum;
 		}
 
 		// 각인 포인트 총량 = 클리어한 각인 포인트 퀘스트 수 (4.2)
@@ -69,16 +80,50 @@ namespace ProjectOne.Shared
 			return GetEngravePoint(clearedQuestId) - GetSpent((dto != null) ? dto.engraveNodes : null);
 		}
 
-		// ── 노드 ──────────────────────────────────────────────────────
+		// ── 특성 ──────────────────────────────────────────────────────
 
-		public static int StartNode
+		public static int GetTraitPoint(TalentDto dto, int traitId)
 		{
-			get
+			int count = getTraitCount(dto);
+			for (int i = 0; i < count; i++)
 			{
-				ensureBuilt();
-				return _startNode;
+				if (dto.traits[i].id == traitId)
+				{
+					return dto.traits[i].point;
+				}
 			}
+
+			return 0;
 		}
+
+		// 그 점수가 올려 주는 스탯 값
+		public static float GetTraitValue(Table_TalentTrait.Row row, int point)
+		{
+			return row.Opt_ValPerPoint * point;
+		}
+
+		public static bool IsStepActive(TalentDto dto, Table_TalentStep.Row step)
+		{
+			return GetTraitPoint(dto, step.TraitID) >= step.Point;
+		}
+
+		// 켜진 단계 중 그 규칙을 가진 단계의 수치. 없으면 0.
+		public static float GetStepRuleValue(TalentDto dto, TalentRuleType rule)
+		{
+			Dictionary<int, Table_TalentStep.Row>.Enumerator e = Table_TalentStep.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				Table_TalentStep.Row step = e.Current.Value;
+				if (step.RuleType == rule && IsStepActive(dto, step) == true)
+				{
+					return step.RuleVal_1;
+				}
+			}
+
+			return 0f;
+		}
+
+		// ── 각인 노드 ─────────────────────────────────────────────────
 
 		// 그 계열의 시작 노드 ID. 없는 계열이면 0.
 		public static int GetLineStartNode(EngraveLine line)
@@ -88,25 +133,12 @@ namespace ProjectOne.Shared
 			return _lineStartNodes.TryGetValue((int)line, out id) == true ? id : 0;
 		}
 
-		// 저장 목록에 있거나 시작 노드면 활성이다.
 		public static bool IsActive(TalentDto dto, int nodeId)
 		{
-			Table_TalentNode.Row row = Table_TalentNode.Get(nodeId);
-			if (dto == null || row == null)
-			{
-				return false;
-			}
-
-			if (row.NodeType == TalentNodeType.Start)
-			{
-				return true;
-			}
-
-			List<int> nodes = getNodes(dto, row.Board);
-			return nodes != null && nodes.Contains(nodeId);
+			return dto != null && dto.engraveNodes != null && dto.engraveNodes.Contains(nodeId);
 		}
 
-		public static TalentNodeState GetState(TalentDto dto, int nodeId, int characterLevel, int clearedQuestId)
+		public static TalentNodeState GetState(TalentDto dto, int nodeId, int clearedQuestId)
 		{
 			Table_TalentNode.Row row = Table_TalentNode.Get(nodeId);
 			if (dto == null || row == null)
@@ -119,49 +151,68 @@ namespace ProjectOne.Shared
 				return TalentNodeState.Active;
 			}
 
-			bool engrave = row.Board == TalentBoard.Engrave;
-			if (engrave == true)
+			// 각인 시작 노드는 계열을 고를 때 함께 찍힌다 — 따로 활성화하지 않는다.
+			if (dto.line == (int)EngraveLine.None)
 			{
-				// 각인 시작 노드는 계열을 고를 때 함께 찍힌다 — 따로 활성화하지 않는다.
-				if (dto.line == (int)EngraveLine.None)
-				{
-					return TalentNodeState.Locked;
-				}
-
-				if (dto.line != (int)row.Line)
-				{
-					return TalentNodeState.Excluded;
-				}
+				return TalentNodeState.Locked;
 			}
 
-			List<int> nodes = getNodes(dto, row.Board);
-			if (isBlocked(nodes, row) == true)
+			if (dto.line != (int)row.Line)
 			{
 				return TalentNodeState.Excluded;
 			}
 
-			int remain = (engrave == true) ? GetRemainEngravePoint(dto, clearedQuestId) : GetRemainPoint(dto, characterLevel);
-			return (isConnected(nodes, row) == true && remain >= row.Cost) ? TalentNodeState.Available : TalentNodeState.Locked;
+			bool available = isConnected(dto.engraveNodes, row) == true && GetRemainEngravePoint(dto, clearedQuestId) >= row.Cost;
+			return (available == true) ? TalentNodeState.Available : TalentNodeState.Locked;
 		}
 
 		// ── 효과 ──────────────────────────────────────────────────────
 
-		// 활성 노드 중 그 규칙을 가진 노드. 없으면 null. 고르지 않은 계열의 노드는 저장 목록에 없으므로 나오지 않는다.
+		// 활성 각인 노드 중 그 규칙을 가진 노드. 없으면 null. 고르지 않은 계열의 노드는 저장 목록에 없으므로 나오지 않는다.
 		public static Table_TalentNode.Row FindRule(TalentDto dto, TalentRuleType rule)
+		{
+			int count = (dto != null && dto.engraveNodes != null) ? dto.engraveNodes.Count : 0;
+			for (int i = 0; i < count; i++)
+			{
+				Table_TalentNode.Row row = Table_TalentNode.Get(dto.engraveNodes[i]);
+				if (row != null && row.RuleType == rule)
+				{
+					return row;
+				}
+			}
+
+			return null;
+		}
+
+		// 특성 단계 · 각인 노드의 정액 전투력 합 (7.4). 특성 점수 · 각인 시작 노드가 올린 스탯은 스탯 점수로 들어간다.
+		public static int SumBattlePower(TalentDto dto)
 		{
 			if (dto == null)
 			{
-				return null;
+				return 0;
 			}
 
-			Table_TalentNode.Row row = findRule(dto.nodes, rule);
-			return (row != null) ? row : findRule(dto.engraveNodes, rule);
-		}
+			int sum = 0;
+			Dictionary<int, Table_TalentStep.Row>.Enumerator e = Table_TalentStep.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				if (IsStepActive(dto, e.Current.Value) == true)
+				{
+					sum += e.Current.Value.BattlePower;
+				}
+			}
 
-		// 핵심 · 각인 노드의 정액 전투력 합 (7.4). 스탯 노드 · 각인 시작 노드는 올린 스탯이 스탯 점수로 들어가므로 0 이다.
-		public static int SumBattlePower(TalentDto dto)
-		{
-			return (dto != null) ? sumBattlePower(dto.nodes) + sumBattlePower(dto.engraveNodes) : 0;
+			int count = (dto.engraveNodes != null) ? dto.engraveNodes.Count : 0;
+			for (int i = 0; i < count; i++)
+			{
+				Table_TalentNode.Row row = Table_TalentNode.Get(dto.engraveNodes[i]);
+				if (row != null)
+				{
+					sum += row.BattlePower;
+				}
+			}
+
+			return sum;
 		}
 
 		// ── 최종 상태 검증 (8장) ──────────────────────────────────────
@@ -176,12 +227,46 @@ namespace ProjectOne.Shared
 				return false;
 			}
 
-			if (validateNodes(dto.nodes, TalentBoard.Common, EngraveLine.None, characterLevel, out error) == false)
+			if (validateTraits(dto, characterLevel, out error) == false)
 			{
 				return false;
 			}
 
 			return validateEngrave(dto, clearedQuestId, out error);
+		}
+
+		// 특성마다 1 ~ MaxPoint 점, 합은 레벨 이하.
+		private static bool validateTraits(TalentDto dto, int characterLevel, out string error)
+		{
+			int count = getTraitCount(dto);
+			for (int i = 0; i < count; i++)
+			{
+				TraitPointDto entry = dto.traits[i];
+				Table_TalentTrait.Row row = (entry != null) ? Table_TalentTrait.Get(entry.id) : null;
+				if (row == null || entry.point <= 0 || entry.point > row.MaxPoint)
+				{
+					error = "talent trait invalid " + ((entry != null) ? entry.id : 0);
+					return false;
+				}
+
+				for (int k = 0; k < i; k++)
+				{
+					if (dto.traits[k].id == entry.id)
+					{
+						error = "talent trait duplicated " + entry.id;
+						return false;
+					}
+				}
+			}
+
+			if (GetSpentTrait(dto) > characterLevel)
+			{
+				error = "talent point lack";
+				return false;
+			}
+
+			error = string.Empty;
+			return true;
 		}
 
 		private static bool validateEngrave(TalentDto dto, int clearedQuestId, out string error)
@@ -206,16 +291,16 @@ namespace ProjectOne.Shared
 				return false;
 			}
 
-			return validateNodes(dto.engraveNodes, TalentBoard.Engrave, (EngraveLine)dto.line, GetEngravePoint(clearedQuestId), out error);
+			return validateNodes(dto.engraveNodes, (EngraveLine)dto.line, GetEngravePoint(clearedQuestId), out error);
 		}
 
-		private static bool validateNodes(List<int> nodes, TalentBoard board, EngraveLine line, int point, out string error)
+		private static bool validateNodes(List<int> nodes, EngraveLine line, int point, out string error)
 		{
 			int count = (nodes != null) ? nodes.Count : 0;
 			for (int i = 0; i < count; i++)
 			{
 				Table_TalentNode.Row row = Table_TalentNode.Get(nodes[i]);
-				if (row == null || row.Board != board || row.Line != line || row.NodeType == TalentNodeType.Start)
+				if (row == null || row.Line != line)
 				{
 					error = "talent node invalid " + nodes[i];
 					return false;
@@ -224,12 +309,6 @@ namespace ProjectOne.Shared
 				if (nodes.IndexOf(nodes[i]) != i)
 				{
 					error = "talent node duplicated " + nodes[i];
-					return false;
-				}
-
-				if (hasExclusive(nodes, row) == true)
-				{
-					error = "talent node exclusive " + nodes[i];
 					return false;
 				}
 
@@ -252,40 +331,9 @@ namespace ProjectOne.Shared
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
-		private static Table_TalentNode.Row findRule(List<int> nodes, TalentRuleType rule)
+		private static int getTraitCount(TalentDto dto)
 		{
-			int count = (nodes != null) ? nodes.Count : 0;
-			for (int i = 0; i < count; i++)
-			{
-				Table_TalentNode.Row row = Table_TalentNode.Get(nodes[i]);
-				if (row != null && row.RuleType == rule)
-				{
-					return row;
-				}
-			}
-
-			return null;
-		}
-
-		private static int sumBattlePower(List<int> nodes)
-		{
-			int sum = 0;
-			int count = (nodes != null) ? nodes.Count : 0;
-			for (int i = 0; i < count; i++)
-			{
-				Table_TalentNode.Row row = Table_TalentNode.Get(nodes[i]);
-				if (row != null)
-				{
-					sum += row.BattlePower;
-				}
-			}
-
-			return sum;
-		}
-
-		private static List<int> getNodes(TalentDto dto, TalentBoard board)
-		{
-			return (board == TalentBoard.Engrave) ? dto.engraveNodes : dto.nodes;
+			return (dto != null && dto.traits != null) ? dto.traits.Count : 0;
 		}
 
 		// 선행 노드 중 하나라도 활성인가. 선행이 없는 노드(각인 시작 노드)는 이어진 것으로 본다.
@@ -298,49 +346,7 @@ namespace ProjectOne.Shared
 
 			for (int i = 0; i < row.PrevNodeIDs.Length; i++)
 			{
-				if (row.PrevNodeIDs[i] == StartNode || (nodes != null && nodes.Contains(row.PrevNodeIDs[i]) == true))
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		// 택1 에서 고르지 않은 쪽이거나, 그 쪽을 지나야만 닿는 노드인가.
-		private static bool isBlocked(List<int> nodes, Table_TalentNode.Row row)
-		{
-			if (hasExclusive(nodes, row) == true)
-			{
-				return true;
-			}
-
-			int count = (row.PrevNodeIDs != null) ? row.PrevNodeIDs.Length : 0;
-			for (int i = 0; i < count; i++)
-			{
-				Table_TalentNode.Row prev = Table_TalentNode.Get(row.PrevNodeIDs[i]);
-				if (prev == null || prev.NodeType == TalentNodeType.Start || isBlocked(nodes, prev) == false)
-				{
-					return false;
-				}
-			}
-
-			return count > 0;
-		}
-
-		// 같은 택1 그룹의 다른 노드가 이미 활성인가.
-		private static bool hasExclusive(List<int> nodes, Table_TalentNode.Row row)
-		{
-			int count = (row.ExclusiveGroup != 0 && nodes != null) ? nodes.Count : 0;
-			for (int i = 0; i < count; i++)
-			{
-				if (nodes[i] == row.ID)
-				{
-					continue;
-				}
-
-				Table_TalentNode.Row other = Table_TalentNode.Get(nodes[i]);
-				if (other != null && other.ExclusiveGroup == row.ExclusiveGroup)
+				if (nodes != null && nodes.Contains(row.PrevNodeIDs[i]) == true)
 				{
 					return true;
 				}
@@ -360,11 +366,7 @@ namespace ProjectOne.Shared
 			while (e.MoveNext() == true)
 			{
 				Table_TalentNode.Row row = e.Current.Value;
-				if (row.NodeType == TalentNodeType.Start)
-				{
-					_startNode = row.ID;
-				}
-				else if (row.NodeType == TalentNodeType.EngraveStart)
+				if (row.NodeType == TalentNodeType.EngraveStart)
 				{
 					_lineStartNodes[(int)row.Line] = row.ID;
 				}

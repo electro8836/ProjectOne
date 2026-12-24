@@ -8,7 +8,7 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 재능 공용 조작 — 저장과 필드 정산 · 랭킹이 같이 쓴다. 규칙은 클라와 같은 TalentRules 다.
+	// 특성 공용 조작 — 저장과 필드 정산 · 랭킹이 같이 쓴다. 규칙은 클라와 같은 TalentRules 다.
 	public static class TalentOps
 	{
 		public const string Table = "USER_TALENT";
@@ -26,9 +26,9 @@ namespace BackendFunction
 
 		public static void EnsureLists(TalentDto dto)
 		{
-			if (dto.nodes == null)
+			if (dto.traits == null)
 			{
-				dto.nodes = new List<int>();
+				dto.traits = new List<TraitPointDto>();
 			}
 
 			if (dto.engraveNodes == null)
@@ -40,7 +40,7 @@ namespace BackendFunction
 
 	public class TalentFunctions
 	{
-		// SaveTalent — 재능 · 각인의 최종 상태를 서버 레벨 · 퀘스트로 검증하고 교체한다(재능 설계 8장).
+		// SaveTalent — 특성 · 각인의 최종 상태를 서버 레벨 · 퀘스트로 검증하고 교체한다(특성 설계 8장).
 		// 하나라도 규칙을 어기면 아무것도 저장하지 않는다 — 클라가 dirty 를 되살려 다음에 재전송한다.
 		public Stream SaveTalent()
 		{

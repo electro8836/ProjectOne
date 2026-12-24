@@ -5620,19 +5620,7 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "TalentNode.Board": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "TalentNode.Direction": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
     "TalentNode.Line": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "TalentNode.LineTier": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
@@ -5645,10 +5633,6 @@
       "IsAllowEmpty": true
     },
     "TalentNode.PosY": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "TalentNode.ExclusiveGroup": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
@@ -5756,7 +5740,39 @@
       "IsArray": false,
       "IsAllowEmpty": true
     },
-    "Rune.Target": {
+    "RuneEffect.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.RuneID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.EffectType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.StatID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.ModifierID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.Value": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.PerLevel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.Scaled": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "RuneEffect.Awaken": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
@@ -5813,62 +5829,6 @@
       "IsAllowEmpty": true
     },
     "RuneLevelCost.LevelUpCostStep": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneLevel.ID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneLevel.RuneID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneLevel.ModifierID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneLevel.BaseValue": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneLevel.PerLevel": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.ID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.RuneID": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.Form": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.EffectType": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.Value": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.PerLevel": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.Scaled": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneLevel.Awaken": {
-      "IsArray": false,
-      "IsAllowEmpty": true
-    },
-    "RuneModule.Awaken": {
       "IsArray": false,
       "IsAllowEmpty": true
     },
@@ -5953,6 +5913,70 @@
       "IsAllowEmpty": true
     },
     "Equipment.Tendency": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.Trait": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.Name": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.Icon": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.Opt_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.Opt_ValPerPoint": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentTrait.MaxPoint": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.TraitID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.Point": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.Desc": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.Opt_ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.Opt_Val": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.RuleType": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.RuleVal_1": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "TalentStep.BattlePower": {
       "IsArray": false,
       "IsAllowEmpty": true
     }

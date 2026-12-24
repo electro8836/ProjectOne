@@ -8,15 +8,12 @@ namespace ProjectOne.Combat
 {
 	// 데미지 계산식 (설계 10.1). 순서를 바꾸면 결과가 달라지므로 단계 번호를 주석으로 고정한다.
 	//
-	// [0] 회피  [1] 막기  [2] 기본피해  [3] 치명타  [4] 피해 보너스
-	// [5] 방어 감쇄  [6] 피해 감소  [7] 받는 피해  [8] 최종 증폭  [9] 흡혈
+	// [0] 회피  [1] 기본피해  [2] 치명타 · 2배  [3] 피해 보너스  [4] 피해 증폭(특수공격 · 정예·보스)
+	// [5] 방어율  [6] 받는 피해  [7] 최종 증폭  [8] 흡혈
 	public static class DamageCalculator
 	{
-		// 막기에 성공하면 받는 피해 배율 (지침 3.2 — 막기 = 피해 감소, 가안)
-		const float BLOCK_DAMAGE_RATIO = 0.5f;
-
-		// [6] 피해 감소 합계 상한 — 종류별 감소를 모두 더해도 완전 무효화가 되지 않게 한다 (무적 방지)
-		const float MAX_DAMAGE_REDUCTION = 0.8f;
+		// 실제 방어율 상한 — 체력 조건 방어율까지 더해도 완전 무효화가 되지 않게 한다 (무적 방지)
+		const float MAX_DEF_RATE = 0.8f;
 
 		// 공격의 종류 — 무기 공격(평타 · 특수기)인지 정한다.
 		// 근접 · 원거리 피해는 무기 공격에만, 특수기 피해는 특수기에만 붙는다 (지침 3.2).
@@ -33,16 +30,14 @@ namespace ProjectOne.Combat
 			public int Damage;
 			public bool IsCritical;
 			public bool IsAvoided;		// 회피로 무효화
-			public bool IsBlocked;		// 막기 성공 — 피해는 줄어든 채 들어간다
 			public float LifeOnHit;
 		}
 
 		// scaleStat: 비례 기준 스탯 (Damage 효과의 ScaleStat). 기준 주체는 항상 시전자다.
 		// kind: 무기 공격 종류 — 근접/원거리 · 특수기 피해의 적용을 정한다.
 		// attackRange: 공격의 사거리 태그 — 근접/원거리 피해 보너스 판정. None 이면 장착 무기 기준으로 판정한다.
-		// isProjectile / isPeriodic: 투사체 적중 / 지속 피해 틱인가 — 맞는 쪽의 종류별 피해 감소에 쓴다.
 		public static Result Calculate(UnitBase attacker, UnitBase target, Stat scaleStat, float ratio, float flatValue, bool triggersOnHit, AttackKind kind,
-			AttackRange attackRange, bool isProjectile, bool isPeriodic)
+			AttackRange attackRange)
 		{
 			Result r = default(Result);
 			if (attacker == null || target == null || attacker.Stats == null || target.Stats == null)
@@ -60,42 +55,44 @@ namespace ProjectOne.Combat
 				return r;
 			}
 
-			// [1] 막기 판정 — 무효화가 아니라 피해를 줄인다 (지침 3.2)
-			r.IsBlocked = Random.value < t.GetStat(Stat.Stat_BlockRate);
+			Hero hero = attacker as Hero;
 
-			// [2] 기본 피해 — ScaleStat 의 기준 주체는 항상 시전자
+			// [1] 기본 피해 — ScaleStat 의 기준 주체는 항상 시전자
 			float scaleValue = (scaleStat != Stat.None) ? a.GetStat(scaleStat) : 0f;
 			float damage = scaleValue * ratio + flatValue;
-			if (r.IsBlocked == true)
+
+			// [2] 치명타
+			float critRate = a.GetStat(Stat.Stat_CritRate);
+			float critDamage = a.GetStat(Stat.Stat_CritDamage);
+			if (hero != null)
 			{
-				damage *= BLOCK_DAMAGE_RATIO;
+				// 룬 치명 묶음 — 급소 사냥꾼의 중첩을 더한 뒤 한 점 집중의 배율을 곱한다 (지침 7.2)
+				critRate = (critRate + hero.Runes.CritStack) * hero.Runes.CritRateScale;
+				critDamage *= hero.Runes.CritDamageScale;
 			}
 
-			// [3] 치명타
-			if (Random.value < a.GetStat(Stat.Stat_CritRate))
+			if (rollCritical(hero, critRate) == true)
 			{
 				r.IsCritical = true;
-				damage *= a.GetStat(Stat.Stat_CritDamage);
+				damage *= critDamage;
 			}
 
-			// [3-1] 2배 피해 — 치명타와 독립된 판정이다.
-			float doubleRate = a.GetStat(Stat.Stat_DoubleDamageRate);
-			if (Random.value < doubleRate)
+			// [2-1] 2배 피해 — 치명타와 독립된 판정이다.
+			if (Random.value < a.GetStat(Stat.Stat_DoubleDamageRate))
 			{
 				damage *= 2f;
 
 				// 패왕 패도 — 2배 중 일부가 4배가 된다
-				Hero hero = attacker as Hero;
 				if (hero != null && Random.value < hero.Engrave.QuadRate)
 				{
 					damage *= 2f;
 				}
 			}
 
-			// [4] 피해 보너스 — 합연산 레이어.
+			// [3] 피해 보너스 — 합연산 레이어.
 			//
 			// 근접/원거리는 무기 공격(평타 · 특수기)에만 붙는다 (지침 3.2).
-			// 근접/원거리는 공격의 사거리 태그가 결정한다 (설계 10.4, 스킬성장 설계 12.2).
+			// 근접/원거리는 공격의 사거리 태그가 결정한다 (설계 10.4, 스킬성장 설계 12.4).
 			// 태그가 없는 공격은 장착 무기 행의 Equipment.RangeType 을 따른다.
 			// 몬스터는 두 스탯을 쓰지 않으므로 이 항이 0이다.
 			float bonus = a.GetStat(Stat.Stat_DamageBonus);
@@ -117,23 +114,13 @@ namespace ProjectOne.Combat
 			if (kind == AttackKind.Special)
 			{
 				bonus += a.GetStat(Stat.Stat_SpecialDamageBonus);
-
-				// 공격 속도 상한 초과분 전환 — 상한을 넘어 버려진 공속에 전환율을 곱해 특수기 피해에 더한다 (지침 3.2).
-				float toSpecial = a.GetStat(Stat.Stat_AtkSpeedToSpecialDamage);
-				if (toSpecial > 0f)
-				{
-					bonus += a.GetAtkSpeedOverflow() * toSpecial;
-				}
 			}
 
-			// 정예 · 보스 / 일반 몬스터 보너스 — 대상 몬스터 등급에 따라 하나만 붙는다 (지침 6.3).
-			if (target.MonsterType == MonsterType.Elite || target.MonsterType == MonsterType.Boss)
+			// 정예 · 보스 보너스 (지침 6.3)
+			bool isBossTarget = target.MonsterType == MonsterType.Elite || target.MonsterType == MonsterType.Boss;
+			if (isBossTarget == true)
 			{
 				bonus += a.GetStat(Stat.Stat_BossDamageBonus);
-			}
-			else if (target.MonsterType == MonsterType.Normal)
-			{
-				bonus += a.GetStat(Stat.Stat_NormalMonsterDamageBonus);
 			}
 
 			// 저체력 대상 보너스 — 대상 체력 비율이 LOW_HP_TARGET_RATIO 이하일 때만 (단검 처형자).
@@ -145,58 +132,37 @@ namespace ProjectOne.Combat
 
 			damage *= 1f + bonus;
 
-			// [5] 방어 감쇄 — 제산식. K 의 기준은 전투에 낀 몬스터의 레벨이다 (스킬 설계 10.3).
-			// 몬스터가 때리면 그 몬스터, 히어로·소환물이 때리면 맞는 몬스터 — 플레이어 쪽에는 레벨이 없다.
-			float effectiveDef = t.GetStat(Stat.Stat_Def) * (1f - a.GetStat(Stat.Stat_DefPen));
-			if (effectiveDef < 0f)
+			// [4] 피해 증폭 — 보너스와 따로 곱하는 칸이다
+			if (kind == AttackKind.Special)
 			{
-				effectiveDef = 0f;
+				float specialAmp = a.GetStat(Stat.Stat_SpecialDamageAmp);
+				if (hero != null)
+				{
+					specialAmp += hero.Traits.SpecialAmpPerMana * hero.Mana.Max;
+				}
+
+				damage *= 1f + specialAmp;
 			}
 
-			int monsterLevel = (attacker.GetUnitType() == UnitType.Monster) ? attacker.Level : target.Level;
-			float k = 50f + monsterLevel * 20f;
-			float reduction = effectiveDef / (effectiveDef + k);
-			damage *= 1f - reduction;
-
-			// [6] 피해 감소 — 받는 피해 감소에 공격 종류 · 공격자 등급별 감소를 더하고 상한을 건다.
-			float damageReduction = t.GetStat(Stat.Stat_DamageReduction);
-			if (attacker.MonsterType == MonsterType.Elite || attacker.MonsterType == MonsterType.Boss)
+			if (isBossTarget == true)
 			{
-				damageReduction += t.GetStat(Stat.Stat_EliteBossDamageReduction);
-			}
-			else if (attacker.MonsterType == MonsterType.Normal)
-			{
-				damageReduction += t.GetStat(Stat.Stat_NormalMonsterDamageReduction);
+				damage *= 1f + a.GetStat(Stat.Stat_BossDamageAmp);
 			}
 
-			if (isProjectile == true)
+			// [5] 방어율 — 방어 감소는 스탯의 Ratio 레이어에 이미 들어 있고, 방어력 관통은 남은 방어율에 곱한다 (지침 3.2)
+			damage *= 1f - getDefRate(target, t) * (1f - Mathf.Clamp01(a.GetStat(Stat.Stat_DefPen)));
+
+			// [6] 받는 피해량
+			float takenAmp = t.GetStat(Stat.Stat_DamageTakenAmp);
+			Hero targetHero = target as Hero;
+			if (targetHero != null && targetHero.Runes.LowHpGuard > 0f && GetHpRatio(target) <= SkillConstants.LOW_HP_GUARD_RATIO)
 			{
-				damageReduction += t.GetStat(Stat.Stat_ProjectileDamageReduction);
+				takenAmp -= targetHero.Runes.LowHpGuard;
 			}
 
-			if (isPeriodic == true)
-			{
-				damageReduction += t.GetStat(Stat.Stat_PeriodicDamageReduction);
-			}
+			damage *= 1f + takenAmp;
 
-			// 체력이 높을 때 받는 피해 감소 (장비 성채 갑주)
-			float highHpReduction = t.GetStat(Stat.Stat_HighHpDamageReduction);
-			if (highHpReduction > 0f && GetHpRatio(target) >= SkillConstants.HIGH_HP_RATIO)
-			{
-				damageReduction += highHpReduction;
-			}
-
-			if (damageReduction > MAX_DAMAGE_REDUCTION)
-			{
-				damageReduction = MAX_DAMAGE_REDUCTION;
-			}
-
-			damage *= 1f - damageReduction;
-
-			// [7] 받는 피해량
-			damage *= 1f + t.GetStat(Stat.Stat_DamageTakenAmp);
-
-			// [8] 최종 증폭 — 보너스와 독립된 곱연산 레이어
+			// [7] 최종 증폭 — 보너스와 독립된 곱연산 레이어
 			damage *= 1f + a.GetStat(Stat.Stat_FinalDamageAmp);
 
 			if (damage < 0f)
@@ -206,13 +172,37 @@ namespace ProjectOne.Combat
 
 			r.Damage = Mathf.RoundToInt(damage);
 
-			// [9] 흡혈 — OnHitTrigger 가 TRUE 인 효과만
+			// [8] 흡혈 — OnHitTrigger 가 TRUE 인 효과만
 			if (triggersOnHit == true)
 			{
 				r.LifeOnHit = a.GetStat(Stat.Stat_LifeOnHit);
 			}
 
 			return r;
+		}
+
+		// 치명타 판정 — 급소 특성의 두 번 굴림이 켜지면 실패한 판정을 한 번 더 굴린다.
+		static bool rollCritical(Hero hero, float rate)
+		{
+			if (Random.value < rate)
+			{
+				return true;
+			}
+
+			return hero != null && Random.value < hero.Traits.CritRerollChance && Random.value < rate;
+		}
+
+		// 관통 전 방어율 — 체력이 높을 때만 붙는 방어율(장비 성채 갑주)을 더하고 0 ~ 상한으로 자른다.
+		static float getDefRate(UnitBase target, StatContainer t)
+		{
+			float defRate = t.GetStat(Stat.Stat_DefRate);
+			float highHp = t.GetStat(Stat.Stat_HighHpDefRate);
+			if (highHp > 0f && GetHpRatio(target) >= SkillConstants.HIGH_HP_RATIO)
+			{
+				defRate += highHp;
+			}
+
+			return Mathf.Clamp(defRate, 0f, MAX_DEF_RATE);
 		}
 
 		// 현재 체력 비율(0~1). 체력 정보가 없으면 1(만피)로 본다 — 처형 조건이 잘못 켜지지 않게.

@@ -59,7 +59,7 @@ namespace ProjectOne.Unit
 			get { return _quadRate; }
 		}
 
-		// 현자 통찰 — 룬 · 장비 효과의 확률 발동 배율 (발동 확률 스탯을 더한 뒤 곱한다)
+		// 현자 통찰 — 룬 · 장비 효과의 확률 발동 배율
 		public float InsightScale
 		{
 			get { return _insightScale; }
@@ -76,7 +76,7 @@ namespace ProjectOne.Unit
 			_hero = hero;
 		}
 
-		// 재능이 바뀔 때마다 TalentAspect 가 부른다. 계열이나 노드가 바뀌면 진행 중인 효과는 끝난다 (재능 설계 5장).
+		// 특성 · 각인이 바뀔 때마다 TalentAspect 가 부른다. 계열이나 노드가 바뀌면 진행 중인 효과는 끝난다 (특성 설계 5장).
 		public void Set(TalentDto dto)
 		{
 			_fury = TalentRules.FindRule(dto, TalentRuleType.Fury);

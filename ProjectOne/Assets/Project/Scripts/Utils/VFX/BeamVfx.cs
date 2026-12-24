@@ -5,7 +5,7 @@ namespace ProjectOne.Utils
 {
 	// 광선 연출 — 시작점에서 끝점까지 곧게 그리고 짧게 사라진다 (스킬성장 설계 3.4).
 	//
-	// 길이·굵기가 공격마다(거대화·관통 모듈) 달라서 고정 프리팹 대신 늘인 스프라이트 두 겹(바깥 빛 + 안쪽 심)으로 그린다.
+	// 길이·굵기가 공격마다 달라서 고정 프리팹 대신 늘인 스프라이트 두 겹(바깥 빛 + 안쪽 심)으로 그린다.
 	// 사라지는 동안만 Update 가 돈다. 다 쓴 줄은 숨겨 두었다가 다시 쓴다.
 	public sealed class BeamVfx : MonoSingleton<BeamVfx>
 	{
@@ -33,12 +33,6 @@ namespace ProjectOne.Utils
 
 		public void Play(Vector2 start, Vector2 end, float width, float z)
 		{
-			Play(start, end, width, z, 0f);
-		}
-
-		// delay 초 뒤에 그린다 — 룬 연사·메아리가 같은 줄을 늦게 다시 긋는다.
-		public void Play(Vector2 start, Vector2 end, float width, float z, float delay)
-		{
 			Vector2 delta = end - start;
 			float length = delta.magnitude;
 			if (length < 1e-4f)
@@ -48,12 +42,12 @@ namespace ProjectOne.Utils
 
 			Line line = rent();
 			line.width = width;
-			line.time = (delay > 0f) ? -delay : 0f;
+			line.time = 0f;
 			line.root.position = new Vector3(start.x, start.y, z);
 			line.root.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
 			line.root.localScale = new Vector3(length, 1f, 1f);
 			apply(line, 0f);
-			line.root.gameObject.SetActive(line.time >= 0f);
+			line.root.gameObject.SetActive(true);
 			_active.Add(line);
 		}
 
@@ -64,16 +58,6 @@ namespace ProjectOne.Utils
 			{
 				Line line = _active[i];
 				line.time += dt;
-				if (line.time < 0f)
-				{
-					continue;
-				}
-
-				if (line.root.gameObject.activeSelf == false)
-				{
-					line.root.gameObject.SetActive(true);
-				}
-
 				if (line.time >= LIFE)
 				{
 					line.root.gameObject.SetActive(false);

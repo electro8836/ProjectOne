@@ -55,8 +55,7 @@ namespace ProjectOne.Buff
 
 		// duration / stackMax 는 부여하는 SkillEffect 가 정한다 (설계 8.3).
 		// valueScale 은 버프가 거는 StatChange 의 Value 에 곱해지는 배율이다 — 같은 버프를 세기만 달리 걸 때 쓴다.
-		// tickScale 은 이 인스턴스의 지속 피해에 곱해지는 배율이다 — 건 발동의 피해 배율을 잇는다.
-		public void Apply(EDT.Buff id, float duration, int stackMax, UnitBase source, EDT.Skill sourceSkill, float valueScale = 1f, float tickScale = 1f)
+		public void Apply(EDT.Buff id, float duration, int stackMax, UnitBase source, EDT.Skill sourceSkill, float valueScale = 1f)
 		{
 			if (id == EDT.Buff.None)
 			{
@@ -81,29 +80,27 @@ namespace ProjectOne.Buff
 			BuffRuntime existing;
 			if (_firstById.TryGetValue(id, out existing) == false)
 			{
-				addNew(id, duration, source, sourceSkill, valueScale, tickScale);
+				addNew(id, duration, source, sourceSkill, valueScale);
 				return;
 			}
 
 			switch (row.StackPolicy)
 			{
 				case BuffStackPolicy.Refresh:
-					// 지속시간만 갱신 — 둔화·기절·스탯 버프. 지속 피해 배율은 마지막에 건 발동을 따른다.
+					// 지속시간만 갱신 — 둔화·기절·스탯 버프.
 					existing.Refresh(duration);
-					existing.SetTickScale(tickScale);
 					break;
 
 				case BuffStackPolicy.Independent:
 					// 스택마다 독립 인스턴스 — 화상·출혈
 					if (stackMax > 0 && countOf(id) >= stackMax)
 					{
-						// 상한에 도달하면 가장 오래된 것을 갱신해 회전시킨다. 지속 피해 배율도 새로 건 발동을 따른다.
+						// 상한에 도달하면 가장 오래된 것을 갱신해 회전시킨다.
 						existing.Refresh(duration);
-						existing.SetTickScale(tickScale);
 						break;
 					}
 
-					addNew(id, duration, source, sourceSkill, valueScale, tickScale);
+					addNew(id, duration, source, sourceSkill, valueScale);
 					break;
 
 				case BuffStackPolicy.IndependentShared:
@@ -112,7 +109,7 @@ namespace ProjectOne.Buff
 					// 상한에 닿으면 인스턴스를 늘리지 않고 시간만 되돌린다.
 					if (stackMax <= 0 || countOf(id) < stackMax)
 					{
-						addNew(id, duration, source, sourceSkill, valueScale, tickScale);
+						addNew(id, duration, source, sourceSkill, valueScale);
 					}
 
 					refreshAll(id, duration);
@@ -323,9 +320,9 @@ namespace ProjectOne.Buff
 
 		// ── 내부 ──────────────────────────────────────────────────────
 
-		void addNew(EDT.Buff id, float duration, UnitBase source, EDT.Skill sourceSkill, float valueScale, float tickScale)
+		void addNew(EDT.Buff id, float duration, UnitBase source, EDT.Skill sourceSkill, float valueScale)
 		{
-			BuffRuntime rt = new BuffRuntime(id, _owner, source, duration, sourceSkill, valueScale, tickScale);
+			BuffRuntime rt = new BuffRuntime(id, _owner, source, duration, sourceSkill, valueScale);
 			_ordered.Add(rt);
 			if (_firstById.ContainsKey(id) == false)
 			{

@@ -201,14 +201,6 @@ namespace ProjectOne.Unit.Stats
 			return getCached(stat);
 		}
 
-		// 공격 속도가 상한을 넘은 양 — 상한 적용 전 값 − 상한 적용 값. 넘지 않았으면 0.
-		public float GetAtkSpeedOverflow()
-		{
-			float raw = getRawAtkSpeed();
-			float capped = StatCatalog.ApplyClamp(Stat.Stat_AtkSpeed, raw, GetStat(Stat.Stat_AtkSpeedCapBonus));
-			return (raw > capped) ? raw - capped : 0f;
-		}
-
 		// 공격 속도 — 상한이 상한 증가 스탯만큼 늘어난다.
 		// 상한 증가가 따로 바뀌어도 맞게 나오도록 캐시에는 상한 적용 전 값을 두고 조회마다 상한을 건다.
 		float getAtkSpeed()

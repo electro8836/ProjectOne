@@ -1,4 +1,4 @@
-/* 재능 화면 — 별자리 보드. 노드 모양 · 연결선 · 별은 TalentBoardView 가 그리고, 여기서는 배치와 글자만 정한다 */
+/* 특성 화면 — 특성 목록과 권능 별자리 보드. 노드 모양 · 연결선 · 별은 TalentBoardView 가 그리고, 여기서는 배치와 글자만 정한다 */
 
 .talent__back {
 	background-color: #0D0B1A;
@@ -26,7 +26,138 @@
 	overflow: hidden;
 }
 
-/* ── 보드 ── */
+/* ── 특성 줄 ── */
+
+.talent__traits {
+	position: absolute;
+	left: 24px;
+	right: 24px;
+	top: 156px;
+	bottom: 170px;
+}
+
+.trait-row {
+	flex-shrink: 0;
+	margin-bottom: 16px;
+	padding: 18px 20px 16px 20px;
+	border-width: 4px;
+	border-radius: 24px;
+	border-color: #40386A;
+	background-color: #252A40;
+}
+
+.trait-row__head {
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 10px;
+}
+
+.trait-row__frame {
+	width: 100px;
+	height: 100px;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-width: 5px;
+	border-radius: 22px;
+	background-color: #1C1830;
+}
+
+.trait-row__icon {
+	width: 66px;
+	height: 66px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.trait-row__body {
+	flex-grow: 1;
+	flex-shrink: 1;
+	flex-basis: 0;
+	margin: 0 16px 0 20px;
+}
+
+.trait-row__title {
+	flex-direction: row;
+	align-items: flex-end;
+}
+
+.trait-row__name,
+.trait-row__point,
+.trait-row__stat,
+.trait-step__point,
+.trait-step__desc,
+.trait-step__remain {
+	margin: 0;
+	padding: 0;
+	-unity-font-style: bold;
+}
+
+.trait-row__name {
+	font-size: 42px;
+	color: #FFFFFF;
+}
+
+.trait-row__point {
+	margin-left: 18px;
+	font-size: 36px;
+	color: var(--gold);
+}
+
+.trait-row__stat {
+	margin-top: 4px;
+	font-size: 30px;
+	color: #B4AAC8;
+}
+
+.trait-row__add {
+	width: 110px;
+	min-width: 0;
+	height: 92px;
+	flex-shrink: 0;
+	margin: 0;
+	padding: 0;
+	font-size: 56px;
+}
+
+/* 켜지지 않은 단계는 어둡게, 켜지면 밝게 */
+.trait-step {
+	flex-direction: row;
+	align-items: center;
+	min-height: 42px;
+}
+
+.trait-step__point {
+	width: 56px;
+	flex-shrink: 0;
+	font-size: 28px;
+	color: #6E6890;
+}
+
+.trait-step__desc {
+	flex-grow: 1;
+	flex-shrink: 1;
+	flex-basis: 0;
+	font-size: 28px;
+	color: #7F79A0;
+	white-space: normal;
+}
+
+.trait-step__remain {
+	flex-shrink: 0;
+	margin-left: 12px;
+	font-size: 26px;
+	color: #7F79A0;
+}
+
+.trait-step--on .trait-step__point {
+	color: var(--gold);
+}
+
+.trait-step--on .trait-step__desc {
+	color: #FFFFFF;
+}
+
+/* ── 권능 보드 ── */
 
 .talent-board {
 	position: absolute;
@@ -94,7 +225,9 @@
 .talent__point {
 	position: absolute;
 	left: 36px;
-	top: 34px;
+	top: 12px;
+	height: 136px;
+	justify-content: center;
 }
 
 .talent__point-title {
@@ -188,8 +321,11 @@
 
 .talent__tools {
 	flex-direction: row;
-	justify-content: space-between;
 	margin: 0 16px 24px 16px;
+}
+
+.talent__reset {
+	margin-left: auto;
 }
 
 .talent-card {

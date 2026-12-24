@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -10,25 +11,27 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 재능 화면(UIPrefab_TalentPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Talent/TalentPopup.uxml.
-	// 화면 전체가 보드이고 위에 [재능 | 각인], 아래에 고른 노드 정보가 뜬다. 네비게이션 바까지 덮는다.
+	// 특성 화면(UIPrefab_TalentPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Talent/TalentPopup.uxml.
+	// 위에 [특성 | 권능]. 특성 탭은 다섯 특성 목록, 권능 탭은 화면 전체가 보드이고 아래에 고른 노드 정보가 뜬다. 네비게이션 바까지 덮는다.
 	// 닫을 때 바뀐 내용을 서버에 한 번 저장한다.
 	public class TalentPopup : ToolkitScreen, IView
 	{
 		// 보드 좌표 한 칸의 크기(px)
-		private const float CommonUnit = 82f;
 		private const float EngraveUnit = 144f;
 
 		private readonly TalentPopupPresenter _presenter = new TalentPopupPresenter();
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 
-		private TalentBoardView _commonBoard;
+		private readonly List<TalentTraitRow> _traitRows = new List<TalentTraitRow>();
+
+		private ScrollView _traitList;
 		private TalentBoardView _engraveBoard;
 		private Button _commonTab;
 		private Button _engraveTab;
 		private Label _pointTitle;
 		private Label _pointValue;
 		private Label _notice;
+		private Button _center;
 		private Button _reset;
 		private VisualElement _card;
 		private VisualElement _cardFrame;
@@ -41,7 +44,8 @@ namespace ProjectOne.UI
 		private PreviewLock _engraveLock;
 		private UniTaskCompletionSource _tcs;
 
-		public event Action<TalentBoard> OnBoardSelected;
+		public event Action<bool> OnTabSelected;
+		public event Action<int> OnTraitAddRequested;
 		public event Action<int> OnNodeSelected;
 		public event Action OnActionRequested;
 		public event Action OnResetRequested;
@@ -53,6 +57,7 @@ namespace ProjectOne.UI
 			_pointTitle = root.Q<Label>("point-title");
 			_pointValue = root.Q<Label>("point-value");
 			_notice = root.Q<Label>("notice");
+			_center = root.Q<Button>("center");
 			_reset = root.Q<Button>("reset");
 			_card = root.Q("card");
 			_cardFrame = root.Q("card-frame");
@@ -70,19 +75,32 @@ namespace ProjectOne.UI
 			root.Q("stars").generateVisualContent += TalentBoardView.DrawStars;
 
 			CancellationToken ct = GetDestroyToken();
-			_commonBoard = new TalentBoardView(root.Q("board-common"), TalentBoard.Common, CommonUnit, _icons, ct);
-			_engraveBoard = new TalentBoardView(root.Q("board-engrave"), TalentBoard.Engrave, EngraveUnit, _icons, ct);
-			_commonBoard.OnNodeTapped += onNodeTapped;
+			_engraveBoard = new TalentBoardView(root.Q("board-engrave"), EngraveUnit, _icons, ct);
 			_engraveBoard.OnNodeTapped += onNodeTapped;
+			buildTraitRows(root, ct);
 
 			_commonTab.clicked += onCommonTabClicked;
 			_engraveTab.clicked += onEngraveTabClicked;
 			_reset.clicked += onResetClicked;
 			_action.clicked += onActionClicked;
-			root.Q<Button>("center").clicked += onCenterClicked;
+			_center.clicked += onCenterClicked;
 			root.Q<Button>("close").clicked += Close;
 
 			_presenter.Initialize(this);
+		}
+
+		private void buildTraitRows(VisualElement root, CancellationToken ct)
+		{
+			_traitList = root.Q<ScrollView>("trait-list");
+			_traitList.AddManipulator(new ScrollDragManipulator(_traitList));
+
+			Dictionary<int, Table_TalentTrait.Row>.Enumerator e = Table_TalentTrait.All().GetEnumerator();
+			while (e.MoveNext() == true)
+			{
+				TalentTraitRow row = new TalentTraitRow(_traitList, e.Current.Value, _icons, ct);
+				row.OnAddClicked += onTraitAddClicked;
+				_traitRows.Add(row);
+			}
 		}
 
 		protected override void OnDestroy()
@@ -122,13 +140,18 @@ namespace ProjectOne.UI
 
 		// ── 그리기 (Presenter 가 부른다) ─────────────────────────────────
 
-		public void SelectBoard(TalentBoard board)
+		public void SelectTab(bool engrave)
 		{
-			bool common = board == TalentBoard.Common;
-			_commonTab.EnableInClassList("talent-toggle__item--on", common);
-			_engraveTab.EnableInClassList("talent-toggle__item--on", common == false);
-			_commonBoard.SetVisible(common);
-			_engraveBoard.SetVisible(common == false);
+			_commonTab.EnableInClassList("talent-toggle__item--on", engrave == false);
+			_engraveTab.EnableInClassList("talent-toggle__item--on", engrave);
+			setShown(_traitList, engrave == false);
+			setShown(_center, engrave);
+			_engraveBoard.SetVisible(engrave);
+		}
+
+		public IReadOnlyList<TalentTraitRow> TraitRows
+		{
+			get { return _traitRows; }
 		}
 
 		// 각인 판을 보이는 중이고 각인이 잠겼으면 잠금 표시를 걸고 true.
@@ -156,14 +179,14 @@ namespace ProjectOne.UI
 			_reset.SetEnabled(enabled);
 		}
 
-		public void SetNodeState(TalentBoard board, int nodeId, TalentNodeState state)
+		public void SetNodeState(int nodeId, TalentNodeState state)
 		{
-			getBoard(board).SetState(nodeId, state);
+			_engraveBoard.SetState(nodeId, state);
 		}
 
-		public void SetSelectedNode(TalentBoard board, int nodeId)
+		public void SetSelectedNode(int nodeId)
 		{
-			getBoard(board).SetSelected(nodeId);
+			_engraveBoard.SetSelected(nodeId);
 		}
 
 		public void HideCard()
@@ -201,12 +224,12 @@ namespace ProjectOne.UI
 			element.style.display = (shown == true) ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 
-		private TalentBoardView getBoard(TalentBoard board)
-		{
-			return (board == TalentBoard.Common) ? _commonBoard : _engraveBoard;
-		}
-
 		// ── 입력 ──────────────────────────────────────────────────────
+
+		private void onTraitAddClicked(int traitId)
+		{
+			if (OnTraitAddRequested != null) { OnTraitAddRequested.Invoke(traitId); }
+		}
 
 		private void onNodeTapped(int nodeId)
 		{
@@ -215,17 +238,16 @@ namespace ProjectOne.UI
 
 		private void onCommonTabClicked()
 		{
-			if (OnBoardSelected != null) { OnBoardSelected.Invoke(TalentBoard.Common); }
+			if (OnTabSelected != null) { OnTabSelected.Invoke(false); }
 		}
 
 		private void onEngraveTabClicked()
 		{
-			if (OnBoardSelected != null) { OnBoardSelected.Invoke(TalentBoard.Engrave); }
+			if (OnTabSelected != null) { OnTabSelected.Invoke(true); }
 		}
 
 		private void onCenterClicked()
 		{
-			_commonBoard.ResetView();
 			_engraveBoard.ResetView();
 		}
 

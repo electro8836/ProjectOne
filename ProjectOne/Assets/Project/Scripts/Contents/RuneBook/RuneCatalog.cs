@@ -7,43 +7,30 @@ namespace ProjectOne.RuneBooks
 {
 	// 룬 정적 조회 캐시 + 데이터 검증 (스킬성장 설계 4·8·11·12장).
 	//
-	//   전체 목록            ID 오름차순 — 룬 화면의 "테이블 순" 기준
-	//   룬 → 강화도 증가 행   RuneLevel (모디파이어가 없는 행은 룬이 코드로 쓰는 값 — 흡혈 · 거울 · 성배)
-	//   룬 → 모듈 행          RuneModule (무기 · 특수기 계열이 평타 · 특수기 리졸브 사본에 붙이는 값, 설계 12.7)
-	//   각성 행(Awaken)       10성에서만 붙는 고정값 — 강화도 · 성급 · 계열 배율을 받지 않는다 (빌드 지침 7.2)
+	//   전체 목록      ID 오름차순 — 룬 화면의 "테이블 순" 기준
+	//   룬 → 효과 행   RuneEffect — 이득(Scaled)은 강화도 · 성급 · 성배로 커지고, 손해는 고정값이다.
+	//                  각성 행(Awaken)은 10성에서만 붙는 고정값이다 (빌드 지침 7.2)
 	//
-	// SkillModifierCatalog 이후에 Build() 되어야 한다 — 강화도 모디파이어의 대상을 검증한다.
+	// SkillModifierCatalog 이후에 Build() 되어야 한다 — 룬 스킬 수치 모디파이어의 대상을 검증한다.
 	public static class RuneCatalog
 	{
 		private static readonly List<Table_Rune.Row> _all = new List<Table_Rune.Row>();
-		private static readonly Dictionary<int, List<Table_RuneLevel.Row>> _levelRows = new Dictionary<int, List<Table_RuneLevel.Row>>();
-		private static readonly Dictionary<int, List<Table_RuneModule.Row>> _moduleRows = new Dictionary<int, List<Table_RuneModule.Row>>();
-		private static readonly Dictionary<EDT.Skill, Table_Rune.Row> _bySkill = new Dictionary<EDT.Skill, Table_Rune.Row>();
-		private static readonly HashSet<EDT.Skill> _runeAttackSkills = new HashSet<EDT.Skill>();
+		private static readonly Dictionary<int, List<Table_RuneEffect.Row>> _effectRows = new Dictionary<int, List<Table_RuneEffect.Row>>();
+		private static readonly List<Table_RuneEffect.Row> _emptyEffects = new List<Table_RuneEffect.Row>();
 
-		private static readonly List<Table_RuneLevel.Row> _emptyLevel = new List<Table_RuneLevel.Row>();
-		private static readonly List<Table_RuneModule.Row> _emptyModule = new List<Table_RuneModule.Row>();
-
-		// 공명의 성배 — 같은 계열 룬이 이만큼 이상 장착되면 그 계열 효과가 오른다 (빌드 지침 7.2)
-		private const string RuneSkillPrefix = "Skill_Rune_";	// 룬 공격 스킬 이름 접두어
+		// 공명의 성배 — 같은 묶음 룬이 이만큼 이상 장착되면 그 룬들의 이득이 오른다. 치명 묶음은 룬이 2종뿐이다 (빌드 지침 7.2)
 		private const int ChaliceCount = 3;
-		private const int ChaliceAwakenCount = 4;	// 성배 각성 — 이만큼 이상이면 각성 값이 더해진다
-		private const EDT.Skill ChaliceSkill = EDT.Skill.Skill_Rune_Chalice;
-		private const int CategoryCount = (int)RuneCategory.Link + 1;
+		private const int ChaliceCritCount = 2;
+		private const int CategoryCount = (int)RuneCategory.Rule + 1;
 		private static readonly int[] _categoryCounts = new int[CategoryCount];
 
 		public static void Build()
 		{
 			_all.Clear();
-			_levelRows.Clear();
-			_moduleRows.Clear();
-			_bySkill.Clear();
-			_runeAttackSkills.Clear();
+			_effectRows.Clear();
 
 			buildRunes();
-			buildRuneAttackSkills();
-			buildLevelRows();
-			buildModuleRows();
+			buildEffectRows();
 			checkStars();
 
 			Debug.Log($"[RuneCatalog] 구축 완료 — 룬:{_all.Count}");
@@ -61,13 +48,6 @@ namespace ProjectOne.RuneBooks
 			return Table_Rune.Get(id);
 		}
 
-		// 이 스킬을 가진 룬. 룬 스킬이 아니면 null.
-		public static Table_Rune.Row GetBySkill(EDT.Skill skill)
-		{
-			Table_Rune.Row row;
-			return _bySkill.TryGetValue(skill, out row) == true ? row : null;
-		}
-
 		// 룬의 실제 스킬 행 — 이름 · 설명 · 아이콘. 없으면 null.
 		public static Table_Skill.Row GetSkill(int id)
 		{
@@ -75,68 +55,10 @@ namespace ProjectOne.RuneBooks
 			return row != null ? Table_Skill.Get(row.SkillID) : null;
 		}
 
-		public static IReadOnlyList<Table_RuneLevel.Row> GetLevelRows(int id)
+		public static IReadOnlyList<Table_RuneEffect.Row> GetEffects(int id)
 		{
-			List<Table_RuneLevel.Row> list;
-			return _levelRows.TryGetValue(id, out list) == true ? list : _emptyLevel;
-		}
-
-		public static IReadOnlyList<Table_RuneModule.Row> GetModuleRows(int id)
-		{
-			List<Table_RuneModule.Row> list;
-			return _moduleRows.TryGetValue(id, out list) == true ? list : _emptyModule;
-		}
-
-		// 무기 계열 룬이 이 형태의 평타에 붙는가 — 해석 행이 하나라도 있으면 붙는다 (설계 12.1).
-		public static bool AppliesTo(Table_Rune.Row row, AttackForm form)
-		{
-			if (row == null || row.Category != RuneCategory.Weapon || form == AttackForm.None)
-			{
-				return false;
-			}
-
-			List<Table_RuneModule.Row> list;
-			if (_moduleRows.TryGetValue(row.ID, out list) == false)
-			{
-				return false;
-			}
-
-			for (int i = 0; i < list.Count; i++)
-			{
-				if (list[i].Form == form)
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		// 특수기 계열 룬이 이 무기의 특수공격에 붙는가 — 대상이 전부이거나 대상과 무기가 맞으면 붙는다.
-		// 옛 대상 일격형 = 가득 차면 발동, 강화형 = 대체평타, 소모형 = 확률 발동으로 읽는다 (룬 재설계 전, 지침 10장).
-		public static bool MatchesSpecial(Table_Rune.Row row, Table_Equipment.Row weapon)
-		{
-			if (row == null || row.Category != RuneCategory.Special || weapon == null || weapon.SpecialForm == SpecialForm.None)
-			{
-				return false;
-			}
-
-			switch (row.Target)
-			{
-				case RuneTarget.All:		return true;
-				case RuneTarget.Strike:		return weapon.SpecialTrigger == SpecialTrigger.Full;
-				case RuneTarget.Empower:	return weapon.SpecialForm == SpecialForm.Replace;
-				case RuneTarget.Consume:	return weapon.SpecialTrigger == SpecialTrigger.Swing || weapon.SpecialTrigger == SpecialTrigger.Crit;
-			}
-
-			return false;
-		}
-
-		// 룬 공격인가 — 룬 스킬과 룬이 부르는 스킬(칼날 공격 · 각성 폭발 등, 이름이 Skill_Rune_ 로 시작)이 낸 피해.
-		// 무기 · 특수기 계열 룬이 바꾼 평타 · 특수기는 평타 · 특수기 출처라 해당하지 않는다 (설계 12.2).
-		public static bool IsRuneAttack(EDT.Skill skill)
-		{
-			return _runeAttackSkills.Contains(skill);
+			List<Table_RuneEffect.Row> list;
+			return _effectRows.TryGetValue(id, out list) == true ? list : _emptyEffects;
 		}
 
 		// 10성 각성 여부
@@ -145,81 +67,34 @@ namespace ProjectOne.RuneBooks
 			return star >= Shared.RuneRules.MaxStar;
 		}
 
-		// 강화도 · 성급이 반영된 모듈 값 (설계 12.7) — 값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 × 계열 배율 | 1)
+		// 효과 값 — 이득 = (Value + PerLevel × (강화도 - 1)) × 성급 배율 × 묶음 배율(공명의 성배), 손해 = Value.
 		// 각성 행은 10성일 때 Value 그대로, 아니면 0.
-		public static float GetModuleValue(Table_RuneModule.Row row, int level, int star, float categoryScale = 1f)
+		public static float GetValue(Table_RuneEffect.Row row, int level, int star, float categoryScale = 1f)
 		{
 			if (row.Awaken == true)
 			{
 				return (IsAwakened(star) == true) ? row.Value : 0f;
 			}
 
-			float value = row.Value + row.PerLevel * (level - 1);
-			return (row.Scaled == true) ? value * Shared.RuneRules.GetValueScale(star) * categoryScale : value;
-		}
-
-		// 강화도 · 성급이 기본값에 더하는 양 — 추가 = BaseValue × (배율 - 1) + PerLevel × (강화도 - 1) × 배율
-		// 배율 = 성급 배율 × 계열 배율(공명의 성배)
-		// 각성 행은 10성일 때 BaseValue 그대로(기본값에 더하는 고정량), 아니면 0.
-		public static float GetLevelValue(Table_RuneLevel.Row row, int level, int star, float categoryScale = 1f)
-		{
-			if (row.Awaken == true)
+			if (row.Scaled == false)
 			{
-				return (IsAwakened(star) == true) ? row.BaseValue : 0f;
+				return row.Value;
 			}
 
-			float scale = Shared.RuneRules.GetValueScale(star) * categoryScale;
-			return row.BaseValue * (scale - 1f) + row.PerLevel * (level - 1) * scale;
+			return (row.Value + row.PerLevel * (level - 1)) * Shared.RuneRules.GetValueScale(star) * categoryScale;
 		}
 
-		// 룬이 코드로 쓰는 값 — 모디파이어가 없는 강화도 행의 합. 값 = BaseValue + 추가
-		public static float GetHookValue(int id, int level, int star, float categoryScale = 1f)
-		{
-			float sum = 0f;
-			IReadOnlyList<Table_RuneLevel.Row> rows = GetLevelRows(id);
-			for (int i = 0; i < rows.Count; i++)
-			{
-				if (rows[i].ModifierID == SkillModifier.None && rows[i].Awaken == false)
-				{
-					sum += rows[i].BaseValue + GetLevelValue(rows[i], level, star, categoryScale);
-				}
-			}
-
-			return sum;
-		}
-
-		// 룬이 코드로 쓰는 각성 값 — 모디파이어가 없는 각성 행의 합. 10성이 아니면 0.
-		public static float GetAwakenValue(int id, int star)
-		{
-			if (IsAwakened(star) == false)
-			{
-				return 0f;
-			}
-
-			float sum = 0f;
-			IReadOnlyList<Table_RuneLevel.Row> rows = GetLevelRows(id);
-			for (int i = 0; i < rows.Count; i++)
-			{
-				if (rows[i].ModifierID == SkillModifier.None && rows[i].Awaken == true)
-				{
-					sum += rows[i].BaseValue;
-				}
-			}
-
-			return sum;
-		}
-
-		// 계열 배율 — 공명의 성배를 끼고 같은 계열 룬을 ChaliceCount 개 이상 끼면 1 + 성배 값, 아니면 1.
+		// 묶음 배율 — 공명의 성배를 끼고 같은 묶음 룬을 정해진 수 이상 끼면 1 + 성배 값, 아니면 1.
 		// 슬롯이 바뀔 때만 부르므로 매번 세어도 된다.
 		public static float GetCategoryScale(RuneBook book, RuneCategory category)
 		{
-			if (category == RuneCategory.None || category == RuneCategory.Link)
+			if (category == RuneCategory.None || category == RuneCategory.Rule)
 			{
 				return 1f;
 			}
 
 			System.Array.Clear(_categoryCounts, 0, CategoryCount);
-			Shared.OwnedRuneDto chalice = null;
+			float bonus = 0f;
 			for (int slot = 0; slot < Shared.RuneRules.SlotCount; slot++)
 			{
 				Shared.OwnedRuneDto owned = book.Find(book.GetSlot(slot));
@@ -230,25 +105,18 @@ namespace ProjectOne.RuneBooks
 				}
 
 				_categoryCounts[(int)row.Category]++;
-				if (row.SkillID == ChaliceSkill)
+				IReadOnlyList<Table_RuneEffect.Row> effects = GetEffects(owned.runeId);
+				for (int i = 0; i < effects.Count; i++)
 				{
-					chalice = owned;
+					if (effects[i].EffectType == RuneEffectType.Chalice)
+					{
+						bonus += GetValue(effects[i], owned.level, owned.star);
+					}
 				}
 			}
 
-			int count = _categoryCounts[(int)category];
-			if (chalice == null || count < ChaliceCount)
-			{
-				return 1f;
-			}
-
-			float value = GetHookValue(chalice.runeId, chalice.level, chalice.star);
-			if (count >= ChaliceAwakenCount)
-			{
-				value += GetAwakenValue(chalice.runeId, chalice.star);
-			}
-
-			return 1f + value;
+			int need = (category == RuneCategory.Crit) ? ChaliceCritCount : ChaliceCount;
+			return (_categoryCounts[(int)category] >= need) ? 1f + bonus : 1f;
 		}
 
 		// ── 내부 ──────────────────────────────────────────────────────
@@ -289,9 +157,9 @@ namespace ProjectOne.RuneBooks
 					continue;
 				}
 
-				if (row.Category == RuneCategory.None || row.Target == RuneTarget.None)
+				if (row.Category == RuneCategory.None)
 				{
-					Debug.LogError($"[RuneCatalog] 룬 {row.ID} 의 계열·대상이 비어 있습니다: {row.Category} / {row.Target}");
+					Debug.LogError($"[RuneCatalog] 룬 {row.ID} 의 묶음이 비어 있습니다");
 					continue;
 				}
 
@@ -307,114 +175,47 @@ namespace ProjectOne.RuneBooks
 					continue;
 				}
 
-				if (_bySkill.ContainsKey(row.SkillID) == true)
-				{
-					Debug.LogError($"[RuneCatalog] 룬 {row.ID} 의 스킬 {row.SkillID} 가 다른 룬과 겹칩니다.");
-					continue;
-				}
-
 				_all.Add(row);
-				_bySkill.Add(row.SkillID, row);
 			}
 
 			_all.Sort(compareId);
 		}
 
-		// 룬 공격 스킬 — 시작할 때 한 번 이름으로 모은다.
-		private static void buildRuneAttackSkills()
+		// 효과 행 — 스탯 행은 StatID, 룬 스킬 수치 행은 그 룬의 스킬만 건드리는 Add 모디파이어가 있어야 한다.
+		private static void buildEffectRows()
 		{
-			System.Array values = System.Enum.GetValues(typeof(EDT.Skill));
-			for (int i = 0; i < values.Length; i++)
-			{
-				EDT.Skill skill = (EDT.Skill)values.GetValue(i);
-				if (skill.ToString().StartsWith(RuneSkillPrefix, System.StringComparison.Ordinal) == true)
-				{
-					_runeAttackSkills.Add(skill);
-				}
-			}
-		}
-
-		// 검증 8·9번 — 강화도 모디파이어는 Add/Ratio 만(각성 행은 Append 도), 대상은 그 룬의 스킬과 그 스킬의 효과만.
-		private static void buildLevelRows()
-		{
-			Dictionary<int, Table_RuneLevel.Row>.Enumerator e = Table_RuneLevel.All().GetEnumerator();
+			Dictionary<int, Table_RuneEffect.Row>.Enumerator e = Table_RuneEffect.All().GetEnumerator();
 			while (e.MoveNext() == true)
 			{
-				Table_RuneLevel.Row row = e.Current.Value;
+				Table_RuneEffect.Row row = e.Current.Value;
 				Table_Rune.Row owner = Get(row.RuneID);
-				if (owner == null)
+				if (owner == null || row.EffectType == RuneEffectType.None)
 				{
-					Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 룬이 없습니다: {row.RuneID}");
+					Debug.LogError($"[RuneCatalog] RuneEffect {row.ID} 의 룬이나 효과 종류가 없습니다: {row.RuneID} / {row.EffectType}");
 					continue;
 				}
 
-				// 모디파이어가 비어 있으면 룬이 코드로 쓰는 값이다 — 검증할 대상이 없다.
-				if (row.ModifierID != SkillModifier.None)
+				if (row.EffectType == RuneEffectType.Stat && row.StatID == StatDetail.None)
+				{
+					Debug.LogError($"[RuneCatalog] RuneEffect {row.ID} 의 스탯이 비어 있습니다.");
+					continue;
+				}
+
+				if (row.EffectType == RuneEffectType.Modifier)
 				{
 					BakedModifier mod = SkillModifierCatalog.Get(row.ModifierID);
-					if (mod == null)
+					if (mod == null || mod.op != ModifierOperator.Add || targetsOwnSkill(owner.SkillID, mod) == false)
 					{
-						Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 모디파이어가 없습니다: {row.ModifierID}");
-						continue;
-					}
-
-					// 각성 행은 효과를 덧붙이는 Append 도 쓴다 (불 장판 · 표식).
-					bool appendOk = row.Awaken == true && mod.op == ModifierOperator.Append;
-					if (mod.op != ModifierOperator.Add && mod.op != ModifierOperator.Ratio && appendOk == false)
-					{
-						Debug.LogError($"[RuneCatalog] 강화도 모디파이어는 Add·Ratio(각성 행은 Append 도) 만 가능합니다: {row.ID} {row.ModifierID} ({mod.op})");
-						continue;
-					}
-
-					if (targetsOwnSkill(owner.SkillID, mod) == false)
-					{
-						Debug.LogError($"[RuneCatalog] RuneLevel {row.ID} 의 모디파이어가 다른 스킬을 건드립니다: {row.ModifierID}");
+						Debug.LogError($"[RuneCatalog] RuneEffect {row.ID} 의 모디파이어는 그 룬의 스킬을 건드리는 Add 여야 합니다: {row.ModifierID}");
 						continue;
 					}
 				}
 
-				List<Table_RuneLevel.Row> list;
-				if (_levelRows.TryGetValue(row.RuneID, out list) == false)
+				List<Table_RuneEffect.Row> list;
+				if (_effectRows.TryGetValue(row.RuneID, out list) == false)
 				{
-					list = new List<Table_RuneLevel.Row>();
-					_levelRows.Add(row.RuneID, list);
-				}
-
-				list.Add(row);
-			}
-		}
-
-		// 모듈 행 — 무기 · 특수기 계열 룬만, 형태 · 효과 종류가 채워져 있어야 한다.
-		private static void buildModuleRows()
-		{
-			Dictionary<int, Table_RuneModule.Row>.Enumerator e = Table_RuneModule.All().GetEnumerator();
-			while (e.MoveNext() == true)
-			{
-				Table_RuneModule.Row row = e.Current.Value;
-				Table_Rune.Row owner = Get(row.RuneID);
-				if (owner == null)
-				{
-					Debug.LogError($"[RuneCatalog] RuneModule {row.ID} 의 룬이 없습니다: {row.RuneID}");
-					continue;
-				}
-
-				if (owner.Category != RuneCategory.Weapon && owner.Category != RuneCategory.Special)
-				{
-					Debug.LogError($"[RuneCatalog] RuneModule {row.ID} 은 무기 · 특수기 계열 룬에만 붙습니다: {row.RuneID} ({owner.Category})");
-					continue;
-				}
-
-				if (row.Form == AttackForm.None || row.EffectType == ModuleEffectType.None)
-				{
-					Debug.LogError($"[RuneCatalog] RuneModule {row.ID} 의 형태·효과가 비어 있습니다.");
-					continue;
-				}
-
-				List<Table_RuneModule.Row> list;
-				if (_moduleRows.TryGetValue(row.RuneID, out list) == false)
-				{
-					list = new List<Table_RuneModule.Row>();
-					_moduleRows.Add(row.RuneID, list);
+					list = new List<Table_RuneEffect.Row>();
+					_effectRows.Add(row.RuneID, list);
 				}
 
 				list.Add(row);

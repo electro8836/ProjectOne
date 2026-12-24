@@ -35,32 +35,17 @@ namespace ProjectOne.Skill
 		// 무효화와 무관한 상태라 Invalidate 가 지우지 않는다. 바뀐 스킬의 캐시만 버린다.
 		private readonly Dictionary<EDT.Skill, float> _areaScales = new Dictionary<EDT.Skill, float>();
 
-		// 룬 모듈 합 — 형태(AttackForm)별, 평타 / 특수기 경로별 (스킬성장 설계 12장).
-		// 무기 교체·슬롯 변경·장착 모듈 성장 때 Invalidate 로 다시 모은다.
-		private const int FORM_COUNT = (int)AttackForm.Summon + 1;
-		private readonly AttackModule[] _normalModules = new AttackModule[FORM_COUNT];
-		private readonly AttackModule[] _weaponModules = new AttackModule[FORM_COUNT];
-		private readonly AttackModule[] _oneModule = new AttackModule[FORM_COUNT];
-
+		// 평타 룬이 바꾸는 장착 무기 평타의 모양 (빌드 지침 7.2 평타 묶음)
 		private EDT.Skill _normalSkill;
-		private EDT.Skill _weaponSkill;
-
-		// 무효화할 때마다 오른다 — 특수기가 부른 소환물이 자기 리졸브 사본을 버릴 때를 안다.
-		public int Version { get; private set; }
-
-		// 특수기가 부른 소환물의 공격에 붙는 모듈 — 특수기 경로의 그 형태 합 (스킬성장 설계 12.4)
-		public AttackModule GetSummonModule(AttackForm form)
-		{
-			ensureCollected();
-			return (form != AttackForm.None) ? _weaponModules[(int)form] : default(AttackModule);
-		}
+		private float _swingSize;
+		private float _swingAngle;
+		private float _swingRange;
 
 		// 캐시 무효화 — 무기 교체 · 장비 착탈 · 노드 투자 · 트리 초기화 · 구조 변경 버프.
 		public void Invalidate()
 		{
 			_cache.Clear();
 			_collectedDirty = true;
-			Version++;
 		}
 
 		// 스킬 하나의 범위 배율을 정한다 — 1 이면 해제.
@@ -129,13 +114,11 @@ namespace ProjectOne.Skill
 				return null;
 			}
 
-			// 이 공격에 붙는 룬 모듈 — 요청한 ID 가 장착 무기의 평타·특수기일 때만 있다.
-			AttackModule module = findModule(requestedId, source.Form);
-
 			float areaScale = getAreaScale(requestedId);
 
-			// 건드릴 모디파이어도 모듈도 범위 배율도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
-			if (hasAnyModifier(finalId, source) == false && module.IsEmpty == true && areaScale == 1f)
+			// 건드릴 모디파이어도 평타 룬도 범위 배율도 없으면 사본을 만들지 않는다 — 대부분의 스킬이 이 경로다.
+			bool isShaped = requestedId == _normalSkill && (_swingSize != 0f || _swingAngle != 0f || _swingRange != 0f);
+			if (hasAnyModifier(finalId, source) == false && isShaped == false && areaScale == 1f)
 			{
 				ResolvedSkill passthrough = ResolvedSkill.CreatePassthrough(finalId);
 				return passthrough;
@@ -157,56 +140,30 @@ namespace ProjectOne.Skill
 			applyOperator(resolved, ModifierOperator.Set);
 			applyAccumulated(resolved);
 
-			// [7] 룬 모듈 — 수치 모디파이어가 다 붙은 뒤의 크기·사거리에 배율을 곱한다 (설계 12.5).
-			ApplyModule(resolved, module);
-
-			// [8] 시전 때 정해진 범위 배율 — 모듈과 같은 자리에 곱한다
-			if (areaScale != 1f)
+			// [7] 평타 룬 — 수치 모디파이어가 다 붙은 뒤의 크기 · 사거리 · 각도에 건다
+			if (isShaped == true)
 			{
-				scaleArea(resolved.Row, areaScale);
+				shapeSwing(resolved.Row);
 			}
 
-			// 검기는 타격을 투사체로도 내보낸다 — 그 투사체에는 같은 경로의 투사체 형태 모듈이 붙는다 (설계 12.3).
-			if (module.wave > 0f)
+			// [8] 시전 때 정해진 범위 배율 — 평타 룬과 같은 자리에 곱한다
+			if (areaScale != 1f)
 			{
-				resolved.WaveModule = findModule(requestedId, AttackForm.Projectile);
+				resolved.AreaScale = areaScale;
+				scaleArea(resolved.Row, areaScale);
 			}
 
 			return resolved;
 		}
 
-		// 평타면 평타 경로, 특수기면 무기스킬 경로의 그 형태 합. 그 외 스킬은 빈 값.
-		private AttackModule findModule(EDT.Skill requestedId, AttackForm form)
+		// 평타 크기 · 사거리는 닿는 거리를, 각도는 부채꼴 각도를 바꾼다.
+		private void shapeSwing(Table_Skill.Row row)
 		{
-			if (form == AttackForm.None)
+			scaleArea(row, (1f + _swingSize) * Mathf.Max(0f, 1f + _swingRange));
+			if (row.ScanType == SkillScanTypes.Sector)
 			{
-				return default(AttackModule);
+				row.ScanParam = Mathf.Min(360f, row.ScanParam + _swingAngle);
 			}
-
-			if (requestedId == _normalSkill)
-			{
-				return _normalModules[(int)form];
-			}
-
-			if (requestedId == _weaponSkill)
-			{
-				return _weaponModules[(int)form];
-			}
-
-			return default(AttackModule);
-		}
-
-		// 형태별 해석 중 리졸브 사본의 수치로 끝나는 것 — 타격 범위, 광선 굵기, 폭발 반경 (설계 12.4).
-		// 투사체 크기·개수·관통과 광선 갈래, 잔상 타격은 발사·실행 시점에 Module 값을 읽는다.
-		public static void ApplyModule(ResolvedSkill resolved, AttackModule module)
-		{
-			resolved.Module = module;
-			if (module.IsEmpty == true)
-			{
-				return;
-			}
-
-			scaleArea(resolved.Row, module.SizeScale);
 		}
 
 		// 형태별로 크기를 정하는 자리에 배율을 곱한다.
@@ -576,69 +533,7 @@ namespace ProjectOne.Skill
 			_collected.Clear();
 			collectFromEquipment();
 			collectFromRunes();
-			collectModules();
 			_collectedDirty = false;
-		}
-
-		// [3] 무기 · 특수기 계열 룬 — 슬롯에 낀 룬의 모듈 행을 형태별로 더해 평타 · 특수기에 붙인다 (설계 12.1 · 12.7).
-		//   값 = (Value + PerLevel × (강화도 - 1)) × (성급 배율 × 계열 배율 | 1)
-		// 같은 효과 종류끼리 더해 두면, 공격에 적용될 때 다른 종류끼리는 자연히 곱해진다 (설계 12.5).
-		// 특수기 계열은 대상(특수기 형태)이 장착 무기와 맞을 때만 특수기 경로(_weaponModules)에 붙는다.
-		private void collectModules()
-		{
-			System.Array.Clear(_normalModules, 0, FORM_COUNT);
-			System.Array.Clear(_weaponModules, 0, FORM_COUNT);
-
-			Table_Equipment.Row weapon = getWeapon();
-			_normalSkill = (weapon != null) ? weapon.NormalAttackSkill : EDT.Skill.None;
-			_weaponSkill = (weapon != null) ? weapon.SpecialSkill : EDT.Skill.None;
-			if (weapon == null)
-			{
-				return;		// 붙을 공격이 없다 (설계 3.3)
-			}
-
-			RuneBook book = Account.Instance.Runes;
-			for (int slot = 0; slot < RuneRules.SlotCount; slot++)
-			{
-				OwnedRuneDto owned = book.Find(book.GetSlot(slot));
-				if (owned == null)
-				{
-					continue;
-				}
-
-				Table_Rune.Row row = RuneCatalog.Get(owned.runeId);
-				if (row == null)
-				{
-					continue;
-				}
-
-				bool isSpecial = row.Category == RuneCategory.Special;
-				if (row.Category != RuneCategory.Weapon && (isSpecial == false || RuneCatalog.MatchesSpecial(row, weapon) == false))
-				{
-					continue;
-				}
-
-				// 룬 하나의 값을 먼저 합친다.
-				float categoryScale = RuneCatalog.GetCategoryScale(book, row.Category);
-				System.Array.Clear(_oneModule, 0, FORM_COUNT);
-				IReadOnlyList<Table_RuneModule.Row> modules = RuneCatalog.GetModuleRows(owned.runeId);
-				for (int i = 0; i < modules.Count; i++)
-				{
-					Table_RuneModule.Row module = modules[i];
-					_oneModule[(int)module.Form].Add(module.EffectType, RuneCatalog.GetModuleValue(module, owned.level, owned.star, categoryScale));
-				}
-
-				addModule((isSpecial == true) ? _weaponModules : _normalModules);
-			}
-		}
-
-		// _oneModule 을 경로의 합에 더한다.
-		private void addModule(AttackModule[] target)
-		{
-			for (int form = 0; form < FORM_COUNT; form++)
-			{
-				target[form].Add(_oneModule[form]);
-			}
 		}
 
 		private static Table_Equipment.Row getWeapon()
@@ -652,35 +547,54 @@ namespace ProjectOne.Skill
 			return weapon.Equipment;
 		}
 
-		// [3] 룬 — 슬롯에 낀 룬의 강화도 · 성급 모디파이어 (스킬성장 설계 8.2~8.4).
-		//   RuneLevel   추가 = BaseValue × (배율 - 1) + PerLevel × (강화도 - 1) × 배율, 배율 = 성급 배율 × 계열 배율
-		// 대상이 그 룬의 스킬 자신과 그 효과뿐임은 RuneCatalog 가 부팅 때 걸러 두었다.
-		// 모디파이어가 없는 행은 룬이 코드로 쓰는 값이라 HeroRunes 가 읽는다.
+		// [3] 룬 — 슬롯에 낀 룬의 스킬 수치 모디파이어와 평타 모양 (스킬성장 설계 8.2~8.4).
+		// 모디파이어는 스킬 행의 기본값에 더하므로, 기본값과 같은 Value 를 뺀 증가분만 건다.
+		// 나머지 효과는 HeroRunes 가 읽는다.
 		private void collectFromRunes()
 		{
+			Table_Equipment.Row weapon = getWeapon();
+			_normalSkill = (weapon != null) ? weapon.NormalAttackSkill : EDT.Skill.None;
+			_swingSize = 0f;
+			_swingAngle = 0f;
+			_swingRange = 0f;
+
 			RuneBook book = Account.Instance.Runes;
 			for (int slot = 0; slot < RuneRules.SlotCount; slot++)
 			{
 				OwnedRuneDto owned = book.Find(book.GetSlot(slot));
-				if (owned == null)
+				Table_Rune.Row row = (owned != null) ? RuneCatalog.Get(owned.runeId) : null;
+				if (row == null)
 				{
 					continue;
 				}
 
-				Table_Rune.Row row = RuneCatalog.Get(owned.runeId);
-				float categoryScale = (row != null) ? RuneCatalog.GetCategoryScale(book, row.Category) : 1f;
-				IReadOnlyList<Table_RuneLevel.Row> levels = RuneCatalog.GetLevelRows(owned.runeId);
-				for (int i = 0; i < levels.Count; i++)
+				float categoryScale = RuneCatalog.GetCategoryScale(book, row.Category);
+				IReadOnlyList<Table_RuneEffect.Row> effects = RuneCatalog.GetEffects(owned.runeId);
+				for (int i = 0; i < effects.Count; i++)
 				{
-					if (levels[i].ModifierID == EDT.SkillModifier.None)
+					float value = RuneCatalog.GetValue(effects[i], owned.level, owned.star, categoryScale);
+					switch (effects[i].EffectType)
 					{
-						continue;
-					}
+						case RuneEffectType.SwingSize:
+							_swingSize += value;
+							break;
 
-					float value = RuneCatalog.GetLevelValue(levels[i], owned.level, owned.star, categoryScale);
-					if (value != 0f)
-					{
-						addModifier(levels[i].ModifierID, value);
+						case RuneEffectType.SwingAngle:
+							_swingAngle += value;
+							break;
+
+						case RuneEffectType.SwingRange:
+							_swingRange += value;
+							break;
+
+						case RuneEffectType.Modifier:
+							float delta = (effects[i].Awaken == true) ? value : value - effects[i].Value;
+							if (delta != 0f)
+							{
+								addModifier(effects[i].ModifierID, delta);
+							}
+
+							break;
 					}
 				}
 			}

@@ -4,21 +4,22 @@ using System.IO;
 
 namespace EDT {
 
-    public static class Table_RuneModule
+    public static class Table_RuneEffect
     {
         public class Row {
             public int ID { get; set; } = 0;
             public int RuneID { get; set; } = 0;
-            public AttackForm Form { get; set; } = AttackForm.None;
-            public ModuleEffectType EffectType { get; set; } = ModuleEffectType.None;
+            public RuneEffectType EffectType { get; set; } = RuneEffectType.None;
+            public StatDetail StatID { get; set; } = StatDetail.None;
+            public SkillModifier ModifierID { get; set; } = SkillModifier.None;
             public float Value { get; set; } = 0f;
             public float PerLevel { get; set; } = 0f;
             public bool Scaled { get; set; } = false;
             public bool Awaken { get; set; } = false;
         }
 
-        public const string Filename = "edt_runemodule.bytes";
-        public const TableType Type = TableType.TableRuneModule;
+        public const string Filename = "edt_runeeffect.bytes";
+        public const TableType Type = TableType.TableRuneEffect;
         static Dictionary<int, Row> _all = new Dictionary<int, Row>();
 
         public static Row Get( int id )
@@ -39,8 +40,9 @@ namespace EDT {
                 Row row = new Row();
                 row.ID = reader.ReadInt32();
                 row.RuneID = reader.ReadInt32();
-                row.Form = (AttackForm)reader.ReadInt32();
-                row.EffectType = (ModuleEffectType)reader.ReadInt32();
+                row.EffectType = (RuneEffectType)reader.ReadInt32();
+                row.StatID = (StatDetail)reader.ReadInt32();
+                row.ModifierID = (SkillModifier)reader.ReadInt32();
                 row.Value = reader.ReadSingle();
                 row.PerLevel = reader.ReadSingle();
                 row.Scaled = reader.ReadBoolean();

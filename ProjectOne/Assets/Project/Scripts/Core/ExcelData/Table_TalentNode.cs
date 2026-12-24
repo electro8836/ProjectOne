@@ -11,15 +11,11 @@ namespace EDT {
             public Localization Name { get; set; } = Localization.None;
             public Localization Desc { get; set; } = Localization.None;
             public string Icon { get; set; } = string.Empty;
-            public TalentBoard Board { get; set; } = TalentBoard.None;
-            public TalentDirection Direction { get; set; } = TalentDirection.None;
             public EngraveLine Line { get; set; } = EngraveLine.None;
-            public int LineTier { get; set; } = 0;
             public TalentNodeType NodeType { get; set; } = TalentNodeType.None;
             public float PosX { get; set; } = 0f;
             public float PosY { get; set; } = 0f;
             public int[] PrevNodeIDs { get; set; } = Array.Empty<int>();
-            public int ExclusiveGroup { get; set; } = 0;
             public int Cost { get; set; } = 0;
             public Option Opt_ID { get; set; } = Option.None;
             public float Opt_Val { get; set; } = 0f;
@@ -55,15 +51,11 @@ namespace EDT {
                 row.Name = (Localization)reader.ReadInt32();
                 row.Desc = (Localization)reader.ReadInt32();
                 row.Icon = reader.ReadString();
-                row.Board = (TalentBoard)reader.ReadInt32();
-                row.Direction = (TalentDirection)reader.ReadInt32();
                 row.Line = (EngraveLine)reader.ReadInt32();
-                row.LineTier = reader.ReadInt32();
                 row.NodeType = (TalentNodeType)reader.ReadInt32();
                 row.PosX = reader.ReadSingle();
                 row.PosY = reader.ReadSingle();
                 { int _n = reader.ReadInt32(); row.PrevNodeIDs = new int[_n]; for(int _i=0;_i<_n;_i++) row.PrevNodeIDs[_i] = reader.ReadInt32(); }
-                row.ExclusiveGroup = reader.ReadInt32();
                 row.Cost = reader.ReadInt32();
                 row.Opt_ID = (Option)reader.ReadInt32();
                 row.Opt_Val = reader.ReadSingle();

@@ -24,7 +24,8 @@ namespace ProjectOne.Skill
 		// 좌표 고정형(Location) 효과의 중심으로 쓴다 — 유발한 대상이 이미 죽었어도 좌표는 유효하다.
 		// victims 는 이 시전을 유발한 타격에 맞은 대상이다 (콤보 발동 전용).
 		// ScanType=None · ApplyTarget=Enemy 인 스킬은 탐색 대신 이 대상들에게 효과를 건다 (강타).
-		public static void Execute(EDT.Skill id, UnitBase caster, float useSpeed, bool hasOrigin, Vector2 origin, List<UnitBase> victims = null)
+		// playMotion 이 false 면 모션 없이 이펙트 · 소리만 낸다 — 진행 중인 평타 모션을 건드리지 않는 연타용.
+		public static void Execute(EDT.Skill id, UnitBase caster, float useSpeed, bool hasOrigin, Vector2 origin, List<UnitBase> victims = null, bool playMotion = true)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -76,7 +77,15 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			playSkillPresentation(row, caster, useSpeed);
+			if (playMotion == true)
+			{
+				playSkillPresentation(row, caster, useSpeed);
+			}
+			else
+			{
+				playSkillVfx(row, caster);
+			}
+
 			scheduleEffects(resolved, caster, useSpeed, 0f, hasOrigin, origin, victims);
 		}
 
@@ -141,7 +150,7 @@ namespace ProjectOne.Skill
 
 			SkillEffectApplier.Apply(effectId, caster, skillId, hit, 0, hasCenter: true, center: center,
 				damageScale: (damageScale > 0f) ? damageScale : 1f,
-				centerScale: (row.Form == AttackForm.Area || isLine == true) ? resolved.Module.SizeScale : 1f,
+				centerScale: (row.Form == AttackForm.Area || isLine == true) ? resolved.AreaScale : 1f,
 				centerAngle: (isLine == true) ? Mathf.Atan2(lineDir.y, lineDir.x) * Mathf.Rad2Deg : 0f);
 		}
 
@@ -211,10 +220,10 @@ namespace ProjectOne.Skill
 			SkillRuntime rt = caster.SkillContainer.GetRuntime(resolved.Id);
 			float actionTime = (rt != null) ? rt.GetActionTime(useSpeed) : 0f;
 
-			// 광선 — 시전자에서 조준한 적 쪽으로 즉시 직선을 긋는다. 갈래·꺾임이 있어 탐색을 직접 한다 (스킬성장 설계 3.4·12.4).
+			// 광선 — 시전자에서 조준한 적 쪽으로 즉시 직선을 긋는다. 조준 방향이 따로라 탐색을 직접 한다 (스킬성장 설계 3.4).
 			if (row.Form == AttackForm.Beam && row.ScanType == SkillScanTypes.Line)
 			{
-				fireBeams(resolved, caster, extraDelay, actionTime);
+				fireBeam(resolved, caster, extraDelay, actionTime);
 				return;
 			}
 
@@ -244,7 +253,6 @@ namespace ProjectOne.Skill
 			// 지연 0 예약은 그 자리에서 발동해 탐색 버퍼를 덮어쓸 수 있다 — 아래에서 여러 번 쓰므로 사본으로 옮긴다.
 			List<UnitBase> scanned = rentScanList();
 			scanned.AddRange(found);
-			AttackModule module = resolved.Module;
 
 			// 좌표 고정형(Location) 효과는 시전 시점의 대상 위치에 못 박는다.
 			//
@@ -276,16 +284,15 @@ namespace ProjectOne.Skill
 
 			if (isJump == true)
 			{
-				playJump(origin, scanned, extraDelay, module.echo, LightningVfx.DEFAULT_COLOR);
+				playJump(origin, scanned, extraDelay, LightningVfx.DEFAULT_COLOR);
 			}
 			else if (caster is SummonUnit summon && summon.LightningColor.a > 0f)
 			{
-				playJump(caster.HitCenter, scanned, extraDelay, module.echo, summon.LightningColor);
+				playJump(caster.HitCenter, scanned, extraDelay, summon.LightningColor);
 			}
 
 			// 일반 효과를 먼저 예약한다. 좌표 고정·재탐색 예약은 지연이 0이면 그 자리에서 발동하면서
 			// TargetResolver 를 다시 부른다.
-			bool waveFired = false;
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				Table_SkillEffect.Row effect = resolved.Effects[i];
@@ -296,16 +303,6 @@ namespace ProjectOne.Skill
 
 				float delay = extraDelay + actionTime * effect.EffectTime;
 				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, scanned);
-
-				if (row.Form == AttackForm.Area)
-				{
-					scheduleEchoes(caster, resolved.Id, effect.ID, scanned, delay, module, 1f);
-				}
-
-				if (row.Form == AttackForm.Strike)
-				{
-					scheduleStrikeModules(resolved, caster, effect, scanned, delay, ref waveFired);
-				}
 			}
 
 			// 재탐색 예약 — 좌표 고정 효과는 자기 경로가 따로 있으므로 제외한다.
@@ -339,102 +336,23 @@ namespace ProjectOne.Skill
 					float delay = extraDelay + actionTime * effect.EffectTime;
 					caster.SkillContainer.SetCastCenter(center);
 					scheduleGroundTicks(resolved, caster, effect, delay, center, lineDir, 1f);
-
-					// 룬 메아리 — 같은 자리에서 늦게 약하게 한 번 더 터진다 (스킬성장 설계 12.4). 장판이면 장판째 한 번 더.
-					for (int k = 1; k <= module.echo; k++)
-					{
-						scheduleGroundTicks(resolved, caster, effect, delay + k * SkillConstants.ECHO_DELAY, center, lineDir, module.EchoRate);
-					}
 				}
 			}
 
 			returnScanList(scanned);
 		}
 
-		// 번개 줄기 연출 — 맞은 적(번개 전이)이나 정령에서 맞을 적마다 긋는다. 메아리는 같은 줄을 늦게 다시 긋는다.
-		static void playJump(Vector2 origin, List<UnitBase> targets, float delay, int echo, Color color)
+		// 번개 줄기 연출 — 맞은 적(번개 전이)이나 정령에서 맞을 적마다 긋는다.
+		static void playJump(Vector2 origin, List<UnitBase> targets, float delay, Color color)
 		{
 			for (int i = 0; i < targets.Count; i++)
 			{
-				for (int k = 0; k <= echo; k++)
-				{
-					LightningVfx.Instance.Play(origin, targets[i], delay + k * SkillConstants.ECHO_DELAY, color);
-				}
+				LightningVfx.Instance.Play(origin, targets[i], delay, color);
 			}
 		}
 
 		// 탐색 결과 사본 풀 — scheduleEffects 는 온히트 발동으로 재진입하므로 하나를 공유하지 않는다.
 		static readonly Stack<List<UnitBase>> _scanPool = new Stack<List<UnitBase>>(4);
-
-		// 타격 형태의 룬 모듈 — 같은 대상에게 잔상 타격이 뒤따르고, 메아리는 늦게 약하게 한 번 더, 검기는 첫 피해 효과와 같은 순간에 나간다 (스킬성장 설계 12.4).
-		// 효과를 직접 내는 코드 스킬(절단 · 성광)도 효과를 낸 뒤 delay 0 으로 불러 같은 모듈을 받는다.
-		public static void ScheduleStrikeModules(ResolvedSkill resolved, UnitBase caster, Table_SkillEffect.Row effect, List<UnitBase> targets, ref bool waveFired)
-		{
-			scheduleStrikeModules(resolved, caster, effect, targets, 0f, ref waveFired);
-		}
-
-		static void scheduleStrikeModules(ResolvedSkill resolved, UnitBase caster, Table_SkillEffect.Row effect, List<UnitBase> targets, float delay, ref bool waveFired)
-		{
-			AttackModule module = resolved.Module;
-			for (int k = 1; k <= module.count; k++)
-			{
-				caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.AFTERIMAGE_INTERVAL, resolved.Id, effect.ID, targets);
-			}
-
-			scheduleEchoes(caster, resolved.Id, effect.ID, targets, delay, module, 1f);
-
-			if (module.wave > 0f && effect.EffectType == SkillEffectTypes.Damage && waveFired == false)
-			{
-				waveFired = true;
-				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, SkillConstants.WAVE_EFFECT, targets);
-			}
-		}
-
-		// 룬 메아리 — 같은 대상에게 늦게 약하게 한 번 더 (스킬성장 설계 12.4). 공명석 각성이면 맞은 적 주변으로 퍼진다.
-		static void scheduleEchoes(UnitBase caster, EDT.Skill skillId, SkillEffect effectId, List<UnitBase> targets, float delay, in AttackModule module, float damageScale)
-		{
-			if (module.echo <= 0)
-			{
-				return;
-			}
-
-			List<UnitBase> echoTargets = (module.echoSpread > 0f) ? spreadTargets(targets, caster, module.echoSpread) : targets;
-			for (int k = 1; k <= module.echo; k++)
-			{
-				caster.SkillContainer.ScheduleEffect(delay + k * SkillConstants.ECHO_DELAY, skillId, effectId, echoTargets, damageScale * module.EchoRate);
-			}
-
-			if (echoTargets != targets)
-			{
-				returnScanList(echoTargets);
-			}
-		}
-
-		// 대상들과, 각 대상 주변 radius 안의 적 — 빌려 준 목록이므로 쓴 뒤 returnScanList 로 돌려준다.
-		static List<UnitBase> spreadTargets(List<UnitBase> targets, UnitBase caster, float radius)
-		{
-			List<UnitBase> result = rentScanList();
-			result.AddRange(targets);
-			for (int i = 0; i < targets.Count; i++)
-			{
-				if (targets[i] == null)
-				{
-					continue;
-				}
-
-				List<UnitBase> near = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius, 0f, caster,
-					useOverride: true, centerOverride: targets[i].HitCenter, facingOverride: Vector2.right);
-				for (int j = 0; j < near.Count; j++)
-				{
-					if (result.Contains(near[j]) == false)
-					{
-						result.Add(near[j]);
-					}
-				}
-			}
-
-			return result;
-		}
 
 		static List<UnitBase> rentScanList()
 		{
@@ -454,33 +372,10 @@ namespace ProjectOne.Skill
 
 		// ── 광선 ──────────────────────────────────────────────────────
 
-		// 광선 한 줄의 대상 — TargetResolver 버퍼는 다음 탐색에 덮어써지므로 줄마다 옮겨 담는다.
-		static List<UnitBase> _beamHits;
-
-		// 갈래가 다시 맞히지 않을 대상 — 이 광선 다발이 이미 맞힌 적.
-		static List<UnitBase> _beamHitAll;
-
-		// 레이저 평타가 적중하는 도중에 특수기 광선이 끼어들 수 있다 — 발사마다 목록을 새로 빌리고 끝나면 되돌린다.
-		static void fireBeams(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
-		{
-			List<UnitBase> outerHits = _beamHits;
-			List<UnitBase> outerHitAll = _beamHitAll;
-			_beamHits = rentScanList();
-			_beamHitAll = rentScanList();
-
-			fireBeamLines(resolved, caster, extraDelay, actionTime);
-
-			returnScanList(_beamHits);
-			returnScanList(_beamHitAll);
-			_beamHits = outerHits;
-			_beamHitAll = outerHitAll;
-		}
-
-		// 조준 → 본 줄 + 다중 발사 갈래. 모든 줄은 직선 위 적 전부를 1회씩 때린다.
-		static void fireBeamLines(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
+		// 직선 위 적 전부를 1회씩 때린다.
+		static void fireBeam(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime)
 		{
 			Table_Skill.Row row = resolved.Row;
-			AttackModule module = resolved.Module;
 			Vector2 origin = caster.ScanOrigin;
 
 			// 사거리 안 가장 가까운 적을 조준한다. 없으면 바라보는 방향으로 쏜다.
@@ -489,84 +384,25 @@ namespace ProjectOne.Skill
 			Vector2 dir = (aim != null) ? aim.HitCenter - origin : getFacing(caster);
 			dir = (dir.sqrMagnitude > 1e-6f) ? dir.normalized : Vector2.right;
 
-			// 시전자에게 거는 효과(버프 등)는 갈래·꺾임마다 반복하지 않는다 — 한 번만.
+			// 탐색 버퍼는 지연 0 예약이 그 자리에서 발동하며 덮어쓸 수 있어 옮겨 담는다.
+			List<UnitBase> hits = rentScanList();
+			hits.AddRange(TargetResolver.ScanByType(SkillScanTypes.Line, row.ApplyTarget, row.ScanRange, row.ScanParam, caster,
+				useOverride: true, centerOverride: origin, facingOverride: dir));
+
+			BeamVfx.Instance.Play(origin, origin + dir * row.ScanRange, row.ScanParam, caster.transform.position.z);
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				Table_SkillEffect.Row effect = resolved.Effects[i];
-				if (isSelfEffect(effect) == true)
+				if (hits.Count > 0 || isSelfEffect(effect) == true)
 				{
-					caster.SkillContainer.ScheduleEffect(extraDelay + actionTime * effect.EffectTime, resolved.Id, effect.ID, _beamHits);
+					caster.SkillContainer.ScheduleEffect(extraDelay + actionTime * effect.EffectTime, resolved.Id, effect.ID, hits);
 				}
 			}
 
-			int lines = 1 + module.count;
-			float half = (lines - 1) * 0.5f;
-			for (int i = 0; i < lines; i++)
-			{
-				float angle = (i - half) * SkillConstants.MODULE_SPREAD_ANGLE;
-				Vector2 lineDir = (angle != 0f) ? (Vector2)(Quaternion.Euler(0f, 0f, angle) * dir) : dir;
-				fireLine(resolved, caster, origin, lineDir, row.ScanRange, extraDelay, actionTime, module);
-			}
+			returnScanList(hits);
 		}
 
-		// 한 줄 — 직선 위 적 중 이 광선 다발이 아직 맞히지 않은 적에게 효과를 예약한다.
-		static void fireLine(ResolvedSkill resolved, UnitBase caster, Vector2 start, Vector2 dir, float length, float extraDelay, float actionTime, in AttackModule module)
-		{
-			Table_Skill.Row row = resolved.Row;
-			float z = caster.transform.position.z;
-			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Line, row.ApplyTarget, length, row.ScanParam, caster,
-				useOverride: true, centerOverride: start, facingOverride: dir);
-
-			_beamHits.Clear();
-			for (int i = 0; i < scanned.Count; i++)
-			{
-				if (_beamHitAll.Contains(scanned[i]) == false)
-				{
-					_beamHits.Add(scanned[i]);
-				}
-			}
-
-			playBeam(start, start + dir * length, row.ScanParam, z, module);
-			scheduleBeamEffects(resolved, caster, extraDelay, actionTime, module, 1f);
-			for (int i = 0; i < _beamHits.Count; i++)
-			{
-				_beamHitAll.Add(_beamHits[i]);
-			}
-		}
-
-		// 한 줄의 연출 — 메아리가 있으면 같은 줄을 늦게 가늘게 다시 긋는다.
-		static void playBeam(Vector2 start, Vector2 end, float width, float z, in AttackModule module)
-		{
-			BeamVfx.Instance.Play(start, end, width, z);
-			for (int k = 1; k <= module.echo; k++)
-			{
-				BeamVfx.Instance.Play(start, end, width * SkillConstants.ECHO_DAMAGE_RATE, z, k * SkillConstants.ECHO_DELAY);
-			}
-		}
-
-		// 맞힌 적에게 효과를 예약한다. 메아리는 약하게 늦게 한 번 더.
-		static void scheduleBeamEffects(ResolvedSkill resolved, UnitBase caster, float extraDelay, float actionTime, in AttackModule module, float damageScale)
-		{
-			if (_beamHits.Count == 0)
-			{
-				return;
-			}
-
-			for (int i = 0; i < resolved.Effects.Count; i++)
-			{
-				Table_SkillEffect.Row effect = resolved.Effects[i];
-				if (isSelfEffect(effect) == true)
-				{
-					continue;
-				}
-
-				float delay = extraDelay + actionTime * effect.EffectTime;
-				caster.SkillContainer.ScheduleEffect(delay, resolved.Id, effect.ID, _beamHits, damageScale);
-				scheduleEchoes(caster, resolved.Id, effect.ID, _beamHits, delay, module, damageScale);
-			}
-		}
-
-		// 좌표 고정 효과를 예약한다. 다단히트 피해면 장판 — 틱마다 그 자리를 다시 탐색한다 (룬 잔향의 바닥).
+		// 좌표 고정 효과를 예약한다. 다단히트 피해면 장판 — 틱마다 그 자리를 다시 탐색한다.
 		// 첫 틱은 delay 에, 이후는 HitInterval 간격으로 HitCount 번까지.
 		// 피해가 아닌 좌표 고정 효과(장판 위 표식)는 같은 스킬의 장판 피해 틱을 따른다.
 		// 유지 시간이 있는 평타 재타격은 균열 — 유지 시간 동안 시전 때 공속의 평타 주기마다 친다.
@@ -590,7 +426,7 @@ namespace ProjectOne.Skill
 				if (pattern != null && SkillEffectParams.TryParseDamage(pattern, out p) == true && p.HitCount > 1 && p.HitInterval > 0f)
 				{
 					ticks = p.HitCount;
-					interval = p.HitInterval * SkillEffectApplier.GetTickIntervalScale(caster, resolved.Id);
+					interval = p.HitInterval;
 				}
 			}
 

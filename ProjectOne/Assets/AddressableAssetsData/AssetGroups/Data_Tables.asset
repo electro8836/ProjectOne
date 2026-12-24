@@ -45,12 +45,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 0dbaa1022ae7ced498849ad318fcd011
-    m_Address: edt_runelevel.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0df7a88bb1e61ba41a9d276004d68d5d
     m_Address: edt_option.bytes
     m_ReadOnly: 0
@@ -225,6 +219,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Tables
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6062115a2bca0c74ca22515037b0eb53
+    m_Address: edt_runeeffect.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 670f68ce5e3799046b31a7a0c0896e48
     m_Address: edt_heropasslevelexp.bytes
     m_ReadOnly: 0
@@ -275,6 +275,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 83aea1c672a42894b9b5136c9ff23def
     m_Address: edt_skillmodifier.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 856444a89b6e6fe429c60cb07d9b41ee
+    m_Address: edt_talenttrait.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Tables
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8af62833fc2c77944b12372953bef2c7
+    m_Address: edt_talentstep.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables
@@ -371,12 +383,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b9a34f7e13044b24d99b5e92e615930b
     m_Address: edt_battlepower_option.bytes
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Tables
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: bbda94ba20fdcbf4bb2735f11646780c
-    m_Address: edt_runemodule.bytes
     m_ReadOnly: 0
     m_SerializedLabels:
     - Tables

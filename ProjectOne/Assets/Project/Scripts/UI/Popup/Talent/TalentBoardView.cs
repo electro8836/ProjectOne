@@ -10,7 +10,7 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 재능 보드 하나(재능 또는 각인)를 별자리처럼 그린다 — 노드 · 연결선 · 방향 이름, 끌어서 이동, 핀치 · 휠 확대.
+	// 각인 보드를 별자리처럼 그린다 — 노드 · 연결선 · 계열 이름, 끌어서 이동, 핀치 · 휠 확대.
 	// 노드 위치는 테이블 좌표(칸 단위, y 위쪽)다. 상태는 Presenter 가 SetState 로 넣고, 바뀐 것만 다시 그린다.
 	public sealed class TalentBoardView
 	{
@@ -65,7 +65,7 @@ namespace ProjectOne.UI
 
 		public event Action<int> OnNodeTapped;
 
-		public TalentBoardView(VisualElement viewport, TalentBoard board, float unit, ToolkitIconLoader icons, CancellationToken ct)
+		public TalentBoardView(VisualElement viewport, float unit, ToolkitIconLoader icons, CancellationToken ct)
 		{
 			_viewport = viewport;
 			_unit = unit;
@@ -75,12 +75,9 @@ namespace ProjectOne.UI
 			while (e.MoveNext() == true)
 			{
 				Table_TalentNode.Row row = e.Current.Value;
-				if (row.Board == board)
-				{
-					rows.Add(row);
-					Vector2 position = toPixel(new Vector2(row.PosX, row.PosY));
-					_extent = Vector2.Max(_extent, new Vector2(Mathf.Abs(position.x), Mathf.Abs(position.y)));
-				}
+				rows.Add(row);
+				Vector2 position = toPixel(new Vector2(row.PosX, row.PosY));
+				_extent = Vector2.Max(_extent, new Vector2(Mathf.Abs(position.x), Mathf.Abs(position.y)));
 			}
 
 			// 보드 중앙이 화면 가운데에 오게 놓는다 — 이동 · 확대는 이 요소의 transform 만 바꾼다.
@@ -101,15 +98,8 @@ namespace ProjectOne.UI
 			_lines.generateVisualContent += onDrawLines;
 			_content.Add(_lines);
 
-			if (board == TalentBoard.Engrave)
-			{
-				addEngraveLabels();
-				addEngraveCenter();
-			}
-			else
-			{
-				addDirectionLabels();
-			}
+			addEngraveLabels();
+			addEngraveCenter();
 
 			for (int i = 0; i < rows.Count; i++)
 			{
@@ -147,22 +137,7 @@ namespace ProjectOne.UI
 
 		public static Color GetNodeColor(Table_TalentNode.Row row)
 		{
-			return (row.Board == TalentBoard.Engrave) ? getLineColor(row.Line) : getDirectionColor(row.Direction);
-		}
-
-		private static Color getDirectionColor(TalentDirection direction)
-		{
-			switch (direction)
-			{
-				case TalentDirection.Attack:
-					return new Color32(235, 92, 84, 255);
-				case TalentDirection.Defense:
-					return new Color32(92, 190, 120, 255);
-				case TalentDirection.Utility:
-					return new Color32(86, 170, 240, 255);
-				default:
-					return CenterColor;
-			}
+			return getLineColor(row.Line);
 		}
 
 		private static Color getLineColor(EngraveLine line)
@@ -260,11 +235,8 @@ namespace ProjectOne.UI
 				addText(node.root, "talent-node__start", Loc.Get(row.Name));
 			}
 
-			// 각인 노드는 수가 적어 이름을 바로 보여준다.
-			if (row.Board == TalentBoard.Engrave)
-			{
-				node.name = addText(node.root, "talent-node__name", Loc.Get(row.Name));
-			}
+			// 노드 수가 적어 이름을 바로 보여준다.
+			node.name = addText(node.root, "talent-node__name", Loc.Get(row.Name));
 
 			_content.Add(node.root);
 			_nodes.Add(node);
@@ -282,15 +254,6 @@ namespace ProjectOne.UI
 			place(center, Vector2.zero, 120f);
 			addText(center, "talent-node__start", Loc.Get(Localization.Common_Engrave));
 			_content.Add(center);
-		}
-
-		// 공격은 위, 방어는 왼쪽, 유틸은 오른쪽으로 뻗는다 (재능 설계 3.1).
-		private void addDirectionLabels()
-		{
-			float glow = _extent.y * 1.1f;
-			addZone(Loc.Get(Localization.Talent_Attack), new Vector2(1.6f, 3f), new Vector2(0f, 5f), glow, getDirectionColor(TalentDirection.Attack));
-			addZone(Loc.Get(Localization.Talent_Defense), new Vector2(-3f, 1.5f), new Vector2(-5f, 0f), glow, getDirectionColor(TalentDirection.Defense));
-			addZone(Loc.Get(Localization.Talent_Utility), new Vector2(3f, -1.5f), new Vector2(5f, 0f), glow, getDirectionColor(TalentDirection.Utility));
 		}
 
 		// 계열 이름은 한 줄 트리의 끝 너머에 둔다.
@@ -346,19 +309,7 @@ namespace ProjectOne.UI
 
 		private static float getSize(TalentNodeType type)
 		{
-			switch (type)
-			{
-				case TalentNodeType.Start:
-					return 84f;
-				case TalentNodeType.Core:
-					return 100f;
-				case TalentNodeType.EngraveStart:
-					return 120f;
-				case TalentNodeType.EngraveStep:
-					return 104f;
-				default:
-					return 64f;
-			}
+			return (type == TalentNodeType.EngraveStart) ? 120f : 104f;
 		}
 
 		private static void applyState(NodeView node)
@@ -465,7 +416,7 @@ namespace ProjectOne.UI
 		private static void onDrawCenter(MeshGenerationContext context)
 		{
 			Color fill = Color.Lerp(LockedFill, CenterColor, 0.35f);
-			drawShape(context.painter2D, context.visualElement.contentRect, TalentNodeType.Start, CenterColor, fill, true);
+			drawShape(context.painter2D, context.visualElement.contentRect, TalentNodeType.EngraveStep, CenterColor, fill, true);
 		}
 
 		private static void drawShape(Painter2D painter, Rect rect, TalentNodeType type, Color border, Color fill, bool glow)
@@ -496,18 +447,11 @@ namespace ProjectOne.UI
 			painter.Stroke();
 		}
 
-		// 수치 노드는 원, 스킬 · 갈림길은 둥근 사각, 핵심 · 각인 첫 노드는 팔각형.
+		// 각인 첫 노드는 팔각형, 나머지는 둥근 사각.
 		private static void addPath(Painter2D painter, Vector2 c, float half, TalentNodeType type)
 		{
 			painter.BeginPath();
-			if (type == TalentNodeType.Stat)
-			{
-				painter.Arc(c, half, Angle.Degrees(0f), Angle.Degrees(360f));
-				painter.ClosePath();
-				return;
-			}
-
-			bool octagon = type == TalentNodeType.Core || type == TalentNodeType.EngraveStart;
+			bool octagon = type == TalentNodeType.EngraveStart;
 			float cut = half * ((octagon == true) ? 0.58f : 0.34f);
 			painter.MoveTo(new Vector2(c.x - half + cut, c.y - half));
 			addCorner(painter, new Vector2(c.x + half - cut, c.y - half), new Vector2(c.x + half, c.y - half), new Vector2(c.x + half, c.y - half + cut), octagon);

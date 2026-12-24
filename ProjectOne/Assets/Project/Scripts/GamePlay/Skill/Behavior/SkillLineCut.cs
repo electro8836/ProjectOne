@@ -34,10 +34,8 @@ namespace ProjectOne.Skill
 			return true;
 		}
 
-		// center 를 가운데에 둔 직선 하나 — 안의 적에게 스킬 효과(EffectID_01/02)와 룬 모듈을 내고 SkillVFX 를 직선 시작점에서 그 각도로 낸다.
-		// waveFired 는 발동 한 번 동안 이어서 넘긴다 — 여러 줄을 그어도 룬 검기는 한 번만 나간다.
-		// 룬 잔상 · 메아리는 damageScale(공간참 3단계 등)을 따르지 않고 기본 배율로 나간다.
-		public static void Cut(UnitBase caster, ResolvedSkill resolved, EDT.Skill skillId, Vector2 center, float angle, float length, float width, float damageScale, UnitBase exclude, ref bool waveFired)
+		// center 를 가운데에 둔 직선 하나 — 안의 적에게 스킬 효과(EffectID_01/02)를 내고 SkillVFX 를 직선 시작점에서 그 각도로 낸다.
+		public static void Cut(UnitBase caster, ResolvedSkill resolved, EDT.Skill skillId, Vector2 center, float angle, float length, float width, float damageScale, UnitBase exclude)
 		{
 			Table_Skill.Row row = resolved.Row;
 			Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
@@ -53,11 +51,10 @@ namespace ProjectOne.Skill
 
 			PlayVfx(caster, row, start, angle);
 
-			// 코드 스킬은 EffectTime 지연 없이 즉시 적용한다. 룬 모듈(잔상 · 메아리 · 검기)도 같은 대상에게 붙인다.
+			// 코드 스킬은 EffectTime 지연 없이 즉시 적용한다.
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				SkillEffectApplier.Apply(resolved.Effects[i].ID, caster, skillId, _hitList, 0, damageScale: damageScale);
-				SkillExecutor.ScheduleStrikeModules(resolved, caster, resolved.Effects[i], _hitList, ref waveFired);
 			}
 		}
 
@@ -125,9 +122,8 @@ namespace ProjectOne.Skill
 			float length = resolved.Row.ScanRange;
 			float width = resolved.Row.ScanParam;
 			float angle = Random.Range(0f, 180f);
-			bool waveFired = false;
-			SkillLineCut.Cut(_caster, resolved, _skillId, center, angle, length, width, 1f, null, ref waveFired);
-			SkillLineCut.Cut(_caster, resolved, _skillId, center, angle + 90f, length, width, 1f, null, ref waveFired);
+			SkillLineCut.Cut(_caster, resolved, _skillId, center, angle, length, width, 1f, null);
+			SkillLineCut.Cut(_caster, resolved, _skillId, center, angle + 90f, length, width, 1f, null);
 		}
 
 		public bool Tick(float dt)
@@ -208,10 +204,9 @@ namespace ProjectOne.Skill
 			float angle = Random.Range(0f, 180f);
 			float step = 180f / _stage;
 			float damageScale = (_stage == 3) ? FinalDamageScale : 1f;
-			bool waveFired = false;
 			for (int i = 0; i < _stage; i++)
 			{
-				SkillLineCut.Cut(_caster, resolved, _skillId, center, angle + step * i, resolved.Row.ScanRange, resolved.Row.ScanParam, damageScale, null, ref waveFired);
+				SkillLineCut.Cut(_caster, resolved, _skillId, center, angle + step * i, resolved.Row.ScanRange, resolved.Row.ScanParam, damageScale, null);
 			}
 		}
 
@@ -353,8 +348,6 @@ namespace ProjectOne.Skill
 
 		private IEnumerator slashRoutine(ResolvedSkill resolved, List<UnitBase> targets)
 		{
-			// 룬 검기는 발동 한 번에 한 번
-			bool waveFired = false;
 			for (int k = 0; k < SlashCount; k++)
 			{
 				if (k > 0)
@@ -375,7 +368,7 @@ namespace ProjectOne.Skill
 						continue;
 					}
 
-					slash(resolved, target, ref waveFired);
+					slash(resolved, target);
 
 					// 죽은 대상은 목록에서 뺀다 — 풀에서 다시 나온 몬스터가 남은 베기를 맞지 않게.
 					if (target.IsDead == true)
@@ -389,26 +382,24 @@ namespace ProjectOne.Skill
 			_targetPool.Push(targets);
 		}
 
-		// 베기 한 번 — 스킬 효과와 룬 모듈(잔상 · 메아리 · 검기)을 그 적에게 낸다.
-		private void slash(ResolvedSkill resolved, UnitBase target, ref bool waveFired)
+		// 베기 한 번 — 스킬 효과를 그 적에게 낸다.
+		private void slash(ResolvedSkill resolved, UnitBase target)
 		{
 			Vector2 center = target.HitCenter;
 			_single.Clear();
 			_single.Add(target);
 
-			// 치명 여부는 피해 직후에 받아 둔다 — 룬 모듈 예약(지연 0)이 그 자리에서 발동하며 값을 바꿀 수 있다.
 			bool critical = false;
 			for (int i = 0; i < resolved.Effects.Count; i++)
 			{
 				SkillEffectApplier.LastHitCritical = false;
 				SkillEffectApplier.Apply(resolved.Effects[i].ID, _caster, _skillId, _single, 0);
 				critical |= SkillEffectApplier.LastHitCritical;
-				SkillExecutor.ScheduleStrikeModules(resolved, _caster, resolved.Effects[i], _single, ref waveFired);
 			}
 
 			if (critical == true)
 			{
-				SkillLineCut.Cut(_caster, resolved, _skillId, center, Random.Range(0f, 180f), CritLineLength, CritLineWidth, 1f, target, ref waveFired);
+				SkillLineCut.Cut(_caster, resolved, _skillId, center, Random.Range(0f, 180f), CritLineLength, CritLineWidth, 1f, target);
 			}
 		}
 	}

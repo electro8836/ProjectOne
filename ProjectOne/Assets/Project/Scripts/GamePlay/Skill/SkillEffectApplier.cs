@@ -11,7 +11,6 @@ using ProjectOne.Projectile;
 using ProjectOne.Unit;
 using ProjectOne.Unit.Stats;
 using ProjectOne.Utils;
-using ProjectOne.RuneBooks;
 
 namespace ProjectOne.Skill
 {
@@ -49,7 +48,7 @@ namespace ProjectOne.Skill
 		// hasCenter/center 는 좌표 고정형(EffectOrigin=Location) 전용 — 연출을 대상마다가 아니라 그 좌표에서 1회 낸다.
 		// buffOwner 는 버프가 부여한 효과일 때만 넘어온다 — StatChange 모디파이어 회수를 버프 수명에 맡긴다.
 		// valueScale 은 버프가 전달하는 수치 배율이다 — StatChange 의 Value 에만 곱한다.
-		// centerScale 은 좌표 고정형 연출의 크기 배율이다 — 룬이 범위를 키우면 폭발 그림도 함께 커진다.
+		// centerScale 은 좌표 고정형 연출의 크기 배율이다 — 범위가 커지면 폭발 그림도 함께 커진다.
 		// centerAngle 은 좌표 고정형 연출의 방향(도)이다 — 직선을 따라 터지는 그림을 그 직선에 맞춘다.
 		// damageScale 은 평타 재타격(NormalAttack)이 전달하는 피해 배율이다 — Damage 의 Ratio·FlatValue 에만 곱한다.
 		public static void Apply(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> scanned, int depth,
@@ -92,7 +91,7 @@ namespace ProjectOne.Skill
 						succeeded = applyHeal(row, caster, skillId, targets);
 						break;
 					case SkillEffectTypes.Buff:
-						succeeded = applyBuff(row, caster, skillId, targets, damageScale);
+						succeeded = applyBuff(row, caster, skillId, targets);
 						break;
 					case SkillEffectTypes.StatChange:
 						succeeded = applyStatChange(row, caster, skillId, targets, buffOwner, valueScale);
@@ -133,9 +132,6 @@ namespace ProjectOne.Skill
 						break;
 					case SkillEffectTypes.Shield:
 						succeeded = applyShield(row, targets);
-						break;
-					case SkillEffectTypes.SelfHurt:
-						succeeded = applySelfHurt(row, caster, skillId, damageScale);
 						break;
 					case SkillEffectTypes.RepeatHit:
 						succeeded = applyRepeatHit(caster, skillId, targets);
@@ -185,9 +181,8 @@ namespace ProjectOne.Skill
 
 		// 지정한 위치를 중심으로 반경 안의 대상을 새로 탐색해 효과를 적용한다.
 		// 투사체 착탄 폭발(Projectile.ExplodeRadius)이 쓰는 경로다 — 스킬의 탐색 결과와 무관하다.
-		// 폭발 그림은 맞은 대상마다가 아니라 착탄점에서 한 번 낸다. sizeScale 은 커진 탄의 크기 배율로, 반경과 그림이 함께 커진다.
-		public static void ApplyAtPosition(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, Vector3 center, float radius,
-			float damageScale = 1f, float sizeScale = 1f)
+		// 폭발 그림은 맞은 대상마다가 아니라 착탄점에서 한 번 낸다.
+		public static void ApplyAtPosition(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, Vector3 center, float radius)
 		{
 			if (effectId == SkillEffect.None || caster == null)
 			{
@@ -195,10 +190,10 @@ namespace ProjectOne.Skill
 			}
 
 			// 착탄은 적에게만 적용한다 — 탐색이 진영을 걸러 준다.
-			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius * sizeScale, 0f, caster,
+			List<UnitBase> scanned = TargetResolver.ScanByType(SkillScanTypes.Circle, SkillApplyTarget.Enemy, radius, 0f, caster,
 				useOverride: true, centerOverride: new Vector2(center.x, center.y), facingOverride: Vector2.right);
 
-			Apply(effectId, caster, skillId, scanned, 0, hasCenter: true, center: center, damageScale: damageScale, centerScale: sizeScale);
+			Apply(effectId, caster, skillId, scanned, 0, hasCenter: true, center: center);
 		}
 
 		// 리졸브 사본에서 먼저 찾는다 — 모디파이어가 반영된 값을 써야 한다 (설계 11.1).
@@ -312,9 +307,7 @@ namespace ProjectOne.Skill
 		}
 
 		// 연속 발사의 2발 이후. shotIndex 는 부채꼴 각도를 유지하기 위한 회차다.
-		// angleOffset · damageScale 은 사방 발사 방향과 메아리 배율이다 — 첫 발과 같은 값을 예약에 실어 보낸다.
-		public static void RunProjectileShot(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int shotIndex,
-			float angleOffset, float damageScale, int swing)
+		public static void RunProjectileShot(SkillEffect effectId, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int shotIndex, int swing)
 		{
 			if (caster == null || caster.IsDead == true)
 			{
@@ -339,9 +332,7 @@ namespace ProjectOne.Skill
 				return;
 			}
 
-			// 첫 발과 같은 부채꼴을 유지해야 한다 — 발 수·각도를 첫 발과 똑같이 맞춘다.
-			addModuleShots(getProjectileModule(caster, skillId, p.RefID), ref p);
-			launchShot(caster, targets, skillId, projectile, p, shotIndex, angleOffset, damageScale, swing);
+			launchShot(caster, targets, skillId, projectile, p, shotIndex, swing);
 		}
 
 		// ── EffectOrigin 해석 (설계 2.6) ──────────────────────────────
@@ -574,7 +565,7 @@ namespace ProjectOne.Skill
 			return 0;
 		}
 
-		// 공격 번호 — 투사체를 내는 효과가 발동할 때마다 1씩 오른다. 그 공격의 모든 발(연사·메아리 포함)이 같은 번호를 갖는다.
+		// 공격 번호 — 투사체를 내는 효과가 발동할 때마다 1씩 오른다. 그 공격의 모든 발(연사 포함)이 같은 번호를 갖는다.
 		static int _swingSerial;
 
 		// 지금 적중을 처리 중인 투사체의 공격 번호. 0 이면 투사체가 아니다.
@@ -677,7 +668,7 @@ namespace ProjectOne.Skill
 			// 튕긴 투사체의 후속 적중은 온히트(적중 시 발동·흡혈)를 켜지 않는다 — 한 발이 연달아 발동을 일으키지 않게.
 			bool triggersOnHit = row.OnHitTrigger == true && _followUpHitDepth == 0;
 
-			// 공격의 사거리 태그(근접/원거리 보너스) — 스킬성장 설계 12.2
+			// 공격의 사거리 태그(근접/원거리 보너스) — 스킬성장 설계 12.4
 			bool isNormal = isNormalAttackDamage(caster, skillId);
 			ResolvedSkill resolved = caster.Resolve(skillId);
 			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
@@ -707,29 +698,22 @@ namespace ProjectOne.Skill
 
 			bool isPeriodic = _periodicTickDepth > 0;
 
-			// 크기·개수 모듈의 대가 — 피해 배율 (스킬성장 설계 12.5)
-			float moduleScale = (resolved != null) ? resolved.Module.DamageScale : 1f;
+			float hitScale = 1f;
 
 			// 출혈 중인 적에게 더 큰 피해 — 효과 행의 BleedBonus (무라마사 발도)
 			if (row.BleedBonus > 0f && target.BuffContainer != null && target.BuffContainer.Has(SkillConstants.BLEED_BUFF) == true)
 			{
-				moduleScale *= 1f + row.BleedBonus;
-			}
-
-			// 지속 피해 증가 (재능 유틸) — 룬 · 장비 효과가 건 지속 피해 틱만
-			if (isPeriodic == true && hero != null && hero.Stats != null && IsRuneOrGearSkill(caster, skillId) == true)
-			{
-				moduleScale *= 1f + hero.Stats.GetStat(Stat.Stat_PeriodicDamageBonus);
+				hitScale *= 1f + row.BleedBonus;
 			}
 
 			// 특수공격 — 발동 때 정한 피해 배율 (대검 마나 비례 · 장비 강화)
 			if (isSpecial == true)
 			{
-				moduleScale *= hero.Mana.SpecialDamageScale;
+				hitScale *= hero.Mana.SpecialDamageScale;
 			}
 
-			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * moduleScale, p.FlatValue * moduleScale, triggersOnHit,
-				kind, range, _projectileHitDepth > 0, isPeriodic);
+			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * hitScale, p.FlatValue * hitScale, triggersOnHit,
+				kind, range);
 			bool isCriticalHit = result.IsAvoided == false && result.IsCritical == true;
 			LastHitCritical = isCriticalHit;
 			if (result.IsAvoided == true)
@@ -744,16 +728,6 @@ namespace ProjectOne.Skill
 				}
 
 				return false;
-			}
-
-			// 막기 성공 — 피해는 줄어든 채 들어간다. BLOCK 표시와 막은 쪽의 OnBlock 스킬(좌표 고정형이면 공격자 자리)을 낸다.
-			if (result.IsBlocked == true)
-			{
-				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, true));
-				if (target.SkillContainer != null)
-				{
-					target.SkillContainer.TriggerOnBlock(caster.HitCenter);
-				}
 			}
 
 			int finalDamage = applySkillHitGuard(attacker, target, result.Damage, isNormal, isPeriodic);
@@ -801,7 +775,7 @@ namespace ProjectOne.Skill
 				attacker.SkillContainer.TriggerOnKill(target.HitCenter);
 			}
 
-			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [9])
+			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [8])
 			if (result.LifeOnHit > 0f && attacker.Vitals != null)
 			{
 				attacker.Vitals.ModifyHp(result.LifeOnHit);
@@ -816,8 +790,6 @@ namespace ProjectOne.Skill
 			// 온히트 계열 발동 — 다단히트에는 TRUE 를 넣지 않는 것이 데이터 규약이다 (설계 5.7)
 			if (triggersOnHit == true && attacker.SkillContainer != null)
 			{
-				// 발동될 스킬이 좌표 고정형이면 이 대상 자리에서 터진다.
-				Vector2 hitOrigin = target.HitCenter;
 				attacker.SkillContainer.TriggerOnHit(target);
 				if (result.IsCritical == true)
 				{
@@ -828,13 +800,13 @@ namespace ProjectOne.Skill
 				if (attacker == hero)
 				{
 					hero.Engrave.OnHit();
-
-					// 룬 끓는 심장 — 대체평타 중 평타 · 대체평타가 맞힌 자리
-					if (hero.Mana.IsReplacing == true && (isNormal == true || isSpecial == true))
-					{
-						attacker.SkillContainer.TriggerOnEmpoweredHit(hitOrigin);
-					}
 				}
+			}
+
+			// 룬 급소 사냥꾼 — 히어로의 무기 공격이 치명이면 쌓인 치명 확률이 초기화된다
+			if (result.IsCritical == true && caster == hero && kind != DamageCalculator.AttackKind.None && isPeriodic == false)
+			{
+				hero.Runes.OnWeaponCrit();
 			}
 
 			// 특수공격 "치명 시" 발동 — 히어로가 직접 낸 평타의 치명만 (지침 4.4)
@@ -1020,73 +992,6 @@ namespace ProjectOne.Skill
 			return applied;
 		}
 
-		// 자기 체력을 깎고 피격으로 처리한다 (룬 피의 서약) — 막기 · 회피 판정 없이 들어간다.
-		// MinHpRatio 아래로는 깎지 않는다. 깎을 것이 없으면 피격도 아니다.
-		// damageScale 은 이 발동의 피해 배율(메아리 등) — 서약 각성 폭발이 받는다.
-		static bool applySelfHurt(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, float damageScale)
-		{
-			SelfHurtParams p;
-			Hero hero = caster as Hero;
-			if (SkillEffectParams.TryParseSelfHurt(row, out p) == false || hero == null || hero.IsDead == true
-				|| hero.Vitals == null || hero.Stats == null)
-			{
-				return false;
-			}
-
-			float hp = hero.Vitals.Hp;
-			float floor = hero.Stats.GetStat(Stat.Stat_MaxHp) * p.MinHpRatio;
-			int damage = Mathf.FloorToInt(Mathf.Min(hp * p.Ratio, hp - floor));
-			if (damage <= 0)
-			{
-				return false;
-			}
-
-			hero.TakeSelfDamage(damage, skillId);
-			if (hero.SkillContainer != null)
-			{
-				hero.SkillContainer.TriggerOnDamaged(hero.HitCenter);
-			}
-
-			hero.Runes.OnSelfHurt(damage, damageScale);
-			return true;
-		}
-
-		// 룬 · 장비 효과인가 — 재능 유틸 스탯 6종이 붙는 범위 (빌드 지침 6장). 히어로(와 그 소환물)의 것만.
-		// 스탯은 각 호출 지점이 시전자 기준으로 읽는다 — 소환물은 유틸 스탯을 물려받지 않아 지속 피해 외에는 붙지 않는다.
-		// 룬은 룬 공격 스킬(이름 접두), 장비 효과는 출처 Equipment 로 등록된 스킬이다.
-		public static bool IsRuneOrGearSkill(UnitBase caster, EDT.Skill skillId)
-		{
-			if (caster == null)
-			{
-				return false;
-			}
-
-			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
-			if (hero == null)
-			{
-				return false;
-			}
-
-			if (RuneCatalog.IsRuneAttack(skillId) == true)
-			{
-				return true;
-			}
-
-			SkillRuntime rt = (hero.SkillContainer != null) ? hero.SkillContainer.GetRuntime(skillId) : null;
-			return rt != null && rt.Source == EquipmentAspect.Source;
-		}
-
-		// 틱 간격 배율 (재능 유틸) — 룬 · 장비 효과의 지속 피해 · 장판 틱. 감소 상한은 스탯 테이블(MaxValue)이 막는다.
-		public static float GetTickIntervalScale(UnitBase caster, EDT.Skill skillId)
-		{
-			if (caster == null || caster.Stats == null || IsRuneOrGearSkill(caster, skillId) == false)
-			{
-				return 1f;
-			}
-
-			return 1f - Mathf.Clamp01(caster.Stats.GetStat(Stat.Stat_TickIntervalReduction));
-		}
-
 		// 방금 치명 발동을 일으킨 피해를 같은 대상에게 한 번 더 (급소의 반지). 추가분은 다시 발동하지 않는다.
 		static bool applyRepeatHit(UnitBase caster, EDT.Skill skillId, List<UnitBase> targets)
 		{
@@ -1139,42 +1044,6 @@ namespace ProjectOne.Skill
 		// 평타 피해인가 — 평타 스킬(SkillCategory=Normal)이 낸 피해만 평타다.
 		// 평타를 다시 치는 효과(NormalAttack)는 평타 스킬 ID 로 피해를 내므로 여기서 함께 평타로 잡힌다.
 		// 소환물의 평타는 주인의 스킬이 만든 피해라 스킬 피해로 본다.
-		// 룬 다중 발사 — 추가 갈래는 원래 발과 함께 부채꼴로 나간다 (스킬성장 설계 12.4).
-		// 원래 부채꼴이 없는 공격(Angle 0)은 기본 간격으로 벌린다.
-		static void addModuleShots(in AttackModule module, ref ProjectileParams p)
-		{
-			if (module.count <= 0)
-			{
-				return;
-			}
-
-			p.Count += module.count;
-			if (p.Angle == 0f)
-			{
-				p.Angle = SkillConstants.MODULE_SPREAD_ANGLE;
-			}
-		}
-
-		// 이 스킬 리졸브 사본에 실린 룬 모듈 값. 히어로의 평타·특수기가 아니면 빈 값.
-		static AttackModule getModule(UnitBase caster, EDT.Skill skillId)
-		{
-			ResolvedSkill resolved = caster.Resolve(skillId);
-			return (resolved != null) ? resolved.Module : default(AttackModule);
-		}
-
-		// 투사체에 붙는 모듈 — 검기 투사체는 타격이 아니라 같은 경로의 투사체 형태 모듈을 쓴다 (설계 12.3 태그 변경).
-		static AttackModule getProjectileModule(UnitBase caster, EDT.Skill skillId, EDT.Projectile refId)
-		{
-			ResolvedSkill resolved = caster.Resolve(skillId);
-			if (resolved == null)
-			{
-				return default(AttackModule);
-			}
-
-			return (refId == SkillConstants.WAVE_PROJECTILE) ? resolved.WaveModule : resolved.Module;
-		}
-
-
 		static bool isNormalAttackDamage(UnitBase caster, EDT.Skill skillId)
 		{
 			if (caster.Owner != null)
@@ -1239,21 +1108,13 @@ namespace ProjectOne.Skill
 			return true;
 		}
 
-		// damageScale 은 이 발동의 피해 배율 — 룬이 건 버프만 1 보다 큰 배율을 지속 피해에 싣는다.
-		// 메아리처럼 1 보다 작은 배율은 싣지 않는다 — 지속 피해는 메아리로 약해지지 않는다.
-		static bool applyBuff(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, float damageScale)
+		static bool applyBuff(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets)
 		{
 			BuffParams p;
 			if (SkillEffectParams.TryParseBuff(row, out p) == false || targets.Count == 0)
 			{
 				return false;
 			}
-
-			float tickScale = (RuneCatalog.IsRuneAttack(skillId) == true) ? Mathf.Max(1f, damageScale) : 1f;
-
-			float buffEffectScale;
-			float buffDurationScale;
-			getBuffScales(caster, skillId, p.RefID, out buffEffectScale, out buffDurationScale);
 
 			bool anyApplied = false;
 			for (int i = 0; i < targets.Count; i++)
@@ -1271,14 +1132,8 @@ namespace ProjectOne.Skill
 				}
 
 				int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
-				target.BuffContainer.Apply(p.RefID, p.Duration * buffDurationScale, stackMax, caster, skillId, p.Ratio * buffEffectScale, tickScale);
+				target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId, p.Ratio);
 				anyApplied = true;
-
-				// 룬 각성 — 피의 송곳은 최대 중첩에서 터진다
-				if (caster is Hero hero)
-				{
-					hero.Runes.OnBuffApplied(target, p.RefID, stackMax, skillId);
-				}
 			}
 
 			return anyApplied;
@@ -1294,9 +1149,6 @@ namespace ProjectOne.Skill
 			}
 
 			int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
-			float buffEffectScale;
-			float buffDurationScale;
-			getBuffScales(caster, skillId, p.RefID, out buffEffectScale, out buffDurationScale);
 			bool anyApplied = false;
 			for (int i = 0; i < targets.Count; i++)
 			{
@@ -1314,28 +1166,13 @@ namespace ProjectOne.Skill
 
 				for (int n = 0; n < count; n++)
 				{
-					target.BuffContainer.Apply(p.RefID, p.Duration * buffDurationScale, stackMax, caster, skillId, buffEffectScale);
+					target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId);
 				}
 
 				anyApplied = true;
 			}
 
 			return anyApplied;
-		}
-
-		// 버프 효과량 · 지속 시간 (재능 유틸) — 룬 · 장비 효과가 거는 이로운 버프만 (1 + 스탯), 그 밖은 1.
-		static void getBuffScales(UnitBase caster, EDT.Skill skillId, EDT.Buff buffId, out float effectScale, out float durationScale)
-		{
-			effectScale = 1f;
-			durationScale = 1f;
-			Table_Buff.Row buffRow = Table_Buff.Get(buffId);
-			if (buffRow == null || buffRow.IsDebuff == true || caster.Stats == null || IsRuneOrGearSkill(caster, skillId) == false)
-			{
-				return;
-			}
-
-			effectScale = 1f + caster.Stats.GetStat(Stat.Stat_BuffEffectBonus);
-			durationScale = 1f + caster.Stats.GetStat(Stat.Stat_BuffDurationBonus);
 		}
 
 		// 출혈 최대 중첩은 시전자의 Stat_BleedStackMaxBonus 만큼 늘어난다 (단검 깊은 상처).
@@ -1435,75 +1272,44 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
-			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
-			addModuleShots(module, ref p);
-
-			// 룬 — 메아리는 그 묶음을 늦게 약하게 한 번 더 쏜다 (설계 12.4).
 			int swing = ++_swingSerial;
 			if (caster is Hero)
 			{
 				recordSwingOwner(swing, caster);
 			}
-			fireVolley(row, caster, skillId, targets, projectile, p, 0f, 0f, 1f, swing);
-			for (int k = 1; k <= module.echo; k++)
-			{
-				fireVolley(row, caster, skillId, targets, projectile, p, 0f, k * SkillConstants.ECHO_DELAY, module.EchoRate, swing);
-			}
 
+			fireVolley(row, caster, skillId, targets, projectile, p, swing);
 			return true;
 		}
 
-		// 한 묶음 — Interval 이 0이면 Count 개를 같은 순간에 부채꼴로, 있으면 한 발씩 순차로. delay 가 있으면 묶음째 예약한다.
+		// 한 묶음 — Interval 이 0이면 Count 개를 같은 순간에 부채꼴로, 있으면 한 발씩 순차로.
 		static void fireVolley(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets,
-			Table_Projectile.Row projectile, in ProjectileParams p, float angleOffset, float delay, float damageScale, int swing)
+			Table_Projectile.Row projectile, in ProjectileParams p, int swing)
 		{
-			if (delay > 0f)
-			{
-				if (caster.SkillContainer == null)
-				{
-					return;
-				}
-
-				if (p.Interval <= 0f)
-				{
-					for (int i = 0; i < p.Count; i++)
-					{
-						caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-							delay, 0f, 1, i, skillId, row.ID, targets, damageScale, angleOffset, swing);
-					}
-
-					return;
-				}
-
-				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-					delay, p.Interval, p.Count, 0, skillId, row.ID, targets, damageScale, angleOffset, swing);
-				return;
-			}
-
 			if (p.Interval <= 0f)
 			{
 				for (int i = 0; i < p.Count; i++)
 				{
-					launchShot(caster, targets, skillId, projectile, p, i, angleOffset, damageScale, swing);
+					launchShot(caster, targets, skillId, projectile, p, i, swing);
 				}
 
 				return;
 			}
 
 			// Interval 이 있으면 한 발씩 순차 발사한다. 2발 이후는 예약 큐가 맡는다.
-			launchShot(caster, targets, skillId, projectile, p, 0, angleOffset, damageScale, swing);
+			launchShot(caster, targets, skillId, projectile, p, 0, swing);
 
 			if (p.Count > 1 && caster.SkillContainer != null)
 			{
 				caster.SkillContainer.ScheduleRepeat(SkillContainer.PendingKind.ProjectileShot,
-					p.Interval, p.Interval, p.Count - 1, 1, skillId, row.ID, targets, damageScale, angleOffset, swing);
+					p.Interval, p.Interval, p.Count - 1, 1, skillId, row.ID, targets, swing);
 			}
 		}
 
 		// shotIndex 로 부채꼴 각도를 계산한다 — 순차 발사에서도 각도가 유지되어야 한다.
 		// 부채꼴의 기준 방향은 첫 대상이고, 유도 대상은 탐색된 적에게 발사 회차 순으로 나눠 준다.
 		static void launchShot(UnitBase caster, List<UnitBase> targets, EDT.Skill skillId,
-			Table_Projectile.Row projectile, in ProjectileParams p, int shotIndex, float angleOffset, float damageScale, int swing)
+			Table_Projectile.Row projectile, in ProjectileParams p, int shotIndex, int swing)
 		{
 			UnitBase aim = pickAliveTarget(targets);
 			UnitBase target = pickAliveTargetAt(targets, shotIndex);
@@ -1512,7 +1318,7 @@ namespace ProjectOne.Skill
 			Vector2 baseDir = resolveFacing(caster, aim, origin);
 
 			float half = (p.Count - 1) * 0.5f;
-			float angle = ((p.Angle != 0f) ? (shotIndex - half) * p.Angle : 0f) + angleOffset;
+			float angle = (p.Angle != 0f) ? (shotIndex - half) * p.Angle : 0f;
 			Vector2 dir = (angle != 0f) ? (Vector2)(Quaternion.Euler(0f, 0f, angle) * baseDir) : baseDir;
 
 			ProjectileData data = default(ProjectileData);
@@ -1526,35 +1332,7 @@ namespace ProjectOne.Skill
 			data.speedRate = (p.SpeedRate > 0f) ? p.SpeedRate : 1f;
 			data.pierce = projectile.Pierce;
 			data.bounce = projectile.Bounce;
-			data.damageScale = damageScale;
 			data.swingId = swing;
-
-			// 룬 모듈 — 거대화·관통·부메랑 (스킬성장 설계 12.4)
-			AttackModule module = getProjectileModule(caster, skillId, p.RefID);
-			data.sizeScale = module.SizeScale;
-			data.rangeScale = 1f;	// 검기가 아래에서 곱한다
-
-			// 투사체 속도 · 크기 (재능 유틸) — 룬 · 장비 효과의 투사체만
-			if (caster.Stats != null && IsRuneOrGearSkill(caster, skillId) == true)
-			{
-				data.speedRate *= 1f + caster.Stats.GetStat(Stat.Stat_ProjectileSpeedBonus);
-				data.sizeScale *= 1f + caster.Stats.GetStat(Stat.Stat_ProjectileSizeBonus);
-			}
-
-			data.pierce += module.pierce;
-			data.returnCount = module.returnCount;
-			data.pierceDamage = module.pierceDamage;
-			data.returnDamage = module.returnDamage;
-
-			// 검기 — 타격이 함께 내는 투사체. 피해는 공격력 × 검기 배율이고 후속 적중이라 온히트·콤보를 일으키지 않는다.
-			if (p.RefID == SkillConstants.WAVE_PROJECTILE)
-			{
-				data.rangeScale *= SkillConstants.WAVE_RANGE_SCALE;
-				AttackModule waveModule = getModule(caster, skillId);
-				data.damageScale *= waveModule.wave;
-				data.pierce += waveModule.wavePierce;
-				data.followUp = true;
-			}
 
 			ProjectileManager.Instance.Launch(projectile.PrefabPath, data);
 		}
@@ -1831,7 +1609,7 @@ namespace ProjectOne.Skill
 		// RangeRatio 만큼 키워 지금 다시 탐색하고, Circle 이면 같은 거리의 원형으로 바꾼다.
 		// 연쇄(ChainEffectIDs)는 이 재탐색 대상에게 건다 — 시전 시점 탐색 결과는 평타 범위와 무관하다.
 		// 좌표 고정(Location)이면 다시 탐색하지 않고 그 자리에서 탐색한 대상(균열 안의 적)에게 평타 판정을 낸다.
-		// 들어온 배율(메아리 등)은 평타 피해 배율에 곱한다.
+		// 들어온 배율은 평타 피해 배율에 곱한다.
 		static void applyNormalAttack(Table_SkillEffect.Row row, UnitBase caster, EDT.Skill skillId, List<UnitBase> targets, int depth, float damageScale)
 		{
 			NormalAttackParams p;

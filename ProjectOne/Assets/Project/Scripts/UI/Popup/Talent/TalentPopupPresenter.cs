@@ -10,12 +10,13 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 재능 화면 Presenter — 노드 상태 · 포인트 · 정보 카드를 TalentBook 에서 읽어 그리고, 활성화 · 각인 · 초기화를 넘긴다.
+	// 특성 화면 Presenter — 특성 줄 · 각인 노드 · 포인트 · 정보 카드를 TalentBook 에서 읽어 그리고, 점수 넣기 · 각인 · 초기화를 넘긴다.
 	public sealed class TalentPopupPresenter : Presenter<TalentPopup>
 	{
-		private TalentBoard _board = TalentBoard.Common;
-		private int _selectedCommon;
-		private int _selectedEngrave;
+		// 각인 탭을 보고 있는가. 아니면 특성 탭이다.
+		private bool _engrave;
+		private int _selectedNode;
+		private int _shownLevel = -1;
 		private int _shownPoint = -1;
 
 		// 각인 판을 보이는 중이고 각인이 잠겼다 — 행동 버튼은 눌러서 해금 조건을 보게 켜 둔다.
@@ -23,7 +24,8 @@ namespace ProjectOne.UI
 
 		protected override void OnInitialize()
 		{
-			view.OnBoardSelected += onBoardSelected;
+			view.OnTabSelected += onTabSelected;
+			view.OnTraitAddRequested += onTraitAddRequested;
 			view.OnNodeSelected += onNodeSelected;
 			view.OnActionRequested += onActionRequested;
 			view.OnResetRequested += onResetRequested;
@@ -37,7 +39,8 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<CharacterExpChangeEvent>(onCharacterExpChanged);
 			if (view != null)
 			{
-				view.OnBoardSelected -= onBoardSelected;
+				view.OnTabSelected -= onTabSelected;
+				view.OnTraitAddRequested -= onTraitAddRequested;
 				view.OnNodeSelected -= onNodeSelected;
 				view.OnActionRequested -= onActionRequested;
 				view.OnResetRequested -= onResetRequested;
@@ -46,7 +49,7 @@ namespace ProjectOne.UI
 
 		public void Show()
 		{
-			view.SelectBoard(_board);
+			view.SelectTab(_engrave);
 			refresh();
 		}
 
@@ -55,32 +58,63 @@ namespace ProjectOne.UI
 		private void refresh()
 		{
 			TalentBook book = Account.Instance.Talent;
-			bool engrave = _board == TalentBoard.Engrave;
+			_shownPoint = getPoint();
+			_shownLevel = Account.Instance.Character.Level;
+			if (_engrave == true)
+			{
+				refreshNodes();
+				view.SetPoint(Loc.Get(Localization.Talent_EngravePoint), _shownPoint);
+			}
+			else
+			{
+				refreshTraits(book);
+				view.SetPoint("Lv." + _shownLevel + "\n" + Loc.Get(Localization.Talent_RemainPoint), _shownPoint);
+			}
 
+			_engraveLocked = view.RefreshEngraveLock(_engrave);
+			view.SetNotice((TalentBook.IsLocked == true) ? Loc.Get(Localization.Talent_LockedNotice) : string.Empty);
+
+			bool hasPoint = (_engrave == true) ? book.Line != EngraveLine.None : book.Dto.traits.Count > 0;
+			view.SetResetEnabled(hasPoint == true && TalentBook.IsLocked == false);
+			refreshCard();
+		}
+
+		private void refreshNodes()
+		{
 			Dictionary<int, Table_TalentNode.Row>.Enumerator e = Table_TalentNode.All().GetEnumerator();
 			while (e.MoveNext() == true)
 			{
-				Table_TalentNode.Row row = e.Current.Value;
-				if (row.Board == _board)
-				{
-					view.SetNodeState(_board, row.ID, getShownState(row));
-				}
+				view.SetNodeState(e.Current.Key, getShownState(e.Current.Value));
+			}
+		}
+
+		private void refreshTraits(TalentBook book)
+		{
+			bool editable = TalentBook.IsLocked == false && _shownPoint > 0;
+			IReadOnlyList<TalentTraitRow> rows = view.TraitRows;
+			for (int i = 0; i < rows.Count; i++)
+			{
+				Table_TalentTrait.Row row = Table_TalentTrait.Get(rows[i].TraitId);
+				int point = TalentRules.GetTraitPoint(book.Dto, row.ID);
+				rows[i].Refresh(point, getTraitStat(row, point), editable == true && point < row.MaxPoint);
+			}
+		}
+
+		private static string getTraitStat(Table_TalentTrait.Row row, int point)
+		{
+			StatDetail detail;
+			if (StatOptionText.TryGetStatDetail(row.Opt_ID, out detail) == false)
+			{
+				return string.Empty;
 			}
 
-			_shownPoint = getPoint();
-			view.SetPoint((engrave == true) ? Loc.Get(Localization.Talent_EngravePoint) : Loc.Get(Localization.Talent_RemainPoint), _shownPoint);
-			_engraveLocked = view.RefreshEngraveLock(engrave);
-			view.SetNotice((TalentBook.IsLocked == true) ? Loc.Get(Localization.Talent_LockedNotice) : string.Empty);
-
-			bool hasNodes = (engrave == true) ? book.Line != EngraveLine.None : book.Dto.nodes.Count > 0;
-			view.SetResetEnabled(hasNodes == true && TalentBook.IsLocked == false);
-			refreshCard();
+			return StatOptionText.FormatStat(detail, TalentRules.GetTraitValue(row, point), point == 0);
 		}
 
 		private int getPoint()
 		{
 			TalentBook book = Account.Instance.Talent;
-			return (_board == TalentBoard.Engrave) ? book.RemainEngravePoint : book.RemainPoint;
+			return (_engrave == true) ? book.RemainEngravePoint : book.RemainPoint;
 		}
 
 		// 계열을 고르기 전에는 네 첫 노드가 고를 수 있는 상태로 보인다.
@@ -96,10 +130,9 @@ namespace ProjectOne.UI
 
 		private void refreshCard()
 		{
-			int selected = getSelected();
-			view.SetSelectedNode(_board, selected);
+			view.SetSelectedNode(_selectedNode);
 
-			Table_TalentNode.Row row = Table_TalentNode.Get(selected);
+			Table_TalentNode.Row row = (_engrave == true) ? Table_TalentNode.Get(_selectedNode) : null;
 			if (row == null)
 			{
 				view.HideCard();
@@ -136,29 +169,8 @@ namespace ProjectOne.UI
 				action = (getPoint() < row.Cost) ? Loc.Get(Localization.Talent_NotEnoughPoint) : Loc.Get(Localization.Common_LockedState);
 			}
 
-			view.ShowCard(row, getSub(row), getDesc(row), cost);
+			view.ShowCard(row, getLineName(row.Line) + " · " + getStepName(row), Loc.Get(row.Desc), cost);
 			view.SetAction(action, enabled == true || _engraveLocked == true);
-		}
-
-		// 카드 이름 옆 — 재능은 보드, 각인은 계열과 단계(시작 · 1 · 2 · 완성).
-		private static string getSub(Table_TalentNode.Row row)
-		{
-			if (row.Board == TalentBoard.Engrave)
-			{
-				return getLineName(row.Line) + " · " + getStepName(row);
-			}
-
-			switch (row.Direction)
-			{
-				case TalentDirection.Attack:
-					return Loc.Get(Localization.Talent_Attack);
-				case TalentDirection.Defense:
-					return Loc.Get(Localization.Talent_Defense);
-				case TalentDirection.Utility:
-					return Loc.Get(Localization.Talent_Utility);
-				default:
-					return string.Empty;
-			}
 		}
 
 		// 각인 한 줄 트리에서 몇 번째인가 — 시작에서 선행을 따라 센다.
@@ -202,70 +214,40 @@ namespace ProjectOne.UI
 			}
 		}
 
-		private static string getDesc(Table_TalentNode.Row row)
-		{
-			if (row.NodeType == TalentNodeType.Start)
-			{
-				return Loc.Get(Localization.Talent_StartDesc);
-			}
-
-			StatDetail detail;
-			if (row.NodeType != TalentNodeType.Stat || StatOptionText.TryGetStatDetail(row.Opt_ID, out detail) == false)
-			{
-				return Loc.Get(row.Desc);
-			}
-
-			// 이동 속도는 비율이 아니라 속도값에 그대로 더해진다.
-			if (detail == StatDetail.StatDetail_MoveSpeed_Add)
-			{
-				return Loc.Format(Localization.Talent_MoveSpeed, row.Opt_Val.ToString("0.##"));
-			}
-
-			return StatOptionText.FormatStat(detail, row.Opt_Val, true);
-		}
-
 		// ── 입력 ──────────────────────────────────────────────────────
 
-		private int getSelected()
+		private void onTabSelected(bool engrave)
 		{
-			return (_board == TalentBoard.Engrave) ? _selectedEngrave : _selectedCommon;
-		}
-
-		private void onBoardSelected(TalentBoard board)
-		{
-			if (board == _board)
+			if (engrave == _engrave)
 			{
 				return;
 			}
 
-			_board = board;
-			view.SelectBoard(board);
+			_engrave = engrave;
+			view.SelectTab(engrave);
 			refresh();
 		}
 
 		private void onNodeSelected(int nodeId)
 		{
-			if (_board == TalentBoard.Engrave)
-			{
-				_selectedEngrave = nodeId;
-			}
-			else
-			{
-				_selectedCommon = nodeId;
-			}
-
+			_selectedNode = nodeId;
 			refreshCard();
+		}
+
+		private void onTraitAddRequested(int traitId)
+		{
+			Account.Instance.Talent.TryAddPoint(traitId);
 		}
 
 		// 성공하면 TalentChangedEvent 가 다시 그린다.
 		private void onActionRequested()
 		{
-			if (_board == TalentBoard.Engrave && ContentLock.CheckOrNotify(UnlockContent.Engrave) == false)
+			if (ContentLock.CheckOrNotify(UnlockContent.Engrave) == false)
 			{
 				return;
 			}
 
-			Table_TalentNode.Row row = Table_TalentNode.Get(getSelected());
+			Table_TalentNode.Row row = Table_TalentNode.Get(_selectedNode);
 			if (row == null)
 			{
 				return;
@@ -288,7 +270,7 @@ namespace ProjectOne.UI
 
 		private async UniTask resetAsync(CancellationToken ct)
 		{
-			bool engrave = _board == TalentBoard.Engrave;
+			bool engrave = _engrave;
 			CommonPopupData data;
 			data.title = (engrave == true) ? Loc.Get(Localization.Talent_ResetEngraveTitle) : Loc.Get(Localization.Talent_ResetTitle);
 			data.desc = (engrave == true)
@@ -310,7 +292,7 @@ namespace ProjectOne.UI
 			}
 			else
 			{
-				Account.Instance.Talent.TryResetCommon();
+				Account.Instance.Talent.TryResetTraits();
 			}
 		}
 
@@ -319,10 +301,10 @@ namespace ProjectOne.UI
 			refresh();
 		}
 
-		// 사냥 중 레벨이 올라 포인트가 늘었을 때만 다시 그린다.
+		// 사냥 중 레벨이나 포인트가 바뀌었을 때만 다시 그린다.
 		private void onCharacterExpChanged(CharacterExpChangeEvent e)
 		{
-			if (getPoint() != _shownPoint)
+			if (getPoint() != _shownPoint || Account.Instance.Character.Level != _shownLevel)
 			{
 				refresh();
 			}
