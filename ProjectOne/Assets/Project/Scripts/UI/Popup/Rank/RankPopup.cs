@@ -18,14 +18,17 @@ namespace ProjectOne.UI
 	// HUD 작위 버튼이 ShowPopupAsync 로 연다.
 	//
 	//   위    : 휘장(휘장 아이콘이 없는 동안 단계 숫자) · 작위 이름 · 이번 작위까지 누적 스탯
-	//   가운데: 9단계 작위 줄 — 지난 작위 밝게 · 지금 작위 강조 · 남은 작위 흐리게. 룬 칸이 열리는 작위에 룬 칸 표시
-	//   아래  : 다음 승급 시험(다음 작위 · 오를 스탯 · 열리는 룬 칸 · 제한 시간) + [승급 시험]. 마지막 작위면 버튼 없이 안내만
+	//   가운데: 9단계 작위 줄 — 지난 작위 밝게 · 지금 작위 강조 · 남은 작위 흐리게. 최종 피해가 오르는 작위는 스탯을 강조
+	//   아래  : 다음 승급 시험(다음 작위 · 오를 스탯 · 제한 시간) + [승급 시험]. 마지막 작위면 버튼 없이 안내만
 	// 해금 전에도 열린다 — [승급 시험]만 미리보기형 잠금으로 막는다(퀘스트 설계 2.4).
 	// [승급 시험]은 서버 런을 받은 뒤 시험 전투장으로 간다. 필드 밖이거나 조우 · 제단 판 중이면 들어가지 않는다.
 	public sealed class RankPopup : UIPopup<NoResult, NoResult>
 	{
 		private const string CurrentClass = "rank-step--current";
 		private const string FutureClass = "rank-step--future";
+		private const string FinalDamageClass = "rank-step--final";
+
+		private readonly List<KeyValuePair<EDT.Option, float>> _bonuses = new List<KeyValuePair<EDT.Option, float>>();
 
 		private readonly List<VisualElement> _steps = new List<VisualElement>(9);
 
@@ -108,6 +111,7 @@ namespace ProjectOne.UI
 				addLabel(step, "rank-step__no", rank.ToString());
 				addLabel(step, "rank-step__name", Loc.Get(row.Name));
 				addLabel(step, "rank-step__stats", formatRankStats(row));
+				step.EnableInClassList(FinalDamageClass, row.Opt1_ID == EDT.Option.OPT_FINAL_DAMAGE_AMP_ADD || row.Opt2_ID == EDT.Option.OPT_FINAL_DAMAGE_AMP_ADD);
 
 				ladder.Add(step);
 				_steps.Add(step);
@@ -134,7 +138,7 @@ namespace ProjectOne.UI
 			Table_MercenaryRank.Row row = book.Row;
 			_badge.text = rank.ToString();
 			_name.text = (row != null) ? Loc.Get(row.Name) : string.Empty;
-			_stats.text = formatRankStats(row);
+			_stats.text = formatTotalStats(rank);
 
 			for (int i = 0; i < _steps.Count; i++)
 			{
@@ -181,7 +185,20 @@ namespace ProjectOne.UI
 			return " · " + Loc.Format(Localization.World_TimeLimit, time);
 		}
 
-		// 작위 행의 옵션 2개를 스탯 표시 형식(StatDetail.DisplayFormat)으로 잇는다.
+		// 이 작위까지 받은 스탯 합계. 시작 작위는 없다.
+		private string formatTotalStats(int rank)
+		{
+			MercenaryRules.CollectBonuses(rank, _bonuses);
+			string text = string.Empty;
+			for (int i = 0; i < _bonuses.Count; i++)
+			{
+				text += ((i > 0) ? " · " : string.Empty) + formatRankOption(_bonuses[i].Key, _bonuses[i].Value);
+			}
+
+			return text;
+		}
+
+		// 그 작위에서 새로 오르는 스탯을 스탯 표시 형식(StatDetail.DisplayFormat)으로 잇는다.
 		private static string formatRankStats(Table_MercenaryRank.Row row)
 		{
 			if (row == null)
@@ -189,7 +206,9 @@ namespace ProjectOne.UI
 				return string.Empty;
 			}
 
-			return formatRankOption(row.Opt1_ID, row.Opt1_Val) + " · " + formatRankOption(row.Opt2_ID, row.Opt2_Val);
+			string first = formatRankOption(row.Opt1_ID, row.Opt1_Val);
+			string second = formatRankOption(row.Opt2_ID, row.Opt2_Val);
+			return (second.Length > 0) ? first + " · " + second : first;
 		}
 
 		private static string formatRankOption(EDT.Option option, float value)

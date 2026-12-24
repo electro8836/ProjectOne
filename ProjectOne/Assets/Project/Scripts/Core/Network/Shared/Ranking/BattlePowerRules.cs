@@ -237,14 +237,12 @@ namespace ProjectOne.Shared
 		// 현재 작위 행의 옵션 2개 — 행이 그 작위까지의 누적 값을 가진다.
 		private static void applyMercenaryRank(Dictionary<Stat, Bucket> buckets, MercenaryDto mercenary)
 		{
-			Table_MercenaryRank.Row row = MercenaryRules.GetRow(mercenary);
-			if (row == null)
+			List<KeyValuePair<Option, float>> bonuses = new List<KeyValuePair<Option, float>>();
+			MercenaryRules.CollectBonuses(MercenaryRules.GetRank(mercenary), bonuses);
+			for (int i = 0; i < bonuses.Count; i++)
 			{
-				return;
+				applyStatOnly(buckets, bonuses[i].Key, bonuses[i].Value);
 			}
-
-			applyStatOnly(buckets, row.Opt1_ID, row.Opt1_Val);
-			applyStatOnly(buckets, row.Opt2_ID, row.Opt2_Val);
 		}
 
 		// 받은 도감 완성 보너스의 옵션 — 받지 않은 완성은 들어가지 않는다(도감 설계 5.3).

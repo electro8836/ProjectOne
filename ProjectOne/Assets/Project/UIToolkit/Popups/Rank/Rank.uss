@@ -61,6 +61,7 @@
 }
 
 .rank__stats {
+	white-space: normal;
 	margin: 6px 0 0 0;
 	padding: 0;
 	font-size: 28px;
@@ -120,6 +121,13 @@
 	font-size: 24px;
 	color: #A8ACBA;
 	-unity-text-outline-width: 0;
+}
+
+/* 최종 피해가 오르는 작위 — 큰 고비라 스탯 글자를 강조한다 */
+.rank-step--final .rank-step__stats {
+	font-size: 28px;
+	color: #FF9A4A;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 }
 
 .rank-step--current {

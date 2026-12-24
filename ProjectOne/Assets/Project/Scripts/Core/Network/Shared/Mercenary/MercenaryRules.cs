@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using EDT;
 
 namespace ProjectOne.Shared
 {
 	// 작위 규칙 중 테이블만 보고 판단하는 부분. 클라·서버 공용 (작위 설계 2장).
 	//
-	// 작위는 MercenaryRank 의 ID 다 — 1 이 시작 작위(종자)이고 하나씩 오른다. 행 하나가 그 작위의 누적 스탯을 가진다.
+	// 작위는 MercenaryRank 의 ID 다 — 1 이 시작 작위(종자)이고 하나씩 오른다. 행은 그 작위에서 새로 오르는 스탯만 가지고, 앞 작위의 몫에 더해진다.
 	public static class MercenaryRules
 	{
 		public const int FirstRank = 1;
@@ -19,6 +20,42 @@ namespace ProjectOne.Shared
 		public static Table_MercenaryRank.Row GetRow(MercenaryDto dto)
 		{
 			return Table_MercenaryRank.Get(GetRank(dto));
+		}
+
+		// 시작 작위부터 이 작위까지 받은 스탯 옵션 — 같은 옵션은 더해 한 칸으로 묶는다 (작위 설계 2.2).
+		public static void CollectBonuses(int rank, List<KeyValuePair<Option, float>> result)
+		{
+			result.Clear();
+			for (int i = FirstRank; i <= rank; i++)
+			{
+				Table_MercenaryRank.Row row = Table_MercenaryRank.Get(i);
+				if (row == null)
+				{
+					return;
+				}
+
+				addBonus(result, row.Opt1_ID, row.Opt1_Val);
+				addBonus(result, row.Opt2_ID, row.Opt2_Val);
+			}
+		}
+
+		private static void addBonus(List<KeyValuePair<Option, float>> result, Option option, float value)
+		{
+			if (option == Option.None || value == 0f)
+			{
+				return;
+			}
+
+			for (int i = 0; i < result.Count; i++)
+			{
+				if (result[i].Key == option)
+				{
+					result[i] = new KeyValuePair<Option, float>(option, result[i].Value + value);
+					return;
+				}
+			}
+
+			result.Add(new KeyValuePair<Option, float>(option, value));
 		}
 
 		// 마지막 작위인가 — 다음 행이 없으면 더 오를 곳이 없다.

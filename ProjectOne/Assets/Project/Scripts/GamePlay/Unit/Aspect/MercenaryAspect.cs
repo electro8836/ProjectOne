@@ -1,17 +1,21 @@
+using System.Collections.Generic;
 using EDT;
 using UnityEngine;
 using ProjectOne.Items;
+using ProjectOne.Shared;
 using ProjectOne.UserData;
 
 namespace ProjectOne.Unit
 {
 	// 작위 스탯을 Hero 에 적용하는 Aspect (작위 설계 2.2).
 	//
-	// 현재 작위 행의 옵션 2개(공격력 % · 최대 체력 %)를 건다. 행이 작위까지의 누적 값을 가지므로 행 하나만 본다.
+	// 작위 행은 그 작위에서 새로 오르는 스탯만 가진다 — 시작 작위부터 지금 작위까지 더해 건다.
 	// 보유하면 붙는 상시 효과라 펫과 같은 Collection 단계다.
 	public sealed class MercenaryAspect : IHeroAspect
 	{
 		const string Source = "Mercenary";
+
+		private readonly List<KeyValuePair<Option, float>> _bonuses = new List<KeyValuePair<Option, float>>();
 
 		public HeroAspectStage Stage => HeroAspectStage.Collection;
 
@@ -24,14 +28,12 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			Table_MercenaryRank.Row row = Account.Instance.Mercenary.Row;
-			if (row == null)
+			int rank = Account.Instance.Mercenary.Rank;
+			MercenaryRules.CollectBonuses(rank, _bonuses);
+			for (int i = 0; i < _bonuses.Count; i++)
 			{
-				return;
+				applyStatOption(hero, rank, _bonuses[i].Key, _bonuses[i].Value);
 			}
-
-			applyStatOption(hero, row.ID, row.Opt1_ID, row.Opt1_Val);
-			applyStatOption(hero, row.ID, row.Opt2_ID, row.Opt2_Val);
 		}
 
 		public void RemoveFrom(Hero hero)
@@ -47,11 +49,6 @@ namespace ProjectOne.Unit
 		// 작위 옵션은 Stat 타입만 허용한다.
 		private void applyStatOption(Hero hero, int rank, Option option, float value)
 		{
-			if (option == Option.None || value == 0f)
-			{
-				return;
-			}
-
 			OptionCatalog.Entry entry;
 			if (OptionCatalog.TryGet(option, out entry) == false)
 			{
