@@ -21,7 +21,7 @@ namespace ProjectOne.Combat
 		public bool IsCritical;
 		public int SkillID;
 
-		// 이 타격이 온히트 계열(OnHit/OnCrit/Stat_LifeOnHit)을 발동시키는가.
+		// 이 타격이 온히트 계열(OnHit/OnCrit)을 발동시키는가.
 		// SkillEffect.OnHitTrigger 를 그대로 실어 나른다.
 		public bool TriggersOnHit;
 

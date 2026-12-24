@@ -230,7 +230,7 @@ namespace ProjectOne.Unit
 
 		// 무적 — 보스 패턴처럼 아예 개입할 수 없어야 하는 구간. BUFF_Invincible 이 켜고 끈다.
 		//
-		// 방어율 스탯으로 표현하지 않는 이유 — Stat_DefRate 는 상한이 0.8 이라
+		// 피해 감소 스탯으로 표현하지 않는 이유 — Stat_DamageReduction 은 상한이 있어
 		// 100% 에 도달할 수 없다(StatCatalog.ApplyClamp). 상한을 올리면 히어로 빌드 상한까지 풀린다.
 		public bool IsInvincible
 		{
@@ -242,13 +242,6 @@ namespace ProjectOne.Unit
 		public virtual bool IsTargetable
 		{
 			get { return IsDead == false && IsInvincible == false; }
-		}
-
-		// 근접/원거리 성향 — 데미지 계산 [4]에서 어느 보너스를 쓸지 결정한다 (스킬 설계 10.4).
-		// 몬스터는 두 스탯을 쓰지 않으므로 None 이 기본이다. Hero 만 장착 무기의 마스터리 값을 돌려준다.
-		public virtual EDT.WeaponRangeType RangeType
-		{
-			get { return EDT.WeaponRangeType.None; }
 		}
 
 		// 소환 주인 — 소환물만 값을 돌려준다. EffectOrigin.Owner 해석의 유일한 근거다 (설계 2.6).

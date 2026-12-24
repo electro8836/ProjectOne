@@ -35,16 +35,13 @@ namespace ProjectOne.Skill
 		// 장비 효과 "급소 표식" — 히어로의 다음 치명이 소모하고 그 피해를 버프 배율(ValueScale)만큼 키운다.
 		public const EDT.Buff VITAL_MARK_BUFF = EDT.Buff.BUFF_Eq_VitalMark;
 
-		// 체력이 이 비율 이상이면 Stat_HighHpDefRate 가 방어율에 더해진다 (성채 갑주)
+		// 체력이 이 비율 이상이면 Stat_HighHpDamageReduction 이 피해 감소에 더해진다 (성채 갑주)
 		public const float HIGH_HP_RATIO = 0.8f;
 
 		// 신속 특성 연타 — 원래 평타 뒤에 한 번 더 나가기까지의 간격(초, 공속 1 기준)
 		public const float REPEAT_SWING_DELAY = 0.12f;
 
-		// 체력 비율이 이 값 이하인 대상에게 Stat_LowHpTargetDamageBonus 가 붙는다 (단검 처형자)
-		public const float LOW_HP_TARGET_RATIO = 0.5f;
-
-		// 히어로의 체력 비율이 이 값 이하이면 룬 피의 대가 각성이 받는 피해 증가를 없앤다
+		// 히어로의 체력 비율이 이 값 이하이면 룬 피의 대가 각성이 피해 감소 손해를 없앤다
 		public const float LOW_HP_GUARD_RATIO = 0.5f;
 	}
 }

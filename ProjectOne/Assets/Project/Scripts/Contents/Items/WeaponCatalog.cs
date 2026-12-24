@@ -38,7 +38,7 @@ namespace ProjectOne.Items
 
 				if (row.RangeType == WeaponRangeType.None)
 				{
-					Debug.LogWarning($"[WeaponCatalog] 무기 {row.ID} 에 RangeType 이 없습니다 — 근접·원거리 피해 보너스가 적용되지 않습니다.");
+					Debug.LogWarning($"[WeaponCatalog] 무기 {row.ID} 에 RangeType 이 없습니다.");
 				}
 
 				if (row.WeaponShape == WeaponShape.None)

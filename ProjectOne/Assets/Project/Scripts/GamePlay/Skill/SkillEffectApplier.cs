@@ -668,10 +668,8 @@ namespace ProjectOne.Skill
 			// 튕긴 투사체의 후속 적중은 온히트(적중 시 발동·흡혈)를 켜지 않는다 — 한 발이 연달아 발동을 일으키지 않게.
 			bool triggersOnHit = row.OnHitTrigger == true && _followUpHitDepth == 0;
 
-			// 공격의 사거리 태그(근접/원거리 보너스) — 스킬성장 설계 12.4
 			bool isNormal = isNormalAttackDamage(caster, skillId);
 			ResolvedSkill resolved = caster.Resolve(skillId);
-			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
 
 			// 히어로와 히어로의 소환물이 주는 피해 — 특수기 판정이 본다.
 			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
@@ -712,8 +710,8 @@ namespace ProjectOne.Skill
 				hitScale *= hero.Mana.SpecialDamageScale;
 			}
 
-			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * hitScale, p.FlatValue * hitScale, triggersOnHit,
-				kind, range);
+			DamageCalculator.Result result = DamageCalculator.Calculate(attacker, target, p.ScaleStat, p.Ratio * hitScale, p.FlatValue * hitScale,
+				kind, isPeriodic == false && isBossTechnique(attacker, resolved) == false);
 			bool isCriticalHit = result.IsAvoided == false && result.IsCritical == true;
 			LastHitCritical = isCriticalHit;
 			if (result.IsAvoided == true)
@@ -728,6 +726,16 @@ namespace ProjectOne.Skill
 				}
 
 				return false;
+			}
+
+			if (result.IsBlocked == true)
+			{
+				// 막기 — 피해는 줄어든 채로 들어가고 "막기!" 를 함께 띄운다. 막은 쪽의 OnBlock 스킬도 발동한다.
+				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, true));
+				if (target.SkillContainer != null)
+				{
+					target.SkillContainer.TriggerOnBlock(caster.HitCenter);
+				}
 			}
 
 			int finalDamage = applySkillHitGuard(attacker, target, result.Damage, isNormal, isPeriodic);
@@ -773,12 +781,6 @@ namespace ProjectOne.Skill
 			if (target.IsDead == true && attacker.SkillContainer != null && attacker.IsDead == false)
 			{
 				attacker.SkillContainer.TriggerOnKill(target.HitCenter);
-			}
-
-			// 흡혈 — OnHitTrigger 가 TRUE 인 효과만 (설계 10.1 [8])
-			if (result.LifeOnHit > 0f && attacker.Vitals != null)
-			{
-				attacker.Vitals.ModifyHp(result.LifeOnHit);
 			}
 
 			// 룬 흡혈 송곳니 — 히어로의 적중이 준 피해의 일부 (흡혈과 같은 규칙으로 OnHitTrigger 가 TRUE 인 효과만)
@@ -827,6 +829,13 @@ namespace ProjectOne.Skill
 			// 위의 발동들이 낸 중첩 피해가 값을 덮어썼을 수 있다 — 이 피해의 결과로 되돌린다.
 			LastHitCritical = isCriticalHit;
 			return true;
+		}
+
+		// 보스의 기술 공격(예고 장판 · 캐스팅) — 회피 · 막기를 판정하지 않는다 (스킬 설계 10.5)
+		static bool isBossTechnique(UnitBase attacker, ResolvedSkill resolved)
+		{
+			return attacker.MonsterType == MonsterType.Boss && resolved != null && resolved.IsValid == true
+				&& resolved.Row.SkillCategory != SkillCategoryTypes.Normal;
 		}
 
 		// 장비 주기 방호 — 히어로가 받는 피해를 통째로 막는다.
@@ -1125,7 +1134,7 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
-				int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
+				int stackMax = p.StackMax;
 				target.BuffContainer.Apply(p.RefID, p.Duration, stackMax, caster, skillId, p.Ratio);
 				anyApplied = true;
 			}
@@ -1142,7 +1151,7 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
-			int stackMax = resolveStackMax(p.RefID, p.StackMax, caster);
+			int stackMax = p.StackMax;
 			bool anyApplied = false;
 			for (int i = 0; i < targets.Count; i++)
 			{
@@ -1167,17 +1176,6 @@ namespace ProjectOne.Skill
 			}
 
 			return anyApplied;
-		}
-
-		// 출혈 최대 중첩은 시전자의 Stat_BleedStackMaxBonus 만큼 늘어난다 (단검 깊은 상처).
-		static int resolveStackMax(EDT.Buff buffId, int stackMax, UnitBase caster)
-		{
-			if (buffId != SkillConstants.BLEED_BUFF || stackMax <= 0 || caster.Stats == null)
-			{
-				return stackMax;
-			}
-
-			return stackMax + Mathf.RoundToInt(caster.Stats.GetStat(Stat.Stat_BleedStackMaxBonus));
 		}
 
 		// 영구 StatChange(패시브)는 그 스킬을 등록한 출처로 태깅한다 — 출처가 스킬을 걷어낼 때

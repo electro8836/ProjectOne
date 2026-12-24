@@ -78,9 +78,6 @@ namespace ProjectOne.Skill
 		// 캐스팅 중 이동/스킬 차단에 쓰는 차단 키
 		const string CastingKey = "Casting";
 
-		// 룬 쿨 감소 상한 — 1 에 닿으면 배속이 무한이 된다
-		const float MAX_RUNE_COOLDOWN_REDUCTION = 0.9f;
-
 		readonly UnitBase _owner;
 		readonly Dictionary<EDT.Skill, SkillRuntime> _byId = new Dictionary<EDT.Skill, SkillRuntime>();
 		readonly List<SkillRuntime> _ordered = new List<SkillRuntime>(8);
@@ -808,9 +805,8 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
-				bool isRune = isRuneSkill(rt);
 				_auraRetrying.Remove(id);
-				_auraTimers[id] = (isRune == true) ? interval / getRuneCooldownSpeed() : interval;
+				_auraTimers[id] = interval;
 				SkillExecutor.Execute(id, _owner, 1f);
 			}
 		}
@@ -1383,6 +1379,12 @@ namespace ProjectOne.Skill
 			triggerByChance(SkillCastingTypes.OnEvade, origin);
 		}
 
+		// 막기에 성공했을 때
+		public void TriggerOnBlock(Vector2 origin)
+		{
+			triggerByChance(SkillCastingTypes.OnBlock, origin);
+		}
+
 		// 히어로의 특수공격이 발동했을 때 (HeroMana) — 장비 효과의 "특수공격 발동 시"
 		public void TriggerOnSpecial(Vector2 origin)
 		{
@@ -1575,29 +1577,9 @@ namespace ProjectOne.Skill
 					continue;
 				}
 
-				bool isRune = isRuneSkill(rt);
 				SkillExecutor.Execute(rt.Id, _owner, 1f, true, origin, victims);
-				rt.StartCooldown((isRune == true) ? getRuneCooldownSpeed() : 1f);
+				rt.StartCooldown(1f);
 			}
-		}
-
-		// 장착 룬 스킬인가 — 무기 평타도 같은 출처(RuneBook)로 등록되므로 평타는 뺀다.
-		static bool isRuneSkill(SkillRuntime rt)
-		{
-			return rt.Source == SkillAspect.Source && rt.IsNormal == false;
-		}
-
-		// 룬 쿨 · 주기 진행 배속 — 1 ÷ (1 - 룬 쿨 감소). 감소는 룬 쿨 감소 스탯이다.
-		float getRuneCooldownSpeed()
-		{
-			Hero hero = _owner as Hero;
-			if (hero == null || hero.Stats == null)
-			{
-				return 1f;
-			}
-
-			float reduction = Mathf.Clamp(hero.Stats.GetStat(Stat.Stat_RuneCooldownReduction), 0f, MAX_RUNE_COOLDOWN_REDUCTION);
-			return 1f / (1f - reduction);
 		}
 
 		// CooldownReduce 효과가 호출 — 대상이 쿨다운 중이 아니면 무시된다.

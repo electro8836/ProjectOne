@@ -385,7 +385,7 @@ namespace ProjectOne.Monsters
 			StatDetail.StatDetail_Atk_Base,
 			StatDetail.StatDetail_AtkSpeed_Base,
 			StatDetail.StatDetail_MaxHp_Base,
-			StatDetail.StatDetail_DefRate_Base,
+			StatDetail.StatDetail_Def_Base,
 			StatDetail.StatDetail_MoveSpeed_Base
 		};
 

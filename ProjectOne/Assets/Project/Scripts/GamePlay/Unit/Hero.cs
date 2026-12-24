@@ -144,16 +144,6 @@ namespace ProjectOne.Unit
 			return UnitType.Hero;
 		}
 
-		// 장착 무기 행이 근접/원거리를 결정한다. 무기를 바꾸면 즉시 뒤집힌다 (스킬 설계 10.4).
-		public override WeaponRangeType RangeType
-		{
-			get
-			{
-				EquipmentInstance weapon = Account.Instance.Loadout.GetEquipped(EquipSlotTypes.Weapon);
-				return (weapon != null && weapon.Equipment != null) ? weapon.Equipment.RangeType : WeaponRangeType.None;
-			}
-		}
-
 		public override ResolvedSkill Resolve(EDT.Skill id)
 		{
 			return _skillResolver.Resolve(id);
