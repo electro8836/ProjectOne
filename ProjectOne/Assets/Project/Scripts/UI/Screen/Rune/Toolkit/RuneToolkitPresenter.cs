@@ -279,7 +279,6 @@ namespace ProjectOne.UI
 		private void render()
 		{
 			RuneBook book = Account.Instance.Runes;
-			int unlocked = RuneBook.UnlockedSlotCount;
 
 			_slotData.Clear();
 			for (int i = 0; i < RuneRules.SlotCount; i++)
@@ -294,12 +293,6 @@ namespace ProjectOne.UI
 				data.isEmpty = id == 0;
 				data.isSelected = id != 0 && id == _selectedId;
 				data.isTarget = isTargetSlot(i);
-				data.isSealed = i >= unlocked;
-				if (data.isSealed == true)
-				{
-					data.label = getUnlockRankName(i);
-				}
-
 				_slotData.Add(data);
 			}
 
@@ -337,20 +330,6 @@ namespace ProjectOne.UI
 			data.isEquipped = owned != null && book.IndexOfSlot(row.ID) >= 0;
 			data.isSelected = row.ID == _selectedId;
 			return data;
-		}
-
-		// 이 칸을 여는 가장 낮은 작위 이름 (설계 7.4).
-		private static string getUnlockRankName(int slotIndex)
-		{
-			for (int rank = MercenaryRules.FirstRank; Table_MercenaryRank.Get(rank) != null; rank++)
-			{
-				if (RuneRules.GetUnlockedSlotCount(rank) > slotIndex)
-				{
-					return Loc.Get(Table_MercenaryRank.Get(rank).Name);
-				}
-			}
-
-			return string.Empty;
 		}
 
 		// 칸 고르는 중이고, 고른 룬을 그 칸에 넣을 수 있고, 이미 그 칸에 있지 않다.
@@ -466,12 +445,9 @@ namespace ProjectOne.UI
 				case RuneEffectType.ChainDamage:	return Loc.Get(Localization.Rune_FxChainDamage);
 				case RuneEffectType.ChainPenalty:	return Loc.Get(Localization.Rune_FxChainPenalty);
 				case RuneEffectType.ChainWindow:	return Loc.Get(Localization.Rune_FxChainWindow);
-				case RuneEffectType.HeavyDamage:	return Loc.Get(Localization.Rune_FxHeavyDamage);
-				case RuneEffectType.HeavyPenalty:	return Loc.Get(Localization.Rune_FxHeavyPenalty);
+				case RuneEffectType.SpecialCost:	return Loc.Get(Localization.Rune_FxSpecialCost);
 				case RuneEffectType.Rush:	return Loc.Get(Localization.Rune_FxRush);
 				case RuneEffectType.Blink:	return Loc.Get(Localization.Rune_FxBlink);
-				case RuneEffectType.SwingMana:	return Loc.Get(Localization.Rune_FxSwingMana);
-				case RuneEffectType.NaturalMana:	return Loc.Get(Localization.Rune_FxNaturalMana);
 				case RuneEffectType.MaxMana:	return Loc.Get(Localization.Rune_FxMaxMana);
 				case RuneEffectType.LifeSteal:	return Loc.Get(Localization.Rune_FxLifeSteal);
 				case RuneEffectType.Overflow:	return Loc.Get(Localization.Rune_FxOverflow);

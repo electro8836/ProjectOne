@@ -19,7 +19,6 @@ namespace ProjectOne.UI
 		public bool isEmpty;
 		public bool isSelected;		// 선택한 룬이 이 칸에 들어 있다
 		public bool isTarget;		// 선택한 룬을 이 칸에 넣을 수 있다
-		public bool isSealed;		// 작위가 아직 열지 않은 칸 — label 에 여는 작위
 	}
 
 	// 룬 목록 1칸 렌더 데이터.
@@ -263,7 +262,6 @@ namespace ProjectOne.UI
 				slot.root.EnableInClassList("slot--empty", data.isEmpty);
 				slot.root.EnableInClassList("slot--selected", data.isSelected);
 				slot.root.EnableInClassList("slot--target", data.isTarget);
-				slot.root.EnableInClassList("slot--sealed", data.isSealed);
 				slot.label.text = data.label;
 				setGradeBorder(slot.frame, data.isEmpty ? ItemGradeType.None : data.grade);
 				_iconTasks.Add(_icons.SetAsync(slot.icon, data.iconAddress, ct));

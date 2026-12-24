@@ -1397,12 +1397,6 @@ namespace ProjectOne.Skill
 			triggerOnTarget(SkillCastingTypes.OnSpecialHit, target, 0);
 		}
 
-		// 히어로의 마나가 가득 차는 순간 (HeroMana)
-		public void TriggerOnManaFull()
-		{
-			triggerByChance(SkillCastingTypes.OnManaFull, _owner.HitCenter);
-		}
-
 		// 맞은 적 하나를 발동 스킬에 넘긴다. 발동이 겹쳐 다시 불려도 바깥 발동의 피해를 되돌려 놓는다.
 		void triggerOnTarget(SkillCastingTypes type, UnitBase target, int damage)
 		{

@@ -9,6 +9,7 @@ namespace ProjectOne.Unit
 	//   신속 연타        평타가 확률로 한 번 더 나간다 (SkillContainer.tryRepeatSwing)
 	//   급소 두 번 굴림  확률로 치명타 판정을 두 번 굴린다 (DamageCalculator)
 	//   투쟁 15점        정예 · 보스 피해 증폭 (DamageCalculator)
+	//   지혜 15점        마나 재생 · 적중 시 마나 증폭 (HeroMana)
 	//   지혜 30점        특수공격 피해 증폭 (DamageCalculator)
 	//   지혜 마력 개방   최대 마나 1마다 특수공격 피해 증폭이 붙는다 (DamageCalculator)
 	public sealed class HeroTraits
@@ -16,6 +17,7 @@ namespace ProjectOne.Unit
 		public float DoubleDamageChance { get; private set; }
 		public float BossDamageAmp { get; private set; }
 		public float SpecialDamageAmp { get; private set; }
+		public float ManaRecoveryAmp { get; private set; }
 		public float RepeatChance { get; private set; }
 		public float CritRerollChance { get; private set; }
 		public float SpecialAmpPerMana { get; private set; }
@@ -26,6 +28,7 @@ namespace ProjectOne.Unit
 			DoubleDamageChance = TalentRules.GetStepRuleValue(dto, TalentRuleType.DoubleDamage);
 			BossDamageAmp = TalentRules.GetStepRuleValue(dto, TalentRuleType.BossDamageAmp);
 			SpecialDamageAmp = TalentRules.GetStepRuleValue(dto, TalentRuleType.SpecialDamageAmp);
+			ManaRecoveryAmp = TalentRules.GetStepRuleValue(dto, TalentRuleType.ManaRecoveryAmp);
 			RepeatChance = TalentRules.GetStepRuleValue(dto, TalentRuleType.NormalRepeat);
 			CritRerollChance = TalentRules.GetStepRuleValue(dto, TalentRuleType.CritReroll);
 			SpecialAmpPerMana = TalentRules.GetStepRuleValue(dto, TalentRuleType.ManaToSpecialAmp);

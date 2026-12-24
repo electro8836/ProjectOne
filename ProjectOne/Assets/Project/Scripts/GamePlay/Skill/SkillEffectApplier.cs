@@ -704,7 +704,7 @@ namespace ProjectOne.Skill
 				hitScale *= 1f + row.BleedBonus;
 			}
 
-			// 특수공격 — 발동 때 정한 피해 배율 (대검 마나 비례 · 장비 강화)
+			// 특수공격 — 발동 때 정한 피해 배율 (장비 강화 · 룬)
 			if (isSpecial == true)
 			{
 				hitScale *= hero.Mana.SpecialDamageScale;
@@ -730,7 +730,7 @@ namespace ProjectOne.Skill
 
 			if (result.IsBlocked == true)
 			{
-				// 막기 — 피해는 줄어든 채로 들어가고 "막기!" 를 함께 띄운다. 막은 쪽의 OnBlock 스킬도 발동한다.
+				// 막기 — 피해는 줄어든 채로 들어가고 BLOCK 을 함께 띄운다. 막은 쪽의 OnBlock 스킬도 발동한다.
 				EventManager.Instance.Publish(new DamageAvoidedEvent(target, caster, true));
 				if (target.SkillContainer != null)
 				{

@@ -86,7 +86,6 @@ namespace EDT {
 
     public enum SpecialTrigger {
         None,
-        Full,
         Swing,
         Crit,
     }
@@ -297,13 +296,10 @@ namespace EDT {
         ChainDamage,
         ChainPenalty,
         ChainWindow,
-        HeavyDamage,
-        HeavyPenalty,
+        SpecialCost,
         Rush,
         Blink,
         BlinkArea,
-        SwingMana,
-        NaturalMana,
         MaxMana,
         LifeSteal,
         LifeStealShield,
@@ -361,7 +357,6 @@ namespace EDT {
         OnSpecialHit,
         OnFatal,
         OnSwing,
-        OnManaFull,
     }
 
     public enum SkillApplyTarget {
@@ -508,6 +503,7 @@ namespace EDT {
         DoubleDamage,
         SpecialDamageAmp,
         BossDamageAmp,
+        ManaRecoveryAmp,
     }
 
     public enum TalentTraitType {
@@ -1628,9 +1624,9 @@ namespace EDT {
         Stat_SpecialDamageBonus_Name,
         StatDetail_SpecialDamageBonus_Base_DisplayFormat,
         StatDetail_SpecialDamageBonus_Add_DisplayFormat,
-        Stat_StaminaRegenBonus_Name,
-        StatDetail_StaminaRegenBonus_Base_DisplayFormat,
-        StatDetail_StaminaRegenBonus_Add_DisplayFormat,
+        Stat_ManaRegen_Name,
+        StatDetail_ManaRegen_Base_DisplayFormat,
+        StatDetail_ManaRegen_Add_DisplayFormat,
         Skill_Blade_Attack_Name,
         Skill_GreatSword_Sp_Front_Name,
         Skill_GreatSword_Sp_Front_Desc,
@@ -1684,8 +1680,8 @@ namespace EDT {
         WeaponType_Blade,
         WeaponType_Dagger,
         Weapon_Special,
-        Weapon_StaminaGain,
-        Weapon_SpecialForm_Strike,
+        Weapon_ManaOnHit,
+        Weapon_SpecialCooldown,
         Weapon_SpecialForm_Empower,
         Weapon_SpecialForm_Consume_Crit,
         Weapon_SpecialForm_Consume_Swing,
@@ -1969,7 +1965,6 @@ namespace EDT {
         MercenaryRank_8_Name,
         MercenaryRank_9_Name,
         Rank_Title,
-        Rank_RuneSlot,
         RiftOption_5_Desc,
         RiftOption_101_Name,
         RiftOption_101_Desc,
@@ -2469,9 +2464,9 @@ namespace EDT {
         Stat_HighHpDamageReduction_Name,
         StatDetail_HighHpDamageReduction_Base_DisplayFormat,
         StatDetail_HighHpDamageReduction_Add_DisplayFormat,
-        Stat_StaminaRegenAmp_Name,
-        StatDetail_StaminaRegenAmp_Base_DisplayFormat,
-        StatDetail_StaminaRegenAmp_Add_DisplayFormat,
+        Stat_ManaOnHit_Name,
+        StatDetail_ManaOnHit_Base_DisplayFormat,
+        StatDetail_ManaOnHit_Add_DisplayFormat,
         StatDetail_CritRate_Ratio_DisplayFormat,
         StatDetail_CritRate_Amp_DisplayFormat,
         StatDetail_AtkSpeed_Amp_DisplayFormat,
@@ -2588,12 +2583,9 @@ namespace EDT {
         Rune_FxChainDamage,
         Rune_FxChainPenalty,
         Rune_FxChainWindow,
-        Rune_FxHeavyDamage,
-        Rune_FxHeavyPenalty,
+        Rune_FxSpecialCost,
         Rune_FxRush,
         Rune_FxBlink,
-        Rune_FxSwingMana,
-        Rune_FxNaturalMana,
         Rune_FxMaxMana,
         Rune_FxLifeSteal,
         Rune_FxOverflow,
@@ -2604,6 +2596,10 @@ namespace EDT {
         Stat_BlockDamageReduction_Name,
         StatDetail_BlockDamageReduction_Base_DisplayFormat,
         StatDetail_BlockDamageReduction_Add_DisplayFormat,
+        StatDetail_ManaRegen_Ratio_DisplayFormat,
+        StatDetail_ManaOnHit_Ratio_DisplayFormat,
+        Weapon_SpecialForm_Consume_Always,
+        StatDetail_ManaRegen_Amp_DisplayFormat,
     }
 
     public enum Dungeon {
@@ -2642,7 +2638,7 @@ namespace EDT {
         OPT_APPEND_GreatSword_AtkSpeedBuff,
         OPT_ATKSPEED_GreatSword_Buff,
         OPT_SPECIAL_DAMAGE_BONUS_ADD,
-        OPT_STAMINA_REGEN_BONUS_ADD,
+        OPT_MANA_REGEN_ADD,
         OPT_MAX_MANA_ADD,
         OPT_EQ_1010202301_GRADE,
         OPT_EQ_1010202302_GRADE,
@@ -2693,7 +2689,7 @@ namespace EDT {
         OPT_CRIT_RATE_AMP,
         OPT_ATK_SPEED_AMP,
         OPT_CRIT_DAMAGE_AMP,
-        OPT_STAMINA_REGEN_AMP_ADD,
+        OPT_MANA_ON_HIT_ADD,
         OPT_DAMAGE_REDUCTION_ADD,
     }
 
@@ -3186,12 +3182,12 @@ namespace EDT {
         Stat_DamageTakenAmp,
         Stat_MaxBreakGauge,
         Stat_SpecialDamageBonus,
-        Stat_StaminaRegenBonus,
+        Stat_ManaRegen,
         Stat_SkillHitGuard,
         Stat_MaxMana,
         Stat_Def,
         Stat_HighHpDamageReduction,
-        Stat_StaminaRegenAmp,
+        Stat_ManaOnHit,
         Stat_DamageReduction,
         Stat_BlockDamageReduction,
     }
@@ -3242,8 +3238,8 @@ namespace EDT {
         StatDetail_MaxBreakGauge_Add,
         StatDetail_SpecialDamageBonus_Base,
         StatDetail_SpecialDamageBonus_Add,
-        StatDetail_StaminaRegenBonus_Base,
-        StatDetail_StaminaRegenBonus_Add,
+        StatDetail_ManaRegen_Base,
+        StatDetail_ManaRegen_Add,
         StatDetail_SkillHitGuard_Base,
         StatDetail_SkillHitGuard_Add,
         StatDetail_MaxMana_Base,
@@ -3253,8 +3249,8 @@ namespace EDT {
         StatDetail_Def_Ratio,
         StatDetail_HighHpDamageReduction_Base,
         StatDetail_HighHpDamageReduction_Add,
-        StatDetail_StaminaRegenAmp_Base,
-        StatDetail_StaminaRegenAmp_Add,
+        StatDetail_ManaOnHit_Base,
+        StatDetail_ManaOnHit_Add,
         StatDetail_CritRate_Ratio,
         StatDetail_CritRate_Amp,
         StatDetail_AtkSpeed_Amp,
@@ -3263,6 +3259,9 @@ namespace EDT {
         StatDetail_DamageReduction_Add,
         StatDetail_BlockDamageReduction_Base,
         StatDetail_BlockDamageReduction_Add,
+        StatDetail_ManaRegen_Ratio,
+        StatDetail_ManaOnHit_Ratio,
+        StatDetail_ManaRegen_Amp,
     }
 
     public enum Summon {

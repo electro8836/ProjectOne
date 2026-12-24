@@ -26,7 +26,6 @@ namespace ProjectOne.UI
 	{
 		private const string CurrentClass = "rank-step--current";
 		private const string FutureClass = "rank-step--future";
-		private const string RuneClass = "rank-step--rune";
 
 		private readonly List<VisualElement> _steps = new List<VisualElement>(9);
 
@@ -96,10 +95,9 @@ namespace ProjectOne.UI
 
 		// ── 작위 줄 ───────────────────────────────────────────────────
 
-		// 테이블 순서대로 한 번 만든다. 룬 칸 수가 앞 작위보다 늘어나는 작위에 룬 칸 표시를 단다.
+		// 테이블 순서대로 한 번 만든다.
 		private void buildLadder(VisualElement ladder)
 		{
-			int prevSlots = 0;
 			int rank = MercenaryRules.FirstRank;
 			Table_MercenaryRank.Row row = Table_MercenaryRank.Get(rank);
 			while (row != null)
@@ -110,11 +108,6 @@ namespace ProjectOne.UI
 				addLabel(step, "rank-step__no", rank.ToString());
 				addLabel(step, "rank-step__name", Loc.Get(row.Name));
 				addLabel(step, "rank-step__stats", formatRankStats(row));
-				addLabel(step, "rank-step__rune", Loc.Format(Localization.Rank_RuneSlot, row.RuneSlot));
-
-				bool opensRune = rank > MercenaryRules.FirstRank && row.RuneSlot > prevSlots;
-				step.EnableInClassList(RuneClass, opensRune);
-				prevSlots = row.RuneSlot;
 
 				ladder.Add(step);
 				_steps.Add(step);
@@ -163,19 +156,7 @@ namespace ProjectOne.UI
 			_trialButton.SetEnabled(_trialPending == false);
 			_trialTitle.text = Loc.Format(Localization.World_NextTrial, Loc.Get(next.Name));
 			_trialSub.text = Loc.Format(Localization.World_TrialBonus, formatRankStats(next))
-				+ formatRuneSlot(row, next)
 				+ formatTimeLimit(MercenaryRules.GetTrial(rank));
-		}
-
-		// 다음 작위에서 룬 칸이 늘어나면 " · 룬 칸 N".
-		private static string formatRuneSlot(Table_MercenaryRank.Row row, Table_MercenaryRank.Row next)
-		{
-			if (row == null || next.RuneSlot <= row.RuneSlot)
-			{
-				return string.Empty;
-			}
-
-			return " · " + Loc.Format(Localization.Rank_RuneSlot, next.RuneSlot);
 		}
 
 		private static string formatTimeLimit(Table_MercenaryTrial.Row trial)

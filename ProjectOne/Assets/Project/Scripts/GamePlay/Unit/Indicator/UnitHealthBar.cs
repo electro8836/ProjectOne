@@ -21,7 +21,7 @@ namespace ProjectOne.Unit
 		[Tooltip("체력바 테두리 스프라이트")]
 		[SerializeField] private SpriteRenderer _border;
 
-		[Tooltip("체력바 아래 보조 게이지 Fill 스프라이트 — 엘리트는 브레이크, 히어로는 스태미나. 없는 유닛은 비워 둔다")]
+		[Tooltip("체력바 아래 보조 게이지 Fill 스프라이트 — 엘리트는 브레이크, 히어로는 마나. 없는 유닛은 비워 둔다")]
 		[SerializeField] private SpriteRenderer _breakFill;
 
 		[Tooltip("보조 게이지 배경 스프라이트")]
@@ -59,7 +59,7 @@ namespace ProjectOne.Unit
 
 			_fullWidth = _fill.size.x;
 
-			// 보조 게이지는 엘리트(브레이크) · 히어로(스태미나)에만 있다 — 없으면 그냥 놔둔다.
+			// 보조 게이지는 엘리트(브레이크) · 히어로(마나)에만 있다 — 없으면 그냥 놔둔다.
 			if (_breakFill != null)
 			{
 				_breakFullWidth = _breakFill.size.x;
@@ -143,7 +143,7 @@ namespace ProjectOne.Unit
 		}
 
 		// 보조 게이지 비율(0~1)을 Fill 가로 길이에 반영한다.
-		// 체력과 달리 통지 이벤트가 없어 MonsterBreak(브레이크) · Hero(스태미나)가 직접 밀어 넣는다.
+		// 체력과 달리 통지 이벤트가 없어 MonsterBreak(브레이크) · Hero(마나)가 직접 밀어 넣는다.
 		public void SetBreakRatio(float ratio)
 		{
 			if (_breakFill == null)

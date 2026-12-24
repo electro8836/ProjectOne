@@ -106,7 +106,7 @@
 	color: #FFFFFF;
 }
 
-/* ── 장착 룬 6칸 (5·6번째는 작위가 연다) ── */
+/* ── 장착 룬 4칸 ── */
 
 .s-slots {
 	flex-direction: row;
@@ -160,36 +160,6 @@
 
 .slot:active .slot__frame {
 	translate: 0 4px;
-}
-
-/* 작위가 아직 열지 않은 칸 — 자물쇠 + 여는 작위 */
-.slot__lock {
-	display: none;
-	position: absolute;
-	left: 36px;
-	top: 36px;
-	width: 62px;
-	height: 62px;
-	background-image: url("../Violet/icon_lock.png");
-	-unity-background-scale-mode: scale-to-fit;
-	-unity-background-image-tint-color: #8C90AA;
-}
-
-.slot--sealed .slot__lock {
-	display: flex;
-}
-
-.slot--sealed .slot__frame {
-	background-color: #0C0D18;
-	border-color: #2A2E44;
-}
-
-.slot--sealed .slot__empty {
-	display: none;
-}
-
-.slot--sealed .slot__label {
-	color: #8C90AA;
 }
 
 /* 선택한 룬이 들어 있는 칸 */

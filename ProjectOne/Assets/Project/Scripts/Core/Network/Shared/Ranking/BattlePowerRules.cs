@@ -101,7 +101,7 @@ namespace ProjectOne.Shared
 			}
 
 			int sum = 0;
-			for (int i = 0; i < rune.slots.Count; i++)
+			for (int i = 0; i < rune.slots.Count && i < RuneRules.SlotCount; i++)
 			{
 				OwnedRuneDto owned = RuneRules.Find(rune, rune.slots[i]);
 				if (owned == null)

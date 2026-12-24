@@ -8,10 +8,10 @@ namespace ProjectOne.Unit
 {
 	// 마나와 특수공격 (지침 4.3 · 4.4 · 4.5). Hero 가 하나를 가지고, 장착 무기 행이 발동 조건 · 형태 · 수치를 정한다.
 	//
-	//   발동 조건(SpecialTrigger)
-	//     Full    마나가 가득 차면 다음 평타 적중 시 확정, 마나 전부 (대검)
-	//     Swing   적을 맞힌 휘두르기마다 확률, 고정 마나 (태도)
-	//     Crit    평타가 치명으로 맞으면 확률, 고정 마나 (단검)
+	//   발동 — 조건(SpecialTrigger) · 확률 · 마나 · 쿨타임 네 칸으로 정한다
+	//     Swing   적을 맞힌 휘두르기 (대검 · 태도)
+	//     Crit    평타 치명 (단검)
+	//     쿨타임이 끝났고 마나가 비용 이상일 때만 판정한다. 최대 마나가 비용보다 작으면 발동하지 않는다.
 	//   형태(SpecialForm)
 	//     Instant 발동한 순간 그 자리에서 나간다
 	//     Replace 대체평타 — N초 동안 평타 자리가 다른 공격으로 바뀐다
@@ -19,12 +19,11 @@ namespace ProjectOne.Unit
 	// 즉시형에 대체평타 공격(EmpowerAttack)이 있으면 "다음 적중 추가 공격"으로 쓴다 (태도 가속, 지침 4.6) —
 	// 발동할 때 1번분을 저장하고(쌓이지 않음), 다음 평타가 적중하면 그 휘두르기에 맞은 적에게 낸 뒤 발동 판정을 한다.
 	//
-	// 회복은 스윙 회복(적을 맞힌 휘두르기 1번당 무기 고정량, 대체평타 포함)과 자연 회복(초당)이고,
-	// 둘 다 마나 회복 스탯(%)을 곱한다. 대체평타 중에도 회복은 멈추지 않지만 발동 판정은 하지 않는다.
+	// 회복은 적중 시 마나(적을 맞힌 휘두르기 1번당, 대체평타 포함)와 마나 재생(초당) 스탯이고,
+	// 둘 다 특성 지혜의 마나 회복 증폭을 곱한다. 대체평타 중에도 회복은 멈추지 않지만 발동 판정은 하지 않는다.
 	//
 	// 특수공격의 피해 · 범위 배율은 발동할 때 정해 다음 발동까지 유지한다 — 특수공격 스킬은 특수공격으로만 쓰이므로
 	// 대체평타 동안의 공격과 늦게 터지는 장판도 그 발동의 배율을 받는다.
-	//   대검 마나 비례 (지침 4.4)  r = 쓴 마나 ÷ 100, 피해 × r^MANA_DAMAGE_POWER, 범위 × (1 + (r - 1) × MANA_AREA_SLOPE, 한도 MANA_AREA_CAP)
 	//   장비 강화 (지침 8.2 형식 2 · 29)  "특수공격 발동 시" 장비 효과(SpecialBoost)가 이번 발동에 더한다
 	//   룬 특수공격 묶음 · 넘쳐흐름 (지침 7.2)  장비 강화와 같은 칸에 더한다
 	public sealed class HeroMana
@@ -32,16 +31,6 @@ namespace ProjectOne.Unit
 		// 기본 최대 마나 — 그 위는 최대 마나 스탯으로 늘린다 (지침 4.3)
 		public const float BaseMax = 100f;
 
-		// 대검 마나 비례 `가안` — 피해는 r 보다 가파르게, 범위는 조금만 오르고 자체 한도가 있다
-		private const float MANA_DAMAGE_POWER = 1.5f;
-		private const float MANA_AREA_SLOPE = 0.25f;
-		private const float MANA_AREA_CAP = 0.2f;
-
-		// 자연 회복 — 초당 `가안` (지침 4.2)
-		private const float NaturalRegenPerSecond = 2f;
-
-		// 룬 큰 한 방 — 마나를 이만큼 이상 쓰면 "많이 쓴" 특수공격이다 (지침 7.2)
-		private const float HEAVY_COST = 30f;
 		// 룬 넘쳐흐름 — 넘친 마나 1당 다음 특수공격 피해 증가
 		private const float OVERFLOW_PER_MANA = 0.01f;
 
@@ -53,8 +42,14 @@ namespace ProjectOne.Unit
 		private float _current;
 		private float _replaceRemaining;
 
+		// 특수공격 쿨타임 — 대체평타는 끝난 뒤부터 센다
+		private float _cooldownRemaining;
+
 		// 저장된 "다음 적중 추가 공격" 1번분
 		private bool _followUpReady;
+
+		// 이번 휘두르기의 치명 발동 판정을 이미 했는가 — 여러 명이 치명으로 맞아도 한 번만 판정한다 (지침 4.4)
+		private bool _critChecked;
 
 		// 특수공격을 쓰지 않은 시간 (장비 쉰 시간 강화)
 		private float _idleSeconds;
@@ -157,6 +152,7 @@ namespace ProjectOne.Unit
 			_weapon = weapon;
 			_current = 0f;
 			_replaceRemaining = 0f;
+			_cooldownRemaining = 0f;
 			_followUpReady = false;
 			_idleSeconds = 0f;
 			_chainSeconds = float.MaxValue;
@@ -202,6 +198,7 @@ namespace ProjectOne.Unit
 			else
 			{
 				_chainSeconds += dt;
+				_cooldownRemaining = Mathf.Max(0f, _cooldownRemaining - dt);
 			}
 
 			if (HasWeapon == true)
@@ -216,12 +213,12 @@ namespace ProjectOne.Unit
 				}
 				else if (_current < max || _hero.Runes.Get(RuneEffectType.Overflow) > 0f)
 				{
-					addMana(NaturalRegenPerSecond * (1f + _hero.Runes.Get(RuneEffectType.NaturalMana)) * dt);
+					addMana(getStat(Stat.Stat_ManaRegen) * dt);
 				}
 			}
 		}
 
-		// 장비 효과의 마나 고정량 회복 — 마나 회복 스탯을 곱하지 않는다 (지침 8.2)
+		// 장비 효과의 마나 고정량 회복 — 마나 회복 증폭을 곱하지 않는다 (지침 8.2)
 		public void Gain(float amount)
 		{
 			if (HasWeapon == false || amount <= 0f)
@@ -248,6 +245,7 @@ namespace ProjectOne.Unit
 		{
 			_current = 0f;
 			_replaceRemaining = 0f;
+			_cooldownRemaining = 0f;
 			_followUpReady = false;
 			_idleSeconds = 0f;
 			_chainSeconds = float.MaxValue;
@@ -273,6 +271,7 @@ namespace ProjectOne.Unit
 				return;
 			}
 
+			_critChecked = false;
 			bool isReplaceAttack = IsSpecialSkill(id) == true && IsSwing(id) == true;
 			if (IsSwing(id) == false)
 			{
@@ -286,27 +285,16 @@ namespace ProjectOne.Unit
 				SkillExecutor.Execute(_weapon.EmpowerAttack, _hero, 1f, true, origin, victims);
 			}
 
-			// 발동 판정 → 스윙 회복 순서. 대체평타 중 · 이동기를 미루는 중에는 판정하지 않는다 (지침 3.1 · 4.5).
-			if (IsReplacing == false && isReplaceAttack == false && isHeldByMove() == false)
+			// 발동 판정 → 마나 회복 순서. 대체평타 중 · 이동기를 미루는 중에는 판정하지 않는다 (지침 3.1 · 4.5).
+			if (_weapon.SpecialTrigger == SpecialTrigger.Swing && IsReplacing == false && isReplaceAttack == false && isHeldByMove() == false)
 			{
-				if (_weapon.SpecialTrigger == SpecialTrigger.Full)
-				{
-					float max = Max;
-					if (max > 0f && _current >= max)
-					{
-						fire(_current, origin, victims);
-					}
-				}
-				else if (_weapon.SpecialTrigger == SpecialTrigger.Swing)
-				{
-					tryChance(origin, victims);
-				}
+				tryFire(origin, victims);
 			}
 
-			addMana(_weapon.StaminaGain * (1f + _hero.Runes.Get(RuneEffectType.SwingMana)));
+			addMana(getStat(Stat.Stat_ManaOnHit));
 		}
 
-		// 평타의 치명 — 맞은 적마다 (SkillEffectApplier). "치명 시" 발동만 반응한다.
+		// 평타의 치명 — 맞은 적마다 불리지만 (SkillEffectApplier) 휘두르기 1번당 첫 치명만 판정한다.
 		public void OnNormalCrit(EDT.Skill id, UnitBase victim)
 		{
 			if (HasWeapon == false || IsReplacing == true || IsSpecialSkill(id) == true || victim == null || isHeldByMove() == true)
@@ -314,24 +302,31 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			if (_weapon.SpecialTrigger != SpecialTrigger.Crit)
+			if (_weapon.SpecialTrigger != SpecialTrigger.Crit || _critChecked == true)
 			{
 				return;
 			}
 
+			_critChecked = true;
+
 			_victims.Clear();
 			_victims.Add(victim);
-			tryChance(victim.HitCenter, _victims);
+			tryFire(victim.HitCenter, _victims);
 		}
 
 		// 돌진 · 대시 특수공격은 유저가 조이스틱으로 움직이는 동안 쓰지 않는다 (지침 3.1).
-		// 가득 차면 발동은 가득 찬 채로 기다렸다가 멈춘 뒤 다음 적중에 쓰고, 확률 발동은 판정을 건너뛴다.
+		// 그동안의 적중은 발동 판정을 건너뛴다.
 		private bool isHeldByMove()
 		{
 			return _weapon.SpecialHoldOnMove == true && _hero.IsManualMoving == true;
 		}
 
-		// 마나 회복 스탯(%)과 마나 회복 증폭을 곱해 더한다 — 스윙 회복 · 자연 회복 공통 (지침 4.3)
+		private float getStat(Stat stat)
+		{
+			return (_hero.Stats != null) ? _hero.Stats.GetStat(stat) : 0f;
+		}
+
+		// 특성 지혜의 마나 회복 증폭을 곱해 더한다 — 적중 시 마나 · 마나 재생 공통 (지침 6.3)
 		private void addMana(float amount)
 		{
 			if (amount <= 0f)
@@ -339,45 +334,38 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			if (_hero.Stats != null)
-			{
-				amount *= (1f + _hero.Stats.GetStat(Stat.Stat_StaminaRegenBonus)) * (1f + _hero.Stats.GetStat(Stat.Stat_StaminaRegenAmp));
-			}
-
-			setMana(_current + amount);
+			setMana(_current + amount * (1f + _hero.Traits.ManaRecoveryAmp));
 		}
 
-		// 최대치로 자르고(넘친 양은 룬 넘쳐흐름이 모은다), 가득 차는 순간 "마나가 가득 차면" 장비 효과를 알린다 (지침 8.2 형식 8)
+		// 최대치로 자른다. 넘친 양은 룬 넘쳐흐름이 모은다.
 		private void setMana(float value)
 		{
 			float max = Max;
-			bool wasFull = _current >= max;
 			if (value > max)
 			{
 				_overflow = Mathf.Min(_hero.Runes.Get(RuneEffectType.Overflow), _overflow + (value - max) * OVERFLOW_PER_MANA);
 			}
 
 			_current = Mathf.Min(max, value);
-			if (wasFull == false && max > 0f && _current >= max && _hero.SkillContainer != null)
-			{
-				_hero.SkillContainer.TriggerOnManaFull();
-			}
 		}
 
-		// 확률 발동 — 판정하는 순간 마나가 비용보다 적으면 발동하지 않는다 (지침 4.4)
-		private void tryChance(Vector2 origin, List<UnitBase> victims)
+		// 쿨타임이 끝났고 마나가 비용 이상이면 확률로 발동한다 (지침 4.4)
+		private void tryFire(Vector2 origin, List<UnitBase> victims)
 		{
-			if (_current < _weapon.SpecialCost || Random.value >= _weapon.SpecialChance)
+			// 비용은 룬 큰 한 방이 늘린다 — 최대 마나보다 커지면 발동하지 않는다
+			float cost = _weapon.SpecialCost * (1f + _hero.Runes.Get(RuneEffectType.SpecialCost));
+			if (_cooldownRemaining > 0f || _current < cost || Random.value >= _weapon.SpecialChance)
 			{
 				return;
 			}
 
-			fire(_weapon.SpecialCost, origin, victims);
+			fire(cost, origin, victims);
 		}
 
 		private void fire(float cost, Vector2 origin, List<UnitBase> victims)
 		{
 			_current = Mathf.Max(0f, _current - cost);
+			_cooldownRemaining = _weapon.SpecialCooldown;
 			bool blinked = _hero.Runes.MoveForSpecial(victims);
 
 			// 시전 전에 알려야 "특수공격이 발동하면" 버프와 강화가 이번 특수공격에 걸린다 (지침 4.5)
@@ -388,18 +376,11 @@ namespace ProjectOne.Unit
 				_hero.SkillContainer.TriggerOnSpecial(origin);
 			}
 
-			float damageScale = Mathf.Max(0f, 1f + _boostDamage + takeRuneDamage(cost));
+			float damageScale = Mathf.Max(0f, 1f + _boostDamage + takeRuneDamage());
 			float areaScale = 1f + _boostArea + _hero.Runes.Get(RuneEffectType.SpecialArea);
 			if (blinked == true)
 			{
 				areaScale += _hero.Runes.Get(RuneEffectType.BlinkArea);
-			}
-
-			if (_weapon.SpecialTrigger == SpecialTrigger.Full)
-			{
-				float r = cost / BaseMax;
-				damageScale *= Mathf.Pow(r, MANA_DAMAGE_POWER);
-				areaScale *= 1f + Mathf.Clamp((r - 1f) * MANA_AREA_SLOPE, 0f, MANA_AREA_CAP);
 			}
 
 			setSpecialScale(damageScale, areaScale);
@@ -424,12 +405,11 @@ namespace ProjectOne.Unit
 			}
 		}
 
-		// 룬이 이번 특수공격에 더하는 피해 — 연격 · 큰 한 방 · 넘쳐흐름. 모아 둔 넘친 마나는 여기서 쓴다.
-		private float takeRuneDamage(float cost)
+		// 룬이 이번 특수공격에 더하는 피해 — 연격 · 넘쳐흐름. 모아 둔 넘친 마나는 여기서 쓴다.
+		private float takeRuneDamage()
 		{
 			HeroRunes runes = _hero.Runes;
-			float sum = (cost >= HEAVY_COST) ? runes.Get(RuneEffectType.HeavyDamage) : runes.Get(RuneEffectType.HeavyPenalty);
-			sum += (_chainSeconds <= runes.Get(RuneEffectType.ChainWindow)) ? runes.Get(RuneEffectType.ChainDamage) : runes.Get(RuneEffectType.ChainPenalty);
+			float sum = (_chainSeconds <= runes.Get(RuneEffectType.ChainWindow)) ? runes.Get(RuneEffectType.ChainDamage) : runes.Get(RuneEffectType.ChainPenalty);
 			sum += Mathf.Min(_overflow, runes.Get(RuneEffectType.Overflow));
 			_overflow = 0f;
 			return sum;

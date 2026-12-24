@@ -360,20 +360,23 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 특수공격 발동 규칙 · 대체평타 시간 · 스윙 회복량 (지침 4.2 · 4.4 · 4.5)
+		// 특수공격 발동 규칙 · 쿨타임 · 대체평타 시간 · 적중 시 마나 (지침 4.2 · 4.4 · 4.5)
 		private static string getSpecialRule(Table_Equipment.Row equip)
 		{
 			string rule;
-			switch (equip.SpecialTrigger)
+			if (equip.SpecialTrigger == SpecialTrigger.Swing && equip.SpecialChance >= 1f)
 			{
-				case SpecialTrigger.Swing:
-				case SpecialTrigger.Crit:
-					Localization key = (equip.SpecialTrigger == SpecialTrigger.Crit) ? Localization.Weapon_SpecialForm_Consume_Crit : Localization.Weapon_SpecialForm_Consume_Swing;
-					rule = Loc.Format(key, UnityEngine.Mathf.RoundToInt(equip.SpecialChance * 100f), equip.SpecialCost);
-					break;
-				default:
-					rule = Loc.Get(Localization.Weapon_SpecialForm_Strike);
-					break;
+				rule = Loc.Format(Localization.Weapon_SpecialForm_Consume_Always, equip.SpecialCost);
+			}
+			else
+			{
+				Localization key = (equip.SpecialTrigger == SpecialTrigger.Crit) ? Localization.Weapon_SpecialForm_Consume_Crit : Localization.Weapon_SpecialForm_Consume_Swing;
+				rule = Loc.Format(key, UnityEngine.Mathf.RoundToInt(equip.SpecialChance * 100f), equip.SpecialCost);
+			}
+
+			if (equip.SpecialCooldown > 0f)
+			{
+				rule += "\n" + Loc.Format(Localization.Weapon_SpecialCooldown, equip.SpecialCooldown);
 			}
 
 			if (equip.SpecialForm == SpecialForm.Replace)
@@ -381,7 +384,7 @@ namespace ProjectOne.UI
 				rule += "\n" + Loc.Format(Localization.Weapon_SpecialForm_Empower, equip.SpecialDuration);
 			}
 
-			return rule + "\n" + Loc.Format(Localization.Weapon_StaminaGain, equip.StaminaGain);
+			return rule + "\n" + Loc.Format(Localization.Weapon_ManaOnHit, equip.ManaOnHit);
 		}
 
 		private static string getFormLabel(AttackForm form)

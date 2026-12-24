@@ -115,14 +115,13 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 공격 무효화 알림 (회피/막기 — HP 변화가 없다). 데미지 텍스트의 MISS/BLOCK 표시에서 구독.
-		// DamageTakenEvent 로는 담을 수 없다 — SkillEffectApplier.dealDamage 가
-		// TakeDamage 호출 전에 조기 리턴하므로 그 이벤트 자체가 나가지 않는다.
+		// 회피 · 막기 알림. 데미지 텍스트의 MISS/BLOCK 표시에서 구독.
+		// 회피와 장비 화살막이는 피해가 없어 DamageTakenEvent 가 나가지 않고, 막기는 줄어든 피해의 DamageTakenEvent 가 따로 나간다.
 		public readonly struct DamageAvoidedEvent
 		{
 				public readonly UnitBase Target;
 				public readonly UnitBase Attacker;
-				public readonly bool IsBlocked;   // false=회피(MISS), true=장비 화살막이가 투사체를 막음(BLOCK)
+				public readonly bool IsBlocked;   // false=회피(MISS), true=막기 · 장비 화살막이(BLOCK)
 
 				public DamageAvoidedEvent(UnitBase target, UnitBase attacker, bool isBlocked)
 				{

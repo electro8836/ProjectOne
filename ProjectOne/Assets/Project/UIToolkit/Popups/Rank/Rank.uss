@@ -122,24 +122,6 @@
 	-unity-text-outline-width: 0;
 }
 
-/* 룬 칸이 열리는 작위 */
-.rank-step__rune {
-	display: none;
-	flex-shrink: 0;
-	margin: 0;
-	padding: 2px 14px;
-	border-radius: 10px;
-	background-color: #4A3E78;
-	font-size: 22px;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-}
-
-.rank-step--rune .rank-step__rune {
-	display: flex;
-}
-
 .rank-step--current {
 	border-width: 3px;
 	border-color: #FFE65A;

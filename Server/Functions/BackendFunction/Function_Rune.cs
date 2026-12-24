@@ -44,14 +44,7 @@ namespace BackendFunction
 					return FuncResult.Error(runeErr);
 				}
 
-				// 5·6번째 칸은 작위가 연다 (스킬성장 설계 7.4)
-				if (MercenaryOps.Load(out MercenaryDto mercenary, out string mercenaryErr) == false)
-				{
-					return FuncResult.Error(mercenaryErr);
-				}
-
-				int unlocked = RuneRules.GetUnlockedSlotCount(MercenaryRules.GetRank(mercenary));
-				string invalid = RuneRules.ValidateSlots(rune, req.slots, unlocked);
+				string invalid = RuneRules.ValidateSlots(rune, req.slots);
 				if (invalid != null)
 				{
 					return FuncResult.Error("invalid slots: " + invalid);

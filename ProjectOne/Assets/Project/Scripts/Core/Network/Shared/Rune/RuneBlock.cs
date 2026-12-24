@@ -28,7 +28,6 @@ namespace ProjectOne.Shared
 		None = 0,
 		InvalidSlot,	// 슬롯 번호가 범위 밖
 		NotOwned,		// 보유하지 않은 룬
-		Locked,			// 보스전 안에서는 바꿀 수 없다 (설계 7.2)
-		NotUnlocked		// 작위가 아직 열지 않은 칸 (설계 7.4)
+		Locked			// 보스전 안에서는 바꿀 수 없다 (설계 7.2)
 	}
 }

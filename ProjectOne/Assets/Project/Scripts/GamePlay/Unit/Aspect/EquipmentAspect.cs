@@ -46,6 +46,12 @@ namespace ProjectOne.Unit
 					apply(hero, _buffer[i]);
 				}
 
+				// 무기 행의 적중 시 마나 기본값 — 장비 옵션과 합쳐 스탯 하나로 본다 (빌드 지침 4.2)
+				if (instance.Equipment != null && instance.Equipment.ManaOnHit > 0f)
+				{
+					hero.Stats.AddModifier(StatDetail.StatDetail_ManaOnHit_Add, instance.Equipment.ManaOnHit, Source);
+				}
+
 				registerEffects(hero, instance.Equipment);
 			}
 		}

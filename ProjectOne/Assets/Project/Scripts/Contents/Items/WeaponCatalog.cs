@@ -123,14 +123,14 @@ namespace ProjectOne.Items
 				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 특수공격이 없습니다: {row.SpecialSkill}");
 			}
 
-			if (row.SpecialTrigger != SpecialTrigger.Full && (row.SpecialChance <= 0f || row.SpecialCost < 1f))
+			if (row.SpecialChance <= 0f || row.SpecialCost < 1f)
 			{
-				Debug.LogError($"[WeaponCatalog] 확률 발동 무기 {row.ID} 에 발동 확률 · 마나 비용(1 이상)이 없습니다.");
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 에 발동 확률 · 마나 비용(1 이상)이 없습니다.");
 			}
 
-			if (row.StaminaGain <= 0f)
+			if (row.ManaOnHit <= 0f)
 			{
-				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 스윙 회복량이 없습니다.");
+				Debug.LogError($"[WeaponCatalog] 무기 {row.ID} 의 적중 시 마나가 없습니다.");
 			}
 		}
 	}

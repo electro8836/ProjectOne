@@ -15,7 +15,7 @@
 
 		<ui:VisualElement class="page s-page">
 
-			<!-- 장착 룬 6칸 (5·6번째는 작위가 연다) -->
+			<!-- 장착 룬 4칸 -->
 			<ui:VisualElement class="s-section">
 				<ui:VisualElement class="s-section__bar" />
 				<ui:Label text="#Rune_Equipped" class="s-section__title" />
@@ -40,14 +40,6 @@
 				</ui:VisualElement>
 				<ui:VisualElement name="slot-3" class="slot">
 					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="#Common_EmptySlot" class="slot__empty" picking-mode="Ignore" /></ui:VisualElement>
-					<ui:Label text="" class="slot__label" />
-				</ui:VisualElement>
-				<ui:VisualElement name="slot-4" class="slot">
-					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="#Common_EmptySlot" class="slot__empty" picking-mode="Ignore" /><ui:VisualElement class="slot__lock" picking-mode="Ignore" /></ui:VisualElement>
-					<ui:Label text="" class="slot__label" />
-				</ui:VisualElement>
-				<ui:VisualElement name="slot-5" class="slot">
-					<ui:VisualElement class="slot__frame"><ui:VisualElement class="icon slot__icon" /><ui:Label text="#Common_EmptySlot" class="slot__empty" picking-mode="Ignore" /><ui:VisualElement class="slot__lock" picking-mode="Ignore" /></ui:VisualElement>
 					<ui:Label text="" class="slot__label" />
 				</ui:VisualElement>
 			</ui:VisualElement>

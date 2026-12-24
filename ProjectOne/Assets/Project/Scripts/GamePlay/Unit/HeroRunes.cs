@@ -13,7 +13,7 @@ namespace ProjectOne.Unit
 	// 스탯 행은 스탯 모디파이어로 걸고(장비와 같은 자리에 더해진다), 나머지는 효과 종류별 합으로 들고 있는다.
 	//   평타 모양 · 룬 스킬 수치   SkillResolver 가 직접 읽는다
 	//   치명 묶음 · 피의 대가      DamageCalculator 가 읽는다
-	//   특수공격 · 마나 묶음       HeroMana 가 읽는다
+	//   특수공격 묶음 · 최대 마나  HeroMana 가 읽는다 (마나 재생 · 적중 시 마나는 스탯 모디파이어다)
 	//   생존 묶음                  여기서 처리한다 — 흡혈, 보호막, 결계석이 깨질 때 밀어냄
 	public sealed class HeroRunes
 	{

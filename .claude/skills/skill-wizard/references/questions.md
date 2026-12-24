@@ -381,7 +381,7 @@ inspect 의 ParamDef 가 이 표와 다르면 inspect 를 따른다. 슬롯이 �
 
 ### E7. OnHitTrigger — EffectType = Damage 일 때만 묻는다. 선택
 ```
-1. TRUE - 이 타격이 OnHit/OnCrit 스킬 발동과 흡혈(Stat_LifeOnHit)의 기점이 된다 (평타 데미지에 사용)
+1. TRUE - 이 타격이 OnHit/OnCrit 스킬 발동과 흡혈(룬 흡혈 송곳니)의 기점이 된다 (평타 데미지에 사용)
 2. FALSE - 기본값
 ```
 - HitCount > 1 인데 TRUE 를 고르면 확인한다.

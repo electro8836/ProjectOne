@@ -5899,6 +5899,14 @@
     "TalentStep.BattlePower": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Equipment.ManaOnHit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Equipment.SpecialCooldown": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }
