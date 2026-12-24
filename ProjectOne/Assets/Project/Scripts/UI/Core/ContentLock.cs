@@ -46,8 +46,6 @@ namespace ProjectOne.UI
 			{
 				case UnlockContent.Mercenary:
 					return Loc.Get(Localization.Unlock_Mercenary);
-				case UnlockContent.Engrave:
-					return Loc.Get(Localization.Common_Engrave);
 				default:
 					return string.Empty;
 			}

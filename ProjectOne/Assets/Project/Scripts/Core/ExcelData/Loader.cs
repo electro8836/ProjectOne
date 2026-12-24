@@ -865,28 +865,6 @@ namespace EDT {
             }
             #endregion
 
-            #region Table - TalentNode
-            {
-                CurrentFile = Table_TalentNode.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_TalentNode._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - TalentEngravePoint
-            {
-                CurrentFile = Table_TalentEngravePoint.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_TalentEngravePoint._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
             #region Table - TalentTrait
             {
                 CurrentFile = Table_TalentTrait.Filename;

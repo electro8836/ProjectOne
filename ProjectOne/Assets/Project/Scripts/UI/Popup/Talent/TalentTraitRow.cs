@@ -9,7 +9,7 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 특성 한 줄 — 아이콘 · 이름 · 넣은 점수 · 지금 올려 주는 스탯 · [+], 아래에 15 · 30 · 50점 단계 (특성 설계 6.2).
+	// 특성 한 줄 — 아이콘 · 이름 · 넣은 점수 · 지금 올려 주는 스탯 · [+], 아래에 15 · 30 · 50점 단계 (특성 설계 5장).
 	// 값은 Presenter 가 Refresh 로 넣는다.
 	public sealed class TalentTraitRow
 	{

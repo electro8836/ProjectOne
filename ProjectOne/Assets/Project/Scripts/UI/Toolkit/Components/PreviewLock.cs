@@ -23,7 +23,6 @@ namespace ProjectOne.UI
 		private readonly List<VisualElement> _targets = new List<VisualElement>(2);
 
 		private bool _locked;
-		private bool _applied = true;
 
 		public PreviewLock(UnlockContent content, VisualElement bandParent, int bandIndex)
 		{
@@ -81,22 +80,14 @@ namespace ProjectOne.UI
 			return _locked;
 		}
 
-		// 잠금 표시를 걸 맥락인가 — 같은 버튼을 다른 콘텐츠와 나눠 쓰는 화면은 그 콘텐츠를 보이는 동안 걷는다.
-		public void SetApplied(bool applied)
-		{
-			_applied = applied;
-			apply();
-		}
-
 		private void apply()
 		{
-			bool shown = _locked == true && _applied == true;
 			for (int i = 0; i < _targets.Count; i++)
 			{
-				_targets[i].EnableInClassList(LockedClass, shown);
+				_targets[i].EnableInClassList(LockedClass, _locked);
 			}
 
-			_band.EnableInClassList(HiddenClass, shown == false);
+			_band.EnableInClassList(HiddenClass, _locked == false);
 		}
 	}
 }

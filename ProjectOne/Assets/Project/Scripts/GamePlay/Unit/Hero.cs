@@ -27,14 +27,6 @@ namespace ProjectOne.Unit
 			get { return _traits; }
 		}
 
-		// 각인 효과(투지 · 지배 · 위압 · 패도). 값은 TalentAspect 가 넣는다.
-		private HeroEngrave _engrave;
-
-		public HeroEngrave Engrave
-		{
-			get { return _engrave; }
-		}
-
 		// 장착 룬의 효과 합과 상태. 값은 SkillAspect 가 넣는다.
 		private HeroRunes _runes;
 
@@ -84,7 +76,6 @@ namespace ProjectOne.Unit
 		{
 			base.Awake();
 			_weapon = this.GetComponent<HeroWeapon>();
-			_engrave = new HeroEngrave(this);
 			_mana = new HeroMana(this);
 			_runes = new HeroRunes(this);
 			_healthBar = this.GetComponentInChildren<UnitHealthBar>(true);
@@ -103,7 +94,6 @@ namespace ProjectOne.Unit
 
 			if (IsDead == false)
 			{
-				_engrave.Tick(dt);
 				_mana.Tick(dt);
 				_runes.Tick(dt);
 				if (_healthBar != null)
@@ -130,7 +120,6 @@ namespace ProjectOne.Unit
 		protected override void Die()
 		{
 			base.Die();
-			_engrave.OnDied();
 			_mana.OnDied();
 			_runes.OnDied();
 

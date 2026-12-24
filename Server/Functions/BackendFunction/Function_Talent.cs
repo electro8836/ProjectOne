@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using BackEnd;
-using EDT;
 using Newtonsoft.Json;
 using ProjectOne.Shared;
 
@@ -30,17 +29,12 @@ namespace BackendFunction
 			{
 				dto.traits = new List<TraitPointDto>();
 			}
-
-			if (dto.engraveNodes == null)
-			{
-				dto.engraveNodes = new List<int>();
-			}
 		}
 	}
 
 	public class TalentFunctions
 	{
-		// SaveTalent — 특성 · 각인의 최종 상태를 서버 레벨 · 퀘스트로 검증하고 교체한다(특성 설계 8장).
+		// SaveTalent — 특성의 최종 상태를 서버 레벨로 검증하고 교체한다(특성 설계 7장).
 		// 하나라도 규칙을 어기면 아무것도 저장하지 않는다 — 클라가 dirty 를 되살려 다음에 재전송한다.
 		public Stream SaveTalent()
 		{
@@ -69,18 +63,8 @@ namespace BackendFunction
 					return FuncResult.Error(characterErr);
 				}
 
-				if (MyData.Load("USER_QUEST", out QuestDto quest, out string questErr) == false)
-				{
-					return FuncResult.Error(questErr);
-				}
-
-				if (req.talent.line != (int)EngraveLine.None && QuestRules.IsUnlocked(UnlockContent.Engrave, quest.clearedQuestId) == false)
-				{
-					return FuncResult.Error("content locked: " + UnlockContent.Engrave);
-				}
-
 				int level = CharacterRules.LevelFromExp(character.totalExp);
-				if (TalentRules.Validate(req.talent, level, quest.clearedQuestId, out string invalid) == false)
+				if (TalentRules.Validate(req.talent, level, out string invalid) == false)
 				{
 					return FuncResult.Error("invalid talent: " + invalid);
 				}

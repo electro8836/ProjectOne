@@ -3,47 +3,25 @@
 	<Style src="../../Common/Violet.uss" />
 	<Style src="../Popups.uss" />
 	<Style src="Talent.uss" />
-	<Style src="../../Components/PreviewLock.uss" />
 
-	<!-- 특성 — 위: 포인트 · [특성 | 권능] · 닫기. 특성 탭은 다섯 줄 목록, 권능 탭은 화면 전체가 보드. 아래: [중앙](권능) · [초기화] · 고른 노드 정보 -->
+	<!-- 특성 — 위: 포인트 · 제목 · 닫기. 가운데: 다섯 특성 목록. 아래: [초기화] -->
 	<ui:VisualElement name="popup" class="popup theme-violet talent">
 		<ui:VisualElement class="safe-bleed talent__back" />
 		<ui:VisualElement name="stars" class="talent__layer" picking-mode="Ignore" />
-		<!-- 특성 줄은 TalentTraitRow, 노드 · 연결선은 TalentBoardView 가 만든다 -->
+		<!-- 특성 줄은 TalentTraitRow 가 만든다 -->
 		<ui:ScrollView name="trait-list" class="talent__traits" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
-		<ui:VisualElement name="board-engrave" class="talent__layer talent__viewport" />
 
 		<ui:VisualElement class="talent__point" picking-mode="Ignore">
 			<ui:Label name="point-title" text="#Talent_RemainPoint" class="talent__point-title" picking-mode="Ignore" />
 			<ui:Label name="point-value" text="0" class="talent__point-value" picking-mode="Ignore" />
 		</ui:VisualElement>
-		<ui:VisualElement class="talent-toggle">
-			<ui:Button name="tab-common" class="talent-toggle__item"><ui:Label text="#Common_Talent" class="talent-toggle__text" picking-mode="Ignore" /></ui:Button>
-			<ui:Button name="tab-engrave" class="talent-toggle__item">
-				<ui:Label text="#Common_Engrave" class="talent-toggle__text" picking-mode="Ignore" />
-			</ui:Button>
-		</ui:VisualElement>
+		<ui:Label text="#Common_Talent" class="talent__title" picking-mode="Ignore" />
 		<ui:Button name="close" text="" class="btn btn--icon talent__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
 
 		<ui:VisualElement class="talent__bottom" picking-mode="Ignore">
 			<ui:Label name="notice" text="" class="talent__notice" picking-mode="Ignore" />
 			<ui:VisualElement class="talent__tools" picking-mode="Ignore">
-				<ui:Button name="center" text="#Talent_Center" class="btn btn--small" />
 				<ui:Button name="reset" text="#Common_ResetAll" class="btn btn--small talent__reset" />
-			</ui:VisualElement>
-			<ui:VisualElement name="card" class="talent-card">
-				<ui:VisualElement name="card-frame" class="talent-card__frame"><ui:VisualElement name="card-icon" class="talent-card__icon" /></ui:VisualElement>
-				<ui:VisualElement class="talent-card__body">
-					<ui:VisualElement class="talent-card__head">
-						<ui:Label name="card-name" text="" class="talent-card__name" />
-						<ui:Label name="card-sub" text="" class="talent-card__sub" />
-					</ui:VisualElement>
-					<ui:Label name="card-desc" text="" class="talent-card__desc" />
-				</ui:VisualElement>
-				<ui:VisualElement class="talent-card__side">
-					<ui:Label name="card-cost" text="" class="talent-card__cost" />
-					<ui:Button name="action" text="#Common_Activate" class="btn talent-card__action" />
-				</ui:VisualElement>
 			</ui:VisualElement>
 		</ui:VisualElement>
 	</ui:VisualElement>

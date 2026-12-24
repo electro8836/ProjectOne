@@ -7,7 +7,6 @@
 # 구운 버튼은 쓰는 높이 그대로라 USS 에서는 좌우만 9-slice(30px, 배율 1px)로 늘린다.
 # 출력: ProjectOne/Assets/Project/UIToolkit/Violet/*.png (Violet.uss·NavigationBar.uss 가 쓴다)
 #   slot·nav_bg = Point 필터 4px 배율 / 나머지 = Bilinear 필터
-import math
 import os
 from PIL import Image
 
@@ -316,18 +315,6 @@ def glow_white():
 			a = max(0.0, 1 - d)
 			img.putpixel((x, y), (255, 255, 255, int(110 * a * a)))
 	save(img, 'glow_white')
-
-
-# 재능 보드 구역의 색 번짐 — 화면만큼 크게 늘려 쓰므로 계단이 지지 않게 크고 진하게 굽는다(세기는 틴트 알파로 낮춘다)
-def glow_talent():
-	size = 512
-	img = Image.new('RGBA', (size, size))
-	c = (size - 1) / 2
-	for y in range(size):
-		for x in range(size):
-			d = min(1.0, (((x - c) ** 2 + (y - c) ** 2) ** 0.5) / c)
-			img.putpixel((x, y), (255, 255, 255, int(255 * (0.5 + 0.5 * math.cos(math.pi * d)) ** 1.5)))
-	save(img, 'glow_talent')
 
 
 # 보상 팝업 제목 아래 금선 — 가운데 진하고 양끝으로 흐려진다
@@ -761,7 +748,6 @@ def main():
 	header_wash()
 	header_shadow()
 	glow_white()
-	glow_talent()
 	reward_line()
 	# 내비 탭 — 152px(바 윗선이 보이게 160 보다 8 낮게), 선택은 색만 바뀐다
 	# 내비 탭 — 모서리를 깎지 않아 탭끼리 틈 없이 붙는다. 선택 탭은 바 높이(160px)에 딱 맞게 솟는다

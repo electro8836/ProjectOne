@@ -51,12 +51,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1a930116a042662469309a8ed3dad63a
-    m_Address: PixelFx_eg-smash
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Effects
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1c2790628af3a274e97fa67eaee2be3b
     m_Address: PixelFx_light-column_wide
     m_ReadOnly: 0
@@ -347,12 +341,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb81e1c80eb12674d8c0f3ec14a67f45
     m_Address: PixelFx_sk-gs-rampage-sweep
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_Effects
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: bf2a38f11d2906f49aeb3021e5fffc7d
-    m_Address: PixelFx_eg-field
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Effects

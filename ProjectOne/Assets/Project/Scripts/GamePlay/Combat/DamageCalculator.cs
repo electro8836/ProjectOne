@@ -81,12 +81,6 @@ namespace ProjectOne.Combat
 			if (Random.value < a.GetStat(Stat.Stat_DoubleDamageRate))
 			{
 				damage *= 2f;
-
-				// 패왕 패도 — 2배 중 일부가 4배가 된다
-				if (hero != null && Random.value < hero.Engrave.QuadRate)
-				{
-					damage *= 2f;
-				}
 			}
 
 			// [3] 피해 보너스 — 합연산 레이어.

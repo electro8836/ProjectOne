@@ -190,10 +190,9 @@ namespace BackendFunction
 				response.talent = JsonConvert.DeserializeObject<TalentDto>(talentJson);
 				TalentOps.EnsureLists(response.talent);
 
-				// 지금 규칙에 맞지 않는 특성(옛 각인 구조 · 레벨이 내려간 계정)은 비운다 — 포인트는 전부 돌아오고 초기화는 무료다.
+				// 지금 규칙에 맞지 않는 특성(레벨이 내려간 계정)은 비운다 — 포인트는 전부 돌아오고 초기화는 무료다.
 				int talentLevel = CharacterRules.LevelFromExp(response.character.totalExp);
-				bool engraveLocked = response.talent.line != (int)EDT.EngraveLine.None && QuestRules.IsUnlocked(EDT.UnlockContent.Engrave, response.quest.clearedQuestId) == false;
-				if (engraveLocked == true || TalentRules.Validate(response.talent, talentLevel, response.quest.clearedQuestId, out string talentInvalid) == false)
+				if (TalentRules.Validate(response.talent, talentLevel, out string talentInvalid) == false)
 				{
 					response.talent = new TalentDto();
 					var talentResetResult = Backend.GameData.Update(TalentOps.Table, new Where(), MyData.ToParam(response.talent));

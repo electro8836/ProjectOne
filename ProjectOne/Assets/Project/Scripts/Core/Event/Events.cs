@@ -276,7 +276,7 @@ namespace ProjectOne.Event
 		{
 		}
 
-		// 특성 변경 알림 — 점수 넣기 · 각인 노드 · 계열 선택 · 초기화. 특성 화면과 전투력 표시가 구독한다.
+		// 특성 변경 알림 — 점수 넣기 · 초기화. 특성 화면과 전투력 표시가 구독한다.
 		public readonly struct TalentChangedEvent
 		{
 		}

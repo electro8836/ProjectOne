@@ -1,4 +1,4 @@
-/* 특성 화면 — 특성 목록과 권능 별자리 보드. 노드 모양 · 연결선 · 별은 TalentBoardView 가 그리고, 여기서는 배치와 글자만 정한다 */
+/* 특성 화면 — 특성 목록. 배경 별은 TalentPopup 이 그리고, 여기서는 배치와 글자만 정한다 */
 
 .talent__back {
 	background-color: #0D0B1A;
@@ -20,10 +20,6 @@
 	right: 0;
 	top: 0;
 	bottom: 0;
-}
-
-.talent__viewport {
-	overflow: hidden;
 }
 
 /* ── 특성 줄 ── */
@@ -157,69 +153,6 @@
 	color: #FFFFFF;
 }
 
-/* ── 권능 보드 ── */
-
-.talent-board {
-	position: absolute;
-	left: 50%;
-	top: 50%;
-}
-
-.talent-board__lines {
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	bottom: 0;
-}
-
-.talent-board__glow {
-	background-image: url("../../Violet/glow_talent.png");
-	-unity-background-scale-mode: stretch-to-fill;
-}
-
-.talent-board__label {
-	margin: 0;
-	padding: 0;
-	font-size: 48px;
-	-unity-text-align: middle-center;
-	-unity-font-style: bold;
-}
-
-.talent-node {
-	align-items: center;
-	justify-content: center;
-}
-
-.talent-node__icon {
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.talent-node__start {
-	margin: 0;
-	padding: 0;
-	font-size: 30px;
-	color: #FFFFFF;
-	-unity-font-style: bold;
-}
-
-.talent-node__name {
-	position: absolute;
-	left: -60px;
-	right: -60px;
-	top: 100%;
-	margin: 0;
-	padding: 0;
-	font-size: 28px;
-	color: #F0ECFF;
-	-unity-text-align: upper-center;
-	-unity-font-style: bold;
-}
-
-.talent-node__name--dim {
-	color: #6E6890;
-}
-
 /* ── 위 ── */
 
 .talent__point {
@@ -246,54 +179,18 @@
 	-unity-font-style: bold;
 }
 
-.talent-toggle {
+.talent__title {
 	position: absolute;
-	left: 270px;
+	left: 0;
+	right: 0;
 	top: 36px;
-	width: 540px;
 	height: 88px;
-	flex-direction: row;
-	padding: 4px;
-	border-width: 4px;
-	border-radius: 44px;
-	border-color: #40386A;
-	background-color: #171426;
-}
-
-.talent-toggle__item,
-.unity-button.talent-toggle__item:hover:enabled,
-.unity-button.talent-toggle__item:active:enabled {
-	flex-grow: 1;
-	flex-basis: 0;
-	flex-direction: row;
-	align-items: center;
-	justify-content: center;
 	margin: 0;
 	padding: 0;
-	border-width: 0;
-	border-radius: 36px;
-	background-color: rgba(0, 0, 0, 0);
-	background-image: none;
-}
-
-.talent-toggle__item--on,
-.unity-button.talent-toggle__item--on:hover:enabled,
-.unity-button.talent-toggle__item--on:active:enabled {
-	border-width: 4px;
-	border-color: #FFE65A;
-	background-color: #43346E;
-}
-
-.talent-toggle__text {
-	margin: 0;
-	padding: 0;
-	font-size: 36px;
-	color: #B4AAC8;
-	-unity-font-style: bold;
-}
-
-.talent-toggle__item--on .talent-toggle__text {
+	font-size: 52px;
 	color: #FFFFFF;
+	-unity-text-align: middle-center;
+	-unity-font-style: bold;
 }
 
 .talent__close {
@@ -328,94 +225,7 @@
 	margin-left: auto;
 }
 
-.talent-card {
-	display: none;
-	flex-direction: row;
-	align-items: center;
-	min-height: 232px;
-	padding: 24px;
-	border-width: 4px;
-	border-radius: 24px;
-	border-color: #6A55B0;
-	background-color: #252A40;
-}
-
-.talent-card__frame {
-	width: 132px;
-	height: 132px;
-	flex-shrink: 0;
-	align-items: center;
-	justify-content: center;
-	border-width: 6px;
-	border-radius: 28px;
-	background-color: #1C1830;
-}
-
-.talent-card__icon {
-	width: 84px;
-	height: 84px;
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.talent-card__body {
-	flex-grow: 1;
-	flex-shrink: 1;
-	flex-basis: 0;
-	margin: 0 20px 0 24px;
-}
-
-.talent-card__head {
-	flex-direction: row;
-	align-items: flex-end;
-	margin-bottom: 8px;
-}
-
-.talent-card__name {
-	margin: 0;
-	padding: 0;
-	font-size: 42px;
-	color: #FFFFFF;
-	-unity-font-style: bold;
-}
-
-.talent-card__sub {
-	margin: 0 0 4px 16px;
-	padding: 0;
-	font-size: 28px;
-	color: #A8A2CC;
-	-unity-font-style: bold;
-}
-
-.talent-card__desc {
-	margin: 0;
-	padding: 0;
-	font-size: 30px;
-	color: #E4DFF5;
-	white-space: normal;
-}
-
-.talent-card__side {
-	width: 250px;
-	flex-shrink: 0;
-	align-items: center;
-}
-
-.talent-card__cost {
-	margin: 0 0 10px 0;
-	padding: 0;
-	font-size: 34px;
-	color: var(--gold);
-	-unity-font-style: bold;
-}
-
-.talent-card__action {
-	width: 250px;
-	min-width: 0;
-	padding-left: 8px;
-	padding-right: 8px;
-	font-size: 42px;
-}
-
+/* 점수를 넣을 수 있는 [+] 버튼 */
 .talent .btn--gold {
 	background-image: url("../../Violet/btn_gold_large.png");
 	-unity-text-outline-width: 2px;

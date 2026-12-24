@@ -6,7 +6,7 @@ namespace ProjectOne.Shared
 {
 	// 전투력 계산 — 저장 데이터(DTO)와 테이블만으로 계산한다. 서버가 랭킹 점수를 매기는 데 쓴다.
 	//
-	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + 특수기 점수 + Σ(장착 룬 점수) + Σ(특성 단계 · 각인 노드 점수)
+	// 전투력 = Σ(영구 출처 스탯 × Weight) + Σ(보유 스킬 옵션 Point) + 특수기 점수 + Σ(장착 룬 점수) + Σ(특성 단계 점수)
 	// 스탯 합성: (Base + ΣAdd) × (1 + ΣRatio) × (1 + ΣAmp) → Table_Stat Min/Max 클램프 1회.
 	// Percent 스탯은 기본값 초과분만 점수화한다.
 	//
@@ -17,7 +17,7 @@ namespace ProjectOne.Shared
 	//   3. 펫          보유 펫의 옵션                             (PetAspect)
 	//   4. 작위        현재 작위의 옵션                           (MercenaryAspect)
 	//   5. 도감        받은 완성 보너스의 옵션                    (CodexAspect)
-	//   6. 특성        특성마다 넣은 점수의 옵션 · 각인 시작 노드의 옵션
+	//   6. 특성        특성마다 넣은 점수의 옵션
 	// 버프·패시브가 붙이는 임시 스탯은 들어가지 않는다. 룬은 장착한 칸만 태생 등급·강화도·성급 점수로 센다(RuneRules.GetBattlePower).
 	public static class BattlePowerRules
 	{
@@ -259,7 +259,7 @@ namespace ProjectOne.Shared
 			}
 		}
 
-		// 특성 점수 · 각인 시작 노드 — 특성 단계 · 각인 노드는 스탯을 올려도 정액 점수로만 센다(특성 설계 7.4).
+		// 특성 점수 — 특성 단계는 스탯을 올려도 정액 점수로만 센다(특성 설계 6.4).
 		private static void applyTalent(Dictionary<Stat, Bucket> buckets, TalentDto talent)
 		{
 			if (talent == null)
@@ -274,16 +274,6 @@ namespace ProjectOne.Shared
 				if (trait != null)
 				{
 					applyStatOnly(buckets, trait.Opt_ID, TalentRules.GetTraitValue(trait, talent.traits[i].point));
-				}
-			}
-
-			int nodeCount = (talent.engraveNodes != null) ? talent.engraveNodes.Count : 0;
-			for (int i = 0; i < nodeCount; i++)
-			{
-				Table_TalentNode.Row row = Table_TalentNode.Get(talent.engraveNodes[i]);
-				if (row != null && row.NodeType == TalentNodeType.EngraveStart)
-				{
-					applyStatOnly(buckets, row.Opt_ID, row.Opt_Val);
 				}
 			}
 		}

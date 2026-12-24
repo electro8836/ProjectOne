@@ -673,7 +673,7 @@ namespace ProjectOne.Skill
 			ResolvedSkill resolved = caster.Resolve(skillId);
 			AttackRange range = (resolved != null && resolved.IsValid == true) ? resolved.Row.Range : AttackRange.None;
 
-			// 히어로와 히어로의 소환물이 주는 피해 — 특수기 판정 · 각인 위압이 본다.
+			// 히어로와 히어로의 소환물이 주는 피해 — 특수기 판정이 본다.
 			Hero hero = ((caster.Owner != null) ? caster.Owner : caster) as Hero;
 
 			// 특수기가 부른 소환물의 공격(형태 태그가 있다)은 주인이 낸 특수기로 본다 —
@@ -794,12 +794,6 @@ namespace ProjectOne.Skill
 				if (result.IsCritical == true)
 				{
 					attacker.SkillContainer.TriggerOnCrit(target, finalDamage);
-				}
-
-				// 각인 위압 — 히어로의 적중에만
-				if (attacker == hero)
-				{
-					hero.Engrave.OnHit();
 				}
 			}
 

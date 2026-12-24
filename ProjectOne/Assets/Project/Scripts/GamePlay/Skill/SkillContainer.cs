@@ -678,7 +678,7 @@ namespace ProjectOne.Skill
 			for (int i = 0; i < _ordered.Count; i++)
 			{
 				SkillRuntime rt = _ordered[i];
-				// 각인 액티브는 조준 거리의 기준이 아니다 — 사거리 긴 평타가 짧은 액티브에 맞춰지지 않게.
+				// 특수공격은 조준 거리의 기준이 아니다 — 사거리 긴 평타가 짧은 특수공격에 맞춰지지 않게.
 				if (IsDirectCastable(rt.CastingType) == false || rt.Source == "Special" || rt.SkillCategory == SkillCategoryTypes.Ultimate)
 				{
 					continue;
@@ -1506,7 +1506,6 @@ namespace ProjectOne.Skill
 
 			if (hero != null)
 			{
-				hero.Engrave.OnNormalHit(id);
 				hero.Runes.OnSwingHit(id);
 				hero.Mana.OnNormalHit(id, origin, victims);
 			}
@@ -1571,7 +1570,7 @@ namespace ProjectOne.Skill
 				}
 
 				// 모든 확률은 0~1 배율이다 (설계 3.3)
-				if (Random.value >= rt.CastingParam * getChanceScale(rt))
+				if (Random.value >= rt.CastingParam)
 				{
 					continue;
 				}
@@ -1582,25 +1581,13 @@ namespace ProjectOne.Skill
 			}
 		}
 
-		// 확률 발동 배율 — 룬 · 장비 효과의 발동에 현자 통찰이 붙는다.
-		float getChanceScale(SkillRuntime rt)
-		{
-			Hero hero = _owner as Hero;
-			if (hero == null || (isRuneSkill(rt) == false && rt.Source != EquipmentAspect.Source))
-			{
-				return 1f;
-			}
-
-			return hero.Engrave.InsightScale;
-		}
-
 		// 장착 룬 스킬인가 — 무기 평타도 같은 출처(RuneBook)로 등록되므로 평타는 뺀다.
 		static bool isRuneSkill(SkillRuntime rt)
 		{
 			return rt.Source == SkillAspect.Source && rt.IsNormal == false;
 		}
 
-		// 룬 쿨 · 주기 진행 배속 — 1 ÷ (1 - 룬 쿨 감소). 감소는 룬 쿨 감소 스탯 + 현자.
+		// 룬 쿨 · 주기 진행 배속 — 1 ÷ (1 - 룬 쿨 감소). 감소는 룬 쿨 감소 스탯이다.
 		float getRuneCooldownSpeed()
 		{
 			Hero hero = _owner as Hero;
@@ -1609,7 +1596,7 @@ namespace ProjectOne.Skill
 				return 1f;
 			}
 
-			float reduction = Mathf.Clamp(hero.Stats.GetStat(Stat.Stat_RuneCooldownReduction) + hero.Engrave.RuneCooldownReduction, 0f, MAX_RUNE_COOLDOWN_REDUCTION);
+			float reduction = Mathf.Clamp(hero.Stats.GetStat(Stat.Stat_RuneCooldownReduction), 0f, MAX_RUNE_COOLDOWN_REDUCTION);
 			return 1f / (1f - reduction);
 		}
 
