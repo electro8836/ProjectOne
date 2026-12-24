@@ -21,7 +21,7 @@ namespace ProjectOne.UI
 {
 	// UI 전역 진입점. 씬을 가로지르는 UI Toolkit 층(Layer)을 소유한다.
 	//
-	//   HUD    (90)   상시 HUD          — 조이스틱 · MainHUD · 던전 HUD · 타이틀
+	//   HUD    (90)   상시 HUD          — 조이스틱 · MainHUD · 획득 로그 · 던전 HUD · 타이틀
 	//   Window (200)  전체창            — 장비 / 상점 / 던전 결과
 	//   Navi   (300)  창 위 상시        — 네비게이션 바
 	//   Popup  (350)  네비게이션 위     — 아이템 정보 · 확인
@@ -737,6 +737,12 @@ namespace ProjectOne.UI
 			// UIManager 자신이 영속이라 별도 DontDestroyOnLoad 가 필요 없다.
 			_mainHud = Instantiate(prefab, this.transform).GetComponent<MainHud>();
 			attachToLayer(_mainHud, _hudLayer);
+
+			// 타이틀에서 알림을 먼저 세웠으면 로그가 메인 HUD 아래에 있다 — 다시 붙여 위로 올린다.
+			if (_systemLogInfo != null)
+			{
+				attachToLayer(_systemLogInfo, _hudLayer);
+			}
 		}
 
 		// ── 타이틀 복귀 ────────────────────────────────────────────────
@@ -1050,7 +1056,7 @@ namespace ProjectOne.UI
 		// 경고 · 레벨업 · 시스템 · 제한 네 종류가 각자 독립적으로 뜬다(동시에 떠도 된다).
 		// 영속 UI 라 한 번 세우면 걷지 않는다. 위치는 각 프리펩의 앵커·좌표를 그대로 쓴다.
 		// 레벨업 메시지는 레벨업 이벤트를 스스로 구독하므로 여기서 띄우는 API 가 없다.
-		// 획득 로그(SystemLogInfo)도 같은 층에 둔다. 보상 획득 이벤트를 스스로 구독하므로 역시 API 가 없다.
+		// 획득 로그(SystemLogInfo)는 창·팝업을 가리지 않게 HUD 층에 둔다. 보상 획득 이벤트를 스스로 구독하므로 역시 API 가 없다.
 
 		private const string SystemLogInfoAddress = "UIPrefab_SystemLogInfo";
 		private const string AlertMessageAddress = "UIPrefab_AlertMessage";
@@ -1067,30 +1073,30 @@ namespace ProjectOne.UI
 		// 필드 진입 시 1회. 이미 떠 있으면 아무것도 하지 않는다.
 		public async UniTask EnsureNoticeMessagesAsync(CancellationToken ct)
 		{
-			// 로그를 먼저 세운다 — 같은 층에서는 먼저 붙은 것이 아래에 그려지므로 알림 메시지가 로그를 덮는다.
+			// 로그는 메인 HUD 위, 창 아래에 그려진다. 메인 HUD 가 나중에 서면 EnsureMainHudAsync 가 순서를 맞춘다.
 			if (_systemLogInfo == null)
 			{
-				_systemLogInfo = await instantiateNoticeAsync<SystemLogInfo>(SystemLogInfoAddress, ct);
+				_systemLogInfo = await instantiateNoticeAsync<SystemLogInfo>(SystemLogInfoAddress, _hudLayer, ct);
 			}
 
 			if (_alertMessage == null)
 			{
-				_alertMessage = await instantiateNoticeAsync<NoticeMessage>(AlertMessageAddress, ct);
+				_alertMessage = await instantiateNoticeAsync<NoticeMessage>(AlertMessageAddress, _systemLayer, ct);
 			}
 
 			if (_levelUpMessage == null)
 			{
-				_levelUpMessage = await instantiateNoticeAsync<LevelUpMessage>(LevelUpMessageAddress, ct);
+				_levelUpMessage = await instantiateNoticeAsync<LevelUpMessage>(LevelUpMessageAddress, _systemLayer, ct);
 			}
 
 			if (_systemMessage == null)
 			{
-				_systemMessage = await instantiateNoticeAsync<NoticeMessage>(SystemMessageAddress, ct);
+				_systemMessage = await instantiateNoticeAsync<NoticeMessage>(SystemMessageAddress, _systemLayer, ct);
 			}
 
 			if (_warningMessage == null)
 			{
-				_warningMessage = await instantiateNoticeAsync<WarningMessage>(WarningMessageAddress, ct);
+				_warningMessage = await instantiateNoticeAsync<WarningMessage>(WarningMessageAddress, _systemLayer, ct);
 			}
 
 			// 네트워크 딤이 먼저 만들어져 있었다면 메시지들이 그 위에 붙었다 — 딤을 다시 최상단으로.
@@ -1151,8 +1157,8 @@ namespace ProjectOne.UI
 			_warningMessage.Hide();
 		}
 
-		// UIManager 아래에 만들고 시스템 층에 붙인다.
-		private async UniTask<T> instantiateNoticeAsync<T>(string address, CancellationToken ct) where T : MonoBehaviour
+		// UIManager 아래에 만들고 넘겨받은 층에 붙인다.
+		private async UniTask<T> instantiateNoticeAsync<T>(string address, UIDocument layer, CancellationToken ct) where T : MonoBehaviour
 		{
 			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, ct);
 			if (prefab == null)
@@ -1164,11 +1170,11 @@ namespace ProjectOne.UI
 
 			GameObject go = Instantiate(prefab, this.transform);
 
-			// UI Toolkit 알림이면 System 층(400)에 붙인다.
+			// UI Toolkit 알림이면 층에 붙인다.
 			ToolkitScreen toolkit = go.GetComponent<ToolkitScreen>();
-			if (toolkit != null && _systemLayer != null)
+			if (toolkit != null && layer != null)
 			{
-				toolkit.Attach(getLayerRoot(_systemLayer));
+				toolkit.Attach(getLayerRoot(layer));
 			}
 
 			T view = go.GetComponent<T>();

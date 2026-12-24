@@ -33,16 +33,16 @@
 
 | 층 | PanelSettings | 정렬 | 내용 |
 |---|---|---|---|
-| HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 시험 HUD, 던전 메시지, 타이틀 |
+| HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 획득 로그, 시험 HUD, 던전 메시지, 타이틀 |
 | Window | `PanelSettings_Window` | 200 | 전체 창(장비·스킬·상점 …) |
 | Navigation | `PanelSettings_Navigation` | 300 | 하단 네비게이션 바 |
 | Popup | `PanelSettings_Popup` | 350 | 팝업, 툴팁 |
-| System | `PanelSettings_System` | 400 | 알림 메시지, 획득 로그, 방치 모드, 네트워크 딤 |
+| System | `PanelSettings_System` | 400 | 알림 메시지, 방치 모드, 네트워크 딤 |
 | Loading | `PanelSettings_Loading` | 999 | 로딩 화면 — 층 구조의 유일한 예외 |
 | World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지 |
 | World | (캔버스 없음, 정렬 레이어 `UI` 순서 1000 ~ 1003) | — | 피해 숫자, 회복 · MISS · BLOCK |
 
-- HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 시험 HUD → 던전 메시지. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
+- HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 획득 로그 → 시험 HUD → 던전 메시지. 획득 로그는 창과 팝업을 가리지 않는다. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
 - 타이틀(`TitleHUD`)은 2.Title 씬에 놓인 화면이라 `Start` 에서 `UIManager.AttachToHudLayer` 로 스스로 붙고, 씬이 내려가면 떨어진다.
 - 로딩 화면(`LoadingUI`)은 `LoadingManager` 가 UIManager 와 따로 띄우고 모든 UI 를 덮어야 해서, 층에 붙지 않고 자기 UIDocument 를 가진다.
 - 모든 PanelSettings 는 기준 해상도 1080 x 1920 · Expand 다 — 어느 비율에서도 이 크기보다 작아지지 않는다. 긴 화면(20:9)은 폭 1080 그대로 세로가 2400 으로 늘고, 넓은 화면(태블릿)은 세로 1920 그대로 가로가 는다.
@@ -90,7 +90,7 @@ public abstract class ToolkitScreen : UIScreen
 
 - 화면은 계속 프리펩(Addressable)이다. 캐릭터 미리보기처럼 MonoBehaviour 부품이 필요한 화면이 있기 때문이다.
 - `UIManager.OpenWindowAsync` 는 프리펩을 UIManager 아래에 생성한 뒤 Window 층 루트에 `Attach` 한다. 닫을 때는 파괴(→ `Detach`)·Release 한다.
-- 상시 UI 도 같은 방식이다: 조이스틱·메인 HUD·시험 HUD·던전 메시지 → HUD 층, 네비게이션 바 → Navigation 층, 알림 메시지·획득 로그 → System 층.
+- 상시 UI 도 같은 방식이다: 조이스틱·메인 HUD·획득 로그·시험 HUD·던전 메시지 → HUD 층, 네비게이션 바 → Navigation 층, 알림 메시지 → System 층.
 - View 는 `ToolkitScreen` 을 상속하고 화면의 `IView` 를 구현한다.
 
 ### 3.2 View 규칙

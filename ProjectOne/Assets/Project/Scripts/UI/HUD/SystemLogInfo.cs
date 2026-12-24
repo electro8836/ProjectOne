@@ -15,7 +15,7 @@ namespace ProjectOne.UI
 	//   스택   : 획득 <color=등급색>이름</color> x수량   (1개면 수량 생략)
 	//   재화   : 획득 수량 <color=재화색>이름</color>
 	//
-	// UI Toolkit 화면이다(레이아웃 UIToolkit/HUD/SystemLog/SystemLogInfo.uxml). UIManager 가 System 층에 붙인다.
+	// UI Toolkit 화면이다(레이아웃 UIToolkit/HUD/SystemLog/SystemLogInfo.uxml). UIManager 가 HUD 층에 붙인다.
 	// 최대 MaxSlots 줄까지 두고, 넘치면 가장 오래된 줄을 재사용해 맨 아래(최신)로 옮긴다.
 	// 목록이 column-reverse 라 **첫 번째 자식이 맨 아래**에 놓인다.
 	// 각 줄은 표시 후 LifeSeconds 가 지나면 빠져 대기 목록으로 돌아간다(파괴하지 않고 재사용).
