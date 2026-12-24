@@ -43,7 +43,7 @@ namespace ProjectOne.Unit
 			get { return _mana; }
 		}
 
-		// 머리 위 체력바 — 아래 보조 게이지에 마나를 그린다.
+		// 머리 위 체력바 — 아래 마나 게이지에 마나를 그린다.
 		private UnitHealthBar _healthBar;
 
 		// 무기 조준·배치 — 무기를 손에서 분리한 프리팹만 붙는다. 없으면 null.

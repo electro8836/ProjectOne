@@ -203,6 +203,18 @@ namespace ProjectOne.Unit.Stats
 			return b.Cached;
 		}
 
+		// 상한 · 하한을 걸기 전의 합 — 스탯 창이 "300% (380%)" 의 괄호 값을 보일 때 쓴다.
+		public float GetUncappedStat(Stat stat)
+		{
+			Bucket b;
+			if (_buckets.TryGetValue(stat, out b) == false)
+			{
+				return 0f;
+			}
+
+			return compose(b.Base, b.Add, b.Ratio, b.Amp);
+		}
+
 		// 지정한 출처만 반영한 최종 스탯 — 전투력처럼 버프·디버프를 배제해야 하는 쪽이 쓴다.
 		//
 		// Base 는 출처 개념이 없으므로(SetBase 전용 = 캐릭터 기본값 + 레벨 성장) 항상 포함한다.

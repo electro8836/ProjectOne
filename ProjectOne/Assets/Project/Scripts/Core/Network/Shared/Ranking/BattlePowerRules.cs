@@ -164,6 +164,12 @@ namespace ProjectOne.Shared
 					continue;
 				}
 
+				// 무기 행의 적중 시 마나 기본값 — 클라 EquipmentAspect 와 같은 규칙
+				if (equipment.ManaOnHit > 0f)
+				{
+					getBucket(buckets, Stat.Stat_ManaOnHit).add += equipment.ManaOnHit;
+				}
+
 				int level = instance.level > 0 ? instance.level : 1;
 
 				// 기본 옵션 — 현재 등급 행 하나. Val 은 0레벨 기준값이다.

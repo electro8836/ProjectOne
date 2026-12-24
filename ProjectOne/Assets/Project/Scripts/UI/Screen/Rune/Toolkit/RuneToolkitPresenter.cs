@@ -448,7 +448,6 @@ namespace ProjectOne.UI
 				case RuneEffectType.SpecialCost:	return Loc.Get(Localization.Rune_FxSpecialCost);
 				case RuneEffectType.Rush:	return Loc.Get(Localization.Rune_FxRush);
 				case RuneEffectType.Blink:	return Loc.Get(Localization.Rune_FxBlink);
-				case RuneEffectType.MaxMana:	return Loc.Get(Localization.Rune_FxMaxMana);
 				case RuneEffectType.LifeSteal:	return Loc.Get(Localization.Rune_FxLifeSteal);
 				case RuneEffectType.Overflow:	return Loc.Get(Localization.Rune_FxOverflow);
 				case RuneEffectType.Chalice:	return Loc.Get(Localization.Rune_FxChalice);

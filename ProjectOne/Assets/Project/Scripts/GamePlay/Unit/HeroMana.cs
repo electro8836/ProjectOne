@@ -28,9 +28,6 @@ namespace ProjectOne.Unit
 	//   룬 특수공격 묶음 · 넘쳐흐름 (지침 7.2)  장비 강화와 같은 칸에 더한다
 	public sealed class HeroMana
 	{
-		// 기본 최대 마나 — 그 위는 최대 마나 스탯으로 늘린다 (지침 4.3)
-		public const float BaseMax = 100f;
-
 		// 룬 넘쳐흐름 — 넘친 마나 1당 다음 특수공격 피해 증가
 		private const float OVERFLOW_PER_MANA = 0.01f;
 
@@ -68,10 +65,9 @@ namespace ProjectOne.Unit
 		private float _specialDamageScale = 1f;
 		private float _specialAreaScale = 1f;
 
-		// 최대 마나 캐시 — 스탯 Version 이나 룬 값이 바뀌면 다시 계산한다
-		private float _max = BaseMax;
+		// 최대 마나 캐시 — 스탯 Version 이 바뀌면 다시 계산한다
+		private float _max;
 		private int _maxVersion = -1;
-		private float _maxRuneRate;
 		private StatContainer _maxStats;
 
 		public HeroMana(Hero hero)
@@ -95,7 +91,7 @@ namespace ProjectOne.Unit
 			get { return _replaceRemaining > 0f; }
 		}
 
-		// 최대 마나 — (기본 100 + 최대 마나 스탯) × (1 + 룬 최대 마나)
+		// 최대 마나 — 기본 100 은 CharacterStat 이 주고, 룬 그릇은 스탯 증가%로 걸린다
 		public float Max
 		{
 			get
@@ -103,16 +99,14 @@ namespace ProjectOne.Unit
 				// 스탯이 바뀐 때만 다시 읽는다 — 한 프레임에 Tick · 회복 · 표시에서 여러 번 불린다
 				if (_hero.Stats == null)
 				{
-					return BaseMax;
+					return 0f;
 				}
 
-				float runeRate = _hero.Runes.Get(RuneEffectType.MaxMana);
-				if (_maxStats != _hero.Stats || _maxVersion != _hero.Stats.Version || _maxRuneRate != runeRate)
+				if (_maxStats != _hero.Stats || _maxVersion != _hero.Stats.Version)
 				{
-					_maxRuneRate = runeRate;
 					_maxStats = _hero.Stats;
 					_maxVersion = _hero.Stats.Version;
-					_max = Mathf.Max(0f, (BaseMax + _hero.Stats.GetStat(Stat.Stat_MaxMana)) * (1f + runeRate));
+					_max = Mathf.Max(0f, _hero.Stats.GetStat(Stat.Stat_MaxMana));
 				}
 
 				return _max;

@@ -24,6 +24,10 @@ namespace ProjectOne.UI
 	// 값은 히어로의 최종 스탯이라 장비·마스터리가 모두 반영된 결과다.
 	public sealed class StatPopupPresenter : Presenter<StatPopup>
 	{
+		// 상한에 걸린 스탯 — 적용 값은 금색, 모은 값은 작은 회색 (지침 3.2)
+		private const string CapColor = "#FFD447";
+		private const string OverColor = "#9A9FB4";
+
 		// 카테고리별 렌더 버퍼 — 표시 대상이 고정이라 매번 같은 리스트를 다시 채운다.
 		private readonly List<Table_Stat.Row> _rows = new List<Table_Stat.Row>();
 		private readonly List<StatSlotData> _offensive = new List<StatSlotData>();
@@ -104,6 +108,15 @@ namespace ProjectOne.UI
 				data.iconAddress = row.Icon;
 				data.name = Loc.Get(row.Name);
 				data.value = buildValue(row, shown);
+
+				// 상한이 있는 스탯을 상한 넘게 모았으면 모은 값도 괄호로 보인다
+				float raw = (stats != null) ? stats.GetUncappedStat(row.ID) : 0f;
+				string rawText = buildValue(row, toShown(row, raw));
+				if (row.MaxValue > 0f && raw > row.MaxValue && rawText != data.value)
+				{
+					data.value = "<color=" + CapColor + ">" + data.value + "</color> <size=70%><color=" + OverColor + ">(" + rawText + ")</color></size>";
+				}
+
 				data.isZero = Mathf.Approximately(shown, 0f);
 
 				switch (row.Category)

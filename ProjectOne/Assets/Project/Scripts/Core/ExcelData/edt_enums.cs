@@ -300,7 +300,6 @@ namespace EDT {
         Rush,
         Blink,
         BlinkArea,
-        MaxMana,
         LifeSteal,
         LifeStealShield,
         BarrierPush,
@@ -2583,7 +2582,6 @@ namespace EDT {
         Rune_FxSpecialCost,
         Rune_FxRush,
         Rune_FxBlink,
-        Rune_FxMaxMana,
         Rune_FxLifeSteal,
         Rune_FxOverflow,
         Rune_FxChalice,
@@ -2597,6 +2595,7 @@ namespace EDT {
         StatDetail_ManaOnHit_Ratio_DisplayFormat,
         Weapon_SpecialForm_Consume_Always,
         StatDetail_ManaRegen_Amp_DisplayFormat,
+        StatDetail_MaxMana_Ratio_DisplayFormat,
     }
 
     public enum Dungeon {
@@ -3163,28 +3162,28 @@ namespace EDT {
         Stat_AtkSpeed,
         Stat_CritRate,
         Stat_CritDamage,
+        Stat_DefPen,
         Stat_DamageBonus,
+        Stat_SpecialDamageBonus,
         Stat_BossDamageBonus,
         Stat_FinalDamageAmp,
-        Stat_DefPen,
         Stat_MaxHp,
-        Stat_HpRegen,
+        Stat_Def,
+        Stat_DamageReduction,
         Stat_EvasionRate,
         Stat_BlockRate,
+        Stat_BlockDamageReduction,
+        Stat_HpRegen,
+        Stat_MaxMana,
+        Stat_ManaRegen,
+        Stat_ManaOnHit,
         Stat_MoveSpeed,
         Stat_ExpBonus,
         Stat_PickupRange,
         Stat_GoldDropBonus,
         Stat_DamageTakenAmp,
-        Stat_SpecialDamageBonus,
-        Stat_ManaRegen,
         Stat_SkillHitGuard,
-        Stat_MaxMana,
-        Stat_Def,
         Stat_HighHpDamageReduction,
-        Stat_ManaOnHit,
-        Stat_DamageReduction,
-        Stat_BlockDamageReduction,
     }
 
     public enum StatDetail {
@@ -3255,6 +3254,7 @@ namespace EDT {
         StatDetail_ManaRegen_Ratio,
         StatDetail_ManaOnHit_Ratio,
         StatDetail_ManaRegen_Amp,
+        StatDetail_MaxMana_Ratio,
     }
 
     public enum Summon {
