@@ -167,6 +167,7 @@ def grass_atlas():
 
 GRASS = dict(
 	name='Grass',
+	tint=(0.34, 0.5, 0.42),		# 방 바깥 소품에 입히는 어두운 색
 	atlas=grass_atlas,
 	tall=['Tree_0', 'Tree_1', 'Tree_2'],
 	low=['Bush_0', 'Bush_1', 'Stump_0', 'Stump_1', 'Log_0', 'Log_1', 'Rock_1', 'Rock_2'],
@@ -184,7 +185,108 @@ GRASS = dict(
 		dict(id=10108, size=28, doors=DOOR_N | DOOR_W, seed=16, shape=[ellipse(14, 14, 13.2, 13.2, 3)], paths=[(14, 14, 7, 5.6)]),
 	])
 
-REGIONS = [GRASS]
+
+# ── 사막 ──────────────────────────────────────────────────────
+
+# 비스듬한 타원 — 오른쪽으로 갈수록 lean 만큼 내려간다
+def slant(cx, cy, rx, ry, lean, power=2.0):
+	return lambda x, y: abs((x - cx) / rx) ** power + abs((y - cy - (x - cx) * lean) / ry) ** power <= 1
+
+
+# 풀색만 모래색으로 바꾼다. gain 이 작을수록 짙은 모래가 된다.
+def sand(image, gain=1.0):
+	pixels = image.load()
+	for y in range(image.height):
+		for x in range(image.width):
+			r, g, b, a = pixels[x, y]
+			if a and g > r * 1.08 and g > b:
+				k = ((g + r) / 340) ** 0.55 * gain
+				pixels[x, y] = (min(255, int(222 * k)), min(255, int(192 * k)), min(255, int(132 * k)), a)
+	return image
+
+
+# 흙을 모래에 섞어 밟아 다져진 길로 만든다
+def packed(image):
+	pixels = image.load()
+	for y in range(image.height):
+		for x in range(image.width):
+			r, g, b, a = pixels[x, y]
+			pixels[x, y] = (r + (214 - r) * 6 // 10, g + (176 - g) * 6 // 10, b + (118 - b) * 6 // 10, a)
+	return image
+
+
+def desert_atlas():
+	atlas = Atlas()
+	cliff = sand(load('ERW-Grassland 2.0/Tilesets/platform-3tiles.png'))
+	dirt = packed(sand(load('ERW-Grassland 2.0/Tilesets/dirt1 to grass - transparency.png')))
+	shade = sand(load('ERW-Grassland 2.0/Tilesets/grass extra shade to transaprency.png'), 1.08)
+	full = load('ERW-Grassland 2.0/Tilesets/full tiles sand.png')
+	sheet = load('ERW-Grassland 2.0/Props/Static props/Atlas-Props-sheet1.png')
+
+	def cell(image, r, c):
+		return image.crop((c * T, r * T, c * T + T, r * T + T))
+
+	for mask, (r, c) in PIECES.items():
+		if mask == NONE:
+			continue
+		atlas.tile('Top_' + piece_name(mask), cell(cliff, r, c))
+		atlas.tile('Path_' + piece_name(mask), cell(dirt, r, c))
+		atlas.tile('Shade_' + piece_name(mask), cell(shade, r, c))
+	for i in range(11):
+		atlas.tile('TopFull_%d' % i, cell(full, 0, i))
+	for i in range(6):
+		atlas.tile('TopEdge_%d' % i, cell(cliff, 9, i))
+		for k in (1, 2):
+			atlas.tile('Face%d_%d' % (k, i), cell(cliff, 9 + k, i))
+	for k in (1, 2):
+		atlas.tile('FaceLeft%d' % k, cell(cliff, 4 + k, 1))
+		atlas.tile('FaceRight%d' % k, cell(cliff, 4 + k, 3))
+
+	rng = random.Random(3)
+	for i in range(6):
+		ground = Image.new('RGBA', (T, T), (126, 82, 56, 255))
+		for _ in range(i if i < 3 else 0):
+			x, y = rng.randrange(2, 18, 2), rng.randrange(4, 26, 2)
+			ground.paste((138, 92, 62, 255), (x, y, x + rng.choice((8, 12)), y + 4))
+		atlas.tile('Outer_%d' % i, ground)
+
+	boxes = {
+		'Palm_0': (5, 905, 90, 1040), 'Palm_1': (108, 893, 192, 1042), 'Palm_2': (214, 880, 342, 1030), 'Palm_3': (480, 905, 560, 1035),
+		'Boulder_0': (768, 838, 856, 895), 'Boulder_1': (966, 838, 1054, 893), 'Boulder_2': (768, 902, 854, 958), 'Boulder_3': (868, 902, 928, 960), 'Boulder_4': (932, 908, 993, 956),
+		'Rock_0': (898, 838, 956, 890), 'Rock_1': (995, 908, 1046, 945), 'Rock_2': (812, 993, 858, 1026), 'Rock_3': (926, 960, 961, 990),
+		'Stone_0': (868, 995, 894, 1022), 'Stone_1': (895, 993, 925, 1022), 'Stone_2': (930, 995, 956, 1022), 'Stone_3': (960, 993, 988, 1022),
+		'Pebble_0': (800, 1022, 862, 1058), 'Pebble_1': (864, 1032, 896, 1058), 'Pebble_2': (896, 1032, 928, 1056),
+	}
+	for name, box in boxes.items():
+		atlas.prop(name, sheet.crop(box))
+	return atlas
+
+
+BOULDERS = ['Boulder_0', 'Boulder_1', 'Boulder_2', 'Boulder_3', 'Boulder_4']
+
+DESERT = dict(
+	name='Desert',
+	atlas=desert_atlas,
+	tint=(0.62, 0.5, 0.46),
+	tall=BOULDERS,
+	accent=['Palm_0', 'Palm_1', 'Palm_2', 'Palm_3'],
+	low=['Rock_1', 'Rock_2', 'Rock_3', 'Stone_0', 'Stone_1', 'Stone_2', 'Stone_3'],
+	top_low=['Rock_0', 'Rock_1', 'Rock_2'],
+	flat=['Pebble_0', 'Pebble_1', 'Pebble_2', 'Stone_0', 'Stone_2'],
+	outer=['Rock_0', 'Rock_1', 'Boulder_4'],
+	edge_count=6,
+	outer_count=6,
+	full_count=11,
+	rooms=[
+		dict(id=10201, size=24, doors=DOOR_W, seed=21, shape=[slant(12, 12, 11.2, 7.6, 0.42)], paths=[(12, 12, 4, 2.8), (17, 15, 3, 2.2)]),
+		dict(id=10202, size=24, doors=DOOR_E | DOOR_W, seed=22, shape=[slant(12, 12, 11.2, 7.4, -0.45)], paths=[(8, 14.5, 3.6, 2.4), (15.5, 9, 3.4, 2.4)]),
+		dict(id=10203, size=24, doors=DOOR_E | DOOR_W, seed=23, shape=[slant(8.5, 9.5, 8.2, 7.4, -0.25), slant(15.5, 14.5, 8.2, 7.6, -0.25)], paths=[(12, 12, 5, 2.8)]),
+		dict(id=10204, size=24, doors=DOOR_N | DOOR_E | DOOR_W, seed=24, shape=[slant(12, 12, 11.4, 9, 0.3, 3)], paths=[(12, 12, 4.6, 3.8), (17.5, 17, 2.8, 2)]),
+		dict(id=10213, size=24, doors=DOOR_S, seed=25, shape=[slant(13.5, 9, 9, 7, 0.3), slant(10, 15.5, 8.6, 6.6, 0.3)], paths=[(12, 11, 4.4, 3.4)]),
+		dict(id=10208, size=28, doors=DOOR_N | DOOR_E, seed=26, shape=[slant(14, 14, 13.2, 12, 0.18, 2.8)], paths=[(14, 14, 6.4, 5)]),
+	])
+
+REGIONS = [GRASS, DESERT]
 
 
 # ── 방 ────────────────────────────────────────────────────────
@@ -233,6 +335,9 @@ def build_room(region, room):
 			for k in (1, 2):
 				faces[(r + k, c)] = 'Face%d_%d' % (k, pick) if mask == BOTTOM else ('FaceLeft%d' if mask == BOTTOM_LEFT else 'FaceRight%d') % k
 			add('top', r, c, 'TopEdge_%d' % pick if mask == BOTTOM else 'Top_' + piece_name(mask))
+		elif mask == FULL and 'full_count' in region:
+			# 거의 민무늬를 쓰고 가끔만 무늬가 있는 칸을 섞는다
+			add('top', r, c, 'TopFull_%d' % (rng.randrange(region['full_count']) if rng.random() < 0.35 else 0))
 		elif mask != NONE:
 			add('top', r, c, 'Top_' + piece_name(mask))
 	# 계단처럼 이어진 벽면 — 옆에도 벽면이 있으면 모서리 대신 이어지는 면을 쓰고, 풀 자락은 맨 아래 칸에만 둔다
@@ -261,7 +366,7 @@ def build_room(region, room):
 		if mask != NONE:
 			add('path', r, c, 'Path_' + piece_name(mask))
 
-	# 짙은 풀 얼룩 — 흙길과 겹치지 않는 자리에만
+	# 짙은 풀 · 모래 얼룩 — 흙길과 겹치지 않는 자리에만
 	shade, tries = set(), 0
 	while len(shade) < size * 4 and tries < 900:
 		tries += 1
@@ -293,6 +398,10 @@ def build_room(region, room):
 				props.append((rng.choice(region['top_low']), c, top[c] + 0.5, False, False))
 			continue
 		props.append((rng.choice(region['tall']), c + rng.uniform(-0.3, 0.3), top[c] + 1.0 + rng.uniform(0, 0.4), True, False))
+	if 'accent' in region:
+		for c in range(min(top) + 1, max(top), 4):
+			if top[c] <= mid - 3 and not (room['doors'] & DOOR_N and abs(c - mid) < 5):
+				props.append((rng.choice(region['accent']), c + rng.uniform(-0.5, 0.5), top[c] + 1.5, True, False))
 	for r in range(4, int(mid) - 3, 2):
 		if r in left:
 			props.append((rng.choice(region['tall']), left[r] + 0.4, r + 0.8, True, False))
@@ -390,7 +499,7 @@ def main():
 		rects = region['atlas']().save(OUT_ART + 'FieldTiles_%s.png' % region['name'])
 		rooms = [build_room(region, room) for room in region['rooms']]
 		with open(OUT_JSON + 'FieldRooms_%s.json' % region['name'], 'w', encoding='utf-8', newline='\n') as f:
-			json.dump({'name': region['name'], 'sprites': rects, 'rooms': rooms}, f, ensure_ascii=False, separators=(',', ':'))
+			json.dump({'name': region['name'], 'outerTint': region['tint'], 'sprites': rects, 'rooms': rooms}, f, ensure_ascii=False, separators=(',', ':'))
 		for room in rooms:
 			print(region['name'], room['id'], '소품', len(room['props']), '스폰', len(room['spawns']))
 

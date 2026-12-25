@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 131e9f99818da6140a9d79c45cf5a8f8
+    m_Address: MapPrefab_FieldRoom_10201
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2cd370d443362ae40a6c93f03e3b315f
     m_Address: MapPrefab_Colosseum
     m_ReadOnly: 0
@@ -69,6 +75,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6fec0451611358c42a492d8da3a99294
+    m_Address: MapPrefab_FieldRoom_10213
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 78f8f214935b5744195ef38a5d20b9f3
     m_Address: MapPrefab_FieldRoom_10101
     m_ReadOnly: 0
@@ -87,14 +99,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 87cb4187c721165469b3e2ff0f72fb51
+    m_Address: MapPrefab_FieldRoom_10204
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b1cc87ffdee443342bac03c22c3ef9bf
     m_Address: MapPrefab_FieldRoom_10112
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b62a5bce0bf3aa745b489f3c153722b1
-    m_Address: MapPrefab_FieldRoom_Grass_Small
+  - m_GUID: bb9be5f5d0fadb04fba7d356e9e59d19
+    m_Address: MapPrefab_FieldRoom_10208
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -111,8 +129,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce4d9c3dbe6e46e4cab57016beacaa27
+    m_Address: MapPrefab_FieldRoom_10203
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8b41f1922c9b3046b4470107dc77ca7
     m_Address: MapPrefab_TrialArena
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3429fc504c61414285073e46592d7cf
+    m_Address: MapPrefab_FieldRoom_10202
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

@@ -30,8 +30,6 @@ namespace ProjectOne.EditorTools
 		// 그림은 타일 32px = 0.32 이고 셀은 0.64 다
 		private const float ArtScale = 2f;
 
-		private static readonly Color OuterPropTint = new Color(0.34f, 0.5f, 0.42f, 1f);
-
 		[System.Serializable]
 		private class SpriteData
 		{
@@ -89,6 +87,7 @@ namespace ProjectOne.EditorTools
 		private class RegionData
 		{
 			public string name;
+			public float[] outerTint;	// 방 바깥 소품에 입히는 어두운 색
 			public SpriteData[] sprites;
 			public RoomData[] rooms;
 		}
@@ -103,9 +102,10 @@ namespace ProjectOne.EditorTools
 				RegionData region = JsonUtility.FromJson<RegionData>(File.ReadAllText(files[i]));
 				Dictionary<string, Sprite> sprites = importSprites(region);
 				Dictionary<string, TileBase> tiles = buildTiles(region, sprites);
+				Color outerTint = new Color(region.outerTint[0], region.outerTint[1], region.outerTint[2], 1f);
 				for (int k = 0; k < region.rooms.Length; k++)
 				{
-					buildRoom(region.rooms[k], tiles, sprites);
+					buildRoom(region.rooms[k], tiles, sprites, outerTint);
 					built++;
 				}
 			}
@@ -232,7 +232,7 @@ namespace ProjectOne.EditorTools
 
 		// ── 방 ──────────────────────────────────────────────────
 
-		private static void buildRoom(RoomData room, Dictionary<string, TileBase> tiles, Dictionary<string, Sprite> sprites)
+		private static void buildRoom(RoomData room, Dictionary<string, TileBase> tiles, Dictionary<string, Sprite> sprites, Color outerTint)
 		{
 			GameObject root = PrefabUtility.LoadPrefabContents(TemplatePath);
 			string prefabName = "MapPrefab_FieldRoom_" + room.id;
@@ -255,7 +255,7 @@ namespace ProjectOne.EditorTools
 				Object.DestroyImmediate(oldProps.gameObject);
 			}
 
-			buildProps(root.transform, room, sprites);
+			buildProps(root.transform, room, sprites, outerTint);
 			buildDoors(root.GetComponent<FieldRoom>(), room);
 			buildSpawns(root, room);
 
@@ -305,7 +305,7 @@ namespace ProjectOne.EditorTools
 			map.CompressBounds();
 		}
 
-		private static void buildProps(Transform root, RoomData room, Dictionary<string, Sprite> sprites)
+		private static void buildProps(Transform root, RoomData room, Dictionary<string, Sprite> sprites, Color outerTint)
 		{
 			Transform old = root.Find("Props");
 			if (old != null)
@@ -331,7 +331,7 @@ namespace ProjectOne.EditorTools
 				renderer.sortingLayerName = PropLayer;
 				renderer.sortingOrder = i;
 				renderer.shadowCastingMode = ShadowCastingMode.Off;
-				renderer.color = data.dark == true ? OuterPropTint : Color.white;
+				renderer.color = data.dark == true ? outerTint : Color.white;
 			}
 		}
 

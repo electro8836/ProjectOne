@@ -12,7 +12,7 @@
 .syslog {
 	position: absolute;
 	left: 0;
-	bottom: 280px;
+	bottom: 160px;	/* 네비게이션 바 높이 — 바 윗선에 딱 붙어 위로 쌓인다 */
 	width: 500px;
 	flex-direction: column-reverse;
 }
