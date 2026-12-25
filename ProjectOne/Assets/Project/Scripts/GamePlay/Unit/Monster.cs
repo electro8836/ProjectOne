@@ -36,10 +36,19 @@ namespace ProjectOne.Unit
 		// 처치되면 나뉘는 몬스터만 갖는다 (SplitOnDeath)
 		private SplitOnDeath _split;
 
+		// 정면 방패를 든 몬스터만 갖는다 (DirectionalGuard)
+		private DirectionalGuard _guard;
+
+		public DirectionalGuard Guard
+		{
+			get { return _guard; }
+		}
+
 		protected override void Awake()
 		{
 			base.Awake();
 			_split = GetComponent<SplitOnDeath>();
+			_guard = GetComponent<DirectionalGuard>();
 		}
 
 		public override UnitType GetUnitType()

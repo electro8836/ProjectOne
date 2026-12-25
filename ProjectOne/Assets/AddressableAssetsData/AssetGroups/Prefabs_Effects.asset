@@ -261,6 +261,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Effects
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 834e7bb9e96a4e8abc4d1ceb43e8ca1f
+    m_Address: PixelFx_royal-banner
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Effects
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 84bc008f4cbb11c4f8271effe55d98dd
     m_Address: PixelFx_crit-hit-shadow
     m_ReadOnly: 0

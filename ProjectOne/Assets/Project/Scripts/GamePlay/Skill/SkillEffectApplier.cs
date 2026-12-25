@@ -740,6 +740,13 @@ namespace ProjectOne.Skill
 
 			int finalDamage = applySkillHitGuard(attacker, target, result.Damage, isNormal, isPeriodic);
 
+			// 정면 방패 — 앞에서 친 피해를 줄인다 (월드진행 설계 5.5). 지속 피해는 막지 않는다.
+			Monster guardedMonster = (isPeriodic == false) ? target as Monster : null;
+			if (guardedMonster != null && guardedMonster.Guard != null)
+			{
+				finalDamage = guardedMonster.Guard.Reduce(finalDamage, attacker.HitCenter);
+			}
+
 			// 급소 표식 — 히어로의 치명이 표식을 소모하고 피해를 키운다. 표식은 발동이 끝난 뒤 거둔다 —
 			// 이 치명이 부르는 표식 발동이 같은 자리에 다시 표식을 걸지 못하게 (버프는 이미 있으면 무시).
 			bool consumedMark = false;

@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Animators_Units
   m_GUID: 4b88c6ba53dba394bbc5a9d538b4a651
   m_SerializeEntries:
+  - m_GUID: 057c3050dba449308c4f6ed58104710e
+    m_Address: AOC_ShieldSoldier
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0ac7766ce25855e4ba21bed8e9e96128
     m_Address: AOC_Hero_Default
     m_ReadOnly: 0
@@ -63,6 +69,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 392c02179ff14accbdf83c92aed15c97
+    m_Address: AOC_FallenKnight
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 43c6d41d5676ba14181bfc8d69a55090
     m_Address: AOC_Hero_LongSword
     m_ReadOnly: 0
@@ -89,6 +101,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 579ee93baa3d0a3479aee41835b69cb7
     m_Address: AOC_RuneOre
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 599a8b25d2e64fde983a0613dd6719a2
+    m_Address: AOC_FallenSoldier
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units
@@ -129,6 +147,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 711e0d31da1c497e9390bbeb278c1269
+    m_Address: AOC_GuardCaptain
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 76947ab1c72845ed85615f9008e6e579
     m_Address: AOC_Mushroom
     m_ReadOnly: 0
@@ -143,6 +167,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 81a9e3ac61e843279a08ca4726ec1d1b
     m_Address: AOC_PlainsPredator
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 83d4bf801a7a41fea4920d0ca8ed46a2
+    m_Address: AOC_CastleCrossbowman
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units
@@ -225,6 +255,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c650120dbf0c4f8f99a842486f56cad6
+    m_Address: AOC_FlamePriest
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ccb5ac4d64344319b0476e8add510e0f
     m_Address: AOC_StoneSpirit
     m_ReadOnly: 0
@@ -239,6 +275,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dfe2824a90329264a81565c44b761a8c
     m_Address: AOC_Hero_Shuriken
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ef4c4d60c70b4ce4acb78f9a61b76978
+    m_Address: AOC_FallenCommander
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units

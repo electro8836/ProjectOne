@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_FallenKnight
+  m_Controller: {fileID: 9100000, guid: a89caa78da4c402488ab80907a0772ed, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 7a0a900ca9a11f946a2cf134a0e17739, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: f5a8b37d12cb497189c7355862b7e32e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: b3bc17210f88c6547921627480c6879a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 78f24c4b0c414708a5b7e75861deb431, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 2028356eabba45c4183b6122f0aad8a4, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1d6fcb41258440698a1ee4ba67043383, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: dae783a528e4a184e9101099b8665424, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: cd631575d55542dc80ec6e0e14e523b4, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0e01a2aaeaf3e4147bb07b901a0b997a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 4c7347047c5f433b9a90f13995862625, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a8e8faebc02ff124aba8883cde8d3741, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: a0a0e9cab2c345ee9ea874cfda256ea2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 6c61b8bcfe67be3488ce1e03e93b42ad, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b17a044bc3af45a2b278cd7e946a54ed, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: c8b4d2f8f9ca67d439df2371f98a8053, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: bcd0bff5b0cd45b794e6350fce854aef, type: 2}

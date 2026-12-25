@@ -2576,6 +2576,31 @@ namespace EDT {
         BUFF_Curse_Desc,
         BUFF_RuinsGolem_StoneArmor_Name,
         BUFF_RuinsGolem_StoneArmor_Desc,
+        Monster_10031_Name,
+        Monster_10031_Desc,
+        Monster_10032_Name,
+        Monster_10032_Desc,
+        Monster_10033_Name,
+        Monster_10033_Desc,
+        Monster_10034_Name,
+        Monster_10034_Desc,
+        Monster_20004_Name,
+        Monster_20004_Desc,
+        Monster_31141_Name,
+        Monster_31141_Desc,
+        Monster_31142_Name,
+        Monster_31142_Desc,
+        Skill_Monster_CastleCrossbowman_Shot_Name,
+        Skill_Monster_FlamePriest_Fire_Name,
+        Skill_Monster_FallenKnight_Rush_Name,
+        Skill_Monster_FallenKnight_Cleave_Name,
+        Skill_Monster_FallenCommander_Rush_Name,
+        Skill_Monster_FallenCommander_Cleave_Name,
+        Skill_Monster_FallenCommander_Slam_Name,
+        Skill_Monster_GuardCaptain_Cleave_Name,
+        Skill_Monster_GuardCaptain_Rush_Name,
+        Skill_Monster_GuardCaptain_Shield_Name,
+        Skill_Monster_GuardCaptain_Execution_Name,
     }
 
     public enum Dungeon {
@@ -2687,6 +2712,7 @@ namespace EDT {
         PJT_GreatSword_Release,
         PJT_Monster_Javelin,
         PJT_Monster_CursedBolt,
+        PJT_Monster_CrossbowBolt,
     }
 
     public enum ShopCategory {
@@ -2908,6 +2934,17 @@ namespace EDT {
         Skill_Monster_RuinsGolem_Slam,
         Skill_Monster_RuinsGolem_Quake,
         Skill_Monster_RuinsGolem_StoneArmor,
+        Skill_Monster_CastleCrossbowman_Shot,
+        Skill_Monster_FlamePriest_Fire,
+        Skill_Monster_FallenKnight_Rush,
+        Skill_Monster_FallenKnight_Cleave,
+        Skill_Monster_FallenCommander_Rush,
+        Skill_Monster_FallenCommander_Cleave,
+        Skill_Monster_FallenCommander_Slam,
+        Skill_Monster_GuardCaptain_Cleave,
+        Skill_Monster_GuardCaptain_Rush,
+        Skill_Monster_GuardCaptain_Shield,
+        Skill_Monster_GuardCaptain_Execution,
     }
 
     public enum SkillEffect {
@@ -3180,6 +3217,17 @@ namespace EDT {
         SE_RuinsGolem_StoneArmor_Buff,
         SE_RuinsGolem_StoneArmor_DamageTakenDown,
         SE_RuinsGolem_SealBreak_Stun,
+        SE_CastleCrossbowman_Shot_Projectile,
+        SE_CastleCrossbowman_Shot_Damage,
+        SE_FlamePriest_Fire_Damage,
+        SE_FallenKnight_Rush_Damage,
+        SE_FallenKnight_Cleave_Damage,
+        SE_FallenCommander_Rush_Damage,
+        SE_FallenCommander_Cleave_Damage,
+        SE_FallenCommander_Slam_Damage,
+        SE_GuardCaptain_Cleave_Damage,
+        SE_GuardCaptain_Rush_Damage,
+        SE_GuardCaptain_Execution_Damage,
     }
 
     public enum SkillModifier {

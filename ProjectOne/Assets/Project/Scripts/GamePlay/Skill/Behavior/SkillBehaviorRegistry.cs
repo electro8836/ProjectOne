@@ -20,6 +20,13 @@ namespace ProjectOne.Skill
 		private const float VenomPoolLifetime = 20f;
 		static readonly Color _venomPoolColor = new Color(0.62f, 0.08f, 0.45f);
 
+		// 화염 사제의 불길 — 짧게 남는 약한 장판
+		private const float PriestFireLifetime = 3f;
+		static readonly Color _priestFireColor = new Color(1f, 0.55f, 0.1f);
+
+		// 왕의 처형에서 안전한 자리를 알리는 깃발
+		private const string RoyalBannerVfx = "PixelFx_royal-banner";
+
 		// registry 표는 "콜백 등록"이 아니라 "데이터 선언"이며 액션 조합은 메서드 그룹화가 불가능 → 인라인 델리게이트 사용.
 		static readonly Dictionary<EDT.Skill, Func<ISkillBehavior>> _factories = new Dictionary<EDT.Skill, Func<ISkillBehavior>>
 		{
@@ -65,6 +72,17 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Monster_RuinsGolem_Slam, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_RuinsGolem_Quake, () => new SafeZoneStrike() },
 			{ EDT.Skill.Skill_Monster_RuinsGolem_StoneArmor, () => new BossSummonPack(SealStoneId, EDT.Buff.BUFF_RuinsGolem_StoneArmor, SkillEffect.SE_RuinsGolem_SealBreak_Stun) },
+
+			{ EDT.Skill.Skill_Monster_FlamePriest_Fire, () => new HazardZone(PriestFireLifetime, _priestFireColor) },
+			{ EDT.Skill.Skill_Monster_FallenKnight_Rush, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_FallenKnight_Cleave, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_FallenCommander_Rush, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_FallenCommander_Cleave, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_FallenCommander_Slam, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_GuardCaptain_Cleave, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_GuardCaptain_Rush, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_GuardCaptain_Shield, () => new ShieldStance() },
+			{ EDT.Skill.Skill_Monster_GuardCaptain_Execution, () => new SafeZoneStrike(RoyalBannerVfx) },
 
 			// 승급 시험 기사 (작위 설계 3.3)
 			{ EDT.Skill.Skill_Knight_Cleave, () => new KnightSlash() },

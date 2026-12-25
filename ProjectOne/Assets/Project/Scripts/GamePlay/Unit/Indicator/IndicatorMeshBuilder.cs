@@ -63,18 +63,25 @@ namespace ProjectOne.Unit
 		// 도넛/링 메시. innerR~outerR 사이를 채운다. (AttackRangeCircle 이 직접 호출한다)
 		public static Mesh BuildRing(float innerR, float outerR, int segments)
 		{
+			return BuildArc(innerR, outerR, 360f, segments);
+		}
+
+		// 띠 모양 호 메시. +X축을 중심으로 ±fullAngle/2 — 360 이면 온전한 링이다.
+		public static Mesh BuildArc(float innerR, float outerR, float fullAngleDeg, int segments)
+		{
 			if (innerR < 0f)
 			{
 				innerR = 0f;
 			}
 
 			int seg = Mathf.Max(3, segments);
-			float stepRad = Mathf.PI * 2f / seg;
+			float startRad = -fullAngleDeg * 0.5f * Mathf.Deg2Rad;
+			float stepRad = fullAngleDeg * Mathf.Deg2Rad / seg;
 
 			Vector3[] verts = new Vector3[(seg + 1) * 2];
 			for (int i = 0; i <= seg; i++)
 			{
-				float a = stepRad * i;
+				float a = startRad + stepRad * i;
 				float cos = Mathf.Cos(a);
 				float sin = Mathf.Sin(a);
 				verts[i * 2] = new Vector3(cos * innerR, sin * innerR, 0f);

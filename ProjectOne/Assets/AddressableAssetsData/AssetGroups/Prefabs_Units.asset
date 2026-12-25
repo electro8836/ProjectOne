@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0275b64247a540d68af62d8cab0fd49c
+    m_Address: Prefab_Monster_FallenSoldier
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 06ce12281a2720b4e80f36a6ea37d7fa
     m_Address: Prefab_SummonSpark
     m_ReadOnly: 0
@@ -45,6 +51,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f2c90d0d06d45e8bd8017ea5fd9efc8
+    m_Address: Prefab_Monster_CastleCrossbowman
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23db65f9b08b4e299f028b13bfdcf89c
     m_Address: Prefab_Monster_AncientSentinel
     m_ReadOnly: 0
@@ -65,6 +77,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 38a44a90941947542970278454773ef4
     m_Address: Prefab_Monster_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3f70d480746d42289264191fe223b636
+    m_Address: Prefab_Monster_FlamePriest
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -95,6 +113,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6591f23c37902554093fa97d8a852b6d
     m_Address: Prefab_Pet_06
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6ec363cca9354ecf8b5b36e05b5bf3ab
+    m_Address: Prefab_Monster_GuardCaptain
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -149,6 +173,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 89e9f903a67745508cd6c03b278175d7
     m_Address: Prefab_Monster_CursedStatue
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8dbc4b2e53aa4889a75889c16273440f
+    m_Address: Prefab_Monster_FallenKnight
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -269,6 +299,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e312c1d8c2b60f648ac3cc9c7e148af3
     m_Address: Prefab_Monster_03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ee00ccb4bfe0479cb36b7c63f280f13d
+    m_Address: Prefab_Monster_ShieldSoldier
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f04a1cdb2e584cc78c1221c32b1251d9
+    m_Address: Prefab_Monster_FallenCommander
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
