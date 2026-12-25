@@ -14,7 +14,7 @@ import math
 import os
 import random
 
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')).replace('\\', '/')
 ART = ROOT + '/ProjectOne/Assets/ThirdParty/RafaelMatos/'
@@ -371,7 +371,111 @@ RUINS = dict(
 		dict(id=10308, size=28, doors=DOOR_N | DOOR_W, seed=36, shape=[rect(2, 4, 26, 25)], paths=[(14, 14, 7.4, 6.4, 6)]),
 	])
 
-REGIONS = [GRASS, DESERT, RUINS]
+
+# ── 왕성 ──────────────────────────────────────────────────────
+
+# 감옥 타일은 어두워서 밝혀 쓴다
+def lit(path):
+	return ImageEnhance.Brightness(load(path)).enhance(1.55)
+
+
+# 금테를 두른 붉은 양탄자 — 네 꼭짓점이 안인지에 따라 칸의 네 귀퉁이를 채운다
+def carpet(mask):
+	image = Image.new('RGBA', (T, T))
+	half = T // 2
+
+	def inside(x, y):
+		return mask[(2 if y >= half else 0) + (1 if x >= half else 0)]
+
+	def near(x, y, d):
+		return all(inside(x + dx, y + dy) for dx in (-d, 0, d) for dy in (-d, 0, d))
+
+	for y in range(T):
+		for x in range(T):
+			if inside(x, y):
+				color = (112, 31, 49, 255) if not near(x, y, 5) else (200, 142, 78, 255) if not near(x, y, 7) else (134, 39, 58, 255)
+				image.putpixel((x, y), color)
+	return image
+
+
+def castle_atlas():
+	atlas = Atlas()
+	terrain = lit('ERW-Old Prison/Tilesets/Tileset-Terrain-old prison.png')
+	wall = lit('ERW-Old Prison/Tilesets/wall-2- 3 tiles tall.png')
+	sheet = lit('ERW-Old Prison/Props/atlas-props-old prison.png')
+
+	def cell(image, r, c):
+		return image.crop((c * T, r * T, c * T + T, r * T + T))
+
+	for mask, (r, c) in PIECES.items():
+		if mask == NONE:
+			continue
+		atlas.tile('Top_' + piece_name(mask), cell(terrain, r + 1, c))
+		atlas.tile('Path_' + piece_name(mask), carpet(mask))
+		atlas.tile('Shade_' + piece_name(mask), cell(terrain, r + 9, c + 13))
+	for i, (r, c) in enumerate(((1, 17), (1, 18), (2, 17), (2, 18), (3, 17), (3, 18))):
+		atlas.tile('TopFull_%d' % i, cell(terrain, r, c))
+	for i in range(5):
+		atlas.tile('TopEdge_%d' % i, cell(terrain, 10, i))
+		for k in (1, 2):
+			atlas.tile('Face%d_%d' % (k, i), cell(terrain, 10 + k, i))
+	for k in (1, 2):
+		atlas.tile('FaceLeft%d' % k, cell(terrain, 5 + k, 1))
+		atlas.tile('FaceRight%d' % k, cell(terrain, 5 + k, 3))
+	for i in range(10):
+		for k in range(3):
+			atlas.tile('Wall%d_%d' % (k, i), cell(wall, 9 + k, i + 1 if i < 5 else i + 3))
+	atlas.tile('Roof', cell(wall, 2, 2))
+
+	rng = random.Random(3)
+	for i in range(6):
+		ground = Image.new('RGBA', (T, T), (46, 25, 46, 255))
+		for _ in range(i if i < 3 else 0):
+			x, y = rng.randrange(2, 18, 2), rng.randrange(4, 26, 2)
+			ground.paste((56, 31, 55, 255), (x, y, x + rng.choice((8, 12)), y + 4))
+		atlas.tile('Outer_%d' % i, ground)
+
+	boxes = {
+		'Candle_0': (1410, 960, 1440, 1022), 'Candle_1': (1505, 960, 1536, 1022),
+		'Barrel_0': (1280, 45, 1312, 96), 'Barrel_1': (1312, 48, 1344, 96), 'Barrel_2': (1472, 48, 1504, 96),
+		'Rubble_0': (32, 1028, 64, 1054), 'Rubble_1': (96, 1028, 126, 1054), 'Rubble_2': (32, 1060, 64, 1086), 'Rubble_3': (160, 1062, 192, 1086),
+		'Rubble_4': (40, 1120, 84, 1150), 'Rubble_5': (106, 1120, 150, 1150),
+		'Skeleton': (38, 68, 88, 92), 'Bone_0': (95, 68, 128, 92), 'Bone_1': (296, 40, 314, 58), 'Bone_2': (328, 40, 346, 58), 'Bone_3': (360, 104, 380, 124),
+		'Pebble_0': (236, 1036, 246, 1048), 'Pebble_1': (264, 1036, 278, 1048),
+	}
+	for name, box in boxes.items():
+		atlas.prop(name, sheet.crop(box))
+	for i, x in enumerate((1155, 1188, 1220)):
+		banner = sheet.crop((x, 1055, x + 30, 1090))
+		atlas.prop('Banner_%d' % i, banner.resize((banner.width * 3 // 2, banner.height * 3 // 2), Image.NEAREST))
+	return atlas
+
+
+CASTLE = dict(
+	name='Castle',
+	atlas=castle_atlas,
+	tint=(0.5, 0.4, 0.5),
+	columns=['Candle_0', 'Candle_1', 'Candle_0', 'Candle_1', 'Barrel_0', 'Barrel_1', 'Barrel_2'],
+	side=['Candle_0', 'Candle_1'],
+	banner=['Banner_0', 'Banner_1', 'Banner_2'],
+	low=['Rubble_0', 'Rubble_1', 'Rubble_2', 'Rubble_3', 'Rubble_4', 'Rubble_5', 'Skeleton', 'Bone_0'],
+	low_side=['Rubble_0', 'Rubble_1', 'Rubble_2', 'Rubble_3'],
+	flat=['Pebble_0', 'Pebble_1', 'Bone_0', 'Bone_1', 'Bone_2', 'Bone_3'],
+	outer=['Rubble_4', 'Rubble_5', 'Rubble_0'],
+	edge_count=5,
+	outer_count=6,
+	full_count=6,
+	wall_count=10,
+	rooms=[
+		dict(id=10401, size=24, doors=DOOR_W, seed=41, shape=[rect(1, 7, 21, 17), rect(8, 4, 19, 21)], paths=[(13.5, 12, 4.2, 1, 40), (14, 12, 3.2, 3.2, 40)]),
+		dict(id=10402, size=24, doors=DOOR_E | DOOR_W, seed=42, shape=[rect(1, 7, 23, 17), rect(5, 4, 14, 21)], paths=[(9.5, 12.5, 1.2, 5.8, 40)]),
+		dict(id=10403, size=24, doors=DOOR_E | DOOR_W, seed=43, shape=[rect(1, 7, 23, 17), rect(3, 4, 11, 17), rect(13, 7, 21, 21)], paths=[(7, 10, 1.2, 3.2, 40), (17, 15, 1.2, 3.2, 40)]),
+		dict(id=10404, size=24, doors=DOOR_N | DOOR_E | DOOR_W, seed=44, shape=[rect(1, 7, 23, 17), rect(5, 4, 19, 21)], paths=[(12, 14, 1, 4.2, 40)]),
+		dict(id=10413, size=24, doors=DOOR_S, seed=45, shape=[rect(6, 4, 18, 21), rect(2, 7, 22, 15)], paths=[(12, 10, 7.2, 1.2, 40)]),
+		dict(id=10408, size=28, doors=DOOR_N | DOOR_E, seed=46, shape=[rect(2, 4, 26, 25)], paths=[(14, 14, 5.2, 5.2, 40), (14, 14, 9.2, 1, 40), (14, 14, 1, 8.2, 40)]),
+	])
+
+REGIONS = [GRASS, DESERT, RUINS, CASTLE]
 
 
 # ── 방 ────────────────────────────────────────────────────────
@@ -406,6 +510,21 @@ def terrace(verts, size):
 		if len(run) >= 5:
 			made |= {(r, n) for n in run for r in range(top[n] - 7, top[n] - 2)}
 		run = [c] if wide else []
+	return made
+
+
+# 위쪽 뒤편의 높은 벽 — 방 위 테두리마다 벽면 세 칸을 세우고 그 위를 지붕으로 덮는다. 북쪽 문 앞은 비운다.
+def back_wall(body, room):
+	mid = room['size'] // 2
+	top = {}
+	for r, c in body:
+		top[c] = min(top.get(c, 99), r)
+	made = {}
+	for c in range(min(top) - 1, max(top) + 1):
+		near = [top[n] for n in (c, c + 1) if top.get(n, 99) < mid - 3]		# 옆문 통로는 뒷벽이 없다
+		edge = max(near, default=mid)
+		if near and not (room['doors'] & DOOR_N and mid - 2 <= c < mid + 2):
+			made[c] = edge
 	return made
 
 
@@ -477,6 +596,14 @@ def build_room(region, room):
 		elif mask != NONE:
 			add('path', r, c, 'Path_' + piece_name(mask))
 
+	# 뒤쪽 벽 — 바닥 테두리를 덮도록 양탄자와 같은 맨 위 층에 둔다
+	walls = back_wall(body, room) if 'wall_count' in region else {}
+	for c, edge in walls.items():
+		pick = rng.randrange(region['wall_count'])
+		for k in range(3):
+			add('path', edge - 3 + k, c, 'Wall%d_%d' % (k, pick))
+			add('path', edge - 6 + k, c, 'Roof')
+
 	# 짙은 풀 · 모래 얼룩 — 흙길과 겹치지 않는 자리에만
 	shade, tries = set(), 0
 	while len(shade) < size * 4 and tries < 900:
@@ -504,14 +631,25 @@ def build_room(region, room):
 	for c in range(min(top) + 1, max(top), 2) if 'columns' in region else ():
 		if top[c] > mid - 3 or (room['doors'] & DOOR_N and abs(c - mid) < 4) or rng.random() < 0.4:
 			continue
-		props.append((rng.choice(region['columns']), c, top[c] + 0.9, False, False))
+		name = rng.choice(region['columns'])
+		if walls and not (top.get(c - 1) == top[c] == top.get(c + 1)):
+			continue		# 뒷벽이 꺾이는 모서리에 세우면 옆 벽 지붕 위에 떠 보인다
+		props.append((name, c, top[c] + 0.9, False, False))
 	for c in range(min(top), max(top) + 1, 3) if 'back' in region else ():
 		if all((top[c] - 4, n) in verts for n in (c - 1, c, c + 1)):
 			props.append((rng.choice(region['back']), c, top[c] - 3.9 - rng.uniform(0, 1), False, False))
+	for c in range(min(walls) + 2, max(walls), 3) if walls else ():
+		if c in walls and walls.get(c - 1) == walls[c]:
+			props.append((rng.choice(region['banner']), c, walls[c] - 0.75, False, False))
+	upper = [r for r in left if r < mid - 2]
 	for r in range(6, int(mid) - 2, 3) if 'side' in region else ():
 		if r in left:
-			props.append((rng.choice(region['side']), left[r] + 0.2, r + 1, False, False))
-			props.append((rng.choice(region['side']), right[r] - 0.2, r + 1, False, False))
+			pair = [(rng.choice(region['side']), x, r + 1, False, False) for x in (left[r] + 0.2, right[r] - 0.2)]
+			# 뒷벽이 있으면 바깥 끝에만 세운다 — 안으로 들어간 줄은 옆 벽 지붕과 겹친다
+			if not walls or left[r] == min(left[n] for n in upper):
+				props.append(pair[0])
+			if not walls or right[r] == max(right[n] for n in upper):
+				props.append(pair[1])
 
 	# 위쪽 — 큰 나무. 문이 있으면 그 앞은 낮은 것만 둔다.
 	for c in range(min(top), max(top) + 1) if 'tall' in region else ():
@@ -578,6 +716,7 @@ def build_room(region, room):
 
 	# 방 바깥 — 어두운 덤불
 	solid_cells = {cell for cell in cells if corners(verts, *cell) != NONE} | set(faces)
+	solid_cells |= {(edge - k, c) for c, edge in walls.items() for k in range(1, 7)}
 	outside = []
 	for _ in range(600):
 		if len(outside) >= 26:

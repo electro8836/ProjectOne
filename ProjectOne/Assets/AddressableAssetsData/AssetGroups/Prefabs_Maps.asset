@@ -27,6 +27,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 16621fa2da39e2b4eac7ebd3c335576e
+    m_Address: MapPrefab_FieldRoom_10402
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2193e3fdb79765e4eb74aa61fc2e2dc2
+    m_Address: MapPrefab_FieldRoom_10413
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2581d599b7f07bb458c904ef1bef7999
     m_Address: MapPrefab_FieldRoom_10303
     m_ReadOnly: 0
@@ -41,6 +53,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e2ef0d6a039da74cb0352e9685ff1ca
     m_Address: MapPrefab_FieldRoom_10301
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 35a105227cada46479c1d2605ea50b01
+    m_Address: MapPrefab_FieldRoom_10403
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -99,6 +117,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 71e567ac86e32c04cb734cd55cfc10c1
+    m_Address: MapPrefab_FieldRoom_10404
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 78f8f214935b5744195ef38a5d20b9f3
     m_Address: MapPrefab_FieldRoom_10101
     m_ReadOnly: 0
@@ -131,6 +155,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 87cb4187c721165469b3e2ff0f72fb51
     m_Address: MapPrefab_FieldRoom_10204
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9eaef4fbaf75b4d4fb1700af78854e21
+    m_Address: MapPrefab_FieldRoom_10408
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: acbdb124f023225489795c89bbe02fe2
+    m_Address: MapPrefab_FieldRoom_10401
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
