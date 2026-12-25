@@ -27,8 +27,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2581d599b7f07bb458c904ef1bef7999
+    m_Address: MapPrefab_FieldRoom_10303
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2cd370d443362ae40a6c93f03e3b315f
     m_Address: MapPrefab_Colosseum
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e2ef0d6a039da74cb0352e9685ff1ca
+    m_Address: MapPrefab_FieldRoom_10301
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -75,6 +87,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6861f2f1bf8e78443a6285cc0f2ee0a8
+    m_Address: MapPrefab_FieldRoom_10308
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6fec0451611358c42a492d8da3a99294
     m_Address: MapPrefab_FieldRoom_10213
     m_ReadOnly: 0
@@ -87,6 +105,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7a50628317d29394cb0756fd0d8bb95f
+    m_Address: MapPrefab_FieldRoom_10304
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7f45cdd437567664a9aea2ef188cbcd3
     m_Address: shake_01
     m_ReadOnly: 0
@@ -95,6 +119,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 80afe884ab202e54e8b56b7447aa3e8c
     m_Address: MapPrefab_RuneMine
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 85f0ad9b59e02ee45b0703cac8f0236a
+    m_Address: MapPrefab_FieldRoom_10302
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -137,6 +167,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8b41f1922c9b3046b4470107dc77ca7
     m_Address: MapPrefab_TrialArena
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df231e7ee5967204d8eef93fbed4e81a
+    m_Address: MapPrefab_FieldRoom_10313
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
