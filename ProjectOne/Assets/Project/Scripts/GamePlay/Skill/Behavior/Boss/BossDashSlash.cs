@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using EDT;
 using ProjectOne.Unit;
+using ProjectOne.Utils;
 
 namespace ProjectOne.Skill
 {
 	// 돌진 베기 — 히어로 쪽으로 직선 장판을 예고한 뒤 그 선을 따라 돌진한다. 지나가며 닿은 적에게 EffectID_01 · 02 를 1번씩 건다.
 	// ScanRange = 돌진 거리, ScanParam = 장판 폭. 벽에 막히면 거기서 멈춘다.
 	// ComboSteps = 연속 횟수(비우면 1번). 이어지는 돌진은 멈춘 자리에서 다시 조준해 짧게 예고한다.
+	// burrow 면 장판 대신 그 시간 동안 땅속에 숨었다가 솟으며 돌진한다(모래벌레). SkillVFX = 숨고 솟을 때의 먼지.
 	public sealed class BossDashSlash : BossPatternBehavior
 	{
 		private const float DashDuration = 0.3f;
@@ -22,6 +24,13 @@ namespace ProjectOne.Skill
 		private bool _dashing;
 		private float _dashAt;
 		private int _remaining;
+
+		private readonly bool _burrow;
+
+		public BossDashSlash(bool burrow = false)
+		{
+			_burrow = burrow;
+		}
 
 		protected override void OnPatternStart()
 		{
@@ -41,6 +50,12 @@ namespace ProjectOne.Skill
 			if (_caster.Mover != null)
 			{
 				_caster.Mover.SetFacing(_dir);
+			}
+
+			if (_burrow == true)
+			{
+				setHidden(true);
+				return;
 			}
 
 			SpawnTelegraph(SkillEffect.None, BossTelegraphField.Shape.Rect, _caster.HitCenter, _dir, _distance, _halfWidth * 2f, duration);
@@ -86,6 +101,11 @@ namespace ProjectOne.Skill
 
 		protected override void OnPatternEnd()
 		{
+			if (_burrow == true)
+			{
+				setVisible(true);
+			}
+
 			if (_caster.Mover != null)
 			{
 				_caster.Mover.ClearOverride();
@@ -96,10 +116,35 @@ namespace ProjectOne.Skill
 		{
 			_dashing = true;
 			_startPos = _caster.transform.position;
+			if (_burrow == true)
+			{
+				// 숨어 있는 동안 히어로가 움직였으므로 솟는 순간 다시 겨눈다.
+				_dir = DirectionTo(FindTarget());
+				setHidden(false);
+			}
+
 			PlayImpactMotion();
 			if (_caster.Mover != null)
 			{
 				_caster.Mover.SetOverride(_dir * (_distance / DashDuration), pierceUnits: true);
+			}
+		}
+
+		private void setHidden(bool hidden)
+		{
+			setVisible(hidden == false);
+			if (string.IsNullOrEmpty(_row.SkillVFX) == false)
+			{
+				VFXManager.Instance.PlayOneShot(_row.SkillVFX, _caster.transform.position, Quaternion.identity);
+			}
+		}
+
+		private void setVisible(bool visible)
+		{
+			UnitAnimator anim = _caster.GetComponent<UnitAnimator>();
+			if (anim != null)
+			{
+				anim.SetVisible(visible);
 			}
 		}
 

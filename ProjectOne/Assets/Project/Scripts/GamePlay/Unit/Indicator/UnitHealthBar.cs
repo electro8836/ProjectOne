@@ -106,6 +106,22 @@ namespace ProjectOne.Unit
 			_animator.SortingOrderChanged -= ApplySortingOrder;
 		}
 
+		// 체력바만 잠시 감춘다(땅속에 숨는 몬스터) — 체력 반영은 계속하므로 다시 보일 때 값이 맞다. 마나 게이지는 다루지 않는다.
+		public void SetVisible(bool visible)
+		{
+			setRendererVisible(_bg, visible);
+			setRendererVisible(_fill, visible);
+			setRendererVisible(_border, visible);
+		}
+
+		private static void setRendererVisible(SpriteRenderer target, bool visible)
+		{
+			if (target != null)
+			{
+				target.enabled = visible;
+			}
+		}
+
 		// 체력바는 UnitRoot 의 SortingGroup 밖에 있으므로, 유닛 몸통의 정렬 단계 바로 위에
 		// BG → Fill → Border 순으로 직접 얹는다.
 		private void ApplySortingOrder(int order)

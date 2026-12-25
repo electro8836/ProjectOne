@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UnityEngine;
 using EDT;
 
 namespace ProjectOne.Skill
@@ -11,6 +12,10 @@ namespace ProjectOne.Skill
 	{
 		// 들판의 포식자가 부르는 들늑대 (Monster.ID)
 		private const int WolfId = 10005;
+
+		// 독 웅덩이 — 남는 시간(초)과 색. 붉은 자주색이라 안전 표시(초록)와 헷갈리지 않는다.
+		private const float VenomPoolLifetime = 20f;
+		static readonly Color _venomPoolColor = new Color(0.62f, 0.08f, 0.45f);
 
 		// registry 표는 "콜백 등록"이 아니라 "데이터 선언"이며 액션 조합은 메서드 그룹화가 불가능 → 인라인 델리게이트 사용.
 		static readonly Dictionary<EDT.Skill, Func<ISkillBehavior>> _factories = new Dictionary<EDT.Skill, Func<ISkillBehavior>>
@@ -37,12 +42,19 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Colosseum_Rush, () => new BossDashSlash() },
 			{ EDT.Skill.Skill_Colosseum_CurseRain, () => new BossCurseRain() },
 
-			// 월드 1 미니 보스 · 지역 보스 (월드진행 설계 5.5)
+			// 월드 1 몬스터 · 미니 보스 · 지역 보스 (월드진행 설계 5.5)
 			{ EDT.Skill.Skill_Monster_GoblinChief_Cleave, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_GoblinChief_Slam, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_PlainsPredator_Sweep, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_PlainsPredator_Leap, () => new BossThroneSlam() },
 			{ EDT.Skill.Skill_Monster_PlainsPredator_Howl, () => new BossSummonPack(WolfId, EDT.Buff.BUFF_PlainsPredator_PackFury) },
+			{ EDT.Skill.Skill_Monster_Sandworm_Burrow, () => new BossDashSlash(true) },
+			{ EDT.Skill.Skill_Monster_BanditCaptain_Rush, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_BanditKing_Rush, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Monster_BanditKing_Cleave, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_ScorpionQueen_Claw, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_ScorpionQueen_Tail, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_ScorpionQueen_Pool, () => new HazardZone(VenomPoolLifetime, _venomPoolColor) },
 
 			// 승급 시험 기사 (작위 설계 3.3)
 			{ EDT.Skill.Skill_Knight_Cleave, () => new KnightSlash() },

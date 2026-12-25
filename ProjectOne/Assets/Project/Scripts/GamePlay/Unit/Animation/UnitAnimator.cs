@@ -521,6 +521,21 @@ namespace ProjectOne.Unit
 			}
 		}
 
+		// 모습만 숨긴다(땅속에 숨는 몬스터) — 체력바도 함께 감추고, 애니메이션과 판정은 그대로 돈다. 그림이 한 장인 몬스터 전용.
+		public void SetVisible(bool visible)
+		{
+			if (_spriteRenderer != null)
+			{
+				_spriteRenderer.enabled = visible;
+			}
+
+			UnitHealthBar healthBar = GetComponentInChildren<UnitHealthBar>();
+			if (healthBar != null)
+			{
+				healthBar.SetVisible(visible);
+			}
+		}
+
 		// 피격 플래시 발동 — 간격 안이면 버리지 않고 다음 펄스로 예약한다.
 		public void TriggerHitFlash()
 		{

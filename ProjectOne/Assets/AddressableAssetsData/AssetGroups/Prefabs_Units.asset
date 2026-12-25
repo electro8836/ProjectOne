@@ -27,6 +27,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19e349580cbe4465b68dee9923b804ec
+    m_Address: Prefab_Monster_BanditCaptain
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1b8b9c155a8342e0bb62fac237c1e7ce
+    m_Address: Prefab_Monster_DesertJavelineer
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b75124d142ffe94b9a767fc60099618
     m_Address: Prefab_Pet_04
     m_ReadOnly: 0
@@ -93,8 +105,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89a34e0ed1224378ab05ebbd0ec0cd5b
+    m_Address: Prefab_Monster_Sandworm
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 90a3d8bf5c7f3ff46825ae8028275752
     m_Address: Prefab_Npc_MercenaryCaptain
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 91524f4bc27848479b7ed4432c611899
+    m_Address: Prefab_Monster_DesertBandit
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -129,6 +153,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bfc84945837a448daa74d108a9eea9f5
+    m_Address: Prefab_Monster_VenomScorpion
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c193f1aa5500b6f4caf5ac7388b1b1a3
     m_Address: Prefab_RuneOre_02
     m_ReadOnly: 0
@@ -147,6 +177,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cd8ec5433c8e40129a1c78fc004ce6e8
+    m_Address: Prefab_Monster_BanditKing
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d26dea680a894c1995f2a9a968d6bf2c
     m_Address: Prefab_Monster_Wolf
     m_ReadOnly: 0
@@ -155,6 +191,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d85a4cfa31408d541950163c701aaf23
     m_Address: Prefab_Npc_Artisan
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8791e5fc1c6465ebbbd6563d790c852
+    m_Address: Prefab_Monster_ScorpionQueen
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units

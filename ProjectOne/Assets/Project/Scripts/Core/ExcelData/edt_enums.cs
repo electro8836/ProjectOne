@@ -2521,6 +2521,29 @@ namespace EDT {
         Region_RewardClaim,
         WorldMap_ToMap,
         Region_MainReward,
+        Monster_10011_Name,
+        Monster_10011_Desc,
+        Monster_10012_Name,
+        Monster_10012_Desc,
+        Monster_10013_Name,
+        Monster_10013_Desc,
+        Monster_10014_Name,
+        Monster_10014_Desc,
+        Monster_20002_Name,
+        Monster_20002_Desc,
+        Monster_31121_Name,
+        Monster_31121_Desc,
+        Monster_31122_Name,
+        Monster_31122_Desc,
+        Skill_Monster_DesertJavelineer_Throw_Name,
+        Skill_Monster_VenomScorpion_Sting_Name,
+        Skill_Monster_Sandworm_Burrow_Name,
+        Skill_Monster_BanditCaptain_Rush_Name,
+        Skill_Monster_BanditKing_Rush_Name,
+        Skill_Monster_BanditKing_Cleave_Name,
+        Skill_Monster_ScorpionQueen_Claw_Name,
+        Skill_Monster_ScorpionQueen_Tail_Name,
+        Skill_Monster_ScorpionQueen_Pool_Name,
     }
 
     public enum Dungeon {
@@ -2630,6 +2653,7 @@ namespace EDT {
         PJT_Rifle_Grenade,
         PJT_Rifle_Mortar,
         PJT_GreatSword_Release,
+        PJT_Monster_Javelin,
     }
 
     public enum ShopCategory {
@@ -2834,6 +2858,15 @@ namespace EDT {
         Skill_Monster_PlainsPredator_Sweep,
         Skill_Monster_PlainsPredator_Leap,
         Skill_Monster_PlainsPredator_Howl,
+        Skill_Monster_DesertJavelineer_Throw,
+        Skill_Monster_VenomScorpion_Sting,
+        Skill_Monster_Sandworm_Burrow,
+        Skill_Monster_BanditCaptain_Rush,
+        Skill_Monster_BanditKing_Rush,
+        Skill_Monster_BanditKing_Cleave,
+        Skill_Monster_ScorpionQueen_Claw,
+        Skill_Monster_ScorpionQueen_Tail,
+        Skill_Monster_ScorpionQueen_Pool,
     }
 
     public enum SkillEffect {
@@ -3082,6 +3115,18 @@ namespace EDT {
         SE_PlainsPredator_Leap_Damage,
         SE_PlainsPredator_Howl_PackFury,
         SE_PlainsPredator_PackFury_Atk,
+        SE_DesertJavelineer_Throw_Projectile,
+        SE_DesertJavelineer_Throw_Damage,
+        SE_VenomScorpion_Sting_Damage,
+        SE_VenomScorpion_Sting_Poison,
+        SE_Sandworm_Burrow_Damage,
+        SE_BanditCaptain_Rush_Damage,
+        SE_BanditKing_Rush_Damage,
+        SE_BanditKing_Cleave_Damage,
+        SE_ScorpionQueen_Claw_Damage,
+        SE_ScorpionQueen_Tail_Damage,
+        SE_ScorpionQueen_Pool_Damage,
+        SE_ScorpionQueen_Pool_Tick_Damage,
     }
 
     public enum SkillModifier {
