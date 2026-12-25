@@ -2,19 +2,24 @@ using System.Collections.Generic;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 using ProjectOne.Map;
+using ProjectOne.Skill;
 using ProjectOne.Utils;
 
 namespace ProjectOne.Unit
 {
 	// 보스가 부른 졸개 무리 — 보스에 붙어 무리를 지켜본다 (BossSummonPack 이 부른다).
 	// 졸개를 다 잡으면 보스의 강화를 바로 벗기고, 보스가 쓰러지면 남은 졸개를 처치 없이 걷는다(그래야 조우가 끝난다).
+	//
+	// breakEffect 가 있으면 졸개가 아니라 부서야 하는 대상(봉인석)이다 — 다 부수면 보스에게 그 효과(기절)를 걸고, 강화가 먼저 끝나면 남은 것을 걷는다.
 	public sealed class BossPack : MonoBehaviour
 	{
 		private const float SpawnClearance = 0.4f;
 
 		private readonly List<Monster> _members = new List<Monster>(4);
 		private UnitBase _boss;
+		private readonly List<UnitBase> _bossBuffer = new List<UnitBase>(1);
 		private EDT.Buff _empowerBuff;
+		private EDT.SkillEffect _breakEffect;
 		private VFXHandle _aura;
 		private bool _active;
 		private int _pending;
@@ -22,7 +27,7 @@ namespace ProjectOne.Unit
 		// 보스가 풀로 돌아갈 때마다 바뀐다 — 그 전에 부른 졸개가 늦게 도착하면 걷는다.
 		private int _generation;
 
-		public static void Summon(UnitBase boss, int monsterId, int count, float radius, EDT.Buff empowerBuff, string auraVfx)
+		public static void Summon(UnitBase boss, int monsterId, int count, float radius, EDT.Buff empowerBuff, EDT.SkillEffect breakEffect, string auraVfx)
 		{
 			BossPack pack = boss.GetComponent<BossPack>();
 			if (pack == null)
@@ -30,13 +35,21 @@ namespace ProjectOne.Unit
 				pack = boss.gameObject.AddComponent<BossPack>();
 			}
 
-			pack.summon(boss, monsterId, count, radius, empowerBuff, auraVfx);
+			pack.summon(boss, monsterId, count, radius, empowerBuff, breakEffect, auraVfx);
 		}
 
-		private void summon(UnitBase boss, int monsterId, int count, float radius, EDT.Buff empowerBuff, string auraVfx)
+		private void summon(UnitBase boss, int monsterId, int count, float radius, EDT.Buff empowerBuff, EDT.SkillEffect breakEffect, string auraVfx)
 		{
 			_boss = boss;
 			_empowerBuff = empowerBuff;
+			_breakEffect = breakEffect;
+
+			// 앞서 세운 봉인석이 남아 있으면 새로 세운 것으로 바꾼다.
+			if (_breakEffect != EDT.SkillEffect.None)
+			{
+				despawnMembers();
+			}
+
 			_active = true;
 
 			if (_aura == null && string.IsNullOrEmpty(auraVfx) == false)
@@ -68,9 +81,17 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			if (_aura != null && _boss.BuffContainer.Has(_empowerBuff) == false)
+			bool empowered = _boss.BuffContainer.Has(_empowerBuff);
+			if (_aura != null && empowered == false)
 			{
 				releaseAura();
+			}
+
+			if (_breakEffect != EDT.SkillEffect.None && empowered == false)
+			{
+				despawnMembers();
+				finish();
+				return;
 			}
 
 			for (int i = _members.Count - 1; i >= 0; i--)
@@ -85,6 +106,7 @@ namespace ProjectOne.Unit
 			{
 				_boss.BuffContainer.Remove(_empowerBuff);
 				finish();
+				applyBreakEffect();
 			}
 		}
 
@@ -120,6 +142,22 @@ namespace ProjectOne.Unit
 
 			monster.Brain.Blackboard.ChaseAnywhere = true;
 			_members.Add(monster);
+		}
+
+		private void applyBreakEffect()
+		{
+			if (_breakEffect == EDT.SkillEffect.None)
+			{
+				return;
+			}
+
+			// 기믹에 성공했는데 이미 깔린 장판에 맞지 않게 먼저 걷는다.
+			BossTelegraphField.CancelAll(_boss);
+
+			_bossBuffer.Clear();
+			_bossBuffer.Add(_boss);
+			SkillEffectApplier.Apply(_breakEffect, _boss, EDT.Skill.None, _bossBuffer, 0);
+			_bossBuffer.Clear();
 		}
 
 		private void despawnMembers()

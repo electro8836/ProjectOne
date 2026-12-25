@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Prefabs_Units
   m_GUID: 95ae795d5396d5947894276bcf22e12e
   m_SerializeEntries:
+  - m_GUID: 01bd961081be4ef39956e3247ccb958e
+    m_Address: Prefab_Monster_StoneSpirit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 06ce12281a2720b4e80f36a6ea37d7fa
     m_Address: Prefab_SummonSpark
     m_ReadOnly: 0
@@ -39,6 +45,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23db65f9b08b4e299f028b13bfdcf89c
+    m_Address: Prefab_Monster_AncientSentinel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2b75124d142ffe94b9a767fc60099618
     m_Address: Prefab_Pet_04
     m_ReadOnly: 0
@@ -53,6 +65,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 38a44a90941947542970278454773ef4
     m_Address: Prefab_Monster_04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 40ab1008f4504611acc917238b65a329
+    m_Address: Prefab_Monster_Wraith
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -81,14 +99,32 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 719ff4bb4b544120a50ba665ba00a51e
+    m_Address: Prefab_Monster_StoneShard
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 792d94240908c7b4dbe8f5d6a85587e3
     m_Address: Prefab_Monster_01
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 79652474afc94e10bb941f58c7fc27e5
+    m_Address: Prefab_Monster_SealStone
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 80301c3305882be4390a3597dfb553b5
     m_Address: UnitContainer
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8653c988194b4713be1a6e47ac2a7a3d
+    m_Address: Prefab_Monster_RuinsSkeleton
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -107,6 +143,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 89a34e0ed1224378ab05ebbd0ec0cd5b
     m_Address: Prefab_Monster_Sandworm
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89e9f903a67745508cd6c03b278175d7
+    m_Address: Prefab_Monster_CursedStatue
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8f8d217601644a3f8fc081970d81b71c
+    m_Address: Prefab_Monster_SlabSentinel
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units
@@ -197,6 +245,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8791e5fc1c6465ebbbd6563d790c852
     m_Address: Prefab_Monster_ScorpionQueen
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de86d193326a493a9acea99b5aca040f
+    m_Address: Prefab_Monster_RuinsGolem
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units

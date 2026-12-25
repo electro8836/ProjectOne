@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 using EDT;
 using ProjectOne.Skill;
 
@@ -18,6 +17,7 @@ namespace ProjectOne.Unit
 			Circle,		// size1 = 반지름
 			Sector,		// size1 = 반지름, size2 = 각도 — 중심에서 angle 방향
 			Rect,		// size1 = 길이, size2 = 폭 — 중심에서 angle 방향으로 뻗는다
+			Ring,		// size1 = 바깥 반지름, size2 = 안전한 안쪽 원의 반지름(초록으로 보인다)
 		}
 
 		private sealed class Telegraph
@@ -26,6 +26,8 @@ namespace ProjectOne.Unit
 			public Transform fill;
 			public MeshFilter areaFilter;
 			public MeshFilter fillFilter;
+			public MeshRenderer fillRenderer;
+			public MeshFilter safeFilter;	// 고리 장판을 처음 깔 때만 만든다
 			public bool active;
 
 			public UnitBase caster;
@@ -40,11 +42,13 @@ namespace ProjectOne.Unit
 			public float duration;
 		}
 
-		private const string SortingLayer = "Shadow";	// Floor 타일맵 위, 캐릭터·벽(GamePlay) 아래 — SkillIndicator 와 같은 층
 		private const int Segments = 40;
 
 		private static readonly Color AreaColor = new Color(1f, 0.25f, 0.2f, 0.35f);
 		private static readonly Color FillColor = new Color(1f, 0.3f, 0.2f, 0.7f);
+
+		private static readonly Color SafeColor = new Color(0.25f, 1f, 0.4f, 0.4f);
+		private static readonly int ColorId = Shader.PropertyToID("_Color");
 
 		private static BossTelegraphField _instance;
 
@@ -52,6 +56,8 @@ namespace ProjectOne.Unit
 		private readonly List<UnitBase> _hitBuffer = new List<UnitBase>(4);
 		private Material _areaMaterial;
 		private Material _fillMaterial;
+		private Material _safeMaterial;
+		private MaterialPropertyBlock _mpb;
 		private int _activeCount;
 
 		// 장판 하나를 깐다 — duration 뒤에 범위 안의 적에게 effectId 를 건다(시전자가 죽었으면 걸지 않는다).
@@ -84,6 +90,13 @@ namespace ProjectOne.Unit
 			{
 				float reach = size1 + unitRadius;
 				return delta.sqrMagnitude <= reach * reach;
+			}
+
+			// 고리 — 몸 중심이 안쪽 원에 들어와 있으면 안전하다.
+			if (shape == Shape.Ring)
+			{
+				float reach = size1 + unitRadius;
+				return delta.sqrMagnitude > size2 * size2 && delta.sqrMagnitude <= reach * reach;
 			}
 
 			if (shape == Shape.Sector)
@@ -126,6 +139,7 @@ namespace ProjectOne.Unit
 			_areaMaterial.color = AreaColor;
 			_fillMaterial = new Material(Shader.Find("Sprites/Default"));
 			_fillMaterial.color = FillColor;
+			_mpb = new MaterialPropertyBlock();
 		}
 
 		private void OnDestroy()
@@ -143,6 +157,11 @@ namespace ProjectOne.Unit
 			if (_fillMaterial != null)
 			{
 				Destroy(_fillMaterial);
+			}
+
+			if (_safeMaterial != null)
+			{
+				Destroy(_safeMaterial);
 			}
 
 			if (_instance == this)
@@ -172,7 +191,12 @@ namespace ProjectOne.Unit
 			float angle = Mathf.Atan2(t.dir.y, t.dir.x) * Mathf.Rad2Deg;
 			t.area.SetPositionAndRotation(center, Quaternion.Euler(0f, 0f, angle));
 			t.fill.SetPositionAndRotation(center, Quaternion.Euler(0f, 0f, angle));
-			t.fill.localScale = Vector3.zero;
+			if (shape == Shape.Ring)
+			{
+				showSafe(t);
+			}
+
+			setFill(t, 0f);
 			t.area.gameObject.SetActive(true);
 			t.fill.gameObject.SetActive(true);
 			t.active = true;
@@ -215,7 +239,7 @@ namespace ProjectOne.Unit
 				}
 
 				float ratio = (t.duration > 0f) ? Mathf.Clamp01((now - t.startTime) / t.duration) : 1f;
-				t.fill.localScale = (t.shape == Shape.Rect) ? new Vector3(ratio, 1f, 1f) : new Vector3(ratio, ratio, 1f);
+				setFill(t, ratio);
 				if (ratio < 1f)
 				{
 					continue;
@@ -224,6 +248,40 @@ namespace ProjectOne.Unit
 				detonate(t);
 				hide(t);
 			}
+		}
+
+		// 채움을 키운다. 고리는 안쪽이 비어 있어 크기 대신 짙기로 차오른다.
+		private void setFill(Telegraph t, float ratio)
+		{
+			if (t.shape != Shape.Ring)
+			{
+				t.fill.localScale = (t.shape == Shape.Rect) ? new Vector3(ratio, 1f, 1f) : new Vector3(ratio, ratio, 1f);
+				return;
+			}
+
+			Color color = FillColor;
+			color.a *= ratio;
+			_mpb.SetColor(ColorId, color);
+			t.fill.localScale = Vector3.one;
+			t.fillRenderer.SetPropertyBlock(_mpb);
+		}
+
+		private void showSafe(Telegraph t)
+		{
+			if (t.safeFilter == null)
+			{
+				if (_safeMaterial == null)
+				{
+					_safeMaterial = new Material(Shader.Find("Sprites/Default"));
+					_safeMaterial.color = SafeColor;
+				}
+
+				createChild("TelegraphSafe", _safeMaterial, 1, out t.safeFilter);
+			}
+
+			t.safeFilter.sharedMesh = buildMesh(Shape.Circle, t.size2, 0f);
+			t.safeFilter.transform.position = t.center;
+			t.safeFilter.gameObject.SetActive(true);
 		}
 
 		// 다 찼다 — 지금 범위 안에 있는 시전자의 적에게 효과를 건다.
@@ -269,6 +327,12 @@ namespace ProjectOne.Unit
 			t.caster = null;
 			t.area.gameObject.SetActive(false);
 			t.fill.gameObject.SetActive(false);
+			if (t.shape == Shape.Ring)
+			{
+				t.safeFilter.gameObject.SetActive(false);
+				t.fillRenderer.SetPropertyBlock(null);
+			}
+
 			releaseMeshes(t);
 			_activeCount--;
 		}
@@ -286,25 +350,17 @@ namespace ProjectOne.Unit
 			Telegraph t = new Telegraph();
 			t.area = createChild("TelegraphArea", _areaMaterial, 0, out t.areaFilter);
 			t.fill = createChild("TelegraphFill", _fillMaterial, 1, out t.fillFilter);
+			t.fillRenderer = t.fill.GetComponent<MeshRenderer>();
 			_telegraphs.Add(t);
 			return t;
 		}
 
 		private Transform createChild(string name, Material material, int order, out MeshFilter filter)
 		{
-			GameObject go = new GameObject(name);
-			go.transform.SetParent(this.transform, false);
-			filter = go.AddComponent<MeshFilter>();
-			MeshRenderer mr = go.AddComponent<MeshRenderer>();
-			mr.sharedMaterial = material;
-			mr.sortingLayerName = SortingLayer;
-			mr.sortingOrder = order;
-			mr.shadowCastingMode = ShadowCastingMode.Off;
-			mr.receiveShadows = false;
-			mr.lightProbeUsage = LightProbeUsage.Off;
-			mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
-			go.SetActive(false);
-			return go.transform;
+			MeshRenderer mr = IndicatorMeshBuilder.CreateRenderer(name, this.transform, material, order);
+			filter = mr.GetComponent<MeshFilter>();
+			mr.gameObject.SetActive(false);
+			return mr.transform;
 		}
 
 		private static Mesh buildMesh(Shape shape, float size1, float size2)
@@ -317,6 +373,11 @@ namespace ProjectOne.Unit
 			if (shape == Shape.Sector)
 			{
 				return IndicatorMeshBuilder.Get(SkillScanTypes.Sector).Build(size1, size2, Segments, 0f);
+			}
+
+			if (shape == Shape.Ring)
+			{
+				return IndicatorMeshBuilder.BuildRing(size2, size1, Segments);
 			}
 
 			return IndicatorMeshBuilder.Get(SkillScanTypes.Line).Build(size1, size2, Segments, 0f);
@@ -334,6 +395,12 @@ namespace ProjectOne.Unit
 			{
 				Destroy(t.fillFilter.sharedMesh);
 				t.fillFilter.sharedMesh = null;
+			}
+
+			if (t.safeFilter != null && t.safeFilter.sharedMesh != null)
+			{
+				Destroy(t.safeFilter.sharedMesh);
+				t.safeFilter.sharedMesh = null;
 			}
 		}
 	}

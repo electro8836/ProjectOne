@@ -13,6 +13,9 @@ namespace ProjectOne.Skill
 		// 들판의 포식자가 부르는 들늑대 (Monster.ID)
 		private const int WolfId = 10005;
 
+		// 유적 수호 골렘의 봉인석 (Monster.ID)
+		private const int SealStoneId = 31133;
+
 		// 독 웅덩이 — 남는 시간(초)과 색. 붉은 자주색이라 안전 표시(초록)와 헷갈리지 않는다.
 		private const float VenomPoolLifetime = 20f;
 		static readonly Color _venomPoolColor = new Color(0.62f, 0.08f, 0.45f);
@@ -55,6 +58,13 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Monster_ScorpionQueen_Claw, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_ScorpionQueen_Tail, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_ScorpionQueen_Pool, () => new HazardZone(VenomPoolLifetime, _venomPoolColor) },
+
+			{ EDT.Skill.Skill_Monster_SlabSentinel_Slam, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_AncientSentinel_Slam, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_AncientSentinel_Shatter, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_RuinsGolem_Slam, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_RuinsGolem_Quake, () => new SafeZoneStrike() },
+			{ EDT.Skill.Skill_Monster_RuinsGolem_StoneArmor, () => new BossSummonPack(SealStoneId, EDT.Buff.BUFF_RuinsGolem_StoneArmor, SkillEffect.SE_RuinsGolem_SealBreak_Stun) },
 
 			// 승급 시험 기사 (작위 설계 3.3)
 			{ EDT.Skill.Skill_Knight_Cleave, () => new KnightSlash() },

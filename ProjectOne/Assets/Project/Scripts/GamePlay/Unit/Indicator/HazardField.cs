@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 using EDT;
 using ProjectOne.Skill;
 
@@ -28,8 +27,7 @@ namespace ProjectOne.Unit
 			public Color color;
 		}
 
-		private const string SortingLayer = "Shadow";	// BossTelegraphField 와 같은 층 — 예고 장판이 위에 보인다
-		private const int SortingOrder = -2;
+		private const int SortingOrder = -2;			// 예고 장판(BossTelegraphField)이 위에 보인다
 		private const int Segments = 40;
 		private const float EdgeWidth = 0.06f;			// 반지름 1 기준
 		private const float TickInterval = 0.5f;
@@ -214,24 +212,15 @@ namespace ProjectOne.Unit
 			Zone zone = new Zone();
 			zone.root = new GameObject("Hazard");
 			zone.root.transform.SetParent(this.transform, false);
-			zone.fill = createRenderer(zone.root.transform, _fillMesh, SortingOrder);
-			zone.edge = createRenderer(zone.root.transform, _edgeMesh, SortingOrder + 1);
+			zone.fill = createRenderer(zone.root.transform, _fillMesh, _material, SortingOrder);
+			zone.edge = createRenderer(zone.root.transform, _edgeMesh, _material, SortingOrder + 1);
 			return zone;
 		}
 
-		private MeshRenderer createRenderer(Transform parent, Mesh mesh, int order)
+		private static MeshRenderer createRenderer(Transform parent, Mesh mesh, Material material, int order)
 		{
-			GameObject go = new GameObject("Mesh");
-			go.transform.SetParent(parent, false);
-			go.AddComponent<MeshFilter>().sharedMesh = mesh;
-			MeshRenderer mr = go.AddComponent<MeshRenderer>();
-			mr.sharedMaterial = _material;
-			mr.sortingLayerName = SortingLayer;
-			mr.sortingOrder = order;
-			mr.shadowCastingMode = ShadowCastingMode.Off;
-			mr.receiveShadows = false;
-			mr.lightProbeUsage = LightProbeUsage.Off;
-			mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+			MeshRenderer mr = IndicatorMeshBuilder.CreateRenderer("Mesh", parent, material, order);
+			mr.GetComponent<MeshFilter>().sharedMesh = mesh;
 			return mr;
 		}
 

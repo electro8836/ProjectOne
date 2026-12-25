@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using EDT;
 
 namespace ProjectOne.Unit
@@ -9,6 +10,9 @@ namespace ProjectOne.Unit
 	// 정점은 모두 로컬 원점 기준. 파라미터 해석은 Scanner / TargetResolver 판정과 일치시킨다.
 	public abstract class IndicatorMeshBuilder
 	{
+		// Floor 타일맵 위, 캐릭터 · 벽(GamePlay) 아래
+		private const string GroundSortingLayer = "Shadow";
+
 		public abstract Mesh Build(float param1, float param2, int segments, float ringThickness);
 
 		// ScanType → 빌더 매핑. stateless 이므로 인스턴스를 하나씩만 두고 재사용한다.
@@ -94,6 +98,23 @@ namespace ProjectOne.Unit
 			}
 
 			return CreateMesh(verts, tris);
+		}
+
+		// 바닥 표시용 렌더러 하나를 만든다 — 그림자 · 조명 프로브를 끄고 발밑 층(Shadow)에 그린다.
+		public static MeshRenderer CreateRenderer(string name, Transform parent, Material material, int order)
+		{
+			GameObject go = new GameObject(name);
+			go.transform.SetParent(parent, false);
+			go.AddComponent<MeshFilter>();
+			MeshRenderer mr = go.AddComponent<MeshRenderer>();
+			mr.sharedMaterial = material;
+			mr.sortingLayerName = GroundSortingLayer;
+			mr.sortingOrder = order;
+			mr.shadowCastingMode = ShadowCastingMode.Off;
+			mr.receiveShadows = false;
+			mr.lightProbeUsage = LightProbeUsage.Off;
+			mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+			return mr;
 		}
 
 		// 직선(사각형) 메시. origin 이 시작점, +X 로 length, 폭 ±width/2.

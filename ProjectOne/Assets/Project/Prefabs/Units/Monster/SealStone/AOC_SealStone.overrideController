@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_SealStone
+  m_Controller: {fileID: 9100000, guid: a89caa78da4c402488ab80907a0772ed, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 7a0a900ca9a11f946a2cf134a0e17739, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 2b46122c234142bc826d47facccbb603, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: b3bc17210f88c6547921627480c6879a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 088767c288924da794b20e5ab82a2777, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 2028356eabba45c4183b6122f0aad8a4, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 8c7ef3ee0ded4384a9e18fb6a6b89363, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: dae783a528e4a184e9101099b8665424, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c2e4968fe76a419db0c32e15cff78e65, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0e01a2aaeaf3e4147bb07b901a0b997a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: fe29e847c24a4713ac96c781cde9e266, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: a8e8faebc02ff124aba8883cde8d3741, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: fde70f9682164157a3867ecbd81bd0bb, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 6c61b8bcfe67be3488ce1e03e93b42ad, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c798ad1f789345438b4f6ca6ea07bce3, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: c8b4d2f8f9ca67d439df2371f98a8053, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6f84d17eb7d741a094c435a06d7d5e18, type: 2}

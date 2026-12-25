@@ -27,6 +27,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11367fd6b66347c3af6ff26190ec9429
+    m_Address: AOC_RuinsSkeleton
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17c0f37d23b846b487f2eb6779f8b9e4
+    m_Address: AOC_Wraith
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 18db743b1eb44bcfbd7e5d619b23ac69
     m_Address: AOC_Wolf
     m_ReadOnly: 0
@@ -81,6 +93,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b10a013250b421eac7ac1a633b32c2c
+    m_Address: AOC_StoneShard
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e3a72f497ef4c6bb124e2e01c847e21
+    m_Address: AOC_AncientSentinel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 685ef6e08a764a58a7ae16b7fd450c0d
     m_Address: AOC_Sandworm
     m_ReadOnly: 0
@@ -99,8 +123,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7071778492894acd964bd1a8264490cf
+    m_Address: AOC_CursedStatue
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 76947ab1c72845ed85615f9008e6e579
     m_Address: AOC_Mushroom
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7826c02a5aa147ffb615ee6859ab0fbc
+    m_Address: AOC_SlabSentinel
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units
@@ -131,6 +167,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9daedf1606df42e8973cb73c282b7f65
     m_Address: AOC_BanditKing
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a99c290a8b9444e983870c142cf57323
+    m_Address: AOC_RuinsGolem
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units
@@ -183,6 +225,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ccb5ac4d64344319b0476e8add510e0f
+    m_Address: AOC_StoneSpirit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d5465cbbdc48b4a4a9617ae59d6585ba
     m_Address: AOC_Hero_Dagger
     m_ReadOnly: 0
@@ -203,6 +251,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f8b8f8f016024ccb8e198a89be595a7c
     m_Address: AOC_BanditCaptain
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f8bcc91cb1bd49978103c27129baca3f
+    m_Address: AOC_SealStone
     m_ReadOnly: 0
     m_SerializedLabels:
     - Animators_Units

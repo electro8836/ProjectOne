@@ -2,6 +2,7 @@
 using UnityEngine;
 using ProjectOne.Combat;
 using ProjectOne.Event;
+using ProjectOne.Shared;
 using ProjectOne.Utils;
 
 namespace ProjectOne.Unit
@@ -11,8 +12,8 @@ namespace ProjectOne.Unit
 	{
 		private const string MutationSource = "Mutation";
 
-		// 방 변이가 걸린 개체인가 / 상태이상 면역 효과가 붙었는가 (월드진행 설계 4.7). 스폰마다 지운다.
-		private bool _mutated;
+		// 걸린 방 변이(없으면 null) / 상태이상 면역 효과가 붙었는가 (월드진행 설계 4.7). 스폰마다 지운다.
+		private RoomMutation _mutation;
 		private bool _mutationStatusImmune;
 
 		// 스폰 원점 — 리쉬(복귀) 판정과 필드 개체 리젠의 기준이다 (몬스터 설계 5장 · 8장).
@@ -31,6 +32,15 @@ namespace ProjectOne.Unit
 		// 같은 몬스터라도 어느 스폰 조합에서 나왔느냐에 따라 드랍이 달라지므로 스폰 시점에 주입한다.
 		// 고유 드랍(Monster.RewardGroupID)은 원형이 소유하므로 여기 두지 않는다.
 		public int SpawnRewardGroupId { get; private set; }
+
+		// 처치되면 나뉘는 몬스터만 갖는다 (SplitOnDeath)
+		private SplitOnDeath _split;
+
+		protected override void Awake()
+		{
+			base.Awake();
+			_split = GetComponent<SplitOnDeath>();
+		}
 
 		public override UnitType GetUnitType()
 		{
@@ -71,10 +81,10 @@ namespace ProjectOne.Unit
 		{
 			SpawnRewardGroupId = groupId;
 
-			if (_mutated == true)
+			if (_mutation != null)
 			{
 				_stats.RemoveAllFromSource(MutationSource);
-				_mutated = false;
+				_mutation = null;
 				_mutationStatusImmune = false;
 			}
 		}
@@ -86,14 +96,14 @@ namespace ProjectOne.Unit
 
 		// 방 변이 효과를 건다 — 스탯 효과는 모디파이어로, 상태이상 면역은 표시로. 최대 체력이 바뀌므로 체력을 가득 채운다.
 		// 정예 출몰은 스폰 쪽(FieldDirector)이 처리한다.
-		public void SetMutation(ProjectOne.Shared.RoomMutation mutation)
+		public void SetMutation(RoomMutation mutation)
 		{
 			if (mutation == null)
 			{
 				return;
 			}
 
-			_mutated = true;
+			_mutation = mutation;
 			for (int i = 0; i < mutation.effects.Count; i++)
 			{
 				Table_RoomMutation.Row row = Table_RoomMutation.Get(mutation.effects[i]);
@@ -147,6 +157,10 @@ namespace ProjectOne.Unit
 			if (wasAlive == true)
 			{
 				EventManager.Instance.Publish(new MonsterKillEvent(GetTableID(), Level, HitCenter, SpawnRewardGroupId));
+				if (_split != null)
+				{
+					_split.Split(HitCenter, Level, _mutation);
+				}
 			}
 		}
 

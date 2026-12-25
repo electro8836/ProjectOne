@@ -563,6 +563,8 @@ namespace EDT {
         BUFF_Knight_YellowAura,
         BUFF_Poison,
         BUFF_PlainsPredator_PackFury,
+        BUFF_Curse,
+        BUFF_RuinsGolem_StoneArmor,
     }
 
     public enum CodexCategory {
@@ -2544,6 +2546,36 @@ namespace EDT {
         Skill_Monster_ScorpionQueen_Claw_Name,
         Skill_Monster_ScorpionQueen_Tail_Name,
         Skill_Monster_ScorpionQueen_Pool_Name,
+        Monster_10021_Name,
+        Monster_10021_Desc,
+        Monster_10022_Name,
+        Monster_10022_Desc,
+        Monster_10023_Name,
+        Monster_10023_Desc,
+        Monster_10024_Name,
+        Monster_10024_Desc,
+        Monster_10025_Name,
+        Monster_10025_Desc,
+        Monster_20003_Name,
+        Monster_20003_Desc,
+        Monster_31131_Name,
+        Monster_31131_Desc,
+        Monster_31132_Name,
+        Monster_31132_Desc,
+        Monster_31133_Name,
+        Monster_31133_Desc,
+        Skill_Monster_CursedStatue_Bolt_Name,
+        Skill_Monster_Wraith_Curse_Name,
+        Skill_Monster_SlabSentinel_Slam_Name,
+        Skill_Monster_AncientSentinel_Slam_Name,
+        Skill_Monster_AncientSentinel_Shatter_Name,
+        Skill_Monster_RuinsGolem_Slam_Name,
+        Skill_Monster_RuinsGolem_Quake_Name,
+        Skill_Monster_RuinsGolem_StoneArmor_Name,
+        BUFF_Curse_Name,
+        BUFF_Curse_Desc,
+        BUFF_RuinsGolem_StoneArmor_Name,
+        BUFF_RuinsGolem_StoneArmor_Desc,
     }
 
     public enum Dungeon {
@@ -2654,6 +2686,7 @@ namespace EDT {
         PJT_Rifle_Mortar,
         PJT_GreatSword_Release,
         PJT_Monster_Javelin,
+        PJT_Monster_CursedBolt,
     }
 
     public enum ShopCategory {
@@ -2867,6 +2900,14 @@ namespace EDT {
         Skill_Monster_ScorpionQueen_Claw,
         Skill_Monster_ScorpionQueen_Tail,
         Skill_Monster_ScorpionQueen_Pool,
+        Skill_Monster_CursedStatue_Bolt,
+        Skill_Monster_Wraith_Curse,
+        Skill_Monster_SlabSentinel_Slam,
+        Skill_Monster_AncientSentinel_Slam,
+        Skill_Monster_AncientSentinel_Shatter,
+        Skill_Monster_RuinsGolem_Slam,
+        Skill_Monster_RuinsGolem_Quake,
+        Skill_Monster_RuinsGolem_StoneArmor,
     }
 
     public enum SkillEffect {
@@ -3127,6 +3168,18 @@ namespace EDT {
         SE_ScorpionQueen_Tail_Damage,
         SE_ScorpionQueen_Pool_Damage,
         SE_ScorpionQueen_Pool_Tick_Damage,
+        SE_CursedStatue_Bolt_Projectile,
+        SE_CursedStatue_Bolt_Damage,
+        SE_Wraith_Curse_Buff,
+        SE_Curse_Damage,
+        SE_SlabSentinel_Slam_Damage,
+        SE_AncientSentinel_Slam_Damage,
+        SE_AncientSentinel_Shatter_Damage,
+        SE_RuinsGolem_Slam_Damage,
+        SE_RuinsGolem_Quake_Damage,
+        SE_RuinsGolem_StoneArmor_Buff,
+        SE_RuinsGolem_StoneArmor_DamageTakenDown,
+        SE_RuinsGolem_SealBreak_Stun,
     }
 
     public enum SkillModifier {

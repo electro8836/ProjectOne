@@ -33,6 +33,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Projectile
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 43d65d1d127a422db18f3cfb88b4a7d1
+    m_Address: Prefab_Projectile_Monster_CursedBolt
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Projectile
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48bd0b5a335c0c147b4d79a6f8c72efb
     m_Address: Prefab_Projectile_Shuriken_Straight
     m_ReadOnly: 0
