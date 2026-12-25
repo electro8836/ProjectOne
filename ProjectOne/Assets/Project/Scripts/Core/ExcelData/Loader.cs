@@ -359,6 +359,17 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - Knight
+            {
+                CurrentFile = Table_Knight.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_Knight._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - Localization
             {
                 CurrentFile = Table_Localization.Filename;

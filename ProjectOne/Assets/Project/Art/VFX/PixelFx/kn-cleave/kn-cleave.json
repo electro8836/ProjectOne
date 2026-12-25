@@ -1,0 +1,481 @@
+{
+ "frames": [
+  {
+   "filename": "kn-cleave 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 1",
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 2",
+   "frame": {
+    "x": 544,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 3",
+   "frame": {
+    "x": 816,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 4",
+   "frame": {
+    "x": 1088,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 5",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 6",
+   "frame": {
+    "x": 272,
+    "y": 288,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 7",
+   "frame": {
+    "x": 544,
+    "y": 288,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 8",
+   "frame": {
+    "x": 816,
+    "y": 288,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 9",
+   "frame": {
+    "x": 1088,
+    "y": 288,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 10",
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 11",
+   "frame": {
+    "x": 272,
+    "y": 576,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 12",
+   "frame": {
+    "x": 544,
+    "y": 576,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 13",
+   "frame": {
+    "x": 816,
+    "y": 576,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 14",
+   "frame": {
+    "x": 1088,
+    "y": 576,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 15",
+   "frame": {
+    "x": 0,
+    "y": 864,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 16",
+   "frame": {
+    "x": 272,
+    "y": 864,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 17",
+   "frame": {
+    "x": 544,
+    "y": 864,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  },
+  {
+   "filename": "kn-cleave 18",
+   "frame": {
+    "x": 816,
+    "y": 864,
+    "w": 272,
+    "h": 288
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 288
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 288
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "kn-cleave.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1360,
+   "h": 1152
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "kn-cleave",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "melee/fan-cut",
+   "name": "Fan cut",
+   "fps": 30,
+   "loop": false,
+   "frames": 19,
+   "frameSize": [
+    272,
+    288
+   ],
+   "pivot": [
+    110,
+    144
+   ],
+   "columns": 5,
+   "randomRotation": false,
+   "source": {
+    "id": "melee/fan-cut",
+    "version": "0.3.0",
+    "fps": 30,
+    "seed": null,
+    "opts": {
+     "palette": [
+      "#0e1218",
+      "#232d3a",
+      "#46566a",
+      "#7488a0",
+      "#a8bacb",
+      "#d4e2ee",
+      "#f2f8ff",
+      "#ffffff"
+     ],
+     "radius": 102,
+     "spread": 180
+    },
+    "pivot": null,
+    "randomRotation": false,
+    "margin": 96
+   }
+  }
+ }
+}

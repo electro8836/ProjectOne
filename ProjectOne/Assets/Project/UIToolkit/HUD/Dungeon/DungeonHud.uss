@@ -15,7 +15,7 @@
 	position: absolute;
 	right: 20px;
 	top: 422px;
-	width: 185px;
+	min-width: 185px;
 }
 
 .dungeon-state__row {

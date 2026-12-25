@@ -1,0 +1,1140 @@
+fileFormatVersion: 2
+guid: aade608e390638440a070e68f8248fa5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -519183528843945992
+    second: kn-charge_0
+  - first:
+      213: -1675604167252406922
+    second: kn-charge_1
+  - first:
+      213: 225752272956304195
+    second: kn-charge_2
+  - first:
+      213: 4158046736359185871
+    second: kn-charge_3
+  - first:
+      213: -4766307656328572304
+    second: kn-charge_4
+  - first:
+      213: -6058730770603836303
+    second: kn-charge_5
+  - first:
+      213: -6998544061616888861
+    second: kn-charge_6
+  - first:
+      213: 3161200115310772234
+    second: kn-charge_7
+  - first:
+      213: -4767840187152149892
+    second: kn-charge_8
+  - first:
+      213: 7498844411027585265
+    second: kn-charge_9
+  - first:
+      213: 4843787048156473451
+    second: kn-charge_10
+  - first:
+      213: 9016073406423369429
+    second: kn-charge_11
+  - first:
+      213: -7408544460825164029
+    second: kn-charge_12
+  - first:
+      213: 5311843525864171027
+    second: kn-charge_13
+  - first:
+      213: -1050662764557358112
+    second: kn-charge_14
+  - first:
+      213: -6888322225292219101
+    second: kn-charge_15
+  - first:
+      213: -5140213848526237720
+    second: kn-charge_16
+  - first:
+      213: 5662322453408793295
+    second: kn-charge_17
+  - first:
+      213: 8895185266095701940
+    second: kn-charge_18
+  - first:
+      213: 3196492958370792143
+    second: kn-charge_19
+  - first:
+      213: -5075990225052215154
+    second: kn-charge_20
+  - first:
+      213: 6982435510219472314
+    second: kn-charge_21
+  - first:
+      213: -6664163584677823356
+    second: kn-charge_22
+  - first:
+      213: -3814321401551658413
+    second: kn-charge_23
+  - first:
+      213: -7744162407577496869
+    second: kn-charge_24
+  - first:
+      213: 4182248712731650176
+    second: kn-charge_25
+  - first:
+      213: -7566541662454892718
+    second: kn-charge_26
+  - first:
+      213: -8053912326124138003
+    second: kn-charge_27
+  - first:
+      213: 8415950342539026818
+    second: kn-charge_28
+  - first:
+      213: -6960873931031621743
+    second: kn-charge_29
+  - first:
+      213: -5496203594053722369
+    second: kn-charge_30
+  - first:
+      213: 5177976069141714926
+    second: kn-charge_31
+  - first:
+      213: -536360470355868638
+    second: kn-charge_32
+  - first:
+      213: -4339570239401010863
+    second: kn-charge_33
+  - first:
+      213: 807933100190137705
+    second: kn-charge_34
+  - first:
+      213: -7124136483419129883
+    second: kn-charge_35
+  - first:
+      213: 971624052748905023
+    second: kn-charge_36
+  - first:
+      213: 8636411819771943440
+    second: kn-charge_37
+  - first:
+      213: -176010213396599357
+    second: kn-charge_38
+  - first:
+      213: -4093691830826757850
+    second: kn-charge_39
+  - first:
+      213: -2697314424186329768
+    second: kn-charge_40
+  - first:
+      213: -9104249558685408958
+    second: kn-charge_41
+  - first:
+      213: -7435786504022728224
+    second: kn-charge_42
+  - first:
+      213: 5752541957517168209
+    second: kn-charge_43
+  - first:
+      213: -6893697422951668140
+    second: kn-charge_44
+  - first:
+      213: -3946424302720243382
+    second: kn-charge_45
+  - first:
+      213: -4346093229607110188
+    second: kn-charge_46
+  - first:
+      213: -7331375178608707832
+    second: kn-charge_47
+  - first:
+      213: -3441089418274441899
+    second: kn-charge_48
+  - first:
+      213: -1731353958753824237
+    second: kn-charge_49
+  - first:
+      213: 6907365574176032455
+    second: kn-charge_50
+  - first:
+      213: -678023878067253170
+    second: kn-charge_51
+  - first:
+      213: -3878224645084872289
+    second: kn-charge_52
+  - first:
+      213: 6269433047950556624
+    second: kn-charge_53
+  - first:
+      213: 3072896395336284937
+    second: kn-charge_54
+  - first:
+      213: -3324537829546591153
+    second: kn-charge_55
+  - first:
+      213: -8440731550178575258
+    second: kn-charge_56
+  - first:
+      213: 9005150995877744653
+    second: kn-charge_57
+  - first:
+      213: 5935288718141955576
+    second: kn-charge_58
+  - first:
+      213: 2509089491084104765
+    second: kn-charge_59
+  - first:
+      213: -7004887290468918829
+    second: kn-charge_60
+  - first:
+      213: 3323806072037366845
+    second: kn-charge_61
+  - first:
+      213: 4165302432123297450
+    second: kn-charge_62
+  - first:
+      213: 4378175042630069197
+    second: kn-charge_63
+  - first:
+      213: -6213767877326872426
+    second: kn-charge_64
+  - first:
+      213: -2788635261167633425
+    second: kn-charge_65
+  - first:
+      213: -2231876390715034041
+    second: kn-charge_66
+  - first:
+      213: -961086493801311532
+    second: kn-charge_67
+  - first:
+      213: -909273953674824884
+    second: kn-charge_68
+  - first:
+      213: 2430244925205034046
+    second: kn-charge_69
+  - first:
+      213: 7975750368104616714
+    second: kn-charge_70
+  - first:
+      213: 9135904823495752660
+    second: kn-charge_71
+  - first:
+      213: -7768082536164004600
+    second: kn-charge_72
+  - first:
+      213: -5458331284557063513
+    second: kn-charge_73
+  - first:
+      213: -8302641622912612351
+    second: kn-charge_74
+  - first:
+      213: -2280527498970796409
+    second: kn-charge_75
+  - first:
+      213: -2077575982501140641
+    second: kn-charge_76
+  - first:
+      213: 998404618670128597
+    second: kn-charge_77
+  - first:
+      213: -4768904012322694498
+    second: kn-charge_78
+  - first:
+      213: 8716338070235307
+    second: kn-charge_79
+  - first:
+      213: 3646707548700421221
+    second: kn-charge_80
+  - first:
+      213: -1605870595769488891
+    second: kn-charge_81
+  - first:
+      213: -7990722268906850377
+    second: kn-charge_82
+  - first:
+      213: -2959553597633513041
+    second: kn-charge_83
+  - first:
+      213: -7963711378642942122
+    second: kn-charge_84
+  - first:
+      213: 5520424837751003327
+    second: kn-charge_85
+  - first:
+      213: 7535317208396382837
+    second: kn-charge_86
+  - first:
+      213: 1691209117185716634
+    second: kn-charge_87
+  - first:
+      213: 5724979999039326708
+    second: kn-charge_88
+  - first:
+      213: 599156944957711716
+    second: kn-charge_89
+  - first:
+      213: -5794882155593595959
+    second: kn-charge_90
+  - first:
+      213: 9011126349759848259
+    second: kn-charge_91
+  - first:
+      213: 9158209748764181848
+    second: kn-charge_92
+  - first:
+      213: 4832692679894239896
+    second: kn-charge_93
+  - first:
+      213: -2928622112244114920
+    second: kn-charge_94
+  - first:
+      213: -3661290797521221289
+    second: kn-charge_95
+  - first:
+      213: 4553265898073059827
+    second: kn-charge_96
+  - first:
+      213: 6975202217863987448
+    second: kn-charge_97
+  - first:
+      213: -2466738260563325370
+    second: kn-charge_98
+  - first:
+      213: 9123559711673406353
+    second: kn-charge_99
+  - first:
+      213: 5122360657649477249
+    second: kn-charge_100
+  - first:
+      213: 2668354441311879044
+    second: kn-charge_101
+  - first:
+      213: -1648896178579499824
+    second: kn-charge_102
+  - first:
+      213: -2098533991050250388
+    second: kn-charge_103
+  - first:
+      213: 4138026230544054435
+    second: kn-charge_104
+  - first:
+      213: 1694049867391668014
+    second: kn-charge_105
+  - first:
+      213: -6222366210203270761
+    second: kn-charge_106
+  - first:
+      213: 8767029511765147821
+    second: kn-charge_107
+  - first:
+      213: -2609681468984178914
+    second: kn-charge_108
+  - first:
+      213: -7720367724299679747
+    second: kn-charge_109
+  - first:
+      213: 3029424728089469806
+    second: kn-charge_110
+  - first:
+      213: -1590998075044637025
+    second: kn-charge_111
+  - first:
+      213: -763502382898313185
+    second: kn-charge_112
+  - first:
+      213: 3969321655251200467
+    second: kn-charge_113
+  - first:
+      213: 6804943185771277979
+    second: kn-charge_114
+  - first:
+      213: 6977245420521774884
+    second: kn-charge_115
+  - first:
+      213: -5730734137965784823
+    second: kn-charge_116
+  - first:
+      213: -5209208574584729717
+    second: kn-charge_117
+  - first:
+      213: 7106338696012473007
+    second: kn-charge_118
+  - first:
+      213: 8442382337036598141
+    second: kn-charge_119
+  - first:
+      213: 3483793635084618436
+    second: kn-charge_120
+  - first:
+      213: 5099452896334904486
+    second: kn-charge_121
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: kn-charge_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f7d50ec45d7bc8f0800000000000000
+      internalID: -519183528843945992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67d81ca33ee0fb8e0800000000000000
+      internalID: -1675604167252406922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34b2cc40f78022300800000000000000
+      internalID: 225752272956304195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcd5928f97954b930800000000000000
+      internalID: 4158046736359185871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0729f46807caaddb0800000000000000
+      internalID: -4766307656328572304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17cfd64f6701beba0800000000000000
+      internalID: -6058730770603836303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e3e76e714d20ee90800000000000000
+      internalID: -6998544061616888861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_7
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a00c50191c6dedb20800000000000000
+      internalID: 3161200115310772234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_8
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c72d6f26c9a35ddb0800000000000000
+      internalID: -4767840187152149892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_9
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f8f831e24f311860800000000000000
+      internalID: 7498844411027585265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_10
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b68210528a6983340800000000000000
+      internalID: 4843787048156473451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_11
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d606b27ef68f1d70800000000000000
+      internalID: 9016073406423369429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30704d5a0109f2990800000000000000
+      internalID: -7408544460825164029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_13
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 316a79d1b8577b940800000000000000
+      internalID: 5311843525864171027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_14
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eb24d348cb4b61f0800000000000000
+      internalID: -1050662764557358112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_15
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32d67079e63c760a0800000000000000
+      internalID: -6888322225292219101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_16
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8efcc012dba4aa8b0800000000000000
+      internalID: -5140213848526237720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_17
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc24627654c949e40800000000000000
+      internalID: 5662322453408793295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bf3ceceedb027b70800000000000000
+      internalID: 8895185266095701940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_19
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc28abee8693c5c20800000000000000
+      internalID: 3196492958370792143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_20
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e885868b8c57e89b0800000000000000
+      internalID: -5075990225052215154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_21
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abd74bd1a1896e060800000000000000
+      internalID: 6982435510219472314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_22
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48c3f2a27822483a0800000000000000
+      internalID: -6664163584677823356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_23
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 352e759f4eec01bc0800000000000000
+      internalID: -3814321401551658413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd2d8651255378490800000000000000
+      internalID: -7744162407577496869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_25
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08864b4bb055a0a30800000000000000
+      internalID: 4182248712731650176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_26
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 257be2f727e3ef690800000000000000
+      internalID: -7566541662454892718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-charge_27
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de11b3d2961ca3090800000000000000
+      internalID: -8053912326124138003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 31f9148c9a4605c4c864808f79e6faba
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      kn-charge_0: -519183528843945992
+      kn-charge_1: -1675604167252406922
+      kn-charge_10: 4843787048156473451
+      kn-charge_11: 9016073406423369429
+      kn-charge_12: -7408544460825164029
+      kn-charge_13: 5311843525864171027
+      kn-charge_14: -1050662764557358112
+      kn-charge_15: -6888322225292219101
+      kn-charge_16: -5140213848526237720
+      kn-charge_17: 5662322453408793295
+      kn-charge_18: 8895185266095701940
+      kn-charge_19: 3196492958370792143
+      kn-charge_2: 225752272956304195
+      kn-charge_20: -5075990225052215154
+      kn-charge_21: 6982435510219472314
+      kn-charge_22: -6664163584677823356
+      kn-charge_23: -3814321401551658413
+      kn-charge_24: -7744162407577496869
+      kn-charge_25: 4182248712731650176
+      kn-charge_26: -7566541662454892718
+      kn-charge_27: -8053912326124138003
+      kn-charge_3: 4158046736359185871
+      kn-charge_4: -4766307656328572304
+      kn-charge_5: -6058730770603836303
+      kn-charge_6: -6998544061616888861
+      kn-charge_7: 3161200115310772234
+      kn-charge_8: -4767840187152149892
+      kn-charge_9: 7498844411027585265
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

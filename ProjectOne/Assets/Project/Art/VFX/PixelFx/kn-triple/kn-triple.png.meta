@@ -1,0 +1,789 @@
+fileFormatVersion: 2
+guid: c2436bbf8c383da4caae304d80cab3f1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1149912892135358735
+    second: kn-triple_0
+  - first:
+      213: -7123570128126838083
+    second: kn-triple_1
+  - first:
+      213: 6297810669013549776
+    second: kn-triple_2
+  - first:
+      213: 5330483977602739685
+    second: kn-triple_3
+  - first:
+      213: -1728936763982907675
+    second: kn-triple_4
+  - first:
+      213: 2787272485690213110
+    second: kn-triple_5
+  - first:
+      213: -6212278096060885790
+    second: kn-triple_6
+  - first:
+      213: 5114998924254198002
+    second: kn-triple_7
+  - first:
+      213: -6965940802697419157
+    second: kn-triple_8
+  - first:
+      213: -3182336874803549278
+    second: kn-triple_9
+  - first:
+      213: -234305520731813184
+    second: kn-triple_10
+  - first:
+      213: 3689501732932926107
+    second: kn-triple_11
+  - first:
+      213: -8638768643983051865
+    second: kn-triple_12
+  - first:
+      213: 1254866404812643398
+    second: kn-triple_13
+  - first:
+      213: 7497468192112006874
+    second: kn-triple_14
+  - first:
+      213: 6962884783877019823
+    second: kn-triple_15
+  - first:
+      213: 8743434294272138385
+    second: kn-triple_16
+  - first:
+      213: -866615374245075485
+    second: kn-triple_17
+  - first:
+      213: -5258867946312493362
+    second: kn-triple_18
+  - first:
+      213: 2996040924731106207
+    second: kn-triple_19
+  - first:
+      213: 6248922312086738236
+    second: kn-triple_20
+  - first:
+      213: -7892525678101150511
+    second: kn-triple_21
+  - first:
+      213: -3927115654307175781
+    second: kn-triple_22
+  - first:
+      213: -460874700077221578
+    second: kn-triple_23
+  - first:
+      213: -8642492184813017369
+    second: kn-triple_24
+  - first:
+      213: 7499694359054865431
+    second: kn-triple_25
+  - first:
+      213: 1375247801411636416
+    second: kn-triple_26
+  - first:
+      213: -5980830061424775219
+    second: kn-triple_27
+  - first:
+      213: -7736014184392209148
+    second: kn-triple_28
+  - first:
+      213: 2891379134152151548
+    second: kn-triple_29
+  - first:
+      213: 5673267818408719989
+    second: kn-triple_30
+  - first:
+      213: -4019590468849817342
+    second: kn-triple_31
+  - first:
+      213: 2911339709491528439
+    second: kn-triple_32
+  - first:
+      213: -659897767151432986
+    second: kn-triple_33
+  - first:
+      213: -3340843085156166764
+    second: kn-triple_34
+  - first:
+      213: 5550641920053424710
+    second: kn-triple_35
+  - first:
+      213: 1519655517413575979
+    second: kn-triple_36
+  - first:
+      213: -5251839641626552901
+    second: kn-triple_37
+  - first:
+      213: 6375317894886793370
+    second: kn-triple_38
+  - first:
+      213: -6817369177580556714
+    second: kn-triple_39
+  - first:
+      213: -6707091315736522157
+    second: kn-triple_40
+  - first:
+      213: -5149319905450797042
+    second: kn-triple_41
+  - first:
+      213: -5338875942102919961
+    second: kn-triple_42
+  - first:
+      213: -3729660208610148415
+    second: kn-triple_43
+  - first:
+      213: -2593948608532528719
+    second: kn-triple_44
+  - first:
+      213: 2207958325515801479
+    second: kn-triple_45
+  - first:
+      213: -5939772800301637399
+    second: kn-triple_46
+  - first:
+      213: -6061968936957603292
+    second: kn-triple_47
+  - first:
+      213: 887306130851552074
+    second: kn-triple_48
+  - first:
+      213: 3228203044754884826
+    second: kn-triple_49
+  - first:
+      213: 6400807260080972647
+    second: kn-triple_50
+  - first:
+      213: -5546560137155654766
+    second: kn-triple_51
+  - first:
+      213: -8610065687561233930
+    second: kn-triple_52
+  - first:
+      213: -3243095621978166583
+    second: kn-triple_53
+  - first:
+      213: 4109795259698970928
+    second: kn-triple_54
+  - first:
+      213: 1981300425248950047
+    second: kn-triple_55
+  - first:
+      213: -2321586482261929820
+    second: kn-triple_56
+  - first:
+      213: 8760541809912155842
+    second: kn-triple_57
+  - first:
+      213: 7082111046166207202
+    second: kn-triple_58
+  - first:
+      213: 8182634165145386052
+    second: kn-triple_59
+  - first:
+      213: -6973734753382754387
+    second: kn-triple_60
+  - first:
+      213: -8655088721310672216
+    second: kn-triple_61
+  - first:
+      213: 4435924207460458688
+    second: kn-triple_62
+  - first:
+      213: -5982453861792346602
+    second: kn-triple_63
+  - first:
+      213: -5740259175770103446
+    second: kn-triple_64
+  - first:
+      213: -3697482854816902301
+    second: kn-triple_65
+  - first:
+      213: 3636820602726035247
+    second: kn-triple_66
+  - first:
+      213: -5594560758956083403
+    second: kn-triple_67
+  - first:
+      213: 7130349642756141736
+    second: kn-triple_68
+  - first:
+      213: 6800497319571036050
+    second: kn-triple_69
+  - first:
+      213: 7417229786565843417
+    second: kn-triple_70
+  - first:
+      213: -6440468396325377543
+    second: kn-triple_71
+  - first:
+      213: 1231120671789471539
+    second: kn-triple_72
+  - first:
+      213: 5546884849486513250
+    second: kn-triple_73
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: kn-triple_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 576
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fe31ad2150ba00f0800000000000000
+      internalID: -1149912892135358735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_1
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 576
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dba7a64f5bef32d90800000000000000
+      internalID: -7123570128126838083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_2
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 576
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d2c73daf61566750800000000000000
+      internalID: 6297810669013549776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_3
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 576
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ed2ced7feea9f940800000000000000
+      internalID: 5330483977602739685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_4
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 576
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e67fa76c259108e0800000000000000
+      internalID: -1728936763982907675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f209c1ee816ea620800000000000000
+      internalID: 2787272485690213110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_6
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 384
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e4d9565cfd89c9a0800000000000000
+      internalID: -6212278096060885790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_7
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 384
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f83da2db602cf640800000000000000
+      internalID: 5114998924254198002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_8
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 384
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6622d04fb1045f90800000000000000
+      internalID: -6965940802697419157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_9
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 384
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ab25bd197116d3d0800000000000000
+      internalID: -3182336874803549278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 192
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ca0edbce549fbcf0800000000000000
+      internalID: -234305520731813184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_11
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 192
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9ab7ad374eb33330800000000000000
+      internalID: 3689501732932926107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_12
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 192
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a37b9e30bdec1880800000000000000
+      internalID: -8638768643983051865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_13
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 192
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64cdd6bb85e2a6110800000000000000
+      internalID: 1254866404812643398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_14
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 192
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad650a1f89b5c0860800000000000000
+      internalID: 7497468192112006874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa856fae1d221a060800000000000000
+      internalID: 6962884783877019823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_16
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 0
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19c1f0b7a2be65970800000000000000
+      internalID: 8743434294272138385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_17
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 0
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e5ea3d98e929f3f0800000000000000
+      internalID: -866615374245075485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-triple_18
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 176
+        height: 192
+      alignment: 9
+      pivot: {x: 0.35227272, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec61b5b277fb407b0800000000000000
+      internalID: -5258867946312493362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 848d7c411b4b7cd40a203806bde5b03e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      kn-triple_0: -1149912892135358735
+      kn-triple_1: -7123570128126838083
+      kn-triple_10: -234305520731813184
+      kn-triple_11: 3689501732932926107
+      kn-triple_12: -8638768643983051865
+      kn-triple_13: 1254866404812643398
+      kn-triple_14: 7497468192112006874
+      kn-triple_15: 6962884783877019823
+      kn-triple_16: 8743434294272138385
+      kn-triple_17: -866615374245075485
+      kn-triple_18: -5258867946312493362
+      kn-triple_2: 6297810669013549776
+      kn-triple_3: 5330483977602739685
+      kn-triple_4: -1728936763982907675
+      kn-triple_5: 2787272485690213110
+      kn-triple_6: -6212278096060885790
+      kn-triple_7: 5114998924254198002
+      kn-triple_8: -6965940802697419157
+      kn-triple_9: -3182336874803549278
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

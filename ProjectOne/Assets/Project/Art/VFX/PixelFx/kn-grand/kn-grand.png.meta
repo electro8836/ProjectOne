@@ -1,0 +1,891 @@
+fileFormatVersion: 2
+guid: 441daae4510422d4b85ab6467e581ece
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2974081854139451039
+    second: kn-grand_0
+  - first:
+      213: 5579119147921168684
+    second: kn-grand_1
+  - first:
+      213: 7954222213299124422
+    second: kn-grand_2
+  - first:
+      213: -5928429341992905696
+    second: kn-grand_3
+  - first:
+      213: 3996225117036205872
+    second: kn-grand_4
+  - first:
+      213: -1614158966536549113
+    second: kn-grand_5
+  - first:
+      213: -2086208667831051157
+    second: kn-grand_6
+  - first:
+      213: -6489707915804412690
+    second: kn-grand_7
+  - first:
+      213: 6103849236155448933
+    second: kn-grand_8
+  - first:
+      213: 8109164869371619210
+    second: kn-grand_9
+  - first:
+      213: -7975689460266682820
+    second: kn-grand_10
+  - first:
+      213: 1691582887934173070
+    second: kn-grand_11
+  - first:
+      213: 2048134923395939599
+    second: kn-grand_12
+  - first:
+      213: -294758042585180621
+    second: kn-grand_13
+  - first:
+      213: 5420685427983503083
+    second: kn-grand_14
+  - first:
+      213: -1211958911617257165
+    second: kn-grand_15
+  - first:
+      213: -8319950846428634239
+    second: kn-grand_16
+  - first:
+      213: -2309657176003327064
+    second: kn-grand_17
+  - first:
+      213: -7182447842003772870
+    second: kn-grand_18
+  - first:
+      213: -2139492142988577502
+    second: kn-grand_19
+  - first:
+      213: 6634182866933336650
+    second: kn-grand_20
+  - first:
+      213: -6887705602245289914
+    second: kn-grand_21
+  - first:
+      213: 7542648640745420254
+    second: kn-grand_22
+  - first:
+      213: 2145838753921707214
+    second: kn-grand_23
+  - first:
+      213: -3359200312021854957
+    second: kn-grand_24
+  - first:
+      213: 1796800955187817004
+    second: kn-grand_25
+  - first:
+      213: -5367975243999645150
+    second: kn-grand_26
+  - first:
+      213: 2679377120082075848
+    second: kn-grand_27
+  - first:
+      213: 8869077881103421490
+    second: kn-grand_28
+  - first:
+      213: 3840202833546553228
+    second: kn-grand_29
+  - first:
+      213: 3897098823642596348
+    second: kn-grand_30
+  - first:
+      213: 6381983974188274109
+    second: kn-grand_31
+  - first:
+      213: -7899604502473927578
+    second: kn-grand_32
+  - first:
+      213: -3911353011402630316
+    second: kn-grand_33
+  - first:
+      213: -666515439567071856
+    second: kn-grand_34
+  - first:
+      213: -7471513540999319215
+    second: kn-grand_35
+  - first:
+      213: -3793284086251592230
+    second: kn-grand_36
+  - first:
+      213: -3740497158551827429
+    second: kn-grand_37
+  - first:
+      213: -1945096152685457887
+    second: kn-grand_38
+  - first:
+      213: 3398642267955786144
+    second: kn-grand_39
+  - first:
+      213: 3878362316679775840
+    second: kn-grand_40
+  - first:
+      213: -4595725252049355959
+    second: kn-grand_41
+  - first:
+      213: 2148296019189996655
+    second: kn-grand_42
+  - first:
+      213: -1949120857225621062
+    second: kn-grand_43
+  - first:
+      213: 5102914829575534811
+    second: kn-grand_44
+  - first:
+      213: -8654298013287569431
+    second: kn-grand_45
+  - first:
+      213: 3280517703081374183
+    second: kn-grand_46
+  - first:
+      213: 8895362007270042311
+    second: kn-grand_47
+  - first:
+      213: 3853315490366213489
+    second: kn-grand_48
+  - first:
+      213: -4303980583672899230
+    second: kn-grand_49
+  - first:
+      213: -4413083687850329275
+    second: kn-grand_50
+  - first:
+      213: 4857974288972533828
+    second: kn-grand_51
+  - first:
+      213: 2438337109838769161
+    second: kn-grand_52
+  - first:
+      213: 2889105527962017120
+    second: kn-grand_53
+  - first:
+      213: 4284800019722004747
+    second: kn-grand_54
+  - first:
+      213: -2662163497929405349
+    second: kn-grand_55
+  - first:
+      213: -8280169315818903471
+    second: kn-grand_56
+  - first:
+      213: 4498873065809997333
+    second: kn-grand_57
+  - first:
+      213: -3362336005088135054
+    second: kn-grand_58
+  - first:
+      213: -3840117705810873343
+    second: kn-grand_59
+  - first:
+      213: 4547589653524584741
+    second: kn-grand_60
+  - first:
+      213: 1153282277397142019
+    second: kn-grand_61
+  - first:
+      213: -4039348341348191591
+    second: kn-grand_62
+  - first:
+      213: 3504147004015557684
+    second: kn-grand_63
+  - first:
+      213: -6827225891660759503
+    second: kn-grand_64
+  - first:
+      213: -91931709243075067
+    second: kn-grand_65
+  - first:
+      213: 941226308337168794
+    second: kn-grand_66
+  - first:
+      213: -2784421401681704147
+    second: kn-grand_67
+  - first:
+      213: -8922005966040358529
+    second: kn-grand_68
+  - first:
+      213: -8706501140817742049
+    second: kn-grand_69
+  - first:
+      213: -8071825653256322702
+    second: kn-grand_70
+  - first:
+      213: -7486484490965486660
+    second: kn-grand_71
+  - first:
+      213: -3433807566990826025
+    second: kn-grand_72
+  - first:
+      213: -5797702413593692630
+    second: kn-grand_73
+  - first:
+      213: 2977468335213932689
+    second: kn-grand_74
+  - first:
+      213: -4313339854162220455
+    second: kn-grand_75
+  - first:
+      213: 1038396644397312703
+    second: kn-grand_76
+  - first:
+      213: 6335569873208006562
+    second: kn-grand_77
+  - first:
+      213: -3415865125400310329
+    second: kn-grand_78
+  - first:
+      213: 3508236673994316540
+    second: kn-grand_79
+  - first:
+      213: -5216518519714868143
+    second: kn-grand_80
+  - first:
+      213: -7992417889600128931
+    second: kn-grand_81
+  - first:
+      213: -7268398936158793987
+    second: kn-grand_82
+  - first:
+      213: -4776706692779640084
+    second: kn-grand_83
+  - first:
+      213: 3321865449061702813
+    second: kn-grand_84
+  - first:
+      213: -1192638339182626352
+    second: kn-grand_85
+  - first:
+      213: -154174292417940564
+    second: kn-grand_86
+  - first:
+      213: 3439166914980955419
+    second: kn-grand_87
+  - first:
+      213: 57576718033986191
+    second: kn-grand_88
+  - first:
+      213: -373714539972085829
+    second: kn-grand_89
+  - first:
+      213: 5765503416205107459
+    second: kn-grand_90
+  - first:
+      213: -9211707601312473508
+    second: kn-grand_91
+  - first:
+      213: -267464950478239477
+    second: kn-grand_92
+  - first:
+      213: -2221867586433608950
+    second: kn-grand_93
+  - first:
+      213: 7087056857572306637
+    second: kn-grand_94
+  - first:
+      213: -8403789794277353022
+    second: kn-grand_95
+  - first:
+      213: -5003832393877719146
+    second: kn-grand_96
+  - first:
+      213: 4507220325593170785
+    second: kn-grand_97
+  - first:
+      213: 6678629270572908606
+    second: kn-grand_98
+  - first:
+      213: 8785413121700946458
+    second: kn-grand_99
+  - first:
+      213: -7235598350365181167
+    second: kn-grand_100
+  - first:
+      213: 8948920338561429450
+    second: kn-grand_101
+  - first:
+      213: 535864381789410300
+    second: kn-grand_102
+  - first:
+      213: -2547106676873696786
+    second: kn-grand_103
+  - first:
+      213: 2195143292094418139
+    second: kn-grand_104
+  - first:
+      213: -8320599351151749556
+    second: kn-grand_105
+  - first:
+      213: -215741136355755737
+    second: kn-grand_106
+  - first:
+      213: -7696050781168433914
+    second: kn-grand_107
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: kn-grand_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 960
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 169351f9f40f9b6d0800000000000000
+      internalID: -2974081854139451039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 960
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c29db6b3e430d6d40800000000000000
+      internalID: 5579119147921168684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 960
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c83730b5f2136e60800000000000000
+      internalID: 7954222213299124422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 960
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02492827cecf9bda0800000000000000
+      internalID: -5928429341992905696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_4
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 960
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 037df6f2291757730800000000000000
+      internalID: 3996225117036205872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70dc39cd8fa5999e0800000000000000
+      internalID: -1614158966536549113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_6
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 640
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6cd692154c4c03e0800000000000000
+      internalID: -2086208667831051157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_7
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 640
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee4ff66d80defe5a0800000000000000
+      internalID: -6489707915804412690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_8
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 640
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56eb59b6a8a35b450800000000000000
+      internalID: 6103849236155448933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_9
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 640
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a87e8f70c7a898070800000000000000
+      internalID: 8109164869371619210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 320
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c363af161b8a05190800000000000000
+      internalID: -7975689460266682820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_11
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 320
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8f12779ca5b97710800000000000000
+      internalID: 1691582887934173070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_12
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 320
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0d36118cdf6c6c10800000000000000
+      internalID: 2048134923395939599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_13
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 320
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33655093f1fc8ebf0800000000000000
+      internalID: -294758042585180621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_14
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 320
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beec71e3da42a3b40800000000000000
+      internalID: 5420685427983503083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3313fa68ac14e2fe0800000000000000
+      internalID: -1211958911617257165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_16
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18329e149c8998c80800000000000000
+      internalID: -8319950846428634239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_17
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 0
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8abc367190372ffd0800000000000000
+      internalID: -2309657176003327064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-grand_18
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 0
+        width: 304
+        height: 320
+      alignment: 9
+      pivot: {x: 0.41447368, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3a189fedb1d25c90800000000000000
+      internalID: -7182447842003772870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e20065ce5f7beb44290615bd80483bc3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      kn-grand_0: -2974081854139451039
+      kn-grand_1: 5579119147921168684
+      kn-grand_10: -7975689460266682820
+      kn-grand_11: 1691582887934173070
+      kn-grand_12: 2048134923395939599
+      kn-grand_13: -294758042585180621
+      kn-grand_14: 5420685427983503083
+      kn-grand_15: -1211958911617257165
+      kn-grand_16: -8319950846428634239
+      kn-grand_17: -2309657176003327064
+      kn-grand_18: -7182447842003772870
+      kn-grand_2: 7954222213299124422
+      kn-grand_3: -5928429341992905696
+      kn-grand_4: 3996225117036205872
+      kn-grand_5: -1614158966536549113
+      kn-grand_6: -2086208667831051157
+      kn-grand_7: -6489707915804412690
+      kn-grand_8: 6103849236155448933
+      kn-grand_9: 8109164869371619210
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

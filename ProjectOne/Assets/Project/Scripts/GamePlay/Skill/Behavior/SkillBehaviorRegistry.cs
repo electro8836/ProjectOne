@@ -33,6 +33,14 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Colosseum_LeapSlam, () => new BossThroneSlam() },
 			{ EDT.Skill.Skill_Colosseum_Rush, () => new BossDashSlash() },
 			{ EDT.Skill.Skill_Colosseum_CurseRain, () => new BossCurseRain() },
+
+			// 승급 시험 기사 (작위 설계 3.3)
+			{ EDT.Skill.Skill_Knight_Cleave, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Knight_TripleSlash, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Knight_Whirl, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Knight_GrandSlash, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Knight_DashSlash, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Knight_DashChain, () => new BossDashSlash() },
 		};
 
 		// 접근 스킬 — 적에게 다가가 치는 스킬. 히어로 자동전투가 평타 사거리 밖에서도 자기 사거리 기준으로 시전한다.

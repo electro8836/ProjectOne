@@ -66,6 +66,7 @@ import * as lightning_lightning_strike from "./lightning/lightning-strike.js";
 import * as lightning_plasma_ball from "./lightning/plasma-ball.js";
 import * as lightning_spark_arc from "./lightning/spark-arc.js";
 import * as lightning_storm_cloud from "./lightning/storm-cloud.js";
+import * as lightning_storm_spirit from "./lightning/storm-spirit.js";
 import * as lightning_tesla_coil from "./lightning/tesla-coil.js";
 import * as lightning_thunderclap from "./lightning/thunderclap.js";
 import * as lightning_zap_hit from "./lightning/zap-hit.js";
@@ -87,6 +88,7 @@ import * as melee_claw_swipe from "./melee/claw-swipe.js";
 import * as melee_dagger_flurry from "./melee/dagger-flurry.js";
 import * as melee_double_slash from "./melee/double-slash.js";
 import * as melee_fan_cut from "./melee/fan-cut.js";
+import * as melee_ground_rift from "./melee/ground-rift.js";
 import * as melee_hammer_smash from "./melee/hammer-smash.js";
 import * as melee_heavy_cleave from "./melee/heavy-cleave.js";
 import * as melee_line_slash from "./melee/line-slash.js";
@@ -156,9 +158,9 @@ import * as holy_halo from "./holy/halo.js";
 import * as holy_heal from "./holy/heal.js";
 import * as holy_heal_aoe from "./holy/heal-aoe.js";
 import * as holy_holy_pillar from "./holy/holy-pillar.js";
+import * as holy_light_column from "./holy/light-column.js";
 import * as holy_resurrection from "./holy/resurrection.js";
 import * as holy_smite from "./holy/smite.js";
-import * as holy_light_column from "./holy/light-column.js";
 import * as holy_sunburst from "./holy/sunburst.js";
 import * as shadow_black_hole from "./shadow/black-hole.js";
 import * as shadow_curse from "./shadow/curse.js";
@@ -172,6 +174,7 @@ import * as shadow_shadow_flames from "./shadow/shadow-flames.js";
 import * as shadow_shadow_tendrils from "./shadow/shadow-tendrils.js";
 import * as shadow_soul_drain from "./shadow/soul-drain.js";
 import * as shadow_void_orb from "./shadow/void-orb.js";
+import * as status_battle_aura from "./status/battle-aura.js";
 import * as status_bleeding from "./status/bleeding.js";
 import * as status_burning from "./status/burning.js";
 import * as status_charmed from "./status/charmed.js";
@@ -229,8 +232,8 @@ import * as pickups_collect_burst from "./pickups/collect-burst.js";
 import * as pickups_crystal_shard from "./pickups/crystal-shard.js";
 import * as pickups_gem_spin from "./pickups/gem-spin.js";
 import * as pickups_heart_pickup from "./pickups/heart-pickup.js";
-import * as pickups_key_glint from "./pickups/key-glint.js";
 import * as pickups_jackpot_beam from "./pickups/jackpot-beam.js";
+import * as pickups_key_glint from "./pickups/key-glint.js";
 import * as pickups_loot_beam from "./pickups/loot-beam.js";
 import * as pickups_potion from "./pickups/potion.js";
 import * as pickups_power_star from "./pickups/power-star.js";
@@ -327,6 +330,7 @@ export const effects = {
   "lightning/plasma-ball": lightning_plasma_ball,
   "lightning/spark-arc": lightning_spark_arc,
   "lightning/storm-cloud": lightning_storm_cloud,
+  "lightning/storm-spirit": lightning_storm_spirit,
   "lightning/tesla-coil": lightning_tesla_coil,
   "lightning/thunderclap": lightning_thunderclap,
   "lightning/zap-hit": lightning_zap_hit,
@@ -348,6 +352,7 @@ export const effects = {
   "melee/dagger-flurry": melee_dagger_flurry,
   "melee/double-slash": melee_double_slash,
   "melee/fan-cut": melee_fan_cut,
+  "melee/ground-rift": melee_ground_rift,
   "melee/hammer-smash": melee_hammer_smash,
   "melee/heavy-cleave": melee_heavy_cleave,
   "melee/line-slash": melee_line_slash,
@@ -417,9 +422,9 @@ export const effects = {
   "holy/heal": holy_heal,
   "holy/heal-aoe": holy_heal_aoe,
   "holy/holy-pillar": holy_holy_pillar,
+  "holy/light-column": holy_light_column,
   "holy/resurrection": holy_resurrection,
   "holy/smite": holy_smite,
-  "holy/light-column": holy_light_column,
   "holy/sunburst": holy_sunburst,
   "shadow/black-hole": shadow_black_hole,
   "shadow/curse": shadow_curse,
@@ -433,6 +438,7 @@ export const effects = {
   "shadow/shadow-tendrils": shadow_shadow_tendrils,
   "shadow/soul-drain": shadow_soul_drain,
   "shadow/void-orb": shadow_void_orb,
+  "status/battle-aura": status_battle_aura,
   "status/bleeding": status_bleeding,
   "status/burning": status_burning,
   "status/charmed": status_charmed,
@@ -490,8 +496,8 @@ export const effects = {
   "pickups/crystal-shard": pickups_crystal_shard,
   "pickups/gem-spin": pickups_gem_spin,
   "pickups/heart-pickup": pickups_heart_pickup,
-  "pickups/key-glint": pickups_key_glint,
   "pickups/jackpot-beam": pickups_jackpot_beam,
+  "pickups/key-glint": pickups_key_glint,
   "pickups/loot-beam": pickups_loot_beam,
   "pickups/potion": pickups_potion,
   "pickups/power-star": pickups_power_star,

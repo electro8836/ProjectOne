@@ -49,6 +49,13 @@ namespace ProjectOne.Unit
 			MonsterType monsterType = row?.MonsterType ?? MonsterType.None;
 			component.SetMonsterType(monsterType);
 
+			// 승급 시험 기사 — 몸체 하나에 외형 · 무기를 입힌다.
+			Knight knight = component as Knight;
+			if (knight != null)
+			{
+				knight.SetProfile(Table_Knight.Get(_monsterId));
+			}
+
 			// AIType 이 FSM/BT 선택까지 겸한다 (몬스터 설계 5장).
 			// AI 파라미터는 Monster 행에 함께 들어 있다. row 가 null 이면 접근형으로 폴백한다 — 경고는 MonsterCatalog 가 낸다.
 			AiBrain brain = AiBrainFactory.CreateForMonster(component, row);

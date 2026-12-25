@@ -68,6 +68,9 @@ namespace ProjectOne.Unit.AI
 
 				case MonsterAIType.Boss:
 					return new BossBehavior();
+
+				case MonsterAIType.Knight:
+					return new KnightBehavior();
 			}
 
 			// Melee 와 None(데이터 누락) 은 접근형

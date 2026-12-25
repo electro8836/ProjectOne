@@ -21,7 +21,7 @@ namespace ProjectOne.Unit
 		[Tooltip("체력바 테두리 스프라이트")]
 		[SerializeField] private SpriteRenderer _border;
 
-		[Tooltip("체력바 아래 마나 게이지 Fill 스프라이트 — 히어로만 있다. 없는 유닛은 비워 둔다")]
+		[Tooltip("체력바 아래 마나 게이지 Fill 스프라이트 — 히어로와 승급 시험 기사만 있다. 없는 유닛은 비워 둔다")]
 		[SerializeField] private SpriteRenderer _manaFill;
 
 		[Tooltip("마나 게이지 배경 스프라이트")]
@@ -59,7 +59,7 @@ namespace ProjectOne.Unit
 
 			_fullWidth = _fill.size.x;
 
-			// 마나 게이지는 히어로에만 있다 — 없으면 그냥 놔둔다.
+			// 마나 게이지는 히어로와 승급 시험 기사에만 있다 — 없으면 그냥 놔둔다.
 			if (_manaFill != null)
 			{
 				_manaFullWidth = _manaFill.size.x;
@@ -143,7 +143,7 @@ namespace ProjectOne.Unit
 		}
 
 		// 마나 게이지 비율(0~1)을 Fill 가로 길이에 반영한다.
-		// 체력과 달리 통지 이벤트가 없어 Hero 가 직접 밀어 넣는다.
+		// 체력과 달리 통지 이벤트가 없어 Hero · Knight 가 직접 밀어 넣는다.
 		public void SetManaRatio(float ratio)
 		{
 			if (_manaFill == null)

@@ -81,6 +81,20 @@ namespace ProjectOne.Unit
 		[SerializeField]
 		private float _flashInterval = 0.12f;
 
+		// 파츠 캐릭터(기사)의 플래시 대상. 비우면 첫 렌더러 하나에만 낸다.
+		// 파츠는 색(머리카락 등)을 쓰는 평소 재질이라, 번쩍이는 동안만 플래시 재질로 바꿨다가 되돌린다.
+		[SerializeField]
+		private SpriteRenderer[] _flashParts = new SpriteRenderer[0];
+
+		[SerializeField]
+		private Material _flashMaterial;
+
+		private Material[] _partMaterials;
+
+		private Color[] _partColors;
+
+		private bool _partsFlashing;
+
 		private float _flashIntensity;
 
 		private float _flashIntervalTimer;
@@ -553,6 +567,12 @@ namespace ProjectOne.Unit
 		// 알파는 보존하고 RGB 에만 (1 - 강도)를 쓴다.
 		private void applyFlash()
 		{
+			if (_flashParts.Length > 0)
+			{
+				applyPartsFlash();
+				return;
+			}
+
 			if (_spriteRenderer == null)
 			{
 				return;
@@ -564,6 +584,40 @@ namespace ProjectOne.Unit
 			c.g = v;
 			c.b = v;
 			_spriteRenderer.color = c;
+		}
+
+		private void applyPartsFlash()
+		{
+			bool active = _flashIntensity > 0f;
+			if (_partMaterials == null)
+			{
+				_partMaterials = new Material[_flashParts.Length];
+				_partColors = new Color[_flashParts.Length];
+			}
+
+			float v = 1f - _flashIntensity;
+			for (int i = 0; i < _flashParts.Length; i++)
+			{
+				SpriteRenderer part = _flashParts[i];
+				if (active == true && _partsFlashing == false)
+				{
+					_partMaterials[i] = part.sharedMaterial;
+					_partColors[i] = part.color;
+					part.sharedMaterial = _flashMaterial;
+				}
+
+				if (active == true)
+				{
+					part.color = new Color(v, v, v, _partColors[i].a);
+				}
+				else if (_partsFlashing == true)
+				{
+					part.sharedMaterial = _partMaterials[i];
+					part.color = _partColors[i];
+				}
+			}
+
+			_partsFlashing = active;
 		}
 
 		private void OnValidate()

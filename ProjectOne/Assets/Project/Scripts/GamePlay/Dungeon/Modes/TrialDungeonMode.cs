@@ -6,11 +6,11 @@ using EDT;
 
 namespace ProjectOne.Dungeon
 {
-	// 승급 시험 — 시험관(보스) 1판 (작위 설계 3장). Stage 는 시험을 보는 작위(MercenaryTrial.ID)이다.
-	// 시험관 스폰 그룹을 MonsterLevel 로 소환하고, 모두 쓰러뜨리면 클리어다. 제한 시간은 DungeonDirector 가 센다.
+	// 승급 시험 — 기사(보스) 1판 (작위 설계 3장). Stage 는 시험을 보는 작위(MercenaryTrial.ID)이다.
+	// 기사 스폰 그룹을 MonsterLevel 로 소환하고, 모두 쓰러뜨리면 클리어다. 제한 시간은 DungeonDirector 가 센다.
 	public sealed class TrialDungeonMode : StageModeBase
 	{
-		// 입장 직후 시험관이 나타나기까지의 지연(초) — 히어로가 자리를 잡을 시간.
+		// 입장 직후 기사가 나타나기까지의 지연(초) — 히어로가 자리를 잡을 시간.
 		private const float BossSpawnDelay = 2f;
 
 		protected override async UniTask RunAsync(DungeonContext ctx, CancellationToken ct)

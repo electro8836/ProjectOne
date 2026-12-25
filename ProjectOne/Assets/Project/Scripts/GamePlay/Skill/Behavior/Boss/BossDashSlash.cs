@@ -7,7 +7,7 @@ namespace ProjectOne.Skill
 {
 	// 돌진 베기 — 히어로 쪽으로 직선 장판을 예고한 뒤 그 선을 따라 돌진한다. 지나가며 닿은 적에게 EffectID_01 · 02 를 1번씩 건다.
 	// ScanRange = 돌진 거리, ScanParam = 장판 폭. 벽에 막히면 거기서 멈춘다.
-	// 2연속은 페이즈 행동 순서에 이 스킬을 두 번 이어 둔다.
+	// ComboSteps = 연속 횟수(비우면 1번). 이어지는 돌진은 멈춘 자리에서 다시 조준해 짧게 예고한다.
 	public sealed class BossDashSlash : BossPatternBehavior
 	{
 		private const float DashDuration = 0.3f;
@@ -20,9 +20,18 @@ namespace ProjectOne.Skill
 		private float _distance;
 		private float _halfWidth;
 		private bool _dashing;
+		private float _dashAt;
+		private int _remaining;
 
 		protected override void OnPatternStart()
 		{
+			_remaining = Mathf.Max(1, _row.ComboSteps);
+			aim(_telegraph);
+		}
+
+		private void aim(float duration)
+		{
+			_dashAt = _elapsed + duration;
 			_dir = DirectionTo(FindTarget());
 			_distance = (_row.ScanRange > 0f) ? _row.ScanRange : 6f;
 			_halfWidth = ((_row.ScanParam > 0f) ? _row.ScanParam : 1.2f) * 0.5f;
@@ -34,14 +43,14 @@ namespace ProjectOne.Skill
 				_caster.Mover.SetFacing(_dir);
 			}
 
-			SpawnTelegraph(SkillEffect.None, BossTelegraphField.Shape.Rect, _caster.HitCenter, _dir, _distance, _halfWidth * 2f, _telegraph);
+			SpawnTelegraph(SkillEffect.None, BossTelegraphField.Shape.Rect, _caster.HitCenter, _dir, _distance, _halfWidth * 2f, duration);
 		}
 
 		protected override bool OnPatternTick(float dt)
 		{
 			if (_dashing == false)
 			{
-				if (_elapsed < _telegraph)
+				if (_elapsed < _dashAt)
 				{
 					return false;
 				}
@@ -50,13 +59,29 @@ namespace ProjectOne.Skill
 				return false;
 			}
 
-			if (_caster.Mover == null || _caster.Mover.OverrideBlocked == true)
+			if (_caster.Mover == null)
 			{
 				return true;
 			}
 
-			damagePath();
-			return ((Vector2)_caster.transform.position - _startPos).sqrMagnitude >= _distance * _distance;
+			if (_caster.Mover.OverrideBlocked == false)
+			{
+				damagePath();
+				if (((Vector2)_caster.transform.position - _startPos).sqrMagnitude < _distance * _distance)
+				{
+					return false;
+				}
+			}
+
+			_remaining--;
+			if (_remaining <= 0)
+			{
+				return true;
+			}
+
+			_caster.Mover.ClearOverride();
+			aim(KnightSlash.FollowUpTelegraph);
+			return false;
 		}
 
 		protected override void OnPatternEnd()

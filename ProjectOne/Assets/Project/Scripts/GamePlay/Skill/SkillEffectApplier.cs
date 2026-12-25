@@ -811,6 +811,13 @@ namespace ProjectOne.Skill
 				hero.Mana.OnNormalCrit(skillId, target);
 			}
 
+			// 기사 마나 — 평타가 히어로에게 피해를 줬을 때만 찬다. 막힌 평타로는 차지 않는다 (작위 설계 3.3)
+			Knight knight = caster as Knight;
+			if (knight != null && isNormal == true && result.IsBlocked == false && isPeriodic == false && target.GetUnitType() == UnitType.Hero)
+			{
+				knight.OnNormalHit();
+			}
+
 			// 장비 효과 "특수기 적중 시" — 히어로가 직접 낸 특수기만, 맞은 대상마다 (빌드 지침 8.5)
 			if (isSpecial == true && hero.SkillContainer != null)
 			{

@@ -24,7 +24,7 @@ namespace ProjectOne.Avatar
 
 		static readonly Dictionary<string, WeaponHoldData> _weaponHolds = new Dictionary<string, WeaponHoldData>();
 
-		// 코스튬 테이블이 참조하는 바디 세트와 장비 테이블이 참조하는 무기 FX 세트·쥐는 자세를 전부 미리 로드한다.
+		// 코스튬 테이블이 참조하는 바디 세트, 장비 테이블이 참조하는 무기 FX 세트·쥐는 자세, 기사 테이블의 외형을 전부 미리 로드한다.
 		// 테이블 로드 이후에 호출해야 한다 — 주소 목록을 테이블에서 뽑는다.
 		public static async UniTask PreloadAsync(CancellationToken ct = default(CancellationToken))
 		{
@@ -49,6 +49,16 @@ namespace ProjectOne.Avatar
 			{
 				await loadWeaponFxSet(ee.Current.Value.WeaponFX, ct);
 				await loadWeaponHold(ee.Current.Value.WeaponHold, ct);
+			}
+
+			// 승급 시험 기사 — 히어로와 같은 바디 세트 · 무기 자세 · FX 를 쓴다.
+			Dictionary<int, Table_Knight.Row>.Enumerator ke = Table_Knight.All().GetEnumerator();
+			while (ke.MoveNext() == true)
+			{
+				Table_Knight.Row row = ke.Current.Value;
+				await loadBodySet(row.BodySet, ct);
+				await loadWeaponFxSet(row.WeaponFX, ct);
+				await loadWeaponHold(row.WeaponHold, ct);
 			}
 
 			Debug.Log($"[AvatarCatalog] 프리로드 완료 — 바디 세트 {_bodySets.Count}종, 무기 FX 세트 {_weaponFxSets.Count}종, 무기 자세 {_weaponHolds.Count}종");

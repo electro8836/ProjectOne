@@ -71,7 +71,7 @@ namespace ProjectOne.UI
 
 		private void onStageStarted(DungeonStageStartedEvent evt)
 		{
-			// 단계 대신 올라갈 작위를 적는다(상태줄 폭 185px).
+			// 단계 대신 올라갈 작위를 적는다.
 			if (_stageText != null)
 			{
 				_stageText.text = (evt.DungeonType == EDT.Dungeon.WorldBoss) ? worldBossTitle() : trialTitle(evt.Stage);

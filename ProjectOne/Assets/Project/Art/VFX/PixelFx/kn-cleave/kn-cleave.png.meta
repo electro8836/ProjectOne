@@ -1,0 +1,864 @@
+fileFormatVersion: 2
+guid: 728ce6e31a980924dbac922e957a21a9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6631267982835279510
+    second: kn-cleave_0
+  - first:
+      213: 1141670211312081668
+    second: kn-cleave_1
+  - first:
+      213: 1539475705237568939
+    second: kn-cleave_2
+  - first:
+      213: -4639279502085445089
+    second: kn-cleave_3
+  - first:
+      213: 1418479112239274312
+    second: kn-cleave_4
+  - first:
+      213: -3400330283828340474
+    second: kn-cleave_5
+  - first:
+      213: 4672439071585065083
+    second: kn-cleave_6
+  - first:
+      213: -5014652646866739608
+    second: kn-cleave_7
+  - first:
+      213: -386031872128197778
+    second: kn-cleave_8
+  - first:
+      213: 8539366721170815572
+    second: kn-cleave_9
+  - first:
+      213: 7545216103454589841
+    second: kn-cleave_10
+  - first:
+      213: -4066799006764523946
+    second: kn-cleave_11
+  - first:
+      213: 6589066406183776873
+    second: kn-cleave_12
+  - first:
+      213: -7458983180910519893
+    second: kn-cleave_13
+  - first:
+      213: -8993197911936045544
+    second: kn-cleave_14
+  - first:
+      213: -6872873339075200950
+    second: kn-cleave_15
+  - first:
+      213: -4982874502669746050
+    second: kn-cleave_16
+  - first:
+      213: 7148278818938386267
+    second: kn-cleave_17
+  - first:
+      213: -1222198392885423329
+    second: kn-cleave_18
+  - first:
+      213: -6399298495098005673
+    second: kn-cleave_19
+  - first:
+      213: 8088971134717479061
+    second: kn-cleave_20
+  - first:
+      213: -5554781004172746455
+    second: kn-cleave_21
+  - first:
+      213: 5369084381613091507
+    second: kn-cleave_22
+  - first:
+      213: -966774694147040898
+    second: kn-cleave_23
+  - first:
+      213: 4586099628970120330
+    second: kn-cleave_24
+  - first:
+      213: -6731583567323189325
+    second: kn-cleave_25
+  - first:
+      213: -8687224685491549388
+    second: kn-cleave_26
+  - first:
+      213: 8060916506745142467
+    second: kn-cleave_27
+  - first:
+      213: 5216096071929760458
+    second: kn-cleave_28
+  - first:
+      213: 7889885399857596246
+    second: kn-cleave_29
+  - first:
+      213: 7993318958254916483
+    second: kn-cleave_30
+  - first:
+      213: -1520093164877667308
+    second: kn-cleave_31
+  - first:
+      213: 804587180304502370
+    second: kn-cleave_32
+  - first:
+      213: 8232281289839308213
+    second: kn-cleave_33
+  - first:
+      213: -8516929210068117105
+    second: kn-cleave_34
+  - first:
+      213: -5277555339928192167
+    second: kn-cleave_35
+  - first:
+      213: 5982769882239140129
+    second: kn-cleave_36
+  - first:
+      213: -4542399140127718442
+    second: kn-cleave_37
+  - first:
+      213: 8598491235479826402
+    second: kn-cleave_38
+  - first:
+      213: 3953311685544786302
+    second: kn-cleave_39
+  - first:
+      213: 7761346390773497531
+    second: kn-cleave_40
+  - first:
+      213: -1514053076619383795
+    second: kn-cleave_41
+  - first:
+      213: 6908899727978028417
+    second: kn-cleave_42
+  - first:
+      213: -5281220088782803975
+    second: kn-cleave_43
+  - first:
+      213: 5722886855704351795
+    second: kn-cleave_44
+  - first:
+      213: -8032263617906425504
+    second: kn-cleave_45
+  - first:
+      213: -1638800790114115468
+    second: kn-cleave_46
+  - first:
+      213: -2718943523691721936
+    second: kn-cleave_47
+  - first:
+      213: -3480007314526818835
+    second: kn-cleave_48
+  - first:
+      213: -6991413292324991043
+    second: kn-cleave_49
+  - first:
+      213: 3799750293388906472
+    second: kn-cleave_50
+  - first:
+      213: -5600335010374841194
+    second: kn-cleave_51
+  - first:
+      213: -8034307164050227978
+    second: kn-cleave_52
+  - first:
+      213: 8705267577762045166
+    second: kn-cleave_53
+  - first:
+      213: -3658992448718092420
+    second: kn-cleave_54
+  - first:
+      213: -4790586324065035171
+    second: kn-cleave_55
+  - first:
+      213: -1881440063631795187
+    second: kn-cleave_56
+  - first:
+      213: 2424122594390093679
+    second: kn-cleave_57
+  - first:
+      213: 3746402586236891980
+    second: kn-cleave_58
+  - first:
+      213: -9007056177043818251
+    second: kn-cleave_59
+  - first:
+      213: 2479007971887385468
+    second: kn-cleave_60
+  - first:
+      213: 3681263218731949698
+    second: kn-cleave_61
+  - first:
+      213: -6332544285497110359
+    second: kn-cleave_62
+  - first:
+      213: -2187348774447596515
+    second: kn-cleave_63
+  - first:
+      213: -4108840985428278565
+    second: kn-cleave_64
+  - first:
+      213: 8455115011203214416
+    second: kn-cleave_65
+  - first:
+      213: 8963631289005257625
+    second: kn-cleave_66
+  - first:
+      213: 4976583478967047047
+    second: kn-cleave_67
+  - first:
+      213: -9112401993085417141
+    second: kn-cleave_68
+  - first:
+      213: 666344717119468288
+    second: kn-cleave_69
+  - first:
+      213: 6733922144531967691
+    second: kn-cleave_70
+  - first:
+      213: -77055533858562189
+    second: kn-cleave_71
+  - first:
+      213: 738374383588373935
+    second: kn-cleave_72
+  - first:
+      213: 2742275277706809468
+    second: kn-cleave_73
+  - first:
+      213: -5611854141740153920
+    second: kn-cleave_74
+  - first:
+      213: 9222334057394629373
+    second: kn-cleave_75
+  - first:
+      213: 4996073751228810214
+    second: kn-cleave_76
+  - first:
+      213: -2343187478347978897
+    second: kn-cleave_77
+  - first:
+      213: -6116740683162848284
+    second: kn-cleave_78
+  - first:
+      213: 7610493515244196529
+    second: kn-cleave_79
+  - first:
+      213: 6992888090593283059
+    second: kn-cleave_80
+  - first:
+      213: -9014579099391632816
+    second: kn-cleave_81
+  - first:
+      213: -4971085332414193315
+    second: kn-cleave_82
+  - first:
+      213: 8662841570222303816
+    second: kn-cleave_83
+  - first:
+      213: 7587889334235492486
+    second: kn-cleave_84
+  - first:
+      213: -5907893728378530518
+    second: kn-cleave_85
+  - first:
+      213: 8040682998418984359
+    second: kn-cleave_86
+  - first:
+      213: 285530052651145507
+    second: kn-cleave_87
+  - first:
+      213: 6552428319281547874
+    second: kn-cleave_88
+  - first:
+      213: 8706809678969165079
+    second: kn-cleave_89
+  - first:
+      213: 3021734969242948656
+    second: kn-cleave_90
+  - first:
+      213: 4488307904515438108
+    second: kn-cleave_91
+  - first:
+      213: -4910069560532022987
+    second: kn-cleave_92
+  - first:
+      213: -5379914454377898416
+    second: kn-cleave_93
+  - first:
+      213: -6333649078997213552
+    second: kn-cleave_94
+  - first:
+      213: 8778289984694474598
+    second: kn-cleave_95
+  - first:
+      213: -7981323329368595965
+    second: kn-cleave_96
+  - first:
+      213: 6594714018982264920
+    second: kn-cleave_97
+  - first:
+      213: 6945351072363310626
+    second: kn-cleave_98
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: kn-cleave_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 864
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a699ea057e009f3a0800000000000000
+      internalID: -6631267982835279510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_1
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 864
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40bd6e3220708df00800000000000000
+      internalID: 1141670211312081668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_2
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 864
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bad77075ff05d5510800000000000000
+      internalID: 1539475705237568939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_3
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 864
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1a22707fd7fd9fb0800000000000000
+      internalID: -4639279502085445089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_4
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 864
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8495556bc337fa310800000000000000
+      internalID: 1418479112239274312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 576
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60998616f999fc0d0800000000000000
+      internalID: -3400330283828340474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_6
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 576
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78db787496d7d040800000000000000
+      internalID: 4672439071585065083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_7
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 576
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86e19878cff586ab0800000000000000
+      internalID: -5014652646866739608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_8
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 576
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6bd1ddbe0a84aaf0800000000000000
+      internalID: -386031872128197778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_9
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 576
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45abd261acce18670800000000000000
+      internalID: 8539366721170815572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 288
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 193c7ffd11ef5b860800000000000000
+      internalID: 7545216103454589841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_11
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 288
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65e93e4a9d3df87c0800000000000000
+      internalID: -4066799006764523946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_12
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 288
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9623b0e6cf0117b50800000000000000
+      internalID: 6589066406183776873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_13
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 288
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba9173cf05e5c7890800000000000000
+      internalID: -7458983180910519893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_14
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 288
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81e6448a52eb13380800000000000000
+      internalID: -8993197911936045544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a487b26bc16ae90a0800000000000000
+      internalID: -6872873339075200950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_16
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 0
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e70c40c4a0649dab0800000000000000
+      internalID: -4982874502669746050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_17
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 0
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b57754e66b9c33360800000000000000
+      internalID: 7148278818938386267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: kn-cleave_18
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 0
+        width: 272
+        height: 288
+      alignment: 9
+      pivot: {x: 0.40441176, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f13d2038901e90fe0800000000000000
+      internalID: -1222198392885423329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 54ef09c0542ecb84e819ce7e618b9957
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      kn-cleave_0: -6631267982835279510
+      kn-cleave_1: 1141670211312081668
+      kn-cleave_10: 7545216103454589841
+      kn-cleave_11: -4066799006764523946
+      kn-cleave_12: 6589066406183776873
+      kn-cleave_13: -7458983180910519893
+      kn-cleave_14: -8993197911936045544
+      kn-cleave_15: -6872873339075200950
+      kn-cleave_16: -4982874502669746050
+      kn-cleave_17: 7148278818938386267
+      kn-cleave_18: -1222198392885423329
+      kn-cleave_2: 1539475705237568939
+      kn-cleave_3: -4639279502085445089
+      kn-cleave_4: 1418479112239274312
+      kn-cleave_5: -3400330283828340474
+      kn-cleave_6: 4672439071585065083
+      kn-cleave_7: -5014652646866739608
+      kn-cleave_8: -386031872128197778
+      kn-cleave_9: 8539366721170815572
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

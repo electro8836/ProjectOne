@@ -5991,6 +5991,50 @@
     "ChallengeDrop.NormalMax": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "Knight.ID": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.BodySet": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.WeaponModel": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.WeaponHold": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.WeaponFX": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.AnimController": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.ManaOnHit": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.LowHpManaRate": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.Special_01": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.Special_02": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Knight.AuraVFX": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

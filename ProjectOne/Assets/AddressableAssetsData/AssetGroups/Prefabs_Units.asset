@@ -75,6 +75,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 877867f0b53d7494280610f24b313054
+    m_Address: Prefab_Knight
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 90a3d8bf5c7f3ff46825ae8028275752
     m_Address: Prefab_Npc_MercenaryCaptain
     m_ReadOnly: 0

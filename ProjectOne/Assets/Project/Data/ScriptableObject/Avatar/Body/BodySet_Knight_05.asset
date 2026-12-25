@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29b4698163fb4684c9bac5603d796901, type: 3}
+  m_Name: BodySet_Knight_05
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.Unit.AvatarBodySet
+  _shieldL: {fileID: 0}
+  _shieldR: {fileID: 0}
+  _hair: {fileID: 0}
+  _faceHair: {fileID: 21300000, guid: 2a99d34a2dda6b74593b4f95e9aa0850, type: 3}
+  _helmet1: {fileID: 0}
+  _helmet2: {fileID: 21300000, guid: 3ae65a2ba37408d4abf10e25e58f06c4, type: 3}
+  _head: {fileID: 3923885903126733222, guid: 06d119da454b4264387ed53407f9b253, type: 3}
+  _body: {fileID: 2792606791867966216, guid: 06d119da454b4264387ed53407f9b253, type: 3}
+  _clothBody: {fileID: 7896191252196906362, guid: 96c5d1bec1949aa43a41941f8a4e54ca, type: 3}
+  _bodyArmor: {fileID: -6702876299118751804, guid: 5f91326eea4695f4cb8e911949ba03a6, type: 3}
+  _cape: {fileID: 21300000, guid: be788fb24976a3646bfc471d1e062dec, type: 3}
+  _armL: {fileID: 5223213533427645220, guid: 06d119da454b4264387ed53407f9b253, type: 3}
+  _armR: {fileID: 2554473656886179314, guid: 06d119da454b4264387ed53407f9b253, type: 3}
+  _clothArmL: {fileID: 142190170752318335, guid: 96c5d1bec1949aa43a41941f8a4e54ca, type: 3}
+  _clothArmR: {fileID: -9035144544001989217, guid: 96c5d1bec1949aa43a41941f8a4e54ca, type: 3}
+  _shoulderL: {fileID: 8032732682986528544, guid: 5f91326eea4695f4cb8e911949ba03a6, type: 3}
+  _shoulderR: {fileID: -3380439360112706912, guid: 5f91326eea4695f4cb8e911949ba03a6, type: 3}
+  _footL: {fileID: 1583482623376728253, guid: 06d119da454b4264387ed53407f9b253, type: 3}
+  _footR: {fileID: 5053251350606442050, guid: 06d119da454b4264387ed53407f9b253, type: 3}
+  _clothLegL: {fileID: -997006319698520551, guid: 86423272745b3b34082be93438a10585, type: 3}
+  _clothLegR: {fileID: -4521406155954140245, guid: 86423272745b3b34082be93438a10585, type: 3}
+  _eyeLBack: {fileID: 3278689021492206295, guid: 53ac5af24744c8c4790a01b305baf8ae, type: 3}
+  _eyeLFront: {fileID: -1768198379662571117, guid: 53ac5af24744c8c4790a01b305baf8ae, type: 3}
+  _eyeRBack: {fileID: 3278689021492206295, guid: 53ac5af24744c8c4790a01b305baf8ae, type: 3}
+  _eyeRFront: {fileID: -1768198379662571117, guid: 53ac5af24744c8c4790a01b305baf8ae, type: 3}
+  _eyeLClose: {fileID: -659639939, guid: d9a096cd131f73847b04a85e8d665066, type: 3}
+  _eyeRClose: {fileID: -659639939, guid: d9a096cd131f73847b04a85e8d665066, type: 3}
