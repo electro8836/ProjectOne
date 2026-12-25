@@ -86,6 +86,7 @@ namespace ProjectOne.UI
 
 		private VisualElement _root;
 		private VisualElement _menuBadge;
+		private VisualElement _hud;
 
 		private HudResourceBar _resourceBar;
 		private HudHeroInfo _heroInfo;
@@ -98,7 +99,6 @@ namespace ProjectOne.UI
 		private HudFieldInfo _fieldInfo;
 		private HudDoorMarkers _doorMarkers;
 		private HudFieldMinimap _fieldMinimap;
-		private HudFieldMove _fieldMove;
 		private HudAutoBattleButton _autoBattle;
 		private HudDevGrantButton _devGrant;
 		private HudNpcTalk _npcTalk;
@@ -113,6 +113,7 @@ namespace ProjectOne.UI
 		{
 			_root = root;
 			_menuBadge = root.Q("menu-badge");
+			_hud = root.Q("hud");
 			root.Q<Button>("menu-button").clicked += onMenuButtonClicked;
 
 			CancellationToken ct = this.GetCancellationTokenOnDestroy();
@@ -127,7 +128,6 @@ namespace ProjectOne.UI
 			_fieldInfo = new HudFieldInfo(root, _icons, ct);
 			_doorMarkers = new HudDoorMarkers(root, _icons, ct);
 			_fieldMinimap = new HudFieldMinimap(root);
-			_fieldMove = new HudFieldMove(root);
 			_autoBattle = new HudAutoBattleButton(root);
 			_devGrant = new HudDevGrantButton(root);
 			_npcTalk = new HudNpcTalk(root, ct);
@@ -151,7 +151,6 @@ namespace ProjectOne.UI
 				_fieldInfo.Dispose();
 				_doorMarkers.Dispose();
 				_fieldMinimap.Dispose();
-				_fieldMove.Dispose();
 				_autoBattle.Dispose();
 				_devGrant.Dispose();
 				_npcTalk.Dispose();
@@ -182,6 +181,12 @@ namespace ProjectOne.UI
 		public void SetMenuBadge(bool visible)
 		{
 			_menuBadge.EnableInClassList("hud-badge--on", visible);
+		}
+
+		// 도전 콘텐츠 중에는 퀘스트 카드 · 미니맵을 숨긴다(USS).
+		public void SetChallenge(bool active)
+		{
+			_hud.EnableInClassList("hud--challenge", active);
 		}
 
 		// 맥락에 맞지 않는 묶음을 숨긴다.

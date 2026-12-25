@@ -335,10 +335,8 @@ namespace ProjectOne.Quests
 					issues += warnIf(Table_MercenaryRank.Get(target.rank) == null, row, $"작위 {target.rank} 가 MercenaryRank 에 없습니다.");
 					break;
 
-				case QuestTargetType.AltarClear:
-					issues += warnIf(Table_FieldAltar.Get(target.altarId) == null, row, $"제단 {target.altarId} 가 FieldAltar 에 없습니다.");
-					// 마지막 단계는 깨도 다음 단계가 열리지 않아 기록이 남지 않는다 (QuestRules.IsAltarStageCleared).
-					issues += warnIf(target.stage >= FieldAltarRules.GetMaxStage(target.altarId), row, $"제단 단계 {target.stage} 는 마지막 단계 이상이라 달성 기록이 남지 않습니다.");
+				case QuestTargetType.ChallengeClear:
+					issues += warnIf(ChallengeRules.GetStage(target.challengeId, target.stage) == null, row, $"도전 콘텐츠 {target.challengeId} 의 {target.stage}단계가 ChallengeStage 에 없습니다.");
 					break;
 
 				case QuestTargetType.WorldBossKill:
@@ -348,7 +346,7 @@ namespace ProjectOne.Quests
 
 			// 정의되지 않은 슬롯에 값이 있으면 오타일 가능성이 크다 (설계 8장).
 			bool usesParam2 = row.QuestTargetType == QuestTargetType.EquipWear
-				|| row.QuestTargetType == QuestTargetType.AltarClear
+				|| row.QuestTargetType == QuestTargetType.ChallengeClear
 				|| row.QuestTargetType == QuestTargetType.WorldBossKill;
 			issues += warnIf(usesParam2 == false && string.IsNullOrEmpty(row.QuestParam_2) == false, row, $"{row.QuestTargetType} 는 QuestParam_2 를 쓰지 않습니다 — 값 '{row.QuestParam_2}' 무시.");
 

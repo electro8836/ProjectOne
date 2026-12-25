@@ -1,4 +1,4 @@
-/* 균열(월드보스) 결과창. 틀은 Theme.uss · Violet.uss, 현황 줄(.dungeon-row)은 Dungeon.uss, 결과 격자는 RewardPopup.uss 를 따른다. */
+/* 균열(월드보스) 결과창. 틀은 Theme.uss · Violet.uss, 결과 격자는 RewardPopup.uss 를 따른다. */
 
 /* ── 결과 ── */
 .wb-result__body {

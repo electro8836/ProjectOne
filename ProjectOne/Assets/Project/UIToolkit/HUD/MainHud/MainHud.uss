@@ -1107,33 +1107,6 @@
 	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-/* 제단 활성화 버튼 — 필드 정보 판 아래 가운데. 제단 방에서만 보인다 (아래쪽은 남쪽 문 화살표 자리라 피한다) */
-.field-move {
-	margin-top: 12px;
-	width: 360px;
-	height: 96px;
-	min-width: 0;
-	padding: 0 24px 8px 24px;
-	display: none;
-}
-
-.field-move--shown {
-	display: flex;
-}
-
-.field-move__text {
-	margin: 0;
-	padding: 0;
-	flex-grow: 1;
-	font-size: 34px;
-	color: #FFFFFF;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-align: middle-center;
-	-unity-text-outline-width: 2px;
-	-unity-font-style: bold;
-	text-shadow: 0 3px 0 #0A0814;
-}
-
 /* ── 필드 미니맵 — 원형 링 안에 지금 방. 지도 이미지 대신 코드가 그린다 ── */
 .minimap--field {
 	display: flex;
@@ -1147,6 +1120,19 @@
 
 .hud--field .quest-info {
 	top: 412px;
+}
+
+/* 도전 콘텐츠 — 전용 HUD 가 위쪽을 쓴다. hud--challenge 는 MainHud.SetChallenge 가 붙인다.
+   display 는 맥락 묶음이 인라인으로 정하므로 visibility 로 숨긴다 */
+.hud--challenge .quest-info,
+.hud--challenge .minimap,
+.hud--challenge .map-info {
+	visibility: hidden;
+}
+
+/* 버프 목록은 이번 판 획득 판(ChallengeHud) 아래로 내린다 */
+.hud--challenge .buff-list {
+	top: 960px;
 }
 
 .field-room-view {

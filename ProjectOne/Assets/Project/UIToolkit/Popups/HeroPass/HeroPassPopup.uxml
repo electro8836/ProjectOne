@@ -53,6 +53,7 @@
 				</ui:VisualElement>
 			</ui:VisualElement>
 
+			<ui:Label text="#HeroPass_ChallengeBonus" class="pass-bonus" picking-mode="Ignore" />
 			<ui:VisualElement class="popup__buttons">
 				<ui:Button name="all-receive" text="#Common_ClaimAll" class="btn btn--green popup__button" />
 			</ui:VisualElement>

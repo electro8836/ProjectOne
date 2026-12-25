@@ -1,5 +1,5 @@
 /* 모험 탭 — 보라 제목 판 아래 [필드 | 균열] 토글 · 월드 판.
-   필드: 층 칩 · 층 지도 판(남은 자리에 맞춰 배율) · 제단 도크 / 균열: 큰 그림 · 설명 · 옵션 · 보상 · 소환석 · 버튼.
+   필드: 층 칩 · 층 지도 판(남은 자리에 맞춰 배율) / 균열: 큰 그림 · 설명 · 옵션 · 보상 · 소환석 · 버튼.
    네비게이션 바 위까지 쓴다 */
 
 .world {
@@ -12,8 +12,6 @@
 .world__floors,
 .world .field-map__progress,
 .world .field-map__hint,
-.world__altar-head,
-.world__altars,
 .boss-text,
 .rift-options-head,
 .rift-options,
@@ -308,130 +306,6 @@
 
 .world .field-map__hint {
 	margin: 8px 0 0 0;
-}
-
-/* ── 제단 도크 — 모든 월드의 제단. 칸 = 인장 아이콘 · 종류 이름 · 열린 단계 · 인장 보유 ── */
-.world__altar-head {
-	flex-direction: row;
-	align-items: flex-end;
-	margin: 18px 0 10px 0;
-}
-
-.world__altar-title {
-	margin: 0 16px 0 0;
-	padding: 0;
-	font-size: 34px;
-	color: #FFFFFF;
-	-unity-font-style: bold;
-}
-
-.world__altar-guide {
-	margin: 0 0 3px 0;
-	padding: 0;
-	font-size: 24px;
-	color: #B4AAC8;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
-}
-
-.world__altars {
-	height: 112px;
-}
-
-.world__altars .unity-scroll-view__content-container {
-	flex-direction: row;
-}
-
-.world-altar {
-	flex-direction: row;
-	align-items: center;
-	width: 325px;
-	height: 112px;
-	margin: 0 12px 0 0;
-	padding: 0 14px 0 12px;
-	border-width: 4px;
-	border-radius: 20px;
-	border-color: #6E5CAA;
-	background-color: #221C38;
-}
-
-.world-altar__icon {
-	width: 84px;
-	height: 84px;
-	flex-shrink: 0;
-	margin-right: 12px;
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.world-altar__info {
-	flex-grow: 1;
-	flex-shrink: 1;
-	overflow: hidden;
-}
-
-.world-altar__name {
-	margin: 0;
-	padding: 0;
-	font-size: 32px;
-	color: #FFFFFF;
-	-unity-font-style: bold;
-	white-space: nowrap;
-}
-
-.world-altar__bottom {
-	flex-direction: row;
-	align-items: center;
-	margin-top: 2px;
-}
-
-.world-altar__stage {
-	flex-grow: 1;
-	margin: 0;
-	padding: 0;
-	font-size: 28px;
-	color: #FFE65A;
-	-unity-font-style: bold;
-}
-
-.world-altar__seal-icon {
-	width: 30px;
-	height: 30px;
-	margin-right: 4px;
-	-unity-background-scale-mode: scale-to-fit;
-}
-
-.world-altar__seal-text {
-	margin: 0;
-	padding: 0;
-	font-size: 28px;
-	color: #FFFFFF;
-	-unity-font-style: bold;
-}
-
-.world-altar__seal-text--empty {
-	color: #FF8C8C;
-}
-
-/* 지금 있는 제단 방 — 이동할 곳이 아니라 흐리게 */
-.world-altar--here {
-	border-color: #FFE65A;
-}
-
-/* 발견하지 못한 제단 — 이름 · 아이콘은 보이고 칸만 흐리게 (지도의 방문하지 않은 방과 같다) */
-.world-altar--unvisited {
-	border-color: #3A3550;
-	background-color: #1A1726;
-}
-
-.world-altar--unvisited .world-altar__icon,
-.world-altar--unvisited .world-altar__seal-icon {
-	-unity-background-image-tint-color: #7A7690;
-	opacity: 0.6;
-}
-
-.world-altar--unvisited .world-altar__name,
-.world-altar--unvisited .world-altar__stage,
-.world-altar--unvisited .world-altar__seal-text {
-	color: #8E8AA6;
 }
 
 /* ── 고른 보스 큰 그림 — 남은 높이를 다 쓴다. 아래쪽 판에 이름 · 권장 전투력 ── */

@@ -42,17 +42,12 @@ namespace ProjectOne.Talents
 			get { return TalentRules.GetRemainPoint(_data, Account.Instance.Character.Level); }
 		}
 
-		// 승급 시험 · 월드보스 · 제단이 진행되는 동안에는 보기만 된다 (특성 설계 4장).
+		// 승급 시험 · 월드보스 · 도전 콘텐츠가 진행되는 동안에는 보기만 된다 (특성 설계 4장).
 		public static bool IsLocked
 		{
 			get
 			{
-				if (DungeonDirector.HasInstance == true)
-				{
-					return true;
-				}
-
-				return FieldDirector.HasInstance == true && FieldDirector.Instance.InAltar == true;
+				return DungeonDirector.HasInstance == true;
 			}
 		}
 

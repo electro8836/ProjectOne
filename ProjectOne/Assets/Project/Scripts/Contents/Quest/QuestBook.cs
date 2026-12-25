@@ -101,12 +101,6 @@ namespace ProjectOne.Quests
 				return target.roomId;
 			}
 
-			if (target.type == QuestTargetType.AltarClear)
-			{
-				Table_FieldAltar.Row altar = Table_FieldAltar.Get(target.altarId);
-				return (altar != null) ? altar.RoomID : 0;
-			}
-
 			if (target.type == QuestTargetType.FloorBossKill)
 			{
 				Table_FieldRoom.Row final = FieldRoomRules.FindFinalRoom(target.fieldId);
@@ -176,8 +170,8 @@ namespace ProjectOne.Quests
 				case QuestTargetType.RankUp:
 					return toCount(Account.Instance.Mercenary.Rank >= target.rank);
 
-				case QuestTargetType.AltarClear:
-					return toCount(QuestRules.IsAltarStageCleared(FieldProgress.GetAltarOpenStage(target.altarId), target.stage));
+				case QuestTargetType.ChallengeClear:
+					return toCount(Account.Instance.Challenge.GetHighestStage(target.challengeId) >= target.stage);
 			}
 
 			return 0;

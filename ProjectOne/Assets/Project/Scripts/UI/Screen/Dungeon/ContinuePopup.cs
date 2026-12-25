@@ -77,17 +77,6 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 제단 판 중 사망 — 판은 실패로 끝나고 제단 방 입구에서 부활한다 (월드진행 설계 10.2).
-		public static ContinuePopupData ForAltarDefeat()
-		{
-			ContinuePopupData data = new ContinuePopupData();
-			data.title = Loc.Get(Localization.Continue_Dead);
-			data.desc = Loc.Get(Localization.Continue_AltarDesc);
-			data.showRevive = true;
-			data.autoReviveSeconds = FieldReviveSeconds;
-			return data;
-		}
-
 		// 승급 시험 패배 — 부활 없이 끝난다. 잃는 것이 없다(작위 설계 3.4).
 		public static ContinuePopupData ForTrialDefeat()
 		{

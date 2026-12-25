@@ -385,3 +385,13 @@
 .pass-reward--locked .pass-reward__count {
 	color: #7A7A84;
 }
+
+/* 패스의 상시 혜택 — 도전 콘텐츠 큰 보상 +1회 */
+.pass-bonus {
+	flex-shrink: 0;
+	margin: 12px 40px 0 40px;
+	font-size: 28px;
+	color: var(--gold);
+	white-space: normal;
+	-unity-text-align: middle-center;
+}

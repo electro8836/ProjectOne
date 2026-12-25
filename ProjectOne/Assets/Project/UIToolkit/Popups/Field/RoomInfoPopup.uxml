@@ -5,7 +5,7 @@
 	<Style src="RoomInfoPopup.uss" />
 
 	<!-- 방 정보 팝업(월드진행 설계 8.4) — 모험 탭 격자 · 전체 지도에서 방 칸을 누르면 뜬다.
-	     제목 = 방 이름. 종류 · 정예 칩 + 정보 줄 / 바인딩 보상(제단 방이면 제단 줄, 변이 방이면 배율) / 변이(없으면 숨김) / 받은 의뢰(없으면 숨김) / 이유 + [이동] -->
+	     제목 = 방 이름. 종류 · 정예 칩 + 정보 줄 / 바인딩 보상(변이 방이면 배율) / 변이(없으면 숨김) / 받은 의뢰(없으면 숨김) / 이유 + [이동] -->
 	<ui:VisualElement name="popup" class="popup theme-violet room-info">
 		<ui:VisualElement name="dim" class="popup__dim" />
 		<ui:VisualElement class="px-paper popup__window">
@@ -26,7 +26,6 @@
 					<ui:VisualElement name="reward-0" class="room-info__reward"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
 					<ui:VisualElement name="reward-1" class="room-info__reward"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
 					<ui:VisualElement name="reward-2" class="room-info__reward"><ui:VisualElement class="room-info__reward-icon" /><ui:Label class="room-info__reward-count" /></ui:VisualElement>
-					<ui:Label name="altar" text="" class="room-info__altar" />
 					<ui:Label name="reward-mult" text="" class="room-info__reward-mult" />
 				</ui:VisualElement>
 

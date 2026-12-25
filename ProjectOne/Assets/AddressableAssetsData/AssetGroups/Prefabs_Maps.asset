@@ -21,14 +21,14 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 128513d6f2c5aa74a8ab662ee0be25df
-    m_Address: Prefab_FieldAltar
+  - m_GUID: 2cd370d443362ae40a6c93f03e3b315f
+    m_Address: MapPrefab_Colosseum
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 3282edcd2aad59b468d5bcd4220fd293
-    m_Address: MapPrefab_FieldRoom_Grass_Altar
+  - m_GUID: 39f0aa995d5c39e4c9f9c57abd0debad
+    m_Address: MapPrefab_ProvingGround
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -59,6 +59,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7f45cdd437567664a9aea2ef188cbcd3
     m_Address: shake_01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80afe884ab202e54e8b56b7447aa3e8c
+    m_Address: MapPrefab_RuneMine
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

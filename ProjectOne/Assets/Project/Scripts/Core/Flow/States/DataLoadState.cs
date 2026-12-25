@@ -443,6 +443,11 @@ namespace ProjectOne.Flow
 					Account.Instance.SetTalent(data.talent);
 				}
 
+				if (data.challenge != null)
+				{
+					Account.Instance.SetChallenge(data.challenge);
+				}
+
 				// 닉네임 — 없으면 서버가 Player + 8자리 숫자로 부여한다. 실패하면 다음 로그인에 다시 시도된다.
 				MyPlayerProfile.SetNickname(data.nickname);
 				MyPlayerProfile.SetNicknameChangeCount(data.nicknameChangeCount);

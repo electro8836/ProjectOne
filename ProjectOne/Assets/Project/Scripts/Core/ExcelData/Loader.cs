@@ -95,6 +95,50 @@ namespace EDT {
             }
             #endregion
 
+            #region Table - Challenge
+            {
+                CurrentFile = Table_Challenge.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_Challenge._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - ChallengeStage
+            {
+                CurrentFile = Table_ChallengeStage.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_ChallengeStage._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - ChallengeWave
+            {
+                CurrentFile = Table_ChallengeWave.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_ChallengeWave._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
+            #region Table - ChallengeDrop
+            {
+                CurrentFile = Table_ChallengeDrop.Filename;
+                reader = open_file_functor( CurrentFile );
+                if( Load( reader, Table_ChallengeDrop._parser ) == false ) {
+                    return false;
+                }
+                if( callback != null ) { callback( CurrentFile ); }
+            }
+            #endregion
+
             #region Table - CharacterStat
             {
                 CurrentFile = Table_CharacterStat.Filename;
@@ -386,28 +430,6 @@ namespace EDT {
                 CurrentFile = Table_Dungeon.Filename;
                 reader = open_file_functor( CurrentFile );
                 if( Load( reader, Table_Dungeon._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - FieldAltar
-            {
-                CurrentFile = Table_FieldAltar.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_FieldAltar._parser ) == false ) {
-                    return false;
-                }
-                if( callback != null ) { callback( CurrentFile ); }
-            }
-            #endregion
-
-            #region Table - FieldAltarStage
-            {
-                CurrentFile = Table_FieldAltarStage.Filename;
-                reader = open_file_functor( CurrentFile );
-                if( Load( reader, Table_FieldAltarStage._parser ) == false ) {
                     return false;
                 }
                 if( callback != null ) { callback( CurrentFile ); }

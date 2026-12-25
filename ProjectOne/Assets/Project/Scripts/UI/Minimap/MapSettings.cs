@@ -11,7 +11,6 @@ namespace ProjectOne.UI
 		TeleportButton,		// 순간이동 버튼 — 버튼이 아직 없어 값만 저장한다
 		Chest,				// 보물상자 — 지도에 표시할 보물상자가 아직 없다
 		Boss,
-		Altar,				// 제단 — 지도에 표시할 제단이 아직 없다
 		Quest,				// 퀘스트 — 지도에 표시할 퀘스트 표시가 아직 없다
 		Npc,
 		Portal

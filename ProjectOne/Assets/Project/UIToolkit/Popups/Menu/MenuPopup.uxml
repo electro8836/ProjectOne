@@ -2,7 +2,7 @@
 	<Style src="../../Common/Theme.uss" />
 	<Style src="MenuPopup.uss" />
 
-	<!-- 메뉴 — 오른쪽 위 판에 아이콘 격자(5열 × 4줄, 지도는 2줄 맨 앞·코스튬·펫·도감·룬 상점은 3줄 왼쪽·게임 종료는 3줄 오른쪽 끝·4줄은 공지 같은 운영 기능). 닫기는 HUD 메뉴 버튼과 같은 자리·크기(첫 줄 맨 오른쪽 칸은 비워 둔다), 판 밖을 눌러도 닫힌다.
+	<!-- 메뉴 — 오른쪽 위 판에 아이콘 격자(5열 × 4줄, 지도는 2줄 맨 앞·코스튬·펫·도감·룬 상점은 3줄 왼쪽·게임 종료는 3줄 오른쪽 끝·4줄은 균열·도전 콘텐츠·공지). 닫기는 HUD 메뉴 버튼과 같은 자리·크기(첫 줄 맨 오른쪽 칸은 비워 둔다), 판 밖을 눌러도 닫힌다.
 	     줄을 나눠 두는 이유: 해상도 배율에 따라 판 폭이 소수점으로 깎이면 wrap 이 4열로 접혀 칸이 밀린다 -->
 	<ui:VisualElement name="popup" class="popup menu-popup">
 		<ui:VisualElement name="dim" class="popup__dim" />
@@ -77,12 +77,30 @@
 					<ui:Label text="#Menu_Quit" class="menu-grid__label" picking-mode="Ignore" />
 				</ui:Button>
 			</ui:VisualElement>
-			<!-- 4줄: 균열(월드 1 완료 전엔 잠김) + 게임 밖 운영 기능(공지 · 이후 쿠폰 · 고객 문의) -->
+			<!-- 4줄: 균열(월드 1 완료 전엔 잠김) · 도전 콘텐츠 3종 + 게임 밖 운영 기능(공지 · 이후 쿠폰 · 고객 문의) -->
 			<ui:VisualElement class="menu-grid__row">
 				<ui:Button name="rift" class="menu-grid__item">
 					<ui:VisualElement class="menu-grid__icon menu-grid__icon--rift" picking-mode="Ignore" />
 					<ui:Label text="#Common_Rift" class="menu-grid__label" picking-mode="Ignore" />
 					<ui:VisualElement class="menu-grid__lock" picking-mode="Ignore" />
+				</ui:Button>
+				<ui:Button name="challenge1" class="menu-grid__item">
+					<ui:VisualElement class="menu-grid__icon menu-grid__icon--challenge1" picking-mode="Ignore">
+						<ui:VisualElement name="challenge-badge1" class="menu-grid__badge" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Label text="#Map_5101_Name" class="menu-grid__label" picking-mode="Ignore" />
+				</ui:Button>
+				<ui:Button name="challenge2" class="menu-grid__item">
+					<ui:VisualElement class="menu-grid__icon menu-grid__icon--challenge2" picking-mode="Ignore">
+						<ui:VisualElement name="challenge-badge2" class="menu-grid__badge" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Label text="#Map_5102_Name" class="menu-grid__label" picking-mode="Ignore" />
+				</ui:Button>
+				<ui:Button name="challenge3" class="menu-grid__item">
+					<ui:VisualElement class="menu-grid__icon menu-grid__icon--challenge3" picking-mode="Ignore">
+						<ui:VisualElement name="challenge-badge3" class="menu-grid__badge" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:Label text="#Map_5103_Name" class="menu-grid__label" picking-mode="Ignore" />
 				</ui:Button>
 				<ui:Button name="notice" class="menu-grid__item">
 					<ui:VisualElement class="menu-grid__icon menu-grid__icon--notice" picking-mode="Ignore">

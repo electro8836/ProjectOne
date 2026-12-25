@@ -113,10 +113,11 @@ namespace ProjectOne.Dungeon
 
 		private void onJackpotDrop(JackpotDropEvent evt)
 		{
-			playJackpotBeam(evt.Position);
+			PlayJackpotBeam(evt.Position);
 		}
 
-		private static void playJackpotBeam(Vector2 pos)
+		// 대박 빛기둥과 효과음 — 룬석 광산의 대박 광석도 쓴다.
+		public static void PlayJackpotBeam(Vector2 pos)
 		{
 			VFXManager.Instance.PlayOneShot(JackpotVfxAddress, pos);
 			AudioManager.Instance.PlaySFX(JackpotSfxName);
@@ -189,7 +190,21 @@ namespace ProjectOne.Dungeon
 			spawnDrops(center, rewards, -1, codes);
 		}
 
-		// 바닥에 남은 보상 드랍을 모두 획득한다 — 필드 방·제단 종료 시점.
+		// 도전 콘텐츠 드랍을 튀어나오게 하고 바로 히어로에게 끌어온다 — 보여 주기만 하고 지급하지 않는다(지급은 클리어 정산).
+		public void SpawnShowDrops(Vector2 center, List<GrantedReward> rewards)
+		{
+			int spawned = spawnDrops(center, rewards, -1, null);
+			_pullTarget = findAliveHero();
+
+			// spawnDrops 가 반환된 드랍을 걷어내 자리가 당겨질 수 있다 — 뒤에서부터 이번에 떨어뜨린 수만큼 본다.
+			for (int i = _rewardDrops.Count - spawned; i < _rewardDrops.Count; i++)
+			{
+				_rewardDrops[i].SetShowOnly();
+				_pulledDrops.Add(_rewardDrops[i]);
+			}
+		}
+
+		// 바닥에 남은 보상 드랍을 모두 획득한다 — 필드 방 종료 시점.
 		public void CollectAllRewardDrops()
 		{
 			for (int i = 0; i < _rewardDrops.Count; i++)
@@ -300,21 +315,23 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
-		private void spawnDrops(Vector2 center, List<GrantedReward> rewards, int killIndex, List<int> runCodes)
+		// 떨어뜨린 수를 돌려준다.
+		private int spawnDrops(Vector2 center, List<GrantedReward> rewards, int killIndex, List<int> runCodes)
 		{
 			if (rewards == null || rewards.Count == 0)
 			{
-				return;
+				return 0;
 			}
 
 			DropObjectPool pool;
 			if (_pools.TryGetValue(DropObjectType.Item, out pool) == false || pool == null)
 			{
 				Debug.LogError("[DropManager] Item 풀이 없어 보상을 떨어뜨리지 못했다 — 보상이 유실된다.");
-				return;
+				return 0;
 			}
 
 			pruneReleasedDrops();
+			int before = _rewardDrops.Count;
 
 			for (int i = 0; i < rewards.Count; i++)
 			{
@@ -347,11 +364,12 @@ namespace ProjectOne.Dungeon
 				_rewardDrops.Add(drop);
 				if (runJackpot == true)
 				{
-					playJackpotBeam(dropPos);
+					PlayJackpotBeam(dropPos);
 				}
 			}
 
 			_single.Clear();
+			return _rewardDrops.Count - before;
 		}
 
 		// 이미 주웠거나 수명이 다해 반환된 드랍을 목록에서 걷어낸다 — 목록이 판 내내 자라지 않게 스폰 때마다 정리한다.

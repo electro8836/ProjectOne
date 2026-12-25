@@ -30,6 +30,9 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Monster_FallenKing_Judgment_P2, () => new BossHalfJudgment() },
 			{ EDT.Skill.Skill_Monster_FallenKing_ThroneSlam, () => new BossThroneSlam() },
 			{ EDT.Skill.Skill_Monster_FallenKing_ChaseBrand, () => new BossChaseBrand() },
+			{ EDT.Skill.Skill_Colosseum_LeapSlam, () => new BossThroneSlam() },
+			{ EDT.Skill.Skill_Colosseum_Rush, () => new BossDashSlash() },
+			{ EDT.Skill.Skill_Colosseum_CurseRain, () => new BossCurseRain() },
 		};
 
 		// 접근 스킬 — 적에게 다가가 치는 스킬. 히어로 자동전투가 평타 사거리 밖에서도 자기 사거리 기준으로 시전한다.

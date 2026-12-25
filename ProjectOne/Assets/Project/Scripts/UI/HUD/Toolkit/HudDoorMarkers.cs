@@ -18,9 +18,9 @@ namespace ProjectOne.UI
 	// 방 이동 화살표 (월드진행 설계 8장).
 	//
 	// 문이 있는 방향마다 히어로 둘레의 상·하·좌·우 정해진 자리에 하나씩 뜬다.
-	// 문이 화면 안에 보여도 계속 띄우고, 수호자 조우·제단 판 중에는 모두 숨긴다.
+	// 문이 화면 안에 보여도 계속 띄우고, 수호자 조우 중에는 모두 숨긴다.
 	//   평소        : 작은 원 안의 화살촉
-	//   공략 직후   : 열린 방향만 크게 — 원 안에 목적지(바인딩 보상 아이콘 · 인장 아이콘 · 출구 별) + 아래에 이름 · Lv. 처음 가는 방도 같다
+	//   공략 직후   : 열린 방향만 크게 — 원 안에 목적지(바인딩 보상 아이콘 · 출구 별) + 아래에 이름 · Lv. 처음 가는 방도 같다
 	//   퀘스트 목표 : 문 바로 너머가 메인 퀘스트 목표 방이면 느낌표를 달고, 크게 뜰 때 금빛 테를 두른다
 	//   짧게 누르기 : 그 문까지 걸어가서 넘어간다 (FieldDirector.WalkToDoor). 잠긴 문이면 안내만 띄운다.
 	//   누른 채 끌기 : 누르던 포인터를 조이스틱에 넘긴다 (JoystickController.TakeOver).
@@ -72,7 +72,6 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<FieldRoomEnteredEvent>(onRoomEntered);
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<FieldEncounterChangedEvent>(onEncounterChanged);
-			EventManager.Instance.Subscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Subscribe<QuestChangeEvent>(onQuestChanged);
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 			CinemachineCore.CameraUpdatedEvent.AddListener(onCameraUpdated);
@@ -86,7 +85,6 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<FieldRoomEnteredEvent>(onRoomEntered);
 			EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Unsubscribe<FieldEncounterChangedEvent>(onEncounterChanged);
-			EventManager.Instance.Unsubscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Unsubscribe<QuestChangeEvent>(onQuestChanged);
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 			CinemachineCore.CameraUpdatedEvent.RemoveListener(onCameraUpdated);
@@ -105,11 +103,6 @@ namespace ProjectOne.UI
 		}
 
 		private void onEncounterChanged(FieldEncounterChangedEvent e)
-		{
-			_statesDirty = true;
-		}
-
-		private void onAltarRun(FieldAltarRunEvent e)
 		{
 			_statesDirty = true;
 		}
@@ -203,17 +196,9 @@ namespace ProjectOne.UI
 			_icons.SetAsync(marker.icon, iconAddress, _ct).Forget();
 		}
 
-		// 방 이름 · Lv + 바인딩 보상 첫 칸 아이콘. 제단 방은 제단 이름 + 인장 아이콘. 방문 여부와 관계없다.
+		// 방 이름 · Lv + 바인딩 보상 첫 칸 아이콘. 방문 여부와 관계없다.
 		private string bindRoom(Marker marker, Table_FieldRoom.Row neighbor)
 		{
-			Table_FieldAltar.Row altar = FieldAltarRules.FindByRoom(neighbor.ID);
-			if (altar != null)
-			{
-				marker.name.text = Loc.Get(altar.Name);
-				Table_Currency.Row seal = Table_Currency.Get(altar.ActivateCurrency);
-				return (seal != null) ? seal.Icon : string.Empty;
-			}
-
 			marker.name.text = Loc.Get(neighbor.Name) + " Lv." + neighbor.MonsterLevel.ToString();
 			_preview.Clear();
 			RewardPreview.Build(neighbor.BoundRewardGroupID, _preview);
@@ -252,7 +237,7 @@ namespace ProjectOne.UI
 
 			_roomCleared = cleared;
 
-			bool lockedDown = director.InEncounter == true || director.InAltar == true;
+			bool lockedDown = director.InEncounter == true;
 			for (int i = 0; i < _active.Count; i++)
 			{
 				Marker marker = _active[i];

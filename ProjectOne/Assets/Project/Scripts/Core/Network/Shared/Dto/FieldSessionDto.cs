@@ -40,13 +40,6 @@ namespace ProjectOne.Shared
 		// 받지 않은 오프라인 시간(초), 최대 OfflineRules.MaxSeconds — 로그인 때 쌓고 OfflineClaim 이 비운다.
 		public int offlineSeconds;
 
-		// 발견한 제단과 열린 최고 단계 (설계 10장). 없는 제단은 발견 전이다.
-		public List<FieldAltarDto> altars = new List<FieldAltarDto>();
-
-		// 제단 판 — 활성화마다 새로 발급하고 정산하면 settled. 정산 전 판은 다음 활성화가 덮는다(쓴 인장은 유실).
-		public int altarRunCounter;
-		public FieldAltarRunDto altarRun;
-
 		// 월드보스 (설계 6장) — 보스별 무료 입장 · 첫 처치 기록과 진행 중인 판. 판은 입장 · 재소환마다 새로 발급한다.
 		public List<WorldBossDto> worldBosses = new List<WorldBossDto>();
 		public int worldBossRunCounter;
@@ -85,23 +78,6 @@ namespace ProjectOne.Shared
 		public int day;					// 입장한 날(ResetDay) — 자정을 넘겨 처치해도 하루 첫 처치 사용은 이 날로 남긴다
 		public bool daily;				// 입장 때 정한 하루 첫 처치 판(남아 있었거나 소환석 판) — 처치하면 하루 첫 처치 보상으로 굴린다
 		public bool firstKill;			// 입장 때 그 보스를 아직 잡은 적 없다 — 처치하면 첫 처치 보상을 같이 굴린다
-		public bool settled;
-	}
-
-	[System.Serializable]
-	public class FieldAltarDto
-	{
-		public int altarId;				// Table_FieldAltar ID
-		public int openStage;			// 열린 최고 단계 (발견 = 1)
-	}
-
-	[System.Serializable]
-	public class FieldAltarRunDto
-	{
-		public int runId;				// = 발급 당시 altarRunCounter
-		public int altarId;
-		public int stage;
-		public long startUnixMs;
 		public bool settled;
 	}
 

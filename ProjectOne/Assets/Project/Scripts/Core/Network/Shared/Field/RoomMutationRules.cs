@@ -195,7 +195,7 @@ namespace ProjectOne.Shared
 		{
 			ensureIds();
 
-			// 대상 방 — 일반 · 곁가지. 시작 · 최종 · 제단 방에는 붙지 않는다.
+			// 대상 방 — 일반 · 곁가지. 시작 · 최종 방에는 붙지 않는다.
 			List<int> candidates = new List<int>();
 			Dictionary<int, Table_FieldRoom.Row>.Enumerator e = Table_FieldRoom.All().GetEnumerator();
 			while (e.MoveNext() == true)

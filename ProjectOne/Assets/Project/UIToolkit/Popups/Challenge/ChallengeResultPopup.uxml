@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Reward/RewardPopup.uss" />
+	<Style src="../Dungeon/WorldBoss.uss" />
+	<Style src="Challenge.uss" />
+
+	<!-- 도전 콘텐츠 결과(도전콘텐츠 설계 5장) — 균열 결과창과 같은 틀. 클리어: [나가기] · [다시 하기] · [다음 단계] / 실패: [나가기] · [다시 도전] -->
+	<ui:VisualElement name="popup" class="popup theme-violet reward wb-result">
+		<ui:VisualElement class="popup__dim" />
+		<ui:VisualElement class="reward__body wb-result__body" picking-mode="Ignore">
+			<ui:Label name="title" text="" class="reward__title" picking-mode="Ignore" />
+			<ui:VisualElement class="reward__line" picking-mode="Ignore" />
+			<ui:Label name="info" text="" class="challenge-result__info" picking-mode="Ignore" />
+			<ui:Label name="desc" text="" class="challenge-result__desc" picking-mode="Ignore" />
+			<ui:ScrollView name="grid" class="reward__grid" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+		</ui:VisualElement>
+		<ui:VisualElement class="wb-result__buttons">
+			<ui:Button name="exit" text="#Common_Leave" class="btn popup__button" />
+			<ui:Button name="again" class="btn popup__button" />
+			<ui:Button name="next" text="#Challenge_Next" class="btn btn--green popup__button" />
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

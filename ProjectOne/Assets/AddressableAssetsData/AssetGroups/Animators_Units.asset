@@ -51,6 +51,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Animators_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 579ee93baa3d0a3479aee41835b69cb7
+    m_Address: AOC_RuneOre
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Animators_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6a1589fe8190616469ad5e58d9c9420f
     m_Address: AOC_Pet_04
     m_ReadOnly: 0

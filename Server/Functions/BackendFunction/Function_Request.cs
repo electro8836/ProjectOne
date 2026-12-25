@@ -39,10 +39,11 @@ namespace BackendFunction
 				case FunctionName.ChangeNickname:
 				case FunctionName.ForgeCraft:
 				case FunctionName.ForgeReforge:
-				case FunctionName.FieldAltarStart:
-				case FunctionName.FieldAltarSettle:
 				case FunctionName.WorldBossStart:
 				case FunctionName.WorldBossSettle:
+				case FunctionName.ChallengeStart:
+				case FunctionName.ChallengeSettle:
+				case FunctionName.ChallengeSweep:
 				case FunctionName.CodexClaim:
 				case FunctionName.RuneSummon:
 				case FunctionName.RunePromote:

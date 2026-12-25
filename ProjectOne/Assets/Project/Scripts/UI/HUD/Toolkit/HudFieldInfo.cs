@@ -15,7 +15,6 @@ namespace ProjectOne.UI
 	// 공략 중(클리어 전 방)에는 게이지 자리에 남은 몬스터 수를 보인다 — 막대가 처치할수록 줄어든다(설계 4.2).
 	// 층 보스 방에서 공략 처치 수를 채우면 판 아래에 [층 보스 도전] 탭을 매단다.
 	// 방 이동 페이드도 맡는다 — 둘 다 필드에만 있고 같은 이벤트 흐름(FieldDirector)을 받는다.
-	// 제단 방(설계 10.6)에서는 게이지 자리에 열린 단계를, 판 중에는 단계 · 남은 초 · 목표 진행을 보인다.
 	// 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다(월드진행 설계 4.7). 클리어 전 방이면 흐리게 + "클리어 후 적용".
 	// 필드에 있는 동안 HUD 루트에 hud--field 를 붙인다 — 미니맵을 숨기고 퀘스트를 판 아래로 내린다(USS).
 	public sealed class HudFieldInfo
@@ -47,9 +46,6 @@ namespace ProjectOne.UI
 		private RoomMutation _shownMutation;
 		private bool _shownMutationPending;
 
-		// 제단 판 진행 — Running 이 false 면 판이 없다.
-		private FieldAltarRunEvent _altarRun;
-
 		public HudFieldInfo(VisualElement root, ToolkitIconLoader icons, CancellationToken ct)
 		{
 			_icons = icons;
@@ -72,7 +68,6 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Subscribe<FieldEncounterChangedEvent>(onEncounterChanged);
 			EventManager.Instance.Subscribe<FieldFadeEvent>(onFade);
-			EventManager.Instance.Subscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Subscribe<GameStateChangedEvent>(onGameStateChanged);
 
 			// HUD 가 이미 진행 중인 필드 위에 세워지면 입장 이벤트를 놓친다 — 지금 상태를 직접 읽는다.
@@ -88,7 +83,6 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<FieldProgressChangedEvent>(onProgressChanged);
 			EventManager.Instance.Unsubscribe<FieldEncounterChangedEvent>(onEncounterChanged);
 			EventManager.Instance.Unsubscribe<FieldFadeEvent>(onFade);
-			EventManager.Instance.Unsubscribe<FieldAltarRunEvent>(onAltarRun);
 			EventManager.Instance.Unsubscribe<GameStateChangedEvent>(onGameStateChanged);
 		}
 
@@ -116,13 +110,6 @@ namespace ProjectOne.UI
 			}
 		}
 
-		private void onAltarRun(FieldAltarRunEvent e)
-		{
-			_altarRun = e;
-			_shownRoom = -1;
-			refresh();
-		}
-
 		private void onFade(FieldFadeEvent e)
 		{
 			_fadeDuration[0] = new TimeValue(e.Seconds);
@@ -140,7 +127,6 @@ namespace ProjectOne.UI
 
 			_fieldId = 0;
 			_shownRoom = -1;
-			_altarRun = default;
 			_panel.EnableInClassList("field-info--shown", false);
 			_hud.EnableInClassList("hud--field", false);
 			_mapInfo.EnableInClassList("map-info--field", false);
@@ -175,13 +161,6 @@ namespace ProjectOne.UI
 			FieldRoom room = director.CurrentRoom;
 			if (room == null)
 			{
-				return;
-			}
-
-			if (director.CurrentAltarId > 0)
-			{
-				refreshMutation(null, false);
-				refreshAltar(director.CurrentAltarId);
 				return;
 			}
 
@@ -262,45 +241,6 @@ namespace ProjectOne.UI
 			}
 
 			_gate.EnableInClassList("field-gate--shown", director.CanChallenge == true);
-		}
-
-		// 제단 방 — 판 밖: 제단 이름 + 열린 단계 / 최고 단계, 판 중: "N단계 · 남은 S초" + 목표 진행.
-		// 판 중 값은 FieldDirector 가 바뀔 때만 이벤트로 보내므로 여기서는 비교 없이 쓴다.
-		private void refreshAltar(int altarId)
-		{
-			_shownPoints = -1;
-			_shownMax = -1;
-			_gate.EnableInClassList("field-gate--shown", false);
-
-			Table_FieldAltar.Row altar = Table_FieldAltar.Get(altarId);
-			if (altar == null)
-			{
-				return;
-			}
-
-			if (_altarRun.Running == false || _altarRun.AltarId != altarId)
-			{
-				int open = FieldProgress.GetAltarOpenStage(altarId);
-				int max = FieldAltarRules.GetMaxStage(altarId);
-				_room.text = Loc.Get(altar.Name);
-				setGauge((max > 0) ? (float)open / max : 0f, Loc.Format(Localization.Hud_AltarStage, open, max));
-				return;
-			}
-
-			_room.text = Loc.Format(Localization.Hud_AltarRemain, _altarRun.Stage, _altarRun.RemainSeconds);
-			float goal = Mathf.Max(_altarRun.Goal, 1);
-			if (altar.AltarType == FieldAltarType.Slaughter)
-			{
-				setGauge(_altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarKill, _altarRun.Progress, _altarRun.Goal));
-			}
-			else if (altar.AltarType == FieldAltarType.Elite)
-			{
-				setGauge(1f - _altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarElite, _altarRun.Progress));
-			}
-			else
-			{
-				setGauge(_altarRun.Progress / goal, Loc.Format(Localization.Hud_AltarTargetHp, _altarRun.Progress));
-			}
 		}
 
 		// 효과 아이콘 줄 — 변이가 없으면 숨긴다.

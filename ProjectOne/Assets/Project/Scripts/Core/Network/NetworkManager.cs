@@ -800,6 +800,51 @@ namespace ProjectOne.Network
 			_caller.Invoke<MercenaryTrialSettleRequest, MercenaryTrialSettleResponse>(FunctionName.MercenaryTrialSettle, request, callback, false);
 		}
 
+		// ── 도전 콘텐츠 (증명의 전장 · 콜로세움 · 룬석 광산) ───────────────
+
+		// 입장 — 단계를 확인하고 큰 보상 판인지 정한 판을 받는다. 필드 정산은 싣지 않는다(도전콘텐츠 설계 8장). 거절 안내는 ChallengeEntry 가 띄운다.
+		public void RequestChallengeStart(int challengeId, int stage, ResponseCallback<ChallengeStartResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ChallengeStartRequest request = new ChallengeStartRequest();
+			request.challengeId = challengeId;
+			request.stage = stage;
+			_caller.Invoke<ChallengeStartRequest, ChallengeStartResponse>(FunctionName.ChallengeStart, request, callback, true, false);
+		}
+
+		// 판 종료 — 클리어면 서버가 드랍을 다시 굴려 지급하고 횟수 · 기록 · 다음 단계를 처리한다.
+		// 클리어는 딤을 띄워 보낸다 — 응답이 유실되면 같은 번호로 다시 보내 두 번 정산하지 않고 결과를 받는다. 실패는 줄 것이 없어 뒤에서 닫는다.
+		public void RequestChallengeSettle(int runId, bool cleared, int elapsedMs, ResponseCallback<ChallengeSettleResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ChallengeSettleRequest request = new ChallengeSettleRequest();
+			request.runId = runId;
+			request.cleared = cleared;
+			request.elapsedMs = elapsedMs;
+			_caller.Invoke<ChallengeSettleRequest, ChallengeSettleResponse>(FunctionName.ChallengeSettle, request, callback, cleared, false);
+		}
+
+		// 소탕 — 깬 최고 단계의 큰 보상 60% 를 싸우지 않고 받는다.
+		public void RequestChallengeSweep(int challengeId, ResponseCallback<ChallengeSweepResponse> callback)
+		{
+			if (ensureLoggedIn(callback) == false)
+			{
+				return;
+			}
+
+			ChallengeSweepRequest request = new ChallengeSweepRequest();
+			request.challengeId = challengeId;
+			_caller.Invoke<ChallengeSweepRequest, ChallengeSweepResponse>(FunctionName.ChallengeSweep, request, callback, true, false);
+		}
+
 		// ── 월드보스 ──────────────────────────────────────────────────────
 
 		// 월드보스(균열) 입장 — 켠 옵션과 소환석 사용 여부로 판을 받는다. 소환석은 처치한 정산에서 차감된다.
@@ -1065,35 +1110,6 @@ namespace ProjectOne.Network
 
 			OfflineClaimRequest request = new OfflineClaimRequest();
 			_caller.Invoke<OfflineClaimRequest, OfflineClaimResponse>(FunctionName.OfflineClaim, request, callback, true, true, takeFieldSettle(false));
-		}
-
-		// 제단 활성화 — 인장 1개를 쓰고 판을 받는다.
-		public void RequestFieldAltarStart(int altarId, int stage, ResponseCallback<FieldAltarStartResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			FieldAltarStartRequest request = new FieldAltarStartRequest();
-			request.altarId = altarId;
-			request.stage = stage;
-			_caller.Invoke<FieldAltarStartRequest, FieldAltarStartResponse>(FunctionName.FieldAltarStart, request, callback, true, true, takeFieldSettle(true));
-		}
-
-		// 제단 판 종료 — 성공 판정 · 단계 개방 · 단계 보상.
-		public void RequestFieldAltarSettle(int runId, int killCount, bool targetDestroyed, ResponseCallback<FieldAltarSettleResponse> callback)
-		{
-			if (ensureLoggedIn(callback) == false)
-			{
-				return;
-			}
-
-			FieldAltarSettleRequest request = new FieldAltarSettleRequest();
-			request.runId = runId;
-			request.killCount = killCount;
-			request.targetDestroyed = targetDestroyed;
-			_caller.Invoke<FieldAltarSettleRequest, FieldAltarSettleResponse>(FunctionName.FieldAltarSettle, request, callback);
 		}
 
 		// 드랍이 정리되지 않아 배치에 못 실린 처치도 게이지 몫은 먼저 반영하게 한다. 그 사이의 사냥 중 사망도 함께 싣는다.

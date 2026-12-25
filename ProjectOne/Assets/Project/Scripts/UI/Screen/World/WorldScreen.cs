@@ -20,14 +20,14 @@ namespace ProjectOne.UI
 	// 네비게이션 바의 모험 탭이 연다 — 필드 어디서나.
 	//   위    : [필드 | 균열] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
 	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다.
-	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel) · 제단 도크(모든 월드 공통).
-	//           들어갈 수 있는 방이나 발견한 제단을 누르면 그 방으로 간다.
+	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel).
+	//           들어갈 수 있는 방을 누르면 그 방으로 간다.
 	//   균열  : 포탈 화면(균열 설계 2.2) — 그 월드 월드보스의 큰 그림 · 옵션 기록 · 설명 · 옵션 · 보상 · 소환석 · [열기].
 	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 고른 옵션 · 소환석 사용은 기기에 저장해 다음에 그대로 보인다.
 	//           HUD 메뉴 [균열] · 마지막 층 출구는 OpenRiftAsync 로 이 화면을 균열 쪽으로 연다.
-	// 방 칸 → 방 정보 시트(월드진행 설계 8.4)의 [이동]으로 간다. 제단 도크는 바로 간다.
+	// 방 칸 → 방 정보 시트(월드진행 설계 8.4)의 [이동]으로 간다.
 	// 이동: 지금 층의 방이면 순간이동, 다른 층이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
-	// 수호자 조우 · 제단 판 중에는 이동하지 않는다.
+	// 수호자 조우 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
 	{
 		private const Localization ComingSoon = Localization.Common_ComingSoon;
@@ -48,17 +48,6 @@ namespace ProjectOne.UI
 			public Label state;
 		}
 
-		private sealed class AltarCard
-		{
-			public Table_FieldAltar.Row altar;
-			public VisualElement root;
-			public VisualElement icon;
-			public Label name;
-			public VisualElement bottom;
-			public Label stage;
-			public Label sealText;
-		}
-
 		private sealed class OptionChip
 		{
 			public Table_RiftOption.Row option;
@@ -71,7 +60,6 @@ namespace ProjectOne.UI
 		private readonly List<int> _worlds = new List<int>();
 		private readonly List<Table_Field.Row> _fields = new List<Table_Field.Row>();
 		private readonly List<FloorChip> _floorChips = new List<FloorChip>();
-		private readonly List<AltarCard> _altarCards = new List<AltarCard>();
 		private readonly List<OptionChip> _optionChips = new List<OptionChip>();
 		private readonly List<int> _selectedOptions = new List<int>();
 
@@ -95,7 +83,6 @@ namespace ProjectOne.UI
 		private VisualElement _bossView;
 
 		private ScrollView _floors;
-		private ScrollView _altars;
 
 		private VisualElement _bossPortrait;
 		private Label _bossRecord;
@@ -146,8 +133,6 @@ namespace ProjectOne.UI
 
 			_floors = root.Q<ScrollView>("floors");
 			_floors.AddManipulator(new ScrollDragManipulator(_floors));
-			_altars = root.Q<ScrollView>("altars");
-			_altars.AddManipulator(new ScrollDragManipulator(_altars));
 
 			_bossPortrait = root.Q("boss-portrait");
 			_bossRecord = root.Q<Label>("boss-record");
@@ -234,8 +219,6 @@ namespace ProjectOne.UI
 		{
 			loadRiftPrefs();
 			collectWorlds();
-			buildAltars();
-			refreshAltars();
 
 			setWorld(FieldProgress.GetCurrentWorldId());
 
@@ -506,96 +489,6 @@ namespace ProjectOne.UI
 			}
 
 			selectField(field.ID);
-		}
-
-		// ── 제단 도크 ─────────────────────────────────────────────────
-
-		// 모든 월드의 제단을 ID 순으로 — 제단은 초반부터 후반까지 쓰므로 고른 월드에 묶지 않는다.
-		private void buildAltars()
-		{
-			_altars.Clear();
-			_altarCards.Clear();
-
-			Dictionary<int, Table_FieldAltar.Row>.Enumerator e = Table_FieldAltar.All().GetEnumerator();
-			while (e.MoveNext() == true)
-			{
-				AltarCard card = new AltarCard();
-				card.altar = e.Current.Value;
-				_altarCards.Add(card);
-			}
-
-			_altarCards.Sort(compareAltar);
-
-			for (int i = 0; i < _altarCards.Count; i++)
-			{
-				AltarCard card = _altarCards[i];
-				card.root = new VisualElement();
-				card.root.AddToClassList("world-altar");
-				card.root.AddToClassList("sfx-click");
-				card.root.userData = card;
-				card.root.RegisterCallback<ClickEvent>(onAltarClicked);
-				_altars.Add(card.root);
-
-				card.icon = addElement(card.root, "world-altar__icon");
-
-				VisualElement info = addElement(card.root, "world-altar__info");
-				card.name = addLabel(info, "world-altar__name", string.Empty);
-				card.bottom = addElement(info, "world-altar__bottom");
-				card.stage = addLabel(card.bottom, "world-altar__stage", string.Empty);
-				VisualElement sealIcon = addElement(card.bottom, "world-altar__seal-icon");
-				card.sealText = addLabel(card.bottom, "world-altar__seal-text", string.Empty);
-
-				Table_Currency.Row seal = Table_Currency.Get(card.altar.ActivateCurrency);
-				string address = (seal != null) ? seal.Icon : string.Empty;
-				_icons.SetAsync(card.icon, address, _ct).Forget();
-				_icons.SetAsync(sealIcon, address, _ct).Forget();
-			}
-		}
-
-		private void refreshAltars()
-		{
-			int currentRoom = FieldDirector.HasInstance == true ? FieldDirector.Instance.CurrentRoomId : 0;
-			for (int i = 0; i < _altarCards.Count; i++)
-			{
-				AltarCard card = _altarCards[i];
-				Table_FieldAltar.Row altar = card.altar;
-				bool found = FieldProgress.IsAltarDiscovered(altar.ID);
-
-				// 발견하지 않은 제단도 이름 · 아이콘을 보이고 칸만 흐리게 한다. 단계는 0단계다.
-				card.root.EnableInClassList("world-altar--unvisited", found == false);
-				card.root.EnableInClassList("world-altar--here", altar.RoomID == currentRoom);
-
-				int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
-				card.name.text = Loc.Get(altar.Name);
-				card.stage.text = Loc.Format(Localization.Common_Stage, FieldProgress.GetAltarOpenStage(altar.ID));
-				card.sealText.text = "x" + seals.ToString("N0");
-				card.sealText.EnableInClassList("world-altar__seal-text--empty", seals <= 0);
-			}
-		}
-
-		private static int compareAltar(AltarCard a, AltarCard b)
-		{
-			return a.altar.ID.CompareTo(b.altar.ID);
-		}
-
-		private void onAltarClicked(ClickEvent e)
-		{
-			VisualElement target = e.currentTarget as VisualElement;
-			AltarCard card = (target != null) ? target.userData as AltarCard : null;
-			if (card == null)
-			{
-				return;
-			}
-
-			// 갈 수 없으면 방 정보 팝업과 같은 이유를 안내한다(안 가 본 제단 방 · 지금 방 · 조우 중 등).
-			string reason = RoomInfoPopup.GetMoveBlockReason(Table_FieldRoom.Get(card.altar.RoomID));
-			if (reason != null)
-			{
-				UIManager.Instance.ShowAlertMessage(reason);
-				return;
-			}
-
-			moveTo(card.altar.RoomID);
 		}
 
 		// ── 월드보스 ──────────────────────────────────────────────────
@@ -869,7 +762,7 @@ namespace ProjectOne.UI
 			refreshStoneUse();
 		}
 
-		// [열기] — 켠 옵션 · 소환석으로 판을 받고 아레나로 간다. 조우 · 제단 판 중이면 들어가지 않는다.
+		// [열기] — 켠 옵션 · 소환석으로 판을 받고 아레나로 간다. 조우 중이면 들어가지 않는다.
 		private void onBossChallengeClicked()
 		{
 			if (_bossPending == true || _bossId <= 0)
@@ -972,7 +865,6 @@ namespace ProjectOne.UI
 		{
 			_panel.Refresh();
 			refreshFloors();
-			refreshAltars();
 			refreshWorld();
 		}
 
@@ -981,16 +873,6 @@ namespace ProjectOne.UI
 			if (e.CurrencyType == EDT.Currency.WorldBossStone)
 			{
 				refreshStone();
-				return;
-			}
-
-			for (int i = 0; i < _altarCards.Count; i++)
-			{
-				if (_altarCards[i].altar.ActivateCurrency == e.CurrencyType)
-				{
-					refreshAltars();
-					return;
-				}
 			}
 		}
 

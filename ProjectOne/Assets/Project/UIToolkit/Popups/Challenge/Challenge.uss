@@ -1,0 +1,300 @@
+/* 도전 콘텐츠 화면 · 결과창 — 틀(.popup·.popup__window·.popup__head)은 Theme.uss · Violet.uss.
+   콘텐츠마다 배경 그림과 강조색만 다르다: 1 증명의 전장(초록) · 2 콜로세움(붉은색) · 3 룬석 광산(푸른색) */
+
+.theme-violet .challenge__head {
+	min-height: 120px;
+	margin-bottom: 24px;
+}
+
+.challenge--1 .challenge__head { background-color: #2F5A3C; border-bottom-color: #58A86C; }
+.challenge--2 .challenge__head { background-color: #6A2F34; border-bottom-color: #C8605C; }
+.challenge--3 .challenge__head { background-color: #2C4478; border-bottom-color: #5C8CE0; }
+
+/* 전장 그림 + 규칙 한 줄 */
+.challenge__banner {
+	flex-shrink: 0;
+	height: 230px;
+	justify-content: flex-end;
+	border-width: 4px;
+	border-radius: 18px;
+	border-color: #0A0814;
+	overflow: hidden;
+	-unity-background-scale-mode: scale-and-crop;
+}
+
+.challenge--1 .challenge__banner { background-image: url("challenge_bg_1.png"); }
+.challenge--2 .challenge__banner { background-image: url("challenge_bg_2.png"); }
+.challenge--3 .challenge__banner { background-image: url("challenge_bg_3.png"); }
+
+.challenge__rule {
+	margin: 0;
+	padding: 12px 24px;
+	font-size: 32px;
+	color: #FFFFFF;
+	background-color: rgba(10, 8, 20, 0.82);
+	-unity-text-align: middle-center;
+	white-space: normal;
+}
+
+/* 기록 두 칸 + 랭킹 버튼 자리 한 칸 */
+.challenge__records {
+	flex-direction: row;
+	flex-shrink: 0;
+	margin: 18px -6px 0 -6px;
+}
+
+.challenge__record {
+	flex-grow: 1;
+	flex-basis: 0;
+	height: 110px;
+	margin: 0 6px;
+	justify-content: center;
+	border-radius: 14px;
+	background-color: #26272C;
+}
+
+.challenge__record--empty {
+	background-color: rgba(0, 0, 0, 0);
+}
+
+.challenge__caption {
+	margin: 0;
+	padding: 0;
+	font-size: 26px;
+	color: #A8ACBA;
+	-unity-text-align: middle-center;
+}
+
+.challenge__value {
+	margin: 2px 0 0 0;
+	padding: 0;
+	font-size: 38px;
+	color: #FFFFFF;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+/* 단계 선택 — 고른 단계를 가운데 두고 다섯 칸 */
+.challenge__stages {
+	flex-direction: row;
+	flex-shrink: 0;
+	align-items: center;
+	margin: 18px 0 0 0;
+}
+
+.challenge__stage-row {
+	flex-direction: row;
+	flex-grow: 1;
+	margin: 0 8px;
+}
+
+.challenge__arrow,
+.challenge__arrow:hover,
+.challenge__arrow:active {
+	width: 72px;
+	height: 130px;
+	margin: 0;
+	padding: 0;
+	border-width: 3px;
+	border-radius: 14px;
+	border-color: #0A0814;
+	background-image: none;
+	background-color: #44464E;
+	align-items: center;
+	justify-content: center;
+}
+
+.challenge__arrow:disabled {
+	opacity: 0.35;
+}
+
+.challenge__arrow-text {
+	margin: 0;
+	padding: 0;
+	font-size: 48px;
+	color: #FFFFFF;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.challenge-stage,
+.challenge-stage:hover,
+.challenge-stage:active {
+	flex-grow: 1;
+	flex-basis: 0;
+	height: 130px;
+	margin: 0 4px;
+	padding: 0;
+	border-width: 4px;
+	border-radius: 14px;
+	border-color: #0A0814;
+	background-image: none;
+	background-color: #3A3D4A;
+	align-items: center;
+	justify-content: center;
+}
+
+.challenge-stage__no {
+	margin: 0;
+	padding: 0;
+	font-size: 44px;
+	color: #FFFFFF;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.challenge-stage__state {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #8FE0A0;
+	-unity-text-align: middle-center;
+}
+
+.challenge-stage--current .challenge-stage__state {
+	color: #FFE65A;
+}
+
+.challenge-stage--locked .challenge-stage__no {
+	opacity: 0.4;
+}
+
+.challenge-stage__lock {
+	display: none;
+	width: 34px;
+	height: 34px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Lock_02.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.challenge-stage--locked .challenge-stage__lock {
+	display: flex;
+}
+
+.challenge-stage--locked .challenge-stage__state {
+	display: none;
+}
+
+.challenge-stage--selected,
+.challenge-stage--selected:hover {
+	border-color: #FFE65A;
+	background-color: #55597A;
+}
+
+.challenge-stage--empty {
+	visibility: hidden;
+}
+
+/* 단계 정보 */
+.challenge__info {
+	flex-shrink: 0;
+	margin-top: 18px;
+	padding: 14px 26px;
+	border-radius: 14px;
+	background-color: #26272C;
+}
+
+.challenge__info-row {
+	flex-direction: row;
+	min-height: 54px;
+	align-items: center;
+}
+
+.challenge__info-caption {
+	width: 230px;
+	flex-shrink: 0;
+	font-size: 30px;
+	-unity-text-align: middle-left;
+}
+
+.challenge__info-value {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+	white-space: normal;
+	-unity-text-align: middle-left;
+}
+
+/* 보상 — 큰 보상 판이면 금색 제목 */
+.challenge__reward {
+	flex-shrink: 0;
+	margin-top: 18px;
+	padding: 14px 20px 18px 20px;
+	border-width: 3px;
+	border-radius: 14px;
+	border-color: #5E6068;
+	background-color: #26272C;
+}
+
+.challenge__reward-title {
+	margin: 0 0 10px 0;
+	padding: 0;
+	font-size: 34px;
+	color: #C8C9CF;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.challenge--big .challenge__reward {
+	border-color: #D8A93C;
+	background-color: #3A3120;
+}
+
+.challenge--big .challenge__reward-title {
+	color: #FFE65A;
+}
+
+.challenge__cells {
+	flex-direction: row;
+	justify-content: center;
+	min-height: 164px;
+}
+
+.challenge__cells .item-cell {
+	width: 156px;
+	height: 156px;
+	margin: 4px;
+}
+
+.challenge__daily {
+	margin: 18px 0 0 0;
+	padding: 0;
+	font-size: 36px;
+	color: #FFE65A;
+	-unity-text-align: middle-center;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
+}
+
+.challenge__pass-hint {
+	margin: 4px 0 18px 0;
+	padding: 0;
+	font-size: 26px;
+	color: #A8ACBA;
+	-unity-text-align: middle-center;
+}
+
+/* ── 결과창 — 획득 보상 팝업의 어두운 덮개 · 제목 · 금선을 그대로 쓴다 ── */
+.challenge-result__info {
+	margin: 0 60px 12px 60px;
+	padding: 0;
+	font-size: 40px;
+	color: #FFE65A;
+	white-space: normal;
+	-unity-text-align: middle-center;
+}
+
+.challenge-result__desc {
+	margin: 0 60px 24px 60px;
+	padding: 0;
+	font-size: 36px;
+	color: #ECE8FA;
+	white-space: normal;
+	-unity-text-align: middle-center;
+}
+
+/* 지금 누를 수 없는 버튼 — 누르면 이유를 알려 준다 */
+.challenge__button--off {
+	opacity: 0.45;
+}

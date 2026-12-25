@@ -51,6 +51,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a49702faa88a30419f75c7b5cf486f5
+    m_Address: UIPrefab_ChallengeResultPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2bfd1459f091605488c9e3244aa50d72
     m_Address: UIPrefab_TalentPopup
     m_ReadOnly: 0
@@ -261,12 +267,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b2191949031668342b8fd0b6d5ba78cb
-    m_Address: UIPrefab_FieldAltarPopup
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b4723ba8960f384459d7a0b644579cff
     m_Address: UIPrefab_CommonPopupToolkit
     m_ReadOnly: 0
@@ -333,6 +333,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8c96e48519741d4daed28e979877e94
+    m_Address: UIPrefab_ChallengePopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: da9d88360ec4cee42b218c3e063e1701
     m_Address: UIPrefab_SystemMessage
     m_ReadOnly: 0
@@ -377,6 +383,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e7b6c0af8867bde4bb46ce6155c2f12a
     m_Address: UIPrefab_SystemLogInfo
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_UI
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e7da756f65f129540bbd241b718bba8d
+    m_Address: UIPrefab_ChallengeHud
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_UI

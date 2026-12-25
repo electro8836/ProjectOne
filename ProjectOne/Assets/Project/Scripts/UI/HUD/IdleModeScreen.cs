@@ -232,7 +232,7 @@ namespace ProjectOne.UI
 			int status = StatusHunting;
 			bool floorBoss = false;
 			int gauge;
-			if (director.CurrentAltarId == 0 && FieldProgress.GetState(data.ID) != FieldRoomState.Cleared)
+			if (FieldProgress.GetState(data.ID) != FieldRoomState.Cleared)
 			{
 				int max = data.ClearKillCount;
 				int remaining = Mathf.Max(max - FieldProgress.GetClearKills(data.ID), 0);

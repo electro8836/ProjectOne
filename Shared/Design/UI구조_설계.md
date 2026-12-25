@@ -33,7 +33,7 @@
 
 | 층 | PanelSettings | 정렬 | 내용 |
 |---|---|---|---|
-| HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 획득 로그, 시험 HUD, 던전 메시지, 타이틀 |
+| HUD | `PanelSettings_HUD` | 90 | 조이스틱, 메인 HUD, 획득 로그, 던전 HUD(시험 HUD · 도전 콘텐츠 HUD), 던전 메시지, 타이틀 |
 | Window | `PanelSettings_Window` | 200 | 전체 창(장비·스킬·상점 …) |
 | Navigation | `PanelSettings_Navigation` | 300 | 하단 네비게이션 바 |
 | Popup | `PanelSettings_Popup` | 350 | 팝업, 툴팁 |
@@ -42,7 +42,7 @@
 | World | (UGUI WorldSpace Canvas 유지) | — | 머리 위 게이지 |
 | World | (캔버스 없음, 정렬 레이어 `UI` 순서 1000 ~ 1003) | — | 피해 숫자, 회복 · MISS · BLOCK |
 
-- HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 획득 로그 → 시험 HUD → 던전 메시지. 획득 로그는 창과 팝업을 가리지 않는다. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
+- HUD 층 안에서는 붙는 순서가 곧 위아래다: 조이스틱 → 메인 HUD → 획득 로그 → 던전 HUD → 던전 메시지. 획득 로그는 창과 팝업을 가리지 않는다. HUD 의 빈 곳은 `pickingMode = Ignore` 라 터치가 맨 아래 조이스틱까지 내려간다.
 - 타이틀(`TitleHUD`)은 2.Title 씬에 놓인 화면이라 `Start` 에서 `UIManager.AttachToHudLayer` 로 스스로 붙고, 씬이 내려가면 떨어진다.
 - 로딩 화면(`LoadingUI`)은 `LoadingManager` 가 UIManager 와 따로 띄우고 모든 UI 를 덮어야 해서, 층에 붙지 않고 자기 UIDocument 를 가진다.
 - 모든 PanelSettings 는 기준 해상도 1080 x 1920 · Expand 다 — 어느 비율에서도 이 크기보다 작아지지 않는다. 긴 화면(20:9)은 폭 1080 그대로 세로가 2400 으로 늘고, 넓은 화면(태블릿)은 세로 1920 그대로 가로가 는다.
@@ -90,7 +90,7 @@ public abstract class ToolkitScreen : UIScreen
 
 - 화면은 계속 프리펩(Addressable)이다. 캐릭터 미리보기처럼 MonoBehaviour 부품이 필요한 화면이 있기 때문이다.
 - `UIManager.OpenWindowAsync` 는 프리펩을 UIManager 아래에 생성한 뒤 Window 층 루트에 `Attach` 한다. 닫을 때는 파괴(→ `Detach`)·Release 한다.
-- 상시 UI 도 같은 방식이다: 조이스틱·메인 HUD·획득 로그·시험 HUD·던전 메시지 → HUD 층, 네비게이션 바 → Navigation 층, 알림 메시지 → System 층.
+- 상시 UI 도 같은 방식이다: 조이스틱·메인 HUD·획득 로그·던전 HUD·던전 메시지 → HUD 층, 네비게이션 바 → Navigation 층, 알림 메시지 → System 층.
 - View 는 `ToolkitScreen` 을 상속하고 화면의 `IView` 를 구현한다.
 
 ### 3.2 View 규칙
@@ -188,7 +188,11 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 - 접속 때 자동으로 열면 안 본 공지 중 가장 최신 공지의 본문을 펼친 채 연다
 - 안 본 공지가 있으면 메뉴 버튼과 [공지사항] 칸에 알림 점을 띄운다
 
-**메뉴 팝업의 콘텐츠 버튼** — [균열]. 여기에 [증명의 전장] · [콜로세움] · [룬석 광산] 을 각각 더하고, 오늘 큰 보상이 남은 버튼과 HUD 메뉴 버튼에 알림 점을 띄운다(`도전콘텐츠_설계.md` 5장, `구현 전`).
+**메뉴 팝업의 콘텐츠 버튼** — [균열] · [증명의 전장] · [콜로세움] · [룬석 광산]. 뒤의 셋은 오늘 큰 보상이 남은 버튼과 HUD 메뉴 버튼에 알림 점을 띄운다.
+
+**증명의 전장 · 콜로세움 · 룬석 광산 화면** — 구성은 `도전콘텐츠_설계.md` 5장.
+- 콘텐츠 화면(`ChallengePopup`)과 결과 화면(`ChallengeResultPopup`)은 세 콘텐츠가 함께 쓰는 팝업이다. 인자(`Challenge.ID`)로 배경 · 색 · 내용을 바꾼다
+- 전투 HUD(`ChallengeHud`)는 HUD 층에 붙고, 떠 있는 동안 메인 HUD 위쪽의 겹치는 요소를 숨긴다
 
 **메뉴 팝업 4줄째** — 공지사항. 쿠폰 · 고객 문의처럼 게임 밖 운영 기능을 같은 줄에 더한다.
 

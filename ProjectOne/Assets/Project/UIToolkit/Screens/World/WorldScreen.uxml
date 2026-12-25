@@ -4,7 +4,7 @@
 	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
 
-	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 균열] 토글 + 월드 판. 필드는 층 칩 · 층 지도 · 제단 도크, 균열은 포탈 화면(균열 설계 2.2). 네비게이션 바는 보인다 -->
+	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 균열] 토글 + 월드 판. 필드는 층 칩 · 층 지도, 균열은 포탈 화면(균열 설계 2.2). 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
 
 		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
@@ -75,13 +75,6 @@
 					<ui:VisualElement name="grid" class="field-map__grid" />
 				</ui:VisualElement>
 				<ui:Label text="#FieldMap_RoomGuide" class="field-map__hint" picking-mode="Ignore" />
-
-				<!-- 제단 도크 — 모든 월드의 제단. 칸은 WorldScreen 이 만든다 -->
-				<ui:VisualElement class="world__altar-head">
-					<ui:Label text="#Common_Altar" class="world__altar-title" picking-mode="Ignore" />
-					<ui:Label text="#World_AltarGuide" class="world__altar-guide" picking-mode="Ignore" />
-				</ui:VisualElement>
-				<ui:ScrollView name="altars" class="world__altars" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
 			</ui:VisualElement>
 
 			<!-- ── 균열 포탈 (균열 설계 2.2) — 고른 월드의 월드보스 · 옵션 · 보상 · 소환석 · [열기] ── -->

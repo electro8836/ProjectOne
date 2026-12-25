@@ -82,7 +82,6 @@
 }
 
 .field-map-cell--unvisited .field-map-cell__reward,
-.field-map-cell--unvisited .field-map-cell__altar-icon,
 .field-map-cell--unvisited .field-map-cell__power-icon {
 	opacity: 0.45;
 }
@@ -146,16 +145,6 @@
 	bottom: 16px;
 	width: 24px;
 	height: 24px;
-}
-
-/* 제단 방 — 인장 아이콘(보상 아이콘 자리) */
-.field-map-cell__altar-icon {
-	position: absolute;
-	right: 8px;
-	top: 46px;
-	width: 56px;
-	height: 56px;
-	-unity-background-scale-mode: scale-to-fit;
 }
 
 /* 시작 방 · 최종 방 종류 표 — 칸 위쪽 테에 걸친다(왼쪽) */

@@ -1,4 +1,5 @@
 using EDT;
+using ProjectOne.Challenges;
 using ProjectOne.Event;
 using ProjectOne.Network;
 using ProjectOne.UserData;
@@ -38,7 +39,8 @@ namespace ProjectOne.HeroPasses
 		private void onMonsterKill(MonsterKillEvent e)
 		{
 			// 로딩 화면 뒤의 처치는 서버에 정산되지 않는다(MonsterKillReward 와 같은 규칙).
-			if (FieldSessionRotation.IsWaiting == true)
+			// 도전 콘텐츠의 처치도 세지 않는다.
+			if (FieldSessionRotation.IsWaiting == true || ChallengeRun.IsActive == true)
 			{
 				return;
 			}

@@ -92,15 +92,6 @@
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
 }
 
-.room-info__altar {
-	margin: 0;
-	padding: 0;
-	font-size: 30px;
-	color: #FFD447;
-	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-ExtraBold.ttf");
-	-unity-text-outline-width: 0;
-}
-
 /* 아래 줄 — 이유 글 + [이동]. [이동]은 오른쪽 아래 같은 자리에 고정한다(설계 8.4) */
 .room-info__foot {
 	flex-direction: row;

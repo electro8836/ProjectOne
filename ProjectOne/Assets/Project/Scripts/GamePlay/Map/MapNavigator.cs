@@ -61,5 +61,13 @@ namespace ProjectOne.Map
 			ctx.WorldBossFirstKill = run.firstKill;
 			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
 		}
+
+		// 도전 콘텐츠 진입 — 받은 판(ChallengeEntry.StartAsync)으로 들어간다. runId 0 은 로컬 판이다.
+		public static void StartChallenge(ChallengeRunDto run)
+		{
+			ProjectOne.Dungeon.DungeonContext ctx = new ProjectOne.Dungeon.DungeonContext(Table_Challenge.Get(run.challengeId).Dungeon, run.stage);
+			ctx.ChallengeRun = run;
+			GameFlow.Instance.ChangeStateAsync(new DungeonState(ctx)).Forget();
+		}
 	}
 }

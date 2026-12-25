@@ -21,7 +21,7 @@ namespace ProjectOne.UI
 	//   가운데: 9단계 작위 줄 — 지난 작위 밝게 · 지금 작위 강조 · 남은 작위 흐리게. 최종 피해가 오르는 작위는 스탯을 강조
 	//   아래  : 다음 승급 시험(다음 작위 · 오를 스탯 · 제한 시간) + [승급 시험]. 마지막 작위면 버튼 없이 안내만
 	// 해금 전에도 열린다 — [승급 시험]만 미리보기형 잠금으로 막는다(퀘스트 설계 2.4).
-	// [승급 시험]은 서버 런을 받은 뒤 시험 전투장으로 간다. 필드 밖이거나 조우 · 제단 판 중이면 들어가지 않는다.
+	// [승급 시험]은 서버 런을 받은 뒤 시험 전투장으로 간다. 필드 밖이거나 조우 중이면 들어가지 않는다.
 	public sealed class RankPopup : UIPopup<NoResult, NoResult>
 	{
 		private const string CurrentClass = "rank-step--current";

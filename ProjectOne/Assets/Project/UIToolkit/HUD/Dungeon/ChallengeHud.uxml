@@ -1,0 +1,34 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="DungeonHud.uss" />
+	<Style src="ChallengeHud.uss" />
+
+	<!-- 도전 콘텐츠 HUD(도전콘텐츠 설계 4장) — 위: 이름·단계·남은 시간·진행(웨이브·처치 / 정예 체력 / 광석) / 왼쪽: 이번 판 획득 / 오른쪽: 나가기 / 가운데: 시작 셈 -->
+	<ui:VisualElement name="screen" class="dungeon-hud" picking-mode="Ignore">
+		<ui:VisualElement class="challenge-top" picking-mode="Ignore">
+			<ui:VisualElement class="challenge-top__title-row" picking-mode="Ignore">
+				<ui:Label name="title" class="challenge-top__title" picking-mode="Ignore" />
+				<ui:Label name="big" text="#Challenge_BigReward" class="challenge-top__big" picking-mode="Ignore" />
+			</ui:VisualElement>
+			<ui:Label name="time" class="challenge-top__time" picking-mode="Ignore" />
+			<ui:VisualElement name="wave-panel" class="challenge-top__panel" picking-mode="Ignore">
+				<ui:VisualElement class="challenge-top__wave-row" picking-mode="Ignore">
+					<ui:Label name="wave" class="challenge-top__text" picking-mode="Ignore" />
+					<ui:Label name="kills" class="challenge-top__text" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:VisualElement class="challenge-bar" picking-mode="Ignore"><ui:VisualElement name="kill-fill" class="challenge-bar__fill" picking-mode="Ignore" /></ui:VisualElement>
+			</ui:VisualElement>
+			<ui:VisualElement name="elite-panel" class="challenge-top__panel" picking-mode="Ignore" />
+			<ui:VisualElement name="ore-panel" class="challenge-top__ores" picking-mode="Ignore" />
+		</ui:VisualElement>
+
+		<ui:VisualElement class="challenge-loot" picking-mode="Ignore">
+			<ui:Label text="#Challenge_Loot" class="challenge-loot__title" picking-mode="Ignore" />
+			<ui:Label text="#Challenge_LootHint" class="challenge-loot__hint" picking-mode="Ignore" />
+			<ui:VisualElement name="loot" picking-mode="Ignore" />
+		</ui:VisualElement>
+
+		<ui:Button name="exit" text="#Common_Leave" class="challenge-exit" />
+		<ui:Label name="center" class="challenge-center" picking-mode="Ignore" />
+	</ui:VisualElement>
+</ui:UXML>

@@ -1,4 +1,5 @@
-﻿using ProjectOne.CodexBooks;
+﻿using ProjectOne.Challenges;
+using ProjectOne.CodexBooks;
 using ProjectOne.DailyBonuses;
 using ProjectOne.Field;
 using ProjectOne.HeroPasses;
@@ -29,6 +30,7 @@ namespace ProjectOne.UserData
 		public MercenaryBook Mercenary { get; private set; }
 		public CodexBook Codex { get; private set; }
 		public TalentBook Talent { get; private set; }
+		public ChallengeBook Challenge { get; private set; }
 
 		private Account()
 		{
@@ -44,6 +46,7 @@ namespace ProjectOne.UserData
 			Mercenary = new MercenaryBook(null);
 			Codex = new CodexBook(null);
 			Talent = new TalentBook(null);
+			Challenge = new ChallengeBook(null);
 
 			// 로그인 전 기본값 — 시즌 기준일은 SetHeroPass 로 서버 값(계정 생성일)을 받는다.
 			HeroPass = new HeroPassBook(null);
@@ -113,6 +116,11 @@ namespace ProjectOne.UserData
 		public void SetTalent(TalentDto data)
 		{
 			Talent = new TalentBook(data);
+		}
+
+		public void SetChallenge(ChallengeDto data)
+		{
+			Challenge = new ChallengeBook(data);
 		}
 
 		// 경험치 적립 단일 진입점 (스킬성장 설계 2.4).

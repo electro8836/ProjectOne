@@ -11,7 +11,7 @@ namespace BackendFunction
 	// 퀘스트 — 완료(보상 지급 + 체인 전진), 처치 카운터 저장. 목표 해석은 클라와 같은 QuestRules 로 한다.
 	//
 	// 카운터형 목표(제작·월드보스)는 클라 값을 신뢰한다(보상이 고정·소량이라 조작 이득이 작다 — 알려진 한계).
-	// 나머지 목표는 방·레벨·장비·작위·제단 저장값으로 직접 판정한다.
+	// 나머지 목표는 방·레벨·장비·작위·도전 콘텐츠 저장값으로 직접 판정한다.
 	public class QuestFunctions
 	{
 		public Stream QuestComplete()
@@ -216,8 +216,18 @@ namespace BackendFunction
 			{
 				case QuestTargetType.RoomClear:
 				case QuestTargetType.FloorBossKill:
-				case QuestTargetType.AltarClear:
 					return isFieldObjectiveMet(target, out err);
+
+				case QuestTargetType.ChallengeClear:
+				{
+					if (MyData.Load(ChallengeFunctions.Table, out ChallengeDto challenge, out err) == false)
+					{
+						return false;
+					}
+
+					int highest = ChallengeRules.GetRecord(challenge, target.challengeId).highestStage;
+					return check(highest >= target.stage, "challenge " + target.challengeId + " stage " + highest + "/" + target.stage, out err);
+				}
 
 				case QuestTargetType.ReachLevel:
 				{
@@ -261,7 +271,7 @@ namespace BackendFunction
 			return false;
 		}
 
-		// 방·층 보스·제단 — USER_FIELD 의 방 상태와 제단 기록.
+		// 방·층 보스 — USER_FIELD 의 방 상태.
 		private static bool isFieldObjectiveMet(QuestTarget target, out string err)
 		{
 			if (MyData.Load("USER_FIELD", out FieldSessionDto field, out err) == false)
@@ -276,12 +286,6 @@ namespace BackendFunction
 
 				case QuestTargetType.FloorBossKill:
 					return check(QuestRules.IsFloorBossCleared(field, target.fieldId), "floor boss not cleared: " + target.fieldId, out err);
-
-				case QuestTargetType.AltarClear:
-				{
-					int openStage = FieldAltarRules.GetOpenStage(field, target.altarId);
-					return check(QuestRules.IsAltarStageCleared(openStage, target.stage), "altar stage " + openStage + "/" + target.stage, out err);
-				}
 			}
 
 			err = "unsupported objective: " + target.type;

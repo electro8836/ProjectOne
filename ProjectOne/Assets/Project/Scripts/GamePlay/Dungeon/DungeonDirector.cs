@@ -4,12 +4,14 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using EDT;
 using ProjectOne.CameraSystem;
+using ProjectOne.Challenges;
 using ProjectOne.Event;
 using ProjectOne.Field;
 using ProjectOne.Map;
 using ProjectOne.UI;
 using ProjectOne.Unit;
 using ProjectOne.Projectile;
+using ProjectOne.Reward;
 using ProjectOne.Audio;
 using ProjectOne.Utils;
 using ProjectOne.UserData;
@@ -20,11 +22,13 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.Dungeon
 {
-	// 던전 한 판의 오케스트레이터(씬 배치). 던전은 승급 시험과 월드보스다.
+	// 던전 한 판의 오케스트레이터(씬 배치). 던전은 승급 시험 · 월드보스 · 도전 콘텐츠다.
 	//
 	// 승급 시험: 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 승급 판정 → 마지막 사냥터. 부활·결과창은 없다.
 	// 월드보스 : 맵 로드 → 히어로 스폰 → 모드 실행 → 서버 정산 → 결과창 → [다시 열기] 면 로딩 없이 아레나 안에서 다시,
 	//            [나가기] 면 마지막 사냥터, [포탈 화면] 이면 마지막 사냥터에서 포탈 화면을 연다.
+	// 도전 콘텐츠: 맵 로드 → 히어로 스폰 → 모드 실행 → 클리어면 서버 정산 → 결과창 → [다음 단계] · [다시 하기] 면 로딩 없이 다시,
+	//            [나가기] 면 마지막 사냥터 (도전콘텐츠 설계 2.1).
 	public sealed class DungeonDirector : MonoBehaviour
 	{
 		// 히어로 배치 기준 위치
@@ -54,7 +58,12 @@ namespace ProjectOne.Dungeon
 		// 이번 월드보스 판의 정산을 보냈는가 — 안 보낸 채 나가면 실패로 닫는다.
 		private bool _worldBossSettled;
 
-		// 월드보스 결과창 동안 게임을 멈췄는가 — 멈춘 채 씬이 바뀌면 되돌린다.
+		// 도전 콘텐츠의 이번 판을 서버에 닫았는가 — 안 닫은 채 나가면 실패로 닫는다.
+		private bool _challengeSettled;
+
+		private readonly List<GrantedReward> _challengeRewards = new List<GrantedReward>();
+
+		// 결과창 동안 게임을 멈췄는가 — 멈춘 채 씬이 바뀌면 되돌린다.
 		private bool _resultPaused;
 
 
@@ -177,6 +186,7 @@ namespace ProjectOne.Dungeon
 			// 던전 입장은 항상 완전한 상태에서 시작한다 (기반테이블 5.3)
 			healAllHeroes();
 
+			beginChallengeRun();
 			startStage(timeLimit);
 
 			// 진행 감시는 백그라운드로 — 여기서 await 를 끝내야 로딩 화면이 걷힌다.
@@ -235,6 +245,9 @@ namespace ProjectOne.Dungeon
 				_stageCts = null;
 			}
 
+			// 도전 콘텐츠의 처치 집계를 다음 씬까지 켜 두지 않는다.
+			ChallengeRun.End();
+
 			// 결과창을 띄운 채 씬이 바뀌는 경로(타이틀 복귀 등) — 멈춘 시간을 되돌린다.
 			if (_resultPaused == true)
 			{
@@ -252,24 +265,25 @@ namespace ProjectOne.Dungeon
 
 		// ── 진행 ──────────────────────────────────────────────────────
 
-		// 월드보스는 [다시 열기] 할 때마다 같은 루프로 다음 판을 감시한다.
+		// 월드보스와 도전 콘텐츠는 다시 시작할 때마다 같은 루프로 다음 판을 감시한다.
 		private async UniTaskVoid runGuardedAsync(CancellationToken ct)
 		{
 			while (true)
 			{
 				(bool cancelled, bool victory) = await runStageAsync(ct).SuppressCancellationThrow();
-				if (cancelled == true)
+				if (cancelled == true || _ending == true)
 				{
 					return;
 				}
 
-				if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
+				if (_ctx.DungeonType == EDT.Dungeon.Trial)
 				{
 					endDungeonAsync(victory).Forget();
 					return;
 				}
 
-				(bool resultCancelled, bool reopened) = await finishWorldBossAsync(victory, ct).SuppressCancellationThrow();
+				UniTask<bool> finish = (_ctx.ChallengeRun != null) ? finishChallengeAsync(victory, ct) : finishWorldBossAsync(victory, ct);
+				(bool resultCancelled, bool reopened) = await finish.SuppressCancellationThrow();
 				if (resultCancelled == true)
 				{
 					return;
@@ -287,6 +301,12 @@ namespace ProjectOne.Dungeon
 		{
 			while (true)
 			{
+				// 전투 중 나가기로 이미 끝내는 중이다 — 비운 집계를 클리어로 읽지 않게 판정을 멈춘다.
+				if (_ending == true)
+				{
+					return false;
+				}
+
 				DungeonResult result = _currentMode != null ? _currentMode.CheckResult() : DungeonResult.InProgress;
 
 				// 제한시간이 지난 뒤의 처치는 실패다 — 서버도 제한 시간(+여유) 뒤의 처치를 인정하지 않는다(WorldBossRules.IsSuccess).
@@ -300,6 +320,12 @@ namespace ProjectOne.Dungeon
 				if (_timedOut == true && worldBossMode != null)
 				{
 					worldBossMode.StartBerserk();
+				}
+
+				// 도전 콘텐츠는 결과창이 이유를 알린다.
+				if (_timedOut == true && _ctx.ChallengeRun != null)
+				{
+					return false;
 				}
 
 				// 제한시간 초과는 되돌릴 수 없다 — 왜 끝났는지만 알리고 마지막 사냥터로 보낸다.
@@ -323,7 +349,7 @@ namespace ProjectOne.Dungeon
 						continue;
 					}
 
-					if (_ctx.DungeonType != EDT.Dungeon.WorldBoss)
+					if (_ctx.DungeonType == EDT.Dungeon.Trial)
 					{
 						await ContinuePopup.ShowPausedAsync(ContinuePopupData.ForTrialDefeat(), ct);
 					}
@@ -363,7 +389,7 @@ namespace ProjectOne.Dungeon
 			_currentMode.SetupAsync(_ctx, _stageCts.Token).Forget();
 		}
 
-		// 단계 행에서 맵과 제한 시간을 찾는다 — 승급 시험은 MercenaryTrial, 월드보스는 WorldBoss + 균열 옵션.
+		// 단계 행에서 맵과 제한 시간을 찾는다 — 승급 시험은 MercenaryTrial, 월드보스는 WorldBoss + 균열 옵션, 도전 콘텐츠는 Challenge.
 		private static bool resolveStage(DungeonContext ctx, out int mapId, out int timeLimit)
 		{
 			mapId = 0;
@@ -380,6 +406,20 @@ namespace ProjectOne.Dungeon
 
 				mapId = boss.MapID;
 				timeLimit = WorldBossRules.GetTimeLimit(boss, ctx.WorldBossOptions);
+				return true;
+			}
+
+			if (ctx.ChallengeRun != null)
+			{
+				Table_Challenge.Row challenge = Table_Challenge.Get(ctx.ChallengeRun.challengeId);
+				if (challenge == null || ChallengeRules.GetStage(challenge.ID, ctx.ChallengeRun.stage) == null)
+				{
+					Debug.LogError($"[DungeonDirector] 도전 콘텐츠 행 없음 — {ctx.ChallengeRun.challengeId} / {ctx.ChallengeRun.stage}단계");
+					return false;
+				}
+
+				mapId = challenge.MapID;
+				timeLimit = challenge.TimeLimit;
 				return true;
 			}
 
@@ -435,12 +475,23 @@ namespace ProjectOne.Dungeon
 			}
 
 			_ending = true;
+
+			// 진행 중인 모드를 멈춘다 — 전투 중 나가기에서 정리된 맵에 몬스터를 더 부르지 않게 한다.
+			if (_stageCts != null)
+			{
+				_stageCts.Cancel();
+			}
+
 			Debug.Log($"[DungeonDirector] 던전 종료 victory={victory} — {_ctx.DungeonType} Stage {_ctx.Stage}");
 
 			if (_ctx.DungeonType == EDT.Dungeon.WorldBoss)
 			{
 				collectRunDrops();
 				abandonWorldBossRun();
+			}
+			else if (_ctx.ChallengeRun != null)
+			{
+				closeChallengeRun();
 			}
 			else
 			{
@@ -701,21 +752,7 @@ namespace ProjectOne.Dungeon
 			_ctx.WorldBossFirstKill = run.firstKill;
 			_ctx.WorldBossRunId = run.runId;
 			_worldBossSettled = false;
-
-			if (MonsterSpawnManager.HasInstance == true)
-			{
-				MonsterSpawnManager.Instance.ClearAlive();
-			}
-
-			// 지난 판 드랍(가득 차 못 주운 장비)은 지난 판의 드랍 번호를 달고 있다 — 새 판에서 주우면 정산이 어긋난다.
-			if (DropManager.HasInstance == true)
-			{
-				DropManager.Instance.DiscardRewardDrops();
-			}
-
-			ProjectileManager.Instance.Clear();
-			reviveDeadHeroes();
-			healAllHeroes();
+			clearArena();
 
 			startStage(WorldBossRules.GetTimeLimit(Table_WorldBoss.Get(_ctx.Stage), _ctx.WorldBossOptions));
 		}
@@ -773,7 +810,139 @@ namespace ProjectOne.Dungeon
 			}
 		}
 
+		// ── 도전 콘텐츠 ───────────────────────────────────────────────
+
+		private void beginChallengeRun()
+		{
+			if (_ctx.ChallengeRun != null)
+			{
+				_challengeSettled = false;
+				ChallengeRun.Begin(_ctx.ChallengeRun);
+			}
+		}
+
+		// 정산하지 않은 판을 실패로 닫는다 — 실패 · 시간 초과 · 나가기.
+		private void closeChallengeRun()
+		{
+			if (_challengeSettled == false)
+			{
+				_challengeSettled = true;
+				ChallengeEntry.SettleFailed(_ctx.ChallengeRun);
+			}
+
+			ChallengeRun.End();
+		}
+
+		// 판 끝. 클리어면 정산해 보상을 받고, 실패면 판만 닫는다. 결과창에서 다시 시작을 고르면 새 판을 받아 아레나 안에서 시작하고 true.
+		private async UniTask<bool> finishChallengeAsync(bool victory, CancellationToken ct)
+		{
+			_timerPaused = true;
+			ChallengeRun.StopCounting();
+
+			int elapsedMs = Mathf.RoundToInt((Table_Challenge.Get(_ctx.ChallengeRun.challengeId).TimeLimit - _remainTime) * 1000f);
+			ChallengeResultData data = (_timedOut == true) ? ChallengeResultData.ForTimeout() : ChallengeResultData.ForDefeat();
+			if (victory == true)
+			{
+				data = await settleChallengeAsync(elapsedMs, ct);
+			}
+			else
+			{
+				_challengeSettled = true;
+				ChallengeEntry.SettleFailed(_ctx.ChallengeRun);
+			}
+
+			while (true)
+			{
+				Time.timeScale = 0f;
+				_resultPaused = true;
+				ChallengeResultChoice choice = await UIManager.Instance.ShowPopupAsync<ChallengeResultPopup, ChallengeResultData, ChallengeResultChoice>(UIPopupId.ChallengeResult, data, ct);
+				Time.timeScale = 1f;
+				_resultPaused = false;
+
+				// 정산이 서버에 닿지 못했다 — 같은 판을 다시 보낸다.
+				if (choice == ChallengeResultChoice.Resend)
+				{
+					data = await settleChallengeAsync(elapsedMs, ct);
+					continue;
+				}
+
+				// 타이틀로 돌아가는 중이다 — 사냥터 복귀와 겹치지 않게 씬이 내려가며 취소될 때까지 멈춰 둔다.
+				if (choice == ChallengeResultChoice.Canceled)
+				{
+					await UniTask.Never(ct);
+				}
+
+				if (choice == ChallengeResultChoice.Leave)
+				{
+					return false;
+				}
+
+				int stage = (choice == ChallengeResultChoice.Next) ? _ctx.ChallengeRun.stage + 1 : _ctx.ChallengeRun.stage;
+				ChallengeRunDto run = await ChallengeEntry.StartAsync(_ctx.ChallengeRun.challengeId, stage, ct);
+				if (run != null)
+				{
+					restartChallenge(run);
+					return true;
+				}
+			}
+		}
+
+		private async UniTask<ChallengeResultData> settleChallengeAsync(int elapsedMs, CancellationToken ct)
+		{
+			if (await ChallengeEntry.SettleClearAsync(_ctx.ChallengeRun, elapsedMs, _challengeRewards, ct) == false)
+			{
+				return ChallengeResultData.ForSettleFailed();
+			}
+
+			_challengeSettled = true;
+			bool hasNext = ChallengeRules.GetStage(_ctx.ChallengeRun.challengeId, _ctx.ChallengeRun.stage + 1) != null;
+			return ChallengeResultData.ForClear(elapsedMs, ChallengeEntry.WasNewRecord, _challengeRewards, hasNext);
+		}
+
+		private void restartChallenge(ChallengeRunDto run)
+		{
+			_ctx.ChallengeRun = run;
+			_ctx.Stage = run.stage;
+			clearArena();
+			moveHeroesToStart();
+			beginChallengeRun();
+			startStage(Table_Challenge.Get(run.challengeId).TimeLimit);
+		}
+
+		private static void moveHeroesToStart()
+		{
+			IReadOnlyList<UnitBase> heroes = UnitManager.Instance.GetByType(UnitType.Hero);
+			for (int i = 0; i < heroes.Count; i++)
+			{
+				if (heroes[i] != null)
+				{
+					heroes[i].transform.position = HeroBasePos;
+				}
+			}
+
+			MapManager.Instance.BakeFlowField(HeroBasePos);
+		}
+
 		// ── 정리 ──────────────────────────────────────────────────────
+
+		// 로딩 없이 새 판을 열기 전에 — 남은 적 · 드랍 · 발사체를 지우고 히어로를 되살려 가득 채운다.
+		private static void clearArena()
+		{
+			if (MonsterSpawnManager.HasInstance == true)
+			{
+				MonsterSpawnManager.Instance.ClearAlive();
+			}
+
+			// 지난 판 드랍(가득 차 못 주운 장비)은 지난 판의 드랍 번호를 달고 있다 — 새 판에서 주우면 정산이 어긋난다.
+			if (DropManager.HasInstance == true)
+			{
+				DropManager.Instance.DiscardRewardDrops();
+			}
+
+			ProjectileManager.Instance.Clear();
+			reviveDeadHeroes();
+			healAllHeroes();
+		}
 
 		// 던전 종료 시 유닛/스폰/풀/맵 일괄 정리.
 		// 전투씬 수명 매니저는 씬과 함께 파괴되지만, 영속(DontDestroyOnLoad) 매니저는 명시적으로 비운다.

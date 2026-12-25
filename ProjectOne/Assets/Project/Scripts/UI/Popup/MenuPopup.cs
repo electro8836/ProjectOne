@@ -29,7 +29,10 @@ namespace ProjectOne.UI
 		Idle,
 		RuneShop,
 		Notice,
-		Rift
+		Rift,
+		Challenge1,		// 증명의 전장 — 뒤의 번호가 Challenge.ID 다
+		Challenge2,		// 콜로세움
+		Challenge3		// 룬석 광산
 	}
 
 	// 메인 메뉴 팝업(UIPrefab_MenuPopup, UI Toolkit). 레이아웃은 UIToolkit/Popups/Menu/MenuPopup.uxml.
@@ -42,6 +45,7 @@ namespace ProjectOne.UI
 		private VisualElement _codexBadge;
 		private VisualElement _dailyBadge;
 		private VisualElement _noticeBadge;
+		private readonly VisualElement[] _challengeBadges = new VisualElement[3];
 		private Button _rift;
 
 		protected override void OnBind(VisualElement root)
@@ -71,6 +75,13 @@ namespace ProjectOne.UI
 			root.Q<Button>("notice").clicked += onNoticeClicked;
 			_rift = root.Q<Button>("rift");
 			_rift.clicked += onRiftClicked;
+			root.Q<Button>("challenge1").clicked += onChallenge1Clicked;
+			root.Q<Button>("challenge2").clicked += onChallenge2Clicked;
+			root.Q<Button>("challenge3").clicked += onChallenge3Clicked;
+			for (int i = 0; i < _challengeBadges.Length; i++)
+			{
+				_challengeBadges[i] = root.Q("challenge-badge" + (i + 1));
+			}
 		}
 
 		public async UniTask<MenuPopupResult> ShowAsync(CancellationToken ct)
@@ -81,6 +92,12 @@ namespace ProjectOne.UI
 			_codexBadge.style.display = Account.Instance.Codex.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 			_dailyBadge.style.display = Account.Instance.DailyBonus.HasClaimable ? DisplayStyle.Flex : DisplayStyle.None;
 			_noticeBadge.style.display = NoticeBoard.HasUnseen ? DisplayStyle.Flex : DisplayStyle.None;
+			// 도전 콘텐츠 — 오늘 큰 보상 횟수가 남았으면 알림 점.
+			for (int i = 0; i < _challengeBadges.Length; i++)
+			{
+				_challengeBadges[i].style.display = (Account.Instance.Challenge.GetRemaining(i + 1) > 0) ? DisplayStyle.Flex : DisplayStyle.None;
+			}
+
 			_rift.EnableInClassList("menu-grid__item--locked", WorldBossEntry.IsRiftUnlocked() == false);
 
 			bool hasUnread = await MailSystem.HasUnreadAsync(ct);
@@ -154,6 +171,24 @@ namespace ProjectOne.UI
 			}
 
 			_result = MenuPopupResult.Rift;
+			Close();
+		}
+
+		private void onChallenge1Clicked()
+		{
+			_result = MenuPopupResult.Challenge1;
+			Close();
+		}
+
+		private void onChallenge2Clicked()
+		{
+			_result = MenuPopupResult.Challenge2;
+			Close();
+		}
+
+		private void onChallenge3Clicked()
+		{
+			_result = MenuPopupResult.Challenge3;
 			Close();
 		}
 

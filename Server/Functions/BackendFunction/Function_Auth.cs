@@ -20,7 +20,7 @@ namespace BackendFunction
 		{
 			InfoTable, "USER_CURRENCY", "USER_INVENTORY", "USER_LOADOUT", "USER_COSTUME",
 			"USER_CHARACTER", "USER_RUNE", "USER_QUEST", "USER_PET", "USER_DAILYBONUS",
-			"USER_SHOP", "USER_MERCENARY", CodexOps.Table, TalentOps.Table, "USER_HEROPASS",
+			"USER_SHOP", "USER_MERCENARY", ChallengeFunctions.Table, CodexOps.Table, TalentOps.Table, "USER_HEROPASS",
 			"USER_FIELD", RankOps.RankTable, RankOps.ProfileTable
 		};
 
@@ -164,6 +164,13 @@ namespace BackendFunction
 				}
 
 				response.mercenary = JsonConvert.DeserializeObject<MercenaryDto>(mercenaryJson);
+
+				if (ensureDomainRow(ChallengeFunctions.Table, JsonConvert.SerializeObject(new ChallengeDto()), out string challengeJson, out string challengeErr) == false)
+				{
+					return FuncResult.Error(challengeErr);
+				}
+
+				response.challenge = JsonConvert.DeserializeObject<ChallengeDto>(challengeJson);
 
 				if (ensureDomainRow(CodexOps.Table, JsonConvert.SerializeObject(new CodexDto()), out string codexJson, out string codexErr) == false)
 				{

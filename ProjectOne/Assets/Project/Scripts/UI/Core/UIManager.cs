@@ -909,6 +909,10 @@ namespace ProjectOne.UI
 				case EDT.Dungeon.Trial:
 				case EDT.Dungeon.WorldBoss:
 					return "UIPrefab_TrialDungeon";
+				case EDT.Dungeon.ProvingGround:
+				case EDT.Dungeon.Colosseum:
+				case EDT.Dungeon.RuneMine:
+					return "UIPrefab_ChallengeHud";
 			}
 
 			return string.Empty;
@@ -1902,38 +1906,6 @@ namespace ProjectOne.UI
 			}
 
 			return recipeId;
-		}
-
-		// 제단 활성화 팝업을 팝업 층에 열고 닫힘을 기다린다. 판 시작은 팝업이 FieldDirector 에 요청한다.
-		public async UniTask ShowFieldAltarPopupAsync(string address, int altarId, CancellationToken ct)
-		{
-			_popupCts?.Cancel();
-			_popupCts?.Dispose();
-			_popupCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-
-			GameObject prefab = await ResourceManager.Instance.AcquireAsync<GameObject>(address, _popupCts.Token);
-			if (prefab == null)
-			{
-				return;
-			}
-
-			GameObject go = spawnPopup(prefab);
-			FieldAltarPopup popup = go.GetComponent<FieldAltarPopup>();
-			if (popup == null)
-			{
-				Destroy(go);
-				ResourceManager.Instance.Release(address);
-				return;
-			}
-
-			popup.SetAltar(altarId);
-			await popup.ShowAsync(_popupCts.Token);
-			Destroy(go);
-
-			if (ResourceManager.HasInstance)
-			{
-				ResourceManager.Instance.Release(address);
-			}
 		}
 
 		private const string REWARD_POPUP_ADDRESS = "UIPrefab_RewardPopup";

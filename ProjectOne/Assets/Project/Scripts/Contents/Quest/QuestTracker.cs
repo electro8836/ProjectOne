@@ -33,6 +33,7 @@ namespace ProjectOne.Quests
 			EventManager.Instance.Subscribe<EquipmentCraftedEvent>(onEquipmentCrafted);
 			EventManager.Instance.Subscribe<MercenaryChangedEvent>(onMercenaryChanged);
 			EventManager.Instance.Subscribe<WorldBossKilledEvent>(onWorldBossKilled);
+			EventManager.Instance.Subscribe<ChallengeChangedEvent>(onChallengeChanged);
 		}
 
 		protected override void OnDestroy()
@@ -46,6 +47,7 @@ namespace ProjectOne.Quests
 			EventManager.Instance.Unsubscribe<EquipmentCraftedEvent>(onEquipmentCrafted);
 			EventManager.Instance.Unsubscribe<MercenaryChangedEvent>(onMercenaryChanged);
 			EventManager.Instance.Unsubscribe<WorldBossKilledEvent>(onWorldBossKilled);
+			EventManager.Instance.Unsubscribe<ChallengeChangedEvent>(onChallengeChanged);
 
 			base.OnDestroy();
 		}
@@ -99,8 +101,14 @@ namespace ProjectOne.Quests
 
 		// ── 이벤트 ────────────────────────────────────────────────────
 
-		// 방 클리어·층 보스·제단 단계 — 방 상태와 제단 기록이 바뀔 때마다 온다.
+		// 방 클리어·층 보스 — 방 상태가 바뀔 때마다 온다.
 		private void onFieldProgressChanged(FieldProgressChangedEvent e)
+		{
+			reevaluate();
+		}
+
+		// 도전 콘텐츠 단계(ChallengeClear).
+		private void onChallengeChanged(ChallengeChangedEvent e)
 		{
 			reevaluate();
 		}

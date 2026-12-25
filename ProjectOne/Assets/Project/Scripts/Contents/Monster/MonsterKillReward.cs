@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EDT;
+using ProjectOne.Challenges;
 using UnityEngine;
 using ProjectOne.Dungeon;
 using ProjectOne.Event;
@@ -62,6 +63,12 @@ namespace ProjectOne.Monsters
 			// 균열 통로 처치는 판 정산이 맡는다(RiftLoot) — 필드 원장에 올리지 않는다.
 			// 판 정산은 몬스터 종류 없이 등급별 수만 받으므로 도감 처치 수에도 세지 않는다(균열 설계 7.1).
 			if (RiftChain.IsActive == true)
+			{
+				return;
+			}
+
+			// 도전 콘텐츠의 대상은 경험치 · 필드 드랍 · 도감이 없다 — 드랍은 콘텐츠가 직접 굴린다(ChallengeRun).
+			if (ChallengeRun.IsActive == true)
 			{
 				return;
 			}

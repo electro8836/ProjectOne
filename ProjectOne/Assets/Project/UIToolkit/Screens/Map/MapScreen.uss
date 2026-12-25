@@ -344,7 +344,6 @@
 
 .map-set-row__badge--chest { background-color: #B07028; }
 .map-set-row__badge--boss { background-color: #96322A; }
-.map-set-row__badge--altar { background-color: #5846AA; }
 .map-set-row__badge--quest { background-color: #C8961E; }
 .map-set-row__badge--npc { background-color: #2B3456; }
 .map-set-row__badge--portal { background-color: #286E8C; }
@@ -357,7 +356,6 @@
 
 .map-set-row__icon--chest { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_chest_1.png"); }
 .map-set-row__icon--boss { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_skull.png"); }
-.map-set-row__icon--altar { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_magicball.png"); }
 .map-set-row__icon--quest { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_mark_exclamation.png"); }
 .map-set-row__icon--npc { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_talk_1.png"); }
 .map-set-row__icon--portal { background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_cyclone.png"); }

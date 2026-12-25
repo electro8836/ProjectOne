@@ -1,0 +1,66 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+	<Style src="../../Common/Theme.uss" />
+	<Style src="../../Common/Violet.uss" />
+	<Style src="../Popups.uss" />
+	<Style src="Challenge.uss" />
+
+	<!-- 도전 콘텐츠 화면(도전콘텐츠 설계 5장) — 세 콘텐츠가 같은 틀을 쓰고 루트의 challenge(번호) 클래스로 배경·색을 바꾼다.
+	     전장 그림 + 규칙 / 기록(오른쪽은 랭킹 버튼 자리) / 단계 선택 / 단계 정보 / 보상 / 큰 보상 횟수 + [소탕] · [입장] -->
+	<ui:VisualElement name="popup" class="popup theme-violet challenge">
+		<ui:VisualElement name="dim" class="popup__dim" />
+		<ui:VisualElement class="px-paper popup__window">
+			<ui:VisualElement class="px-wood popup__head item-head challenge__head">
+				<ui:Label name="title" class="popup__name item-head__name" />
+				<ui:Button name="close" text="" class="btn btn--icon item-head__close"><ui:VisualElement class="icon-close" picking-mode="Ignore" /></ui:Button>
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__body">
+				<ui:VisualElement class="challenge__banner" picking-mode="Ignore">
+					<ui:Label name="rule" class="challenge__rule" picking-mode="Ignore" />
+				</ui:VisualElement>
+
+				<ui:VisualElement class="challenge__records" picking-mode="Ignore">
+					<ui:VisualElement class="challenge__record" picking-mode="Ignore">
+						<ui:Label text="#Challenge_BestStage" class="challenge__caption" picking-mode="Ignore" />
+						<ui:Label name="best-stage" class="challenge__value" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="challenge__record" picking-mode="Ignore">
+						<ui:Label text="#Challenge_BestTime" class="challenge__caption" picking-mode="Ignore" />
+						<ui:Label name="best-time" class="challenge__value" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="challenge__record challenge__record--empty" picking-mode="Ignore" />
+				</ui:VisualElement>
+
+				<ui:VisualElement class="challenge__stages">
+					<ui:Button name="prev" class="challenge__arrow"><ui:Label text="&lt;" class="challenge__arrow-text" picking-mode="Ignore" /></ui:Button>
+					<ui:VisualElement name="stages" class="challenge__stage-row" />
+					<ui:Button name="next" class="challenge__arrow"><ui:Label text="&gt;" class="challenge__arrow-text" picking-mode="Ignore" /></ui:Button>
+				</ui:VisualElement>
+
+				<ui:VisualElement class="challenge__info" picking-mode="Ignore">
+					<ui:VisualElement class="challenge__info-row" picking-mode="Ignore">
+						<ui:Label text="#Challenge_Power" class="challenge__caption challenge__info-caption" picking-mode="Ignore" />
+						<ui:Label name="power" class="challenge__info-value" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement class="challenge__info-row" picking-mode="Ignore">
+						<ui:Label text="#Challenge_Condition" class="challenge__caption challenge__info-caption" picking-mode="Ignore" />
+						<ui:Label name="condition" class="challenge__info-value" picking-mode="Ignore" />
+					</ui:VisualElement>
+				</ui:VisualElement>
+
+				<ui:VisualElement class="challenge__reward">
+					<ui:Label name="reward-title" class="challenge__reward-title" picking-mode="Ignore" />
+					<ui:VisualElement name="rewards" class="challenge__cells" />
+				</ui:VisualElement>
+
+				<ui:Label name="daily" class="challenge__daily" picking-mode="Ignore" />
+				<ui:Label name="pass-hint" class="challenge__pass-hint" picking-mode="Ignore" />
+			</ui:VisualElement>
+
+			<ui:VisualElement class="popup__buttons">
+				<ui:Button name="sweep" text="#Challenge_Sweep" class="btn popup__button" />
+				<ui:Button name="enter" text="#Challenge_Enter" class="btn btn--green popup__button" />
+			</ui:VisualElement>
+		</ui:VisualElement>
+	</ui:VisualElement>
+</ui:UXML>

@@ -253,6 +253,11 @@ namespace ProjectOne.Event
 			}
 		}
 
+		// 도전 콘텐츠 기록 · 큰 보상 횟수 변경 알림 — 클리어 정산 · 소탕. 콘텐츠 화면과 메뉴 알림 점이 구독한다.
+		public readonly struct ChallengeChangedEvent
+		{
+		}
+
 		// 작위 변경 알림 — 승급 시험 정산. 작위 버튼 · 작위 팝업 · 퀘스트가 구독한다.
 		public readonly struct MercenaryChangedEvent
 		{
@@ -482,39 +487,6 @@ namespace ProjectOne.Event
 				public FieldEncounterChangedEvent(bool running)
 				{
 						this.Running = running;
-				}
-		}
-
-		// 제단 방에서 [활성화] 를 누를 수 있게 되거나 없게 됨. AltarId 0 이면 누를 수 없다(제단 방이 아님 · 판 진행 중 등).
-		public readonly struct FieldAltarZoneEvent
-		{
-				public readonly int AltarId;
-
-				public FieldAltarZoneEvent(int altarId)
-				{
-						this.AltarId = altarId;
-				}
-		}
-
-		// 제단 판 진행 — 시작·끝과 진행 중 목표 수치·남은 초가 바뀔 때마다 발행한다.
-		// Progress = 학살 처치 수 · 정예 남은 수 · 파괴 대상 남은 체력(%). Running 이 false 면 판이 끝났다.
-		public readonly struct FieldAltarRunEvent
-		{
-				public readonly bool Running;
-				public readonly int AltarId;
-				public readonly int Stage;
-				public readonly int Progress;
-				public readonly int Goal;
-				public readonly int RemainSeconds;
-
-				public FieldAltarRunEvent(bool running, int altarId, int stage, int progress, int goal, int remainSeconds)
-				{
-						this.Running = running;
-						this.AltarId = altarId;
-						this.Stage = stage;
-						this.Progress = progress;
-						this.Goal = goal;
-						this.RemainSeconds = remainSeconds;
 				}
 		}
 

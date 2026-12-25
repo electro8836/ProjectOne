@@ -34,7 +34,6 @@ namespace ProjectOne.Field
 	//   조우     : 공략 처치 수를 채우면 자동(층 보스는 [도전] → StartChallenge). 이기면 클리어 + 연결된 방 열림. 조우 중에는 문·순간이동이 잠긴다.
 	//   사망     : 사냥 중이면 그 방 입구에서 부활, 방 게이지 -20%. 공략 · 수호자 조우 중이면 마지막 사냥터에서 부활하고 공략은 처음부터.
 	//              층 보스에게 지면 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (설계 4.5).
-	//   제단     : 제단 방에서 [활성화] → 판 진행 → 정산 (FieldDirector.Altar.cs, 설계 10장).
 	//
 	// 로그인 상태면 입장·보상·클리어·실패는 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
 	public sealed partial class FieldDirector : MonoBehaviour
@@ -91,7 +90,7 @@ namespace ProjectOne.Field
 
 		private float _nextSpawnAt;
 
-		// 지금 꺼내는 방 사냥 몬스터에 걸 방 변이 — updateSpawn 안에서만 값이 있다(조우 · 제단 스폰에는 걸지 않는다).
+		// 지금 꺼내는 방 사냥 몬스터에 걸 방 변이 — updateSpawn 안에서만 값이 있다(조우 스폰에는 걸지 않는다).
 		private RoomMutation _spawnMutation;
 
 		// 일반 스폰 후보 (몬스터 ID, 레벨 무관) — 방이 바뀔 때 다시 모은다
@@ -132,12 +131,10 @@ namespace ProjectOne.Field
 
 		public int CurrentRoomId => (_current != null) ? _current.Data.ID : 0;
 
-		// 처치 게이지가 쌓이는 방 — 조우·제단 판 중이면 0 (그 몬스터는 게이지를 주지 않는다)
-		public int GaugeRoomId => (_encounterRunning == true || _altarRunning == true) ? 0 : CurrentRoomId;
+		// 처치 게이지가 쌓이는 방 — 조우 중이면 0 (그 몬스터는 게이지를 주지 않는다)
+		public int GaugeRoomId => (_encounterRunning == true) ? 0 : CurrentRoomId;
 
 		public bool InEncounter => _encounterRunning;
-
-		public bool InAltar => _altarRunning;
 
 		public FieldMoveTuning MoveTuning => _moveTuning;
 
@@ -192,7 +189,6 @@ namespace ProjectOne.Field
 
 			_npcs.Dispose();
 			releaseRooms();
-			releaseAltarObject();
 
 			if (_instance == this)
 			{
@@ -267,10 +263,10 @@ namespace ProjectOne.Field
 			beginEncounter();
 		}
 
-		// 공략 중인 방인가 — 클리어 전 방(제단 방 제외)
+		// 공략 중인 방인가 — 클리어 전 방
 		private static bool isClearing(Table_FieldRoom.Row room)
 		{
-			return FieldRoomRules.HasClear(room) == true && FieldProgress.GetState(room.ID) == FieldRoomState.Open;
+			return FieldProgress.GetState(room.ID) == FieldRoomState.Open;
 		}
 
 		public static bool IsFloorBossRoom(Table_FieldRoom.Row room)
@@ -419,13 +415,18 @@ namespace ProjectOne.Field
 			return null;
 		}
 
-		// 이 층을 떠날 수 있는가 — 조우 · 제단 판 · 방 이동 · 사망 처리 중이면 불가 (월드 탭 이동, 설계 7.4)
+		private bool isLockedDown()
+		{
+			return _encounterRunning == true || _worldBossPending == true;
+		}
+
+		// 이 층을 떠날 수 있는가 — 조우 · 방 이동 · 사망 처리 중이면 불가 (월드 탭 이동, 설계 7.4)
 		public bool CanLeave
 		{
 			get { return _current != null && isLockedDown() == false && _transitioning == false && _handlingDeath == false; }
 		}
 
-		// 지도 순간이동 — 방문한 방만, 조우·제단 판 중 불가 (설계 7.2)
+		// 지도 순간이동 — 방문한 방만, 조우 중 불가 (설계 7.2)
 		public bool CanTeleport(int roomId)
 		{
 			if (_current == null || isLockedDown() == true || _transitioning == true || _handlingDeath == true)
@@ -549,7 +550,6 @@ namespace ProjectOne.Field
 			_lastHeroCell = new Vector3Int(int.MinValue, int.MinValue, 0);
 			collectSpawnRows(room.Data.NormalSpawnGroupIDs);
 			refreshDoors();
-			placeAltar(room);
 		}
 
 		// 최종 방에 다음 층(마지막 층이면 그 월드의 월드보스)이 있으면 데이터에 없는 변 하나를 출구로 쓴다 (설계 3.1).
@@ -616,7 +616,7 @@ namespace ProjectOne.Field
 				}
 			}
 
-			// 걸어가던 문이 잠기면(조우 · 제단 시작) 그만 걷는다.
+			// 걸어가던 문이 잠기면(조우 시작) 그만 걷는다.
 			if (_walkDoor != null && _walkDoor.State != FieldDoorState.Open)
 			{
 				cancelWalk();
@@ -704,12 +704,6 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			if (_altarRunning == true)
-			{
-				updateAltar();
-				return;
-			}
-
 			// 공략 처치 수를 채우면 수호자 조우가 이어서 시작된다. 층 보스는 [도전] 을 기다린다 (설계 4.2).
 			if (canStartEncounter() == true && IsFloorBossRoom(_current.Data) == false)
 			{
@@ -717,7 +711,6 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			updateAltarZone();
 			updateSpawn(pos);
 			tryClaimBox();
 		}
@@ -845,7 +838,7 @@ namespace ProjectOne.Field
 
 		// ── 몬스터 보충 (설계 9장) ────────────────────────────────────
 
-		// 보충 후보를 모은다 — 방의 일반 스폰 그룹, 제단 판 중에는 제단 스폰 그룹.
+		// 보충 후보를 모은다 — 방의 일반 스폰 그룹.
 		private void collectSpawnRows(int[] groups)
 		{
 			_normalRows.Clear();
@@ -976,16 +969,8 @@ namespace ProjectOne.Field
 				roll -= Mathf.Max(_normalRows[i].Count, 1);
 				if (roll < 0)
 				{
-					// 동시 수보다 많이 쌓일 일은 없지만, 조우 처치까지 들어오므로 오래된 것부터 버린다. 제단 판 중에는 제단 동시 수가 기준이다.
-					int limit = 1;
-					if (_altarRunning == true && _altar != null)
-					{
-						limit = Mathf.Max(_altar.MaxAlive, 1);
-					}
-					else if (_current != null)
-					{
-						limit = Mathf.Max(_current.Data.MaxAlive, 1);
-					}
+					// 동시 수보다 많이 쌓일 일은 없지만, 조우 처치까지 들어오므로 오래된 것부터 버린다.
+					int limit = (_current != null) ? Mathf.Max(_current.Data.MaxAlive, 1) : 1;
 
 					while (_refillRows.Count >= limit)
 					{
@@ -1065,7 +1050,7 @@ namespace ProjectOne.Field
 			Vector2 scattered = clampInsideRoom(center + offset, SpawnUnitRadius);
 			Vector3 desired = new Vector3(scattered.x, scattered.y, 0f);
 			Vector3 spawnPos = MapManager.Instance.ResolveSpawnPosition(desired, SpawnUnitRadius);
-			spawnChaserAsync(row.MonsterID, spawnLevel(), spawnPos, row.RewardGroupID, _spawnMutation).Forget();
+			spawnChaserAsync(row.MonsterID, _current.Data.MonsterLevel, spawnPos, row.RewardGroupID, _spawnMutation).Forget();
 		}
 
 		// 흩뿌린 지점을 테두리 벽 한 칸 안쪽으로 자른다 — 방 밖 좌표는 어느 격자에도 속하지 않아 벽 보정을 받지 못한다
@@ -1120,12 +1105,6 @@ namespace ProjectOne.Field
 
 		private void onMonsterKill(MonsterKillEvent e)
 		{
-			if (_altarRunning == true)
-			{
-				onAltarKill(e);
-				return;
-			}
-
 			// 로딩 화면 뒤의 처치는 서버에 정산되지 않는다(MonsterKillReward 와 같은 규칙).
 			if (_current == null || _encounterRunning == true || FieldSessionRotation.IsWaiting == true)
 			{
@@ -1405,12 +1384,6 @@ namespace ProjectOne.Field
 			}
 
 			_handlingDeath = true;
-			if (_altarRunning == true)
-			{
-				handleAltarDeathAsync(_destroyCt).Forget();
-				return;
-			}
-
 			handleDeathAsync(_destroyCt).Forget();
 		}
 

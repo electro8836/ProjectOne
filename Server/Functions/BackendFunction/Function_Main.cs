@@ -137,10 +137,6 @@ namespace BackendFunction
 					return new FieldRoomFunctions().FieldFloorReward();
 				case FunctionName.OfflineClaim:
 					return new OfflineFunctions().OfflineClaim();
-				case FunctionName.FieldAltarStart:
-					return new FieldAltarFunctions().FieldAltarStart();
-				case FunctionName.FieldAltarSettle:
-					return new FieldAltarFunctions().FieldAltarSettle();
 				case FunctionName.EquipmentEnhance:
 					return new EquipmentFunctions().EquipmentEnhance();
 				case FunctionName.EquipmentPromote:
@@ -183,6 +179,12 @@ namespace BackendFunction
 					return new WorldBossFunctions().WorldBossSettle();
 				case FunctionName.CodexClaim:
 					return new CodexFunctions().CodexClaim();
+				case FunctionName.ChallengeStart:
+					return new ChallengeFunctions().ChallengeStart();
+				case FunctionName.ChallengeSettle:
+					return new ChallengeFunctions().ChallengeSettle();
+				case FunctionName.ChallengeSweep:
+					return new ChallengeFunctions().ChallengeSweep();
 				case FunctionName.SaveTalent:
 					return new TalentFunctions().SaveTalent();
 				case FunctionName.DevGrantAllEquipment:

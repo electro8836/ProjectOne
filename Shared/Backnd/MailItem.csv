@@ -14,10 +14,7 @@ MailItemID,RewardType,TargetID,Name
 13,Currency,13,룬 강화석
 14,Currency,14,룬 승급석
 15,Currency,15,룬 소환권
-16,Currency,16,학살의 인장
-17,Currency,17,정예의 인장
-18,Currency,18,파괴의 인장
-19,Currency,19,월드보스 소환석
+16,Currency,16,월드보스 소환석
 1020300001,Item,1020300001,철괴
 1020300006,Item,1020300006,보호석
 1020300007,Item,1020300007,재련석

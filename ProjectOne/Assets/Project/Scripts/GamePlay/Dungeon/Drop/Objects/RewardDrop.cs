@@ -41,6 +41,9 @@ namespace ProjectOne.Dungeon
 		// 균열 드랍 번호(WorldBossRules.GetDropCode) — 주우면 판 정산에 싣는다. -1 이면 균열 드랍 아님
 		private int _runCode = -1;
 
+		// 보여 주기만 하는 드랍 — 주워도 지급하지 않는다(도전 콘텐츠)
+		private bool _showOnly;
+
 		// 펫이 이미 누군가 가져간 드랍을 타겟으로 잡지 않도록 공개한다.
 		public bool IsClaimed { get { return _isClaimed; } }
 
@@ -84,7 +87,14 @@ namespace ProjectOne.Dungeon
 			_killIndex = -1;
 			_rewardIndex = 0;
 			_runCode = -1;
+			_showOnly = false;
 			_payload.Clear();
+		}
+
+		// 지급하지 않는 드랍으로 바꾼다. 스폰 직후 DropManager 가 호출한다.
+		public void SetShowOnly()
+		{
+			_showOnly = true;
 		}
 
 		// 균열 드랍 번호를 단다. SetPayload 직후 DropManager 가 호출한다. 균열 드랍은 판 안에서 사라지지 않는다.
@@ -239,7 +249,7 @@ namespace ProjectOne.Dungeon
 			}
 
 			_isClaimed = true;
-			if (_payload.Count == 0)
+			if (_payload.Count == 0 || _showOnly == true)
 			{
 				return;
 			}

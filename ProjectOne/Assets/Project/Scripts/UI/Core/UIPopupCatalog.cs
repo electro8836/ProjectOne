@@ -17,7 +17,9 @@ namespace ProjectOne.UI
 		OfflineReward,
 		Notice,
 		EventBanner,
-		Rank
+		Rank,
+		Challenge,
+		ChallengeResult
 	}
 
 	// UIPopupId → Addressable 주소. UIScreenCatalog 와 같은 방식 — 주소는 이 표 한 곳이 소유한다.
@@ -34,7 +36,9 @@ namespace ProjectOne.UI
 			{ UIPopupId.OfflineReward,	"UIPrefab_OfflineRewardPopup" },
 			{ UIPopupId.Notice,	"UIPrefab_NoticePopup" },
 			{ UIPopupId.EventBanner,	"UIPrefab_EventBannerPopup" },
-			{ UIPopupId.Rank,	"UIPrefab_RankPopup" }
+			{ UIPopupId.Rank,	"UIPrefab_RankPopup" },
+			{ UIPopupId.Challenge,	"UIPrefab_ChallengePopup" },
+			{ UIPopupId.ChallengeResult,	"UIPrefab_ChallengeResultPopup" }
 		};
 
 		// 주소를 못 찾으면 빈 문자열. 호출자(UIManager)가 에러를 낸다.

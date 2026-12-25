@@ -1,0 +1,241 @@
+/* 도전 콘텐츠 HUD — 위 가운데 판은 필드 정보 판과 같은 자리(156~924 · 122~), 나머지는 양옆 */
+
+.challenge-top {
+	position: absolute;
+	left: 156px;
+	right: 156px;
+	top: 122px;
+	padding: 14px 24px 18px 24px;
+	border-width: 3px;
+	border-radius: 18px;
+	border-color: #6E5CAA;
+	background-color: rgba(14, 11, 28, 0.86);
+}
+
+.challenge-top__title-row {
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+}
+
+.challenge-top__title {
+	margin: 0;
+	padding: 0;
+	font-size: 36px;
+	color: #FFFFFF;
+}
+
+.challenge-top__big {
+	display: none;
+	margin: 0 0 0 16px;
+	padding: 2px 16px;
+	border-radius: 12px;
+	font-size: 26px;
+	color: #3A2A08;
+	background-color: #FFD447;
+	-unity-text-outline-width: 0;
+}
+
+.challenge-top__big--on {
+	display: flex;
+}
+
+.challenge-top__time {
+	margin: 0;
+	padding: 0;
+	font-size: 60px;
+	color: #FFE65A;
+	-unity-text-align: middle-center;
+}
+
+.challenge-top__time--low {
+	color: #FF5A5A;
+}
+
+.challenge-top__panel,
+.challenge-top__ores {
+	display: none;
+}
+
+.challenge-top__panel--on {
+	display: flex;
+}
+
+.challenge-top__wave-row {
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.challenge-top__text {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+}
+
+.challenge-bar {
+	height: 22px;
+	margin-top: 6px;
+	border-width: 3px;
+	border-radius: 8px;
+	border-color: #0A0814;
+	background-color: #2A2540;
+	overflow: hidden;
+}
+
+.challenge-bar__fill {
+	width: 0;
+	height: 100%;
+	background-color: #5CC878;
+}
+
+/* 정예 한 줄 — 이름 + 체력 */
+.challenge-elite {
+	flex-direction: row;
+	align-items: center;
+	height: 44px;
+}
+
+.challenge-elite__name {
+	width: 220px;
+	margin: 0;
+	padding: 0;
+	font-size: 28px;
+	color: #FFFFFF;
+}
+
+.challenge-elite .challenge-bar {
+	flex-grow: 1;
+	margin-top: 0;
+}
+
+.challenge-elite .challenge-bar__fill {
+	background-color: #E8485C;
+}
+
+.challenge-elite--dead {
+	opacity: 0.35;
+}
+
+/* 등급별 남은 광석 */
+.challenge-top__ores--on {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+}
+
+.challenge-ore {
+	flex-direction: row;
+	align-items: center;
+	margin: 0 10px;
+}
+
+.challenge-ore__icon {
+	width: 60px;
+	height: 60px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.challenge-ore--1 .challenge-ore__icon { background-image: url("../../../Art/Units/Animations/RuneOre/RuneOre_01.png"); }
+.challenge-ore--2 .challenge-ore__icon { background-image: url("../../../Art/Units/Animations/RuneOre/RuneOre_02.png"); }
+.challenge-ore--3 .challenge-ore__icon { background-image: url("../../../Art/Units/Animations/RuneOre/RuneOre_03.png"); }
+.challenge-ore--4 .challenge-ore__icon { background-image: url("../../../Art/Units/Animations/RuneOre/RuneOre_04.png"); }
+.challenge-ore--5 .challenge-ore__icon { background-image: url("../../../Art/Units/Animations/RuneOre/RuneOre_05.png"); }
+
+.challenge-ore__count {
+	margin: 0 0 0 4px;
+	padding: 0;
+	font-size: 36px;
+	color: #FFFFFF;
+}
+
+.challenge-ore--done {
+	opacity: 0.35;
+}
+
+/* 이번 판 획득 — 왼쪽 */
+.challenge-loot {
+	position: absolute;
+	left: 20px;
+	top: 440px;
+	width: 230px;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background-color: rgba(14, 11, 28, 0.72);
+}
+
+.challenge-loot__title {
+	margin: 0;
+	padding: 0;
+	font-size: 28px;
+	color: #FFFFFF;
+}
+
+.challenge-loot__hint {
+	margin: 0 0 6px 0;
+	padding: 0;
+	font-size: 22px;
+	color: #FFE65A;
+}
+
+.challenge-loot__row {
+	flex-direction: row;
+	align-items: center;
+	height: 50px;
+}
+
+.challenge-loot__icon {
+	width: 44px;
+	height: 44px;
+	margin-right: 10px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.challenge-loot__count {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+}
+
+.challenge-exit,
+.challenge-exit:hover,
+.challenge-exit:active {
+	position: absolute;
+	right: 20px;
+	top: 440px;
+	width: 160px;
+	height: 76px;
+	margin: 0;
+	padding: 0;
+	border-width: 3px;
+	border-radius: 14px;
+	border-color: #E84C58;
+	background-image: none;
+	background-color: #541C28;
+	font-size: 32px;
+	color: #FFFFFF;
+}
+
+/* 시작 셈 · 대박 알림 */
+.challenge-center {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 620px;
+	margin: 0;
+	padding: 0;
+	font-size: 120px;
+	color: #FFE65A;
+	-unity-text-align: middle-center;
+	-unity-text-outline-width: 4px;
+	display: none;
+}
+
+.challenge-center--on {
+	display: flex;
+}
+
+.challenge-center--jackpot {
+	font-size: 64px;
+}

@@ -21,7 +21,6 @@ namespace ProjectOne.UI
 	// 층의 방 배치와 연결(문으로 이어진 두 방 사이 선)은 처음부터 모두 그린다. 방이 없는 자리는 비워 둔다(격자를 그리지 않는다).
 	// 모든 방은 같은 크기의 칸이고, 방문 여부와 관계없이 정보를 모두 보인다. 방문하지 않은 방은 칸을 흐리게 한다.
 	//   일반 방 : 이름 · Lv · 보상 아이콘 · 권장 전투력 · (클리어면 체크)
-	//   제단 방 : 제단 이름 · 인장 아이콘 · (발견했으면) 열린 최고 단계
 	// 시작 방 · 최종 방(층 보스)은 위쪽에 종류 표(입구 · 층 보스)를 단다.
 	// 지금 방은 노란 테두리 + 칸 채움 + "현재 위치" 표 — 클리어 표시(금색 테두리 + 체크)와 겹쳐도 구분된다.
 	// 메인 퀘스트가 가리키는 방은 금빛 테로 강조한다.
@@ -38,14 +37,11 @@ namespace ProjectOne.UI
 			public Table_FieldRoom.Row room;
 			public Table_FieldRoom.Row east;		// 동쪽 문으로 이어진 방 — 선을 이 칸이 그린다
 			public Table_FieldRoom.Row south;		// 남쪽 문으로 이어진 방
-			public Table_FieldAltar.Row altar;		// 제단 방이면 그 제단
-			public VisualElement altarIcon;			// 제단 인장 아이콘 — 제단마다 한 번 입혀 두고 다시 그릴 때 붙이기만 한다
 		}
 
 		private readonly List<Cell> _cells = new List<Cell>(25);
 		private readonly List<GrantedReward> _granted = new List<GrantedReward>();
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
-		private readonly Dictionary<int, VisualElement> _altarIcons = new Dictionary<int, VisualElement>(4);	// 제단 ID → 인장 아이콘 요소
 		private readonly CancellationTokenSource _cts = new CancellationTokenSource();
 
 		private readonly VisualElement _gridArea;
@@ -194,10 +190,6 @@ namespace ProjectOne.UI
 						cell.east = FieldRoomRules.GetNeighbor(cell.room, FieldRoomRules.DoorEast);
 						cell.south = FieldRoomRules.GetNeighbor(cell.room, FieldRoomRules.DoorSouth);
 						cell.root.RegisterCallback<ClickEvent>(onCellClicked);
-						if (cell.room.RoomType == FieldRoomType.Altar)
-						{
-							buildAltarIcon(cell);
-						}
 					}
 					else
 					{
@@ -233,15 +225,7 @@ namespace ProjectOne.UI
 			root.EnableInClassList("field-map-cell--selected", room.ID == _selectedRoomId);
 			root.EnableInClassList("sfx-click", current == false);
 
-			if (cell.altar != null)
-			{
-				drawAltar(cell);
-			}
-			else
-			{
-				drawRoom(root, room, state);
-			}
-
+			drawRoom(root, room, state);
 			drawMarks(root, room);
 			drawType(root, room.RoomType);
 			if (current == true)
@@ -268,18 +252,6 @@ namespace ProjectOne.UI
 			addLabel(power, "field-map-cell__power-text", room.RecommendedPower.ToString("N0"));
 		}
 
-		// 제단 방 — 제단 이름 · 인장 아이콘 · (발견했으면) 열린 최고 단계
-		private static void drawAltar(Cell cell)
-		{
-			addLabel(cell.root, "field-map-cell__name", Loc.Get(cell.altar.Name));
-			if (FieldProgress.IsAltarDiscovered(cell.altar.ID) == true)
-			{
-				addLabel(cell.root, "field-map-cell__level", Loc.Format(Localization.Common_Stage, FieldProgress.GetAltarOpenStage(cell.altar.ID)));
-			}
-
-			cell.root.Add(cell.altarIcon);
-		}
-
 		// 시작 방 · 최종 방의 종류 표 — 칸 위쪽 테에 걸친다
 		private static void drawType(VisualElement root, FieldRoomType type)
 		{
@@ -293,28 +265,6 @@ namespace ProjectOne.UI
 			tag.AddToClassList(start == true ? "field-map-cell__type--start" : "field-map-cell__type--final");
 			addElement(tag, "field-map-cell__type-icon");
 			addLabel(tag, "field-map-cell__type-text", Loc.Get(start == true ? Localization.RoomType_Start : Localization.RoomType_Final));
-		}
-
-		// 제단 인장 아이콘은 제단마다 한 번 만들어 입히고, 층을 다시 골라도 같은 요소를 쓴다 — 로더 요청이 쌓이지 않게.
-		private void buildAltarIcon(Cell cell)
-		{
-			cell.altar = FieldAltarRules.FindByRoom(cell.room.ID);
-			if (cell.altar == null)
-			{
-				return;
-			}
-
-			if (_altarIcons.TryGetValue(cell.altar.ID, out cell.altarIcon) == true)
-			{
-				return;
-			}
-
-			cell.altarIcon = new VisualElement();
-			cell.altarIcon.AddToClassList("field-map-cell__altar-icon");
-			cell.altarIcon.pickingMode = PickingMode.Ignore;
-			_altarIcons.Add(cell.altar.ID, cell.altarIcon);
-			Table_Currency.Row seal = Table_Currency.Get(cell.altar.ActivateCurrency);
-			_icons.SetAsync(cell.altarIcon, (seal != null) ? seal.Icon : string.Empty, _cts.Token).Forget();
 		}
 
 		// 동 · 남 이웃과의 연결선 — 이어진 두 방을 모두 방문했으면 밝게. 선은 이웃 칸 아래로 들어가 칸 사이만 보인다.

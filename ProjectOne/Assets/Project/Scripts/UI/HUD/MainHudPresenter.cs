@@ -21,6 +21,8 @@ namespace ProjectOne.UI
 			EventManager.Instance.Subscribe<CodexChangedEvent>(onCodexChanged);
 			EventManager.Instance.Subscribe<DailyBonusChangedEvent>(onDailyBonusChanged);
 			EventManager.Instance.Subscribe<NoticeChangedEvent>(onNoticeChanged);
+			EventManager.Instance.Subscribe<ChallengeChangedEvent>(onChallengeChanged);
+			EventManager.Instance.Subscribe<DungeonStageStartedEvent>(onDungeonStageStarted);
 
 			view.OnMenuRequested += onMenuRequested;
 
@@ -39,6 +41,8 @@ namespace ProjectOne.UI
 			EventManager.Instance.Unsubscribe<CodexChangedEvent>(onCodexChanged);
 			EventManager.Instance.Unsubscribe<DailyBonusChangedEvent>(onDailyBonusChanged);
 			EventManager.Instance.Unsubscribe<NoticeChangedEvent>(onNoticeChanged);
+			EventManager.Instance.Unsubscribe<ChallengeChangedEvent>(onChallengeChanged);
+			EventManager.Instance.Unsubscribe<DungeonStageStartedEvent>(onDungeonStageStarted);
 
 			if (view != null)
 			{
@@ -53,11 +57,23 @@ namespace ProjectOne.UI
 		{
 			view.ApplyContext(HudContexts.FromState(e.StateType));
 
+			// 던전 상태 알림은 판이 시작된 뒤에 온다 — 나갈 때만 되돌린다.
+			if (e.StateType != typeof(Flow.DungeonState))
+			{
+				view.SetChallenge(false);
+			}
+
 			// 접속한 채 자정을 넘기면 출석 몫이 새로 열린다 — 이동할 때 알림 점을 맞춘다.
 			refreshMenuBadge();
 		}
 
-		// 메뉴 배지 = 미확인 메일 · 안 본 공지 또는 도감·출석에 받을 것.
+		// 도전 콘텐츠는 전용 HUD(ChallengeHud)가 위쪽을 쓴다 — 겹치는 요소를 숨긴다.
+		private void onDungeonStageStarted(DungeonStageStartedEvent e)
+		{
+			view.SetChallenge(e.DungeonType != EDT.Dungeon.Trial && e.DungeonType != EDT.Dungeon.WorldBoss);
+		}
+
+		// 메뉴 배지 = 미확인 메일 · 안 본 공지 또는 도감·출석에 받을 것 또는 도전 콘텐츠의 큰 보상이 남았을 때.
 		private void onMailChanged(MailChangedEvent e)
 		{
 			_hasUnreadMail = e.HasUnread;
@@ -80,9 +96,14 @@ namespace ProjectOne.UI
 			refreshMenuBadge();
 		}
 
+		private void onChallengeChanged(ChallengeChangedEvent e)
+		{
+			refreshMenuBadge();
+		}
+
 		private void refreshMenuBadge()
 		{
-			view.SetMenuBadge(_hasUnreadMail || _hasUnseenNotice || Account.Instance.Codex.HasClaimable || Account.Instance.DailyBonus.HasClaimable);
+			view.SetMenuBadge(_hasUnreadMail || _hasUnseenNotice || Account.Instance.Codex.HasClaimable || Account.Instance.DailyBonus.HasClaimable || Account.Instance.Challenge.HasRemaining);
 		}
 
 		// HUD 가 처음 설 때 한 번 — 그 뒤로는 MailChangedEvent · CodexChangedEvent · DailyBonusChangedEvent 와 상태 전이로 갱신된다.
@@ -177,6 +198,11 @@ namespace ProjectOne.UI
 			else if (result == MenuPopupResult.Rift)
 			{
 				await WorldScreen.OpenRiftAsync(0, ct);
+			}
+			else if (result >= MenuPopupResult.Challenge1 && result <= MenuPopupResult.Challenge3)
+			{
+				int challengeId = result - MenuPopupResult.Challenge1 + 1;
+				await UIManager.Instance.ShowPopupAsync<ChallengePopup, int, NoResult>(UIPopupId.Challenge, challengeId, ct);
 			}
 		}
 	}

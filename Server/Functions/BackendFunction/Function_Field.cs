@@ -944,13 +944,6 @@ namespace BackendFunction
 				maxLevel = Math.Max(maxLevel, te.Current.Value.MonsterLevel);
 			}
 
-			// 제단 판도 단계 레벨로 소환하고, 그 처치도 배치 정산으로 올라온다.
-			Dictionary<int, Table_FieldAltarStage.Row>.Enumerator ae = Table_FieldAltarStage.All().GetEnumerator();
-			while (ae.MoveNext() == true)
-			{
-				maxLevel = Math.Max(maxLevel, ae.Current.Value.MonsterLevel);
-			}
-
 			// 균열 통로 몬스터도 그 월드 보스 레벨로 소환하고, 그 처치도 배치 정산으로 올라온다.
 			Dictionary<int, Table_WorldBoss.Row>.Enumerator we = Table_WorldBoss.All().GetEnumerator();
 			while (we.MoveNext() == true)

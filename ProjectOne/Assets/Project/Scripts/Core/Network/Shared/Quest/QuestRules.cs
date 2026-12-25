@@ -16,8 +16,8 @@ namespace ProjectOne.Shared
 		public int battlePower;			// ReachBattlePower — 최고 전투력 기준
 		public ItemGradeType grade;		// EquipWear 최소 등급
 		public int rank;				// RankUp — MercenaryRank.ID
-		public int altarId;				// AltarClear
-		public int stage;				// AltarClear 단계
+		public int challengeId;			// ChallengeClear — Challenge ID
+		public int stage;				// ChallengeClear 단계
 		public int worldBossId;			// WorldBossKill (0 = 아무 보스)
 		public int count;				// EquipWear 부위 수 · EquipCraft · WorldBossKill 횟수
 	}
@@ -34,7 +34,7 @@ namespace ProjectOne.Shared
 	//   EquipEnhance     Param1=강화 단계          (보유 장비 중 최고)
 	//   EquipCraft       Param1=횟수               (이 퀘스트가 열린 뒤 누적 — 카운터)
 	//   RankUp           Param1=작위(MercenaryRank ID)
-	//   AltarClear       Param1=제단 ID            Param2=단계(비면 1)
+	//   ChallengeClear   Param1=도전 콘텐츠 ID     Param2=단계(비면 1)   (깬 최고 단계 기준)
 	//   WorldBossKill    Param1=월드보스 ID(0=아무 보스)  Param2=횟수(비면 1) — 카운터
 	//
 	// 체인은 ID 오름차순이다 — 클리어한 마지막 ID 보다 큰 것 중 가장 작은 ID 가 다음 퀘스트다.
@@ -94,10 +94,10 @@ namespace ProjectOne.Shared
 					target.rank = parseInt(row.QuestParam_1, 0);
 					return target.rank > 0;
 
-				case QuestTargetType.AltarClear:
-					target.altarId = parseInt(row.QuestParam_1, 0);
+				case QuestTargetType.ChallengeClear:
+					target.challengeId = parseInt(row.QuestParam_1, 0);
 					target.stage = parseInt(row.QuestParam_2, 1);
-					return target.altarId > 0 && target.stage > 0;
+					return target.challengeId > 0 && target.stage > 0;
 
 				case QuestTargetType.WorldBossKill:
 					target.worldBossId = parseInt(row.QuestParam_1, -1);
@@ -140,13 +140,6 @@ namespace ProjectOne.Shared
 		{
 			Table_FieldRoom.Row final = FieldRoomRules.FindFinalRoom(fieldId);
 			return final != null && FieldRoomRules.GetState(field, final.ID) == FieldRoomState.Cleared;
-		}
-
-		// 제단의 그 단계를 클리어했는가 — 단계를 깨면 다음 단계가 열리므로 열린 단계가 더 높으면 깬 것이다.
-		// 마지막 단계는 깨도 기록이 남지 않는다 — 검증 단계에서 목표로 쓰지 못하게 막는다.
-		public static bool IsAltarStageCleared(int openStage, int stage)
-		{
-			return openStage > stage;
 		}
 
 		// ── 체인 ──────────────────────────────────────────────────────

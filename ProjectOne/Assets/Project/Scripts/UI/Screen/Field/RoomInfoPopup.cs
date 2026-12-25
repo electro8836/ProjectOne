@@ -17,7 +17,7 @@ namespace ProjectOne.UI
 	//
 	//   제목   : 방 이름
 	//   머리   : 종류 · 정예 방 칩 + Lv · 권장 전투력 · 클리어 여부와 게이지
-	//   보상   : 바인딩 보상(제단 방이면 제단 이름 · 열린 단계 · 인장 보유). 변이 방이면 배율을 붙인다
+	//   보상   : 바인딩 보상. 변이 방이면 배율을 붙인다
 	//   변이   : 오늘의 위험도 · 효과 목록(설계 4.7). 클리어 전 방이면 "클리어 후 적용". 변이 방이 아니면 숨긴다
 	//   [이동] : 오른쪽 아래 고정. 갈 수 없으면 꺼 두고 이유를 쓴다
 	// 떠 있는 동안 진행이 바뀌면 다시 그린다.
@@ -42,7 +42,6 @@ namespace ProjectOne.UI
 		private Label _elite;
 		private Label _info;
 		private Label _rewardCaption;
-		private Label _altarText;
 		private Label _rewardMult;
 		private VisualElement _mutation;
 		private VisualElement _mutationPips;
@@ -60,7 +59,6 @@ namespace ProjectOne.UI
 			_elite = root.Q<Label>("elite");
 			_info = root.Q<Label>("info");
 			_rewardCaption = root.Q<Label>("reward-caption");
-			_altarText = root.Q<Label>("altar");
 			_rewardMult = root.Q<Label>("reward-mult");
 			_mutation = root.Q("mutation");
 			_mutationPips = root.Q("mutation-pips");
@@ -149,22 +147,14 @@ namespace ProjectOne.UI
 			_type.text = formatRoomType(room.RoomType);
 			setDisplay(_elite, FieldRoomRules.IsEliteRoom(room));
 
-			bool isAltar = room.RoomType == FieldRoomType.Altar;
-			bindHead(room, isAltar);
-			bindReward(room, isAltar);
+			bindHead(room);
+			bindReward(room);
 			bindMutation(room);
 			bindMove(room);
 		}
 
-		private void bindHead(Table_FieldRoom.Row room, bool isAltar)
+		private void bindHead(Table_FieldRoom.Row room)
 		{
-			if (isAltar == true)
-			{
-				setDisplay(_info, false);
-				return;
-			}
-
-			setDisplay(_info, true);
 			string state;
 			if (FieldProgress.GetState(room.ID) == FieldRoomState.Cleared)
 			{
@@ -179,25 +169,8 @@ namespace ProjectOne.UI
 			_info.text = Loc.Format(Localization.Room_Info, room.MonsterLevel, room.RecommendedPower.ToString("N0"), state);
 		}
 
-		private void bindReward(Table_FieldRoom.Row room, bool isAltar)
+		private void bindReward(Table_FieldRoom.Row room)
 		{
-			if (isAltar == true)
-			{
-				_rewardCaption.text = Loc.Get(Localization.Common_Altar);
-				hideRewards(0);
-				setDisplay(_rewardMult, false);
-				Table_FieldAltar.Row altar = FieldAltarRules.FindByRoom(room.ID);
-				setDisplay(_altarText, altar != null);
-				if (altar != null)
-				{
-					int seals = CurrencyManager.Instance.GetAmount(altar.ActivateCurrency);
-					_altarText.text = Loc.Format(Localization.Room_AltarInfo, Loc.Get(altar.Name), FieldProgress.GetAltarOpenStage(altar.ID), seals.ToString("N0"));
-				}
-
-				return;
-			}
-
-			setDisplay(_altarText, false);
 			_rewardCaption.text = Loc.Get(Localization.Room_BindingReward);
 
 			// 변이 방이면 배율 — 클리어 전이면 흐리게(클리어 후 적용)
@@ -300,7 +273,7 @@ namespace ProjectOne.UI
 
 			if (director.CanLeave == false)
 			{
-				return (director.InEncounter == true) ? Loc.Get(Localization.Room_InEncounter) : Loc.Get(Localization.Room_InAltar);
+				return Loc.Get(Localization.Room_InEncounter);
 			}
 
 			if (director.CurrentFieldId == room.FieldID && director.CanTeleport(room.ID) == false)
@@ -321,8 +294,6 @@ namespace ProjectOne.UI
 					return Loc.Get(Localization.RoomType_Side);
 				case FieldRoomType.Final:
 					return Loc.Get(Localization.RoomType_Final);
-				case FieldRoomType.Altar:
-					return Loc.Get(Localization.Common_Altar);
 				default:
 					return Loc.Get(Localization.Common_Normal);
 			}

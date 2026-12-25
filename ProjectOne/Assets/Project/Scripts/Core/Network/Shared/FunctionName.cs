@@ -22,8 +22,6 @@ namespace ProjectOne.Shared
 		public const string FieldRoomClear = "FieldRoomClear";
 		public const string FieldFloorReward = "FieldFloorReward";
 		public const string OfflineClaim = "OfflineClaim";
-		public const string FieldAltarStart = "FieldAltarStart";
-		public const string FieldAltarSettle = "FieldAltarSettle";
 		public const string EquipmentEnhance = "EquipmentEnhance";
 		public const string EquipmentPromote = "EquipmentPromote";
 		public const string EquipmentTransfer = "EquipmentTransfer";
@@ -50,6 +48,9 @@ namespace ProjectOne.Shared
 		public const string MercenaryTrialSettle = "MercenaryTrialSettle";
 		public const string WorldBossStart = "WorldBossStart";
 		public const string WorldBossSettle = "WorldBossSettle";
+		public const string ChallengeStart = "ChallengeStart";
+		public const string ChallengeSettle = "ChallengeSettle";
+		public const string ChallengeSweep = "ChallengeSweep";
 		public const string CodexClaim = "CodexClaim";
 		public const string SaveTalent = "SaveTalent";
 

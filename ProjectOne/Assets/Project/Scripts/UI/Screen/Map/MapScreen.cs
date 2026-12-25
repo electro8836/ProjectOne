@@ -38,7 +38,6 @@ namespace ProjectOne.UI
 			MapSetting.TeleportButton,
 			MapSetting.Chest,
 			MapSetting.Boss,
-			MapSetting.Altar,
 			MapSetting.Quest,
 			MapSetting.Npc,
 			MapSetting.Portal

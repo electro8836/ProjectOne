@@ -173,8 +173,8 @@ namespace ProjectOne.UI
 					return Loc.Get(Localization.Quest_EquipCraft);
 				case QuestTargetType.RankUp:
 					return Loc.Get(Localization.Quest_RankUp);
-				case QuestTargetType.AltarClear:
-					return Loc.Get(Localization.Quest_AltarClear);
+				case QuestTargetType.ChallengeClear:
+					return Loc.Get(Localization.Quest_ChallengeClear);
 				case QuestTargetType.WorldBossKill:
 					return Loc.Get(Localization.Quest_WorldBossKill);
 				default:
