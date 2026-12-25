@@ -321,18 +321,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_UI
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: cf292581dcd50a6458765e4747c8ce6d
-    m_Address: UIPrefab_FieldMapScreen
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d27de2ae8348b9a4b8c879d1666b35f3
-    m_Address: UIPrefab_RoomInfoPopup
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Prefabs_UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d8c96e48519741d4daed28e979877e94
     m_Address: UIPrefab_ChallengePopup
     m_ReadOnly: 0

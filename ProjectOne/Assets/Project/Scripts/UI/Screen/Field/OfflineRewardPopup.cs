@@ -9,7 +9,7 @@ namespace ProjectOne.UI
 	// OfflineRewardFlow 가 ShowPopupAsync 로 열고, [받기] 면 true, 닫으면 false 를 돌려받는다.
 	//
 	//   시간   : 누적 시간 / 최대 시간. 최대면 "가득 참" 칩과 금색
-	//   사냥터 : 층 · 방 이름
+	//   사냥터 : 지역 · 방 이름
 	//   보상   : 처치 · 경험치 · 골드 · 바인딩 보상 횟수(0 이면 줄을 숨긴다)
 	public class OfflineRewardPopup : UIPopup<OfflineReward, bool>
 	{

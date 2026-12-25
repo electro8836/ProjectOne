@@ -14,6 +14,8 @@ namespace EDT {
             public int RoomSpacing { get; set; } = 0;
             public int CompleteRewardGroupID { get; set; } = 0;
             public int FloorBoundRewardGroupID { get; set; } = 0;
+            public int SignX { get; set; } = 0;
+            public int SignY { get; set; } = 0;
         }
 
         public const string Filename = "edt_field.bytes";
@@ -43,6 +45,8 @@ namespace EDT {
                 row.RoomSpacing = reader.ReadInt32();
                 row.CompleteRewardGroupID = reader.ReadInt32();
                 row.FloorBoundRewardGroupID = reader.ReadInt32();
+                row.SignX = reader.ReadInt32();
+                row.SignY = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

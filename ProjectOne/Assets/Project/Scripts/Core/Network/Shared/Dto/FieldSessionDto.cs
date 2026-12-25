@@ -28,10 +28,10 @@ namespace ProjectOne.Shared
 		// 방 진행 — 열렸거나 방문한 방만 담는다. 없는 방은 잠김이다 (월드진행 설계 4장)
 		public List<FieldRoomDto> rooms = new List<FieldRoomDto>();
 
-		// 층별 마지막으로 있던 방 — 층에 다시 들어가면 그 방에서 시작한다 (설계 7.3). 층 완주 보상 수령 여부도 여기 둔다.
+		// 지역별 마지막으로 있던 방 — 지역에 다시 들어가면 그 방에서 시작한다 (설계 7.3). 지역 완주 보상 수령 여부도 여기 둔다.
 		public List<FieldFloorDto> floors = new List<FieldFloorDto>();
 
-		// 마지막으로 머문 사냥터(클리어한 방) — 공략 · 수호자 · 층 보스에서 지면 여기서 부활한다 (설계 4.5). 없으면 0.
+		// 마지막으로 머문 사냥터(클리어한 방) — 공략 · 수호자 · 지역 보스에서 지면 여기서 부활한다 (설계 4.5). 없으면 0.
 		public int huntRoomId;
 
 		// 마지막 접속 시각(서버 시각, UTC ms) — 필드 정산 · 세션 교체 · 로그인 때 적는다. 0 이면 아직 없다 (오프라인보상 설계 2.1).
@@ -103,6 +103,6 @@ namespace ProjectOne.Shared
 	{
 		public int fieldId;
 		public int roomId;
-		public bool rewarded;			// 층 완주 보상(모든 방 클리어)을 받았다
+		public bool rewarded;			// 지역 완주 보상(모든 방 클리어)을 받았다
 	}
 }

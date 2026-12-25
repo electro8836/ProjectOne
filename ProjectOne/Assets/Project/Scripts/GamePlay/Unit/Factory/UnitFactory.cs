@@ -81,7 +81,7 @@ namespace ProjectOne.Unit
 			HeroAspectRegistry.Instance.Register(_talentAspect);
 			HeroAspectRegistry.Instance.ApplyAll(hero);
 
-			// 다른 층 이동으로 새로 만든 히어로면 이전 히어로의 쿨타임을 이어받는다(던전 입장은 보관분이 비어 있다).
+			// 다른 지역 이동으로 새로 만든 히어로면 이전 히어로의 쿨타임을 이어받는다(던전 입장은 보관분이 비어 있다).
 			// 보유 스킬은 SkillAspect 가 등록하므로 ApplyAll 이후여야 한다.
 			HeroCooldownCarry.Restore(hero.SkillContainer);
 

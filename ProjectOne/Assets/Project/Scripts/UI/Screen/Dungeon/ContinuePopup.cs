@@ -55,7 +55,7 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 공략 중 사망 · 수호자 · 층 보스 패배 — 마지막 사냥터에서 부활하고 그 방의 공략은 처음부터다 (월드진행 설계 4.5).
+		// 공략 중 사망 · 수호자 · 지역 보스 패배 — 마지막 사냥터에서 부활하고 그 방의 공략은 처음부터다 (월드진행 설계 4.5).
 		public static ContinuePopupData ForClearDefeat(bool encounter)
 		{
 			ContinuePopupData data = new ContinuePopupData();
@@ -66,7 +66,7 @@ namespace ProjectOne.UI
 			return data;
 		}
 
-		// 층 보스 패배 — 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (월드진행 설계 4.5).
+		// 지역 보스 패배 — 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (월드진행 설계 4.5).
 		public static ContinuePopupData ForFloorBossDefeat()
 		{
 			ContinuePopupData data = new ContinuePopupData();

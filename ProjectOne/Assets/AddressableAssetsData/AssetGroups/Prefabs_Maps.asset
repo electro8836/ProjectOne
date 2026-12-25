@@ -33,6 +33,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Maps
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 42ee63b4328359d4dbaf72a2a0769b34
+    m_Address: MapPrefab_FieldRoom_10104
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4c1c5e8197be76b46a46fad7c838ffee
     m_Address: MapPrefab_FieldRoom_Grass_Large
     m_ReadOnly: 0
@@ -41,6 +47,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5b0c16271395aeb46b4527c1a6ff866e
     m_Address: MapPrefab_FieldRoom_Grass_Medium
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d4438e1e38772d4bb308d11b3843868
+    m_Address: MapPrefab_FieldRoom_10108
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5fee0cc71e14d7f449a968ac9753e19d
+    m_Address: MapPrefab_FieldRoom_10103
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps
@@ -65,6 +83,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 80afe884ab202e54e8b56b7447aa3e8c
     m_Address: MapPrefab_RuneMine
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Maps
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1cc87ffdee443342bac03c22c3ef9bf
+    m_Address: MapPrefab_FieldRoom_10112
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Maps

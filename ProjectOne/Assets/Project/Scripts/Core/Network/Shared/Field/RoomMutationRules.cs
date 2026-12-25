@@ -13,8 +13,8 @@ namespace ProjectOne.Shared
 
 	// 방 변이 (월드진행 설계 4.7). 클라·서버 공용.
 	//
-	//   선정 : 갱신일(ResetDay) · 층 ID 로 만든 시드 하나로 정한다. 저장하지 않으므로 모든 유저 · 클라 · 서버가 같은 결과를 본다.
-	//          층마다 방 수(#RoomMutationCount) → 방(일반 · 곁가지) → 위험도(#RoomMutationRisk) → 효과(겹치지 않게 위험도의 효과 수만큼).
+	//   선정 : 갱신일(ResetDay) · 지역 ID 로 만든 시드 하나로 정한다. 저장하지 않으므로 모든 유저 · 클라 · 서버가 같은 결과를 본다.
+	//          지역마다 방 수(#RoomMutationCount) → 방(일반 · 곁가지) → 위험도(#RoomMutationRisk) → 효과(겹치지 않게 위험도의 효과 수만큼).
 	//   적용 : 그 유저가 클리어한 방에만 건다. 바인딩 보상 수량에만 배율을 건다(게이지 · 일반 드랍은 그대로).
 	public static class RoomMutationRules
 	{
@@ -23,7 +23,7 @@ namespace ProjectOne.Shared
 
 		private static readonly List<RoomMutation> _empty = new List<RoomMutation>();
 
-		// 계산한 갱신일과 층별 결과 — 하루가 넘어가면 통째로 버린다.
+		// 계산한 갱신일과 지역별 결과 — 하루가 넘어가면 통째로 버린다.
 		private static int _cachedDay = int.MinValue;
 		private static readonly Dictionary<int, List<RoomMutation>> _byField = new Dictionary<int, List<RoomMutation>>();
 
@@ -37,7 +37,7 @@ namespace ProjectOne.Shared
 
 		// ── 선정 ──────────────────────────────────────────────────────
 
-		// 그날 그 층의 변이 방 목록. 없으면 빈 목록.
+		// 그날 그 지역의 변이 방 목록. 없으면 빈 목록.
 		public static IReadOnlyList<RoomMutation> GetFloor(int resetDay, int fieldId)
 		{
 			if (resetDay != _cachedDay)
@@ -132,7 +132,7 @@ namespace ProjectOne.Shared
 		}
 
 		// 정예 출몰 — 정예 방이면 그 방의 정예 확률에 배율을 건다.
-		// 정예 방이 아니면 같은 층 정예 방(ID 가 가장 작은 방)의 정예 그룹 · 확률을 빌린다. 빌릴 방이 없으면 false.
+		// 정예 방이 아니면 같은 지역 정예 방(ID 가 가장 작은 방)의 정예 그룹 · 확률을 빌린다. 빌릴 방이 없으면 false.
 		public static bool TryGetEliteSpawn(Table_FieldRoom.Row room, Table_RoomMutation.Row effect, out int[] groups, out int chance)
 		{
 			groups = null;

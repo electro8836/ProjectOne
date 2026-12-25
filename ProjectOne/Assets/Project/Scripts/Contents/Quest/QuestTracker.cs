@@ -101,7 +101,7 @@ namespace ProjectOne.Quests
 
 		// ── 이벤트 ────────────────────────────────────────────────────
 
-		// 방 클리어·층 보스 — 방 상태가 바뀔 때마다 온다.
+		// 방 클리어·지역 보스 — 방 상태가 바뀔 때마다 온다.
 		private void onFieldProgressChanged(FieldProgressChangedEvent e)
 		{
 			reevaluate();

@@ -6,7 +6,7 @@ namespace ProjectOne.Shared
 	// 도감 규칙 — 항목 목록 · 처치 단계 · 수령 · 완성 보너스. 클라·서버 공용 (도감 설계).
 	//
 	// 항목 목록은 별도 테이블 없이 기존 테이블에서 파생한다(7.1).
-	//   몬스터 — 층(Field) 순서대로 방의 일반 · 정예 스폰 그룹과 조우 스폰 그룹에서 처음 나오는 층에 둔다.
+	//   몬스터 — 지역(Field) 순서대로 방의 일반 · 정예 스폰 그룹과 조우 스폰 그룹에서 처음 나오는 지역에 둔다.
 	//            월드보스(WorldBoss)는 그 월드의 마지막 줄(fieldId 0)이다.
 	//            기사 · 도전 콘텐츠 몬스터 · 월드보스 소환물은 이 경로에 없어 도감에 들어오지 않는다.
 	//   장비   — Equipment 전 행, 티어별.
@@ -91,7 +91,7 @@ namespace ProjectOne.Shared
 			}
 		}
 
-		// 서식지 — 그 몬스터가 나오는 층(방 스폰 · 조우), 층 순서대로. 월드보스는 비어 있다.
+		// 서식지 — 그 몬스터가 나오는 지역(방 스폰 · 조우), 지역 순서대로. 월드보스는 비어 있다.
 		public static void CollectHabitat(int monsterId, List<Table_Field.Row> buffer)
 		{
 			Dictionary<int, Table_FieldRoom.Row>.Enumerator e = Table_FieldRoom.All().GetEnumerator();
@@ -210,7 +210,7 @@ namespace ProjectOne.Shared
 			return row;
 		}
 
-		// 그 몬스터의 마지막 처치 단계. 층 보스 · 미니 보스는 한 번만 잡을 수 있어 1단계뿐이다(도감 설계 3.2).
+		// 그 몬스터의 마지막 처치 단계. 지역 보스 · 미니 보스는 한 번만 잡을 수 있어 1단계뿐이다(도감 설계 3.2).
 		public static int GetMaxStep(int monsterId)
 		{
 			Table_Monster.Row monster = Table_Monster.Get(monsterId);
@@ -557,7 +557,7 @@ namespace ProjectOne.Shared
 				addMonster(bosses[i].MonsterID, bosses[i].WorldID, 0);
 			}
 
-			// 월드 순으로 다시 세운다 — 월드보스가 다음 월드의 층보다 뒤에 붙었다.
+			// 월드 순으로 다시 세운다 — 월드보스가 다음 월드의 지역보다 뒤에 붙었다.
 			_monsters.Sort(compareEntry);
 
 			for (int i = 0; i < _monsters.Count; i++)
@@ -649,7 +649,7 @@ namespace ProjectOne.Shared
 			return (byWorld != 0) ? byWorld : a.Order.CompareTo(b.Order);
 		}
 
-		// 월드 → 층 칸(넣은 순서) → 월드보스 줄.
+		// 월드 → 지역 칸(넣은 순서) → 월드보스 줄.
 		private static int compareEntry(MonsterEntry a, MonsterEntry b)
 		{
 			int byWorld = a.worldId.CompareTo(b.worldId);

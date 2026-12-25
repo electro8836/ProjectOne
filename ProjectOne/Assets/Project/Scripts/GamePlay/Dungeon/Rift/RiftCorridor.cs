@@ -15,9 +15,9 @@ using ProjectOne.Unit;
 
 namespace ProjectOne.Dungeon
 {
-	// 균열 통로 (균열 설계 3.1 · 4.1) — 고른 월드의 방 타일로 RiftLayout 을 칠해 한 맵을 만들고, 히어로를 보스 포탈까지 이끈다.
+	// 균열 통로 (균열 설계 3.1 · 4.1) — 울타리 방 타일로 RiftLayout 을 칠해 한 맵을 만들고, 히어로를 보스 포탈까지 이끈다.
 	//
-	// 그 월드 첫 층 시작 방 프리펩을 띄워 바닥 · 벽 타일(룰 타일)을 그대로 쓴다 — 그리드 · 렌더러 · TilemapGrid 연결이 이미 되어 있다.
+	// 모든 월드가 같은 틀(TemplateAddress)을 띄워 바닥 · 벽 타일(룰 타일)을 그대로 쓴다 — 그리드 · 렌더러 · TilemapGrid 연결이 이미 되어 있다.
 	// 방의 문 하나를 통로 끝 벽으로 옮겨 보스 포탈로 쓰고, 나머지 문은 숨긴다.
 	// 아레나 맵과 겹치지 않게 멀리 띄우고 MapManager.AddGrid 로 등록한다 — 충돌 · 플로우필드는 히어로가 있는 그리드를 따른다.
 	//
@@ -52,6 +52,9 @@ namespace ProjectOne.Dungeon
 		private const string ChestSprite = "ItemIcon_Chest_02";
 		private const string ChestHintSprite = "PictoIcon_Arrow_Next";
 		private const string ChestSortingLayer = "GamePlay";
+
+		// 통로의 틀 — 벽이 울타리 룰 타일이라 칠하기만 하면 테두리가 보인다. 지역 방은 벽을 그리지 않아 틀로 쓸 수 없다.
+		private const string TemplateAddress = "MapPrefab_FieldRoom_Grass_Medium";
 
 		private const string FloorMapName = "Tilemap_Floor";
 		private const string WallMapName = "Tilemap_Wall";
@@ -110,17 +113,10 @@ namespace ProjectOne.Dungeon
 			get { return _waypoints[_passed]; }
 		}
 
-		// 통로를 만든다. 템플릿 방이 없으면 null.
+		// 통로를 만든다. 템플릿 방을 띄우지 못하면 null.
 		public static async UniTask<RiftCorridor> CreateAsync(Table_WorldBoss.Row boss, int seed, int eliteMultiplier, int chests, CancellationToken ct)
 		{
-			Table_FieldRoom.Row template = findTemplateRoom(boss.WorldID);
-			if (template == null)
-			{
-				Debug.LogError($"[RiftCorridor] 월드 {boss.WorldID} 의 시작 방이 없습니다.");
-				return null;
-			}
-
-			GameObject go = await AddressableHelper.TryInstantiateAsync(template.Prefab, MapManager.Instance.ContainerRoot, false, ct);
+			GameObject go = await AddressableHelper.TryInstantiateAsync(TemplateAddress, MapManager.Instance.ContainerRoot, false, ct);
 			if (go == null)
 			{
 				return null;
@@ -174,13 +170,6 @@ namespace ProjectOne.Dungeon
 
 		// ── 만들기 ────────────────────────────────────────────────────
 
-		// 그 월드 첫 층의 시작 방 — 통로 바닥 · 벽 타일과 보스 포탈 문을 빌린다.
-		private static Table_FieldRoom.Row findTemplateRoom(int worldId)
-		{
-			Table_Field.Row first = FieldRoomRules.FindEdgeField(worldId, false);
-			return (first != null) ? FieldRoomRules.FindStartRoom(first.ID) : null;
-		}
-
 		private bool build(GameObject go)
 		{
 			FieldRoom room = go.GetComponent<FieldRoom>();
@@ -220,14 +209,6 @@ namespace ProjectOne.Dungeon
 
 			go.transform.position = Origin;
 			paint(floor, wall, floorTile, wallTile);
-
-			// 방에 따라 벽 타일맵을 충돌 전용으로 숨기고 다른 층(절벽 · 윗면)으로 테두리를 그린다.
-			// 통로는 벽 타일(울타리 룰 타일)만 칠하므로 벽을 그대로 보인다 — 초원 방(Grass_*)과 같은 모습이다.
-			TilemapRenderer wallRenderer = wall.GetComponent<TilemapRenderer>();
-			if (wallRenderer != null)
-			{
-				wallRenderer.enabled = true;
-			}
 
 			_grid = room.Grid;
 			MapManager.Instance.AddGrid(_grid);
@@ -432,7 +413,7 @@ namespace ProjectOne.Dungeon
 			return _grid.CellToWorld(new Vector3Int(cell.x, cell.y, 0)) - new Vector2(FieldRoom.CellSize * 0.5f, FieldRoom.CellSize * 0.5f);
 		}
 
-		// 마지막 층의 방 스폰 그룹 — 월드의 몬스터 구성을 따른다 (설계 3.1).
+		// 마지막 지역의 방 스폰 그룹 — 월드의 몬스터 구성을 따른다 (설계 3.1).
 		private void collectSpawnRows(int worldId)
 		{
 			Table_Field.Row last = FieldRoomRules.FindEdgeField(worldId, true);

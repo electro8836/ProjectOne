@@ -1,5 +1,4 @@
-/* 모험 탭 — 보라 제목 판 아래 [필드 | 균열] 토글 · 월드 판.
-   필드: 층 칩 · 층 지도 판(남은 자리에 맞춰 배율) / 균열: 큰 그림 · 설명 · 옵션 · 보상 · 소환석 · 버튼.
+/* 모험 탭 — 보라 제목 판 아래 월드 줄 · 월드 지도. 지도의 월드보스를 누르면 균열 포탈(큰 그림 · 설명 · 옵션 · 보상 · 소환석 · 버튼)로 바뀐다.
    네비게이션 바 위까지 쓴다 */
 
 .world {
@@ -7,11 +6,7 @@
 }
 
 .world .header,
-.world-banner,
-.world-toggle,
-.world__floors,
-.world .field-map__progress,
-.world .field-map__hint,
+.world-bar,
 .boss-text,
 .rift-options-head,
 .rift-options,
@@ -23,289 +18,635 @@
 
 .world__body {
 	flex-grow: 1;
-	padding: 20px 40px 24px 40px;
 	margin: 0 -6px;
 	background-color: #16141F;
 }
 
-/* ── 월드 판 — 월드 그림(Table_World.Icon)을 어둡게 깔고 가운데에 번호 · 이름 · 진행도 ── */
-.world-banner {
+/* ── 월드 줄 — ◀ 번호 · 이름 · 진행도 ▶ ── */
+.world-bar {
 	flex-direction: row;
 	align-items: center;
-	height: 150px;
-	margin: 0 -16px 14px -16px;
-	border-width: 4px;
-	border-radius: 22px;
-	border-color: #FFE65A;
-	background-color: #2C2646;
-	-unity-background-scale-mode: scale-and-crop;
-	overflow: hidden;
+	height: 80px;
+	padding: 0 8px;
+	background-color: #110D22;
 }
 
-.world-banner__shade {
-	position: absolute;
-	left: 0;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	background-color: rgba(10, 8, 20, 0.5);
-}
-
-.world-banner__arrow,
-.unity-button.world-banner__arrow:hover:enabled,
-.unity-button.world-banner__arrow:active:enabled {
-	width: 110px;
+.world-bar__arrow,
+.unity-button.world-bar__arrow:hover:enabled,
+.unity-button.world-bar__arrow:active:enabled {
+	width: 100px;
 	height: 100%;
 	margin: 0;
 	padding: 0;
 	border-width: 0;
 	background-color: rgba(0, 0, 0, 0);
 	background-image: none;
-	font-size: 52px;
-	color: #FFFFFF;
+	font-size: 48px;
+	color: #9678E6;
 	-unity-font-style: bold;
-	-unity-text-outline-width: 2px;
 }
 
-.world-banner__arrow:disabled {
+.world-bar__arrow:disabled {
 	opacity: 1;
-	color: #5A5470;
+	color: #463C64;
 }
 
-.world-banner__center {
-	flex-grow: 1;
-	align-items: center;
-	justify-content: center;
-}
-
-.world-banner__number {
-	margin: 0;
-	padding: 2px 22px 4px 22px;
+.world-bar__number {
+	margin: 0 18px 0 8px;
+	padding: 4px 18px;
 	border-width: 3px;
-	border-radius: 19px;
-	border-color: #C8964A;
-	background-color: #5A4024;
+	border-radius: 20px;
+	border-color: #F5C442;
+	background-color: #3C2A60;
 	font-size: 24px;
-	color: #FFE65A;
+	color: #F5C442;
 	-unity-font-style: bold;
+	-unity-text-outline-width: 0;
 }
 
-.world-banner__name {
-	margin: 2px 0 0 0;
+.world-bar__name {
+	flex-grow: 1;
+	flex-shrink: 1;
+	margin: 0;
 	padding: 0;
-	font-size: 54px;
+	font-size: 44px;
 	color: #FFFFFF;
 	-unity-font-style: bold;
-	-unity-text-outline-width: 2px;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-.world-banner__progress {
-	flex-direction: row;
-	align-items: center;
-	margin-top: 2px;
-}
-
-.world-banner__gauge {
-	width: 280px;
-	height: 16px;
-	border-radius: 8px;
-	background-color: #0E0C16;
+.world-bar__gauge {
+	width: 230px;
+	height: 20px;
+	border-radius: 10px;
+	background-color: #261E3E;
 	overflow: hidden;
 }
 
-.world-banner__gauge-fill {
+.world-bar__gauge-fill {
 	height: 100%;
 	width: 0;
-	background-color: #FAC846;
+	background-color: #F5C442;
 }
 
-.world-banner__percent {
-	margin: 0 0 0 14px;
-	padding: 0;
-	font-size: 24px;
-	color: #FFE65A;
-	-unity-font-style: bold;
-}
-
-/* ── 필드 · 균열 토글 — 고른 쪽만 면이 찬다. 균열은 금색 ── */
-.world-toggle {
-	flex-direction: row;
-	align-self: center;
-	width: 840px;
-	height: 80px;
-	margin: 0 0 14px 0;
-	padding: 6px;
-	border-width: 4px;
-	border-radius: 40px;
-	border-color: #2E2A40;
-	background-color: #1C1A28;
-}
-
-.world-toggle__item,
-.unity-button.world-toggle__item:hover:enabled,
-.unity-button.world-toggle__item:active:enabled {
-	flex-grow: 1;
-	flex-basis: 0;
-	flex-direction: row;
-	align-items: center;
-	justify-content: center;
+.world-bar__percent {
+	width: 84px;
 	margin: 0;
 	padding: 0;
-	border-width: 0;
-	border-radius: 32px;
-	background-color: rgba(0, 0, 0, 0);
-	background-image: none;
-}
-
-.world-toggle__item--on,
-.unity-button.world-toggle__item--on:hover:enabled,
-.unity-button.world-toggle__item--on:active:enabled {
-	border-width: 4px;
-	border-color: #FFE65A;
-	background-color: #3E3464;
-}
-
-#mode-boss.world-toggle__item--on,
-.unity-button#mode-boss.world-toggle__item--on:hover:enabled {
-	background-color: #5A4024;
-}
-
-.world-toggle__text {
-	margin: 0;
-	padding: 0;
-	font-size: 36px;
-	color: #B4AAC8;
+	font-size: 26px;
+	color: #F5C442;
 	-unity-font-style: bold;
-}
-
-.world-toggle__item--on .world-toggle__text {
-	color: #FFFFFF;
-	-unity-text-outline-width: 2px;
-}
-
-.world-toggle__crown {
-	width: 40px;
-	height: 40px;
-	margin-right: 12px;
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Pictogram/PictoIcon_Crown.Png");
-	-unity-background-scale-mode: scale-to-fit;
-	-unity-background-image-tint-color: #8C84A0;
-}
-
-.world-toggle__item--on .world-toggle__crown {
-	-unity-background-image-tint-color: #FFFFFF;
-}
-
-.world-toggle__lock {
-	width: 30px;
-	height: 30px;
-	margin-left: 10px;
-	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Lock_02.png");
-	-unity-background-scale-mode: scale-to-fit;
+	-unity-text-align: middle-right;
 }
 
 .world__view {
 	flex-grow: 1;
+	flex-basis: 0;
 }
 
 .world__view--hidden {
 	display: none;
 }
 
-/* ── 층 칩 — 층 번호 · 지역 이름 · 상태(✓ 또는 진행 %). 고른 층은 노란 테두리, 열리지 않은 층은 흐리게 ── */
-.world__floors {
-	height: 92px;
-	margin: 0 0 16px 0;
+.world__rift {
+	padding: 20px 40px 24px 40px;
 }
 
-.world__floors .unity-scroll-view__content-container {
-	flex-direction: row;
+/* ── 월드 지도 — 1080x1976 판을 아래쪽에 맞춰 놓고 넘치는 위쪽을 자른다. 덮개 자리는 Tools/pixelui/generate_world_map.py 의 COVER 와 같다 ── */
+.world-map {
+	overflow: hidden;
 }
 
-.world-floor,
-.unity-button.world-floor:hover:enabled,
-.unity-button.world-floor:active:enabled {
+.world-map__board {
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	width: 1080px;
+	height: 1976px;
+	margin-left: -540px;
+}
+
+.world-map__image,
+.world-map__marks {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1080px;
+	height: 1976px;
+}
+
+/* 긴 화면을 채우도록 그림 위쪽에 바다가 더 있다 */
+.world-map__image {
+	top: -320px;
+	height: 2296px;
+	-unity-background-scale-mode: stretch-to-fill;
+}
+
+.world-map__cover {
+	position: absolute;
+	left: 0;
+	width: 1080px;
+	-unity-background-scale-mode: stretch-to-fill;
+}
+
+.world-map__cover--2 {
+	top: 1100px;
+	height: 460px;
+}
+
+.world-map__cover--3 {
+	top: 770px;
+	height: 520px;
+}
+
+.world-map__cover--4 {
+	top: 0;
+	height: 950px;
+}
+
+.world-map__cover--off {
+	opacity: 0;
+}
+
+.world-map__cover--fade {
+	transition-property: opacity;
+	transition-duration: 1.6s;
+}
+
+/* 월드보스 — 자리(left · top)는 그림 가운데 */
+.world-map__boss {
+	position: absolute;
+	width: 340px;
+	height: 250px;
+	margin-left: -170px;
+	margin-top: -115px;
+	align-items: center;
+}
+
+.world-map__boss-portrait {
+	width: 260px;
+	height: 200px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.world-map__boss--locked .world-map__boss-portrait {
+	-unity-background-image-tint-color: #22101E;
+}
+
+.world-map__boss-plate {
 	flex-direction: row;
 	align-items: center;
-	width: 260px;
-	height: 92px;
-	margin: 0 16px 0 0;
-	padding: 0 0 0 22px;
-	border-width: 4px;
-	border-radius: 20px;
-	border-color: #6E5CAA;
-	background-color: #2C2646;
-	background-image: none;
+	margin-top: 4px;
+	padding: 6px 20px;
+	border-width: 3px;
+	border-radius: 22px;
+	border-color: #DC5A5A;
+	background-color: #781822;
 }
 
-.world-floor--selected,
-.unity-button.world-floor--selected:hover:enabled,
-.unity-button.world-floor--selected:active:enabled {
+.world-map__boss--locked .world-map__boss-plate {
+	border-color: #6E6482;
+	background-color: #2E283C;
+}
+
+.world-map__boss-kind,
+.world-map__boss-name {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #FFDCD2;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 0;
+	white-space: nowrap;
+}
+
+.world-map__boss-kind {
+	margin-right: 10px;
+	color: #FFB4A0;
+}
+
+.world-map__boss--locked .world-map__boss-kind,
+.world-map__boss--locked .world-map__boss-name {
+	color: #B0AAC4;
+}
+
+.world-map__hero {
+	position: absolute;
+	width: 170px;
+	height: 170px;
+	margin-left: -85px;
+	margin-top: -146px;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+/* ── 방 표시 — 자리(left · top)는 동그라미 가운데. 테두리 색이 상태다 ── */
+.world-room {
+	position: absolute;
+	width: 100px;
+	height: 100px;
+	margin-left: -50px;
+	margin-top: -50px;
+	align-items: center;
+	justify-content: center;
+}
+
+.world-room__face {
+	width: 82px;
+	height: 82px;
+	align-items: center;
+	justify-content: center;
+	border-width: 8px;
+	border-radius: 41px;
+	border-color: #ECE8F5;
+	background-color: #3A3254;
+}
+
+.world-room__text {
+	margin: 0;
+	padding: 0;
+	font-size: 32px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	-unity-text-align: middle-center;
+}
+
+.world-room__level {
+	position: absolute;
+	left: -20px;
+	right: -20px;
+	top: 88px;
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	-unity-text-align: middle-center;
+}
+
+.world-room__check {
+	display: none;
+	width: 46px;
+	height: 46px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_check.png");
+	-unity-background-scale-mode: scale-to-fit;
+	-unity-background-image-tint-color: #FFEC96;
+}
+
+.world-room__mutation {
+	display: none;
+	position: absolute;
+	left: 62px;
+	top: -8px;
+	margin: 0;
+	padding: 2px 10px;
+	border-radius: 12px;
+	background-color: #C84A28;
+	font-size: 20px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	-unity-text-outline-width: 0;
+}
+
+.world-room--mutation .world-room__mutation {
+	display: flex;
+}
+
+/* 정예 사냥터 */
+.world-room--elite .world-room__face {
+	border-color: #B058E6;
+	background-color: #462860;
+}
+
+.world-room--elite .world-room__text {
+	font-size: 24px;
+}
+
+/* 지역 보스 방 */
+.world-room--boss .world-room__face {
+	width: 108px;
+	height: 108px;
+	border-width: 9px;
+	border-radius: 54px;
+	border-color: #E83E3E;
+	background-color: #5A181E;
+}
+
+.world-room--boss .world-room__level {
+	top: 112px;
+}
+
+.world-room__skull {
+	width: 58px;
+	height: 58px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Icons/Common/Pictogram_64/btn_icon_skull.png");
+	-unity-background-scale-mode: scale-to-fit;
+	-unity-background-image-tint-color: #FFBEAA;
+}
+
+/* 열렸지만 아직 이동할 수 없는 방 */
+.world-room--far .world-room__face {
+	border-color: #A49CBE;
+}
+
+.world-room--far.world-room--elite .world-room__face {
+	border-color: #7E4AA0;
+}
+
+.world-room--far.world-room--boss .world-room__face {
+	border-color: #A83C3C;
+}
+
+/* 클리어 */
+.world-room--done .world-room__face {
+	border-color: #F5C442;
+	background-color: #785414;
+}
+
+.world-room--done.world-room--elite .world-room__face {
+	border-color: #B058E6;
+	background-color: #462860;
+}
+
+.world-room--done.world-room--boss .world-room__face {
+	border-color: #F5C442;
+	background-color: #5A181E;
+}
+
+.world-room--done .world-room__text,
+.world-room--done .world-room__skull {
+	display: none;
+}
+
+.world-room--done .world-room__check {
+	display: flex;
+}
+
+/* 현재 위치 · 메인 퀘스트 · 고른 방 — 바깥 고리 */
+.world-room--now,
+.world-room--quest,
+.world-room--selected {
 	border-width: 5px;
+	border-radius: 50px;
+}
+
+.world-room--now {
+	border-color: rgba(255, 240, 150, 0.75);
+}
+
+.world-room--quest {
+	border-color: #FFD447;
+	background-color: rgba(255, 212, 71, 0.35);
+}
+
+.world-room--selected {
+	border-color: #FFFFFF;
+}
+
+.world-room--boss {
+	width: 126px;
+	height: 126px;
+	margin-left: -63px;
+	margin-top: -63px;
+	border-radius: 63px;
+}
+
+/* 잠긴 지역 */
+.world-room--locked .world-room__face,
+.world-room--locked.world-room--elite .world-room__face,
+.world-room--locked.world-room--boss .world-room__face {
+	border-color: #605A70;
+	background-color: #343042;
+}
+
+.world-room--locked .world-room__text {
+	color: #9690AA;
+}
+
+.world-room--locked .world-room__skull {
+	-unity-background-image-tint-color: #78728C;
+}
+
+.world-room--locked .world-room__level {
+	display: none;
+}
+
+/* ── 지역 이름표 — 나무 간판. 잠기면 회색 + 자물쇠, 완주 보상을 받을 수 있으면 금색 ── */
+.world-sign {
+	position: absolute;
+	min-width: 230px;
+	height: 66px;
+	translate: -50% -50%;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 20px;
+	border-width: 4px;
+	border-bottom-width: 7px;
+	border-radius: 14px;
+	border-color: #D6A054;
+	background-color: #482C1A;
+}
+
+.world-sign__name {
+	margin: 0 16px 0 0;
+	padding: 0;
+	font-size: 34px;
+	color: #FFF0D2;
+	-unity-font-style: bold;
+	white-space: nowrap;
+}
+
+.world-sign__state {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	white-space: nowrap;
+}
+
+.world-sign--done .world-sign__state {
+	color: #F5C442;
+}
+
+.world-sign--claim {
 	border-color: #FFE65A;
-	background-color: #3E3464;
+	background-color: #8C5A14;
 }
 
-.world-floor:disabled {
-	opacity: 1;
-	border-color: #2E2A40;
-	background-color: #1C1A28;
+.world-sign--claim .world-sign__state {
+	color: #FFE65A;
 }
 
-.world-floor__order {
+.world-sign__lock {
+	display: none;
+	width: 36px;
+	height: 36px;
+	background-image: url("../../../Art/UI/Atlas/Textures/Common/Symbols/Icon_Lock_Gold.png");
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.world-sign--locked {
+	border-color: #6E6682;
+	background-color: #2E283C;
+}
+
+.world-sign--locked .world-sign__name {
+	color: #B0AAC4;
+}
+
+.world-sign--locked .world-sign__state {
+	display: none;
+}
+
+.world-sign--locked .world-sign__lock {
+	display: flex;
+}
+
+/* ── 방 정보 판 — 지도 아래에 고정. 왼쪽 정보 3줄, 오른쪽 [이동] ── */
+.world-info {
+	position: absolute;
+	left: 24px;
+	right: 24px;
+	bottom: 12px;
+	height: 206px;
+	flex-direction: row;
+	align-items: center;
+	padding: 0 28px;
+	border-width: 4px;
+	border-radius: 28px;
+	border-color: #7A5CC8;
+	background-color: #221A3C;
+}
+
+.world-info__left {
+	flex-grow: 1;
+	flex-shrink: 1;
+	flex-basis: 0;
+}
+
+.world-info__line {
+	flex-direction: row;
+	align-items: center;
+	height: 60px;
+}
+
+.world-info__name {
+	flex-shrink: 1;
 	margin: 0 16px 0 0;
 	padding: 0;
 	font-size: 38px;
 	color: #FFFFFF;
 	-unity-font-style: bold;
-	-unity-text-outline-width: 2px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-.world-floor__info {
-	flex-shrink: 1;
-}
-
-.world-floor__name {
-	margin: 0;
+.world-info__sub,
+.world-info__caption {
+	margin: 0 14px 0 0;
 	padding: 0;
-	font-size: 24px;
-	color: #B4AAC8;
+	font-size: 25px;
+	color: #C4BAE0;
 	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-text-outline-width: 0;
 	white-space: nowrap;
 }
 
-.world-floor__state {
-	margin: 2px 0 0 0;
+.world-info__caption {
+	width: 146px;
+	color: #B0A6CE;
+}
+
+.world-info__power {
+	margin: 0 22px 0 0;
 	padding: 0;
-	font-size: 24px;
-	color: #FFE65A;
+	font-size: 30px;
+	color: #F5C442;
 	-unity-font-style: bold;
 }
 
-.world-floor__state--done {
-	color: #78DC82;
-}
-
-.world-floor:disabled .world-floor__order,
-.world-floor:disabled .world-floor__name,
-.world-floor:disabled .world-floor__state {
-	color: #5A5470;
+.world-info__chip,
+.unity-button.world-info__chip:hover:enabled,
+.unity-button.world-info__chip:active:enabled {
+	flex-shrink: 0;
+	margin: 0 8px 0 0;
+	padding: 4px 14px;
+	border-width: 0;
+	border-radius: 16px;
+	background-color: #7C3CAA;
+	background-image: none;
+	font-size: 22px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
 	-unity-text-outline-width: 0;
+	white-space: nowrap;
 }
 
-/* ── 층 지도 판 — 지도는 전체 지도와 같은 크기로 만들고, 남은 자리에 맞춰 FieldMapPanel 이 배율을 건다 ── */
-.world .field-map__progress {
-	margin: 0 0 12px 0;
-	padding: 12px 20px;
+.world-info__chip--boss {
+	background-color: #B43232;
 }
 
-.world .field-map__floor-reward {
-	height: 76px;
+.world-info__chip--here {
+	background-color: #FFD646;
+	color: #281C06;
+	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
 
-.world .field-map__hint {
-	margin: 8px 0 0 0;
+.world-info__chip--mutation,
+.unity-button.world-info__chip--mutation:hover:enabled,
+.unity-button.world-info__chip--mutation:active:enabled {
+	background-color: #C84A28;
+}
+
+.world-info__chip--pending {
+	opacity: 0.6;
+}
+
+.world-info__reward {
+	width: 58px;
+	height: 58px;
+	margin-right: 12px;
+	border-width: 3px;
+	border-radius: 12px;
+	border-color: #6E5CAA;
+	background-color: #362C58;
+	-unity-background-scale-mode: scale-to-fit;
+}
+
+.world-info__right {
+	width: 290px;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.theme-violet .world-info__move {
+	width: 280px;
+	height: 104px;
+	margin: 0;
+	font-size: 42px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
+	background-image: url("../../Violet/btn_gold_large.png");
+}
+
+.theme-violet .world-info__move:disabled {
+	background-image: url("../../Pixel/btn_gray.png");
+}
+
+.world-info__reason {
+	margin: 4px 0 0 0;
+	padding: 0;
+	font-size: 22px;
+	color: #E68282;
+	-unity-font-definition: url("../../../Art/UI/Fonts/Pretendard/Pretendard-SemiBold.ttf");
+	-unity-text-outline-width: 0;
+	-unity-text-align: middle-center;
+	white-space: normal;
 }
 
 /* ── 고른 보스 큰 그림 — 남은 높이를 다 쓴다. 아래쪽 판에 이름 · 권장 전투력 ── */
@@ -382,6 +723,33 @@
 	color: #FFE65A;
 	-unity-font-style: bold;
 	-unity-text-outline-width: 2px;
+}
+
+/* 지도로 돌아가기 — 그림 왼쪽 위 */
+.boss-hero__back,
+.unity-button.boss-hero__back:hover:enabled,
+.unity-button.boss-hero__back:active:enabled {
+	position: absolute;
+	left: 16px;
+	top: 16px;
+	flex-direction: row;
+	align-items: center;
+	height: 72px;
+	margin: 0;
+	padding: 0 24px;
+	border-width: 3px;
+	border-radius: 20px;
+	border-color: #6E5CAA;
+	background-color: rgba(10, 8, 20, 0.75);
+	background-image: none;
+}
+
+.boss-hero__back-text {
+	margin: 0 6px 0 0;
+	padding: 0;
+	font-size: 30px;
+	color: #FFFFFF;
+	-unity-font-style: bold;
 }
 
 /* 옵션 기록 — 그림 오른쪽 위 */

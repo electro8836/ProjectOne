@@ -135,8 +135,7 @@ namespace ProjectOne.Editor
 			buildView(WindowDir + "UIPrefab_CraftInfo.prefab", typeof(UI.CraftUI), ScreensDir + "Craft/CraftScreen.uxml", true, false);
 			buildView(WindowDir + "UIPrefab_CostumeInfo.prefab", typeof(UI.CostumeInfoUI), ScreensDir + "Costume/CostumeScreen.uxml", true, true);
 			buildView(WindowDir + "UIPrefab_PetInfo.prefab", typeof(UI.PetInfoUI), ScreensDir + "Pet/PetScreen.uxml", true, false);
-			buildView(WindowDir + "UIPrefab_FieldMapScreen.prefab", typeof(UI.FieldMapScreen), ScreensDir + "FieldMap/FieldMapScreen.uxml", false, false);
-			buildView(WindowDir + "UIPrefab_WorldScreen.prefab", typeof(UI.WorldScreen), ScreensDir + "World/WorldScreen.uxml", false, false);
+			buildView(WindowDir + "UIPrefab_WorldScreen.prefab", typeof(UI.WorldScreen), ScreensDir + "World/WorldScreen.uxml", false, true);
 
 			buildView("Assets/Project/Prefabs/UI/NavigationBar/UIPrefab_NavigationBar.prefab", typeof(UI.NavigationBar), "Assets/Project/UIToolkit/HUD/Navigation/NavigationBar.uxml", false, false);
 
@@ -172,7 +171,6 @@ namespace ProjectOne.Editor
 			buildView(PopupDir + "UIPrefab_CurrencyListPopup.prefab", typeof(UI.CurrencyListPopup), PopupsDir + "Currency/CurrencyListPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_MaterialListPopup.prefab", typeof(UI.MaterialListPopup), PopupsDir + "Material/MaterialListPopup.uxml", true, false);
 			buildView(PopupDir + "UIPrefab_CraftTreePopup.prefab", typeof(UI.CraftTreePopup), PopupsDir + "CraftTree/CraftTreePopup.uxml", true, false);
-			buildView(PopupDir + "UIPrefab_RoomInfoPopup.prefab", typeof(UI.RoomInfoPopup), PopupsDir + "Field/RoomInfoPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_OfflineRewardPopup.prefab", typeof(UI.OfflineRewardPopup), PopupsDir + "Offline/OfflineRewardPopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_NoticePopup.prefab", typeof(UI.NoticePopup), PopupsDir + "Notice/NoticePopup.uxml", false, false);
 			buildView(PopupDir + "UIPrefab_EventBannerPopup.prefab", typeof(UI.EventBannerPopup), PopupsDir + "Notice/EventBannerPopup.uxml", false, false);

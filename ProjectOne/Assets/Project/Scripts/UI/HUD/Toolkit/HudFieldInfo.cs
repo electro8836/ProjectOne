@@ -11,9 +11,9 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.UI
 {
-	// 필드 정보 (월드진행 설계 8장) — 위쪽 가운데에 층 이름 · 방 이름 · 방 게이지를 보인다.
+	// 필드 정보 (월드진행 설계 8장) — 위쪽 가운데에 지역 이름 · 방 이름 · 방 게이지를 보인다.
 	// 공략 중(클리어 전 방)에는 게이지 자리에 남은 몬스터 수를 보인다 — 막대가 처치할수록 줄어든다(설계 4.2).
-	// 층 보스 방에서 공략 처치 수를 채우면 판 아래에 [층 보스 도전] 탭을 매단다.
+	// 지역 보스 방에서 공략 처치 수를 채우면 판 아래에 [지역 보스 도전] 탭을 매단다.
 	// 방 이동 페이드도 맡는다 — 둘 다 필드에만 있고 같은 이벤트 흐름(FieldDirector)을 받는다.
 	// 오늘의 변이 방이면 판 아래에 효과 아이콘을 나열한다(월드진행 설계 4.7). 클리어 전 방이면 흐리게 + "클리어 후 적용".
 	// 필드에 있는 동안 HUD 루트에 hud--field 를 붙인다 — 미니맵을 숨기고 퀘스트를 판 아래로 내린다(USS).
@@ -143,7 +143,7 @@ namespace ProjectOne.UI
 			}
 
 			_fieldId = fieldId;
-			_floor.text = Loc.Format(Localization.Common_FieldFloor, Loc.Get(field.Name), field.Order);
+			_floor.text = Loc.Get(field.Name);
 			_panel.EnableInClassList("field-info--shown", true);
 			_hud.EnableInClassList("hud--field", true);
 			_mapInfo.EnableInClassList("map-info--field", true);
@@ -181,7 +181,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			// 층 보스를 잡은 최종 방 — 사냥하지 않는 통로 방이라 게이지 대신 처치 완료를 보인다 (월드진행 설계 5.4).
+			// 지역 보스를 잡은 최종 방 — 사냥하지 않는 통로 방이라 게이지 대신 처치 완료를 보인다 (월드진행 설계 5.4).
 			if (FieldRoomRules.IsHuntRoom(data) == false)
 			{
 				if (roomChanged == true)
@@ -211,14 +211,14 @@ namespace ProjectOne.UI
 			_gate.EnableInClassList("field-gate--shown", false);
 		}
 
-		// 공략 중 — 남은 몬스터 수. 다 잡으면 수호자 조우 중 / 층 보스 도전 가능을 보인다.
+		// 공략 중 — 남은 몬스터 수. 다 잡으면 수호자 조우 중 / 지역 보스 도전 가능을 보인다.
 		private void refreshClearing(FieldDirector director, Table_FieldRoom.Row data, bool roomChanged)
 		{
 			int max = data.ClearKillCount;
 			int remaining = Mathf.Max(max - FieldProgress.GetClearKills(data.ID), 0);
 
 			// 수호자는 다 잡으면 바로 나온다 — 조우가 시작되기 전 한 프레임도 조우 중으로 보인다.
-			// 조우 중이면 -1 — 남은 수 0 인 층 보스 대기와 구분해 다시 쓴다.
+			// 조우 중이면 -1 — 남은 수 0 인 지역 보스 대기와 구분해 다시 쓴다.
 			bool floorBoss = FieldDirector.IsFloorBossRoom(data);
 			bool guardian = director.InEncounter == true || (remaining == 0 && floorBoss == false);
 			int points = (guardian == true) ? -1 : remaining;

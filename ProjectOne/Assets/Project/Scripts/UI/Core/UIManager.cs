@@ -245,7 +245,7 @@ namespace ProjectOne.UI
 		// ── 방치 모드 ─────────────────────────────────────────────────
 		//
 		// 필드 사냥을 켜 둔 채 화면만 검게 덮는다. System 층에 띄우고 그 아래 층은 모두 숨겨 그리지 않는다.
-		// 팝업이 뜨거나 상태가 바뀌면(층 이동·타이틀) 저절로 풀린다.
+		// 팝업이 뜨거나 상태가 바뀌면(지역 이동·타이틀) 저절로 풀린다.
 
 		private const string IdleModeAddress = "UIPrefab_IdleMode";
 
@@ -1498,7 +1498,6 @@ namespace ProjectOne.UI
 		private const string QUEST_LIST_POPUP_ADDRESS = "UIPrefab_QuestListPopup";
 		private const string DAILY_BONUS_POPUP_ADDRESS = "UIPrefab_DailyBonusPopup";
 		private const string MAP_SCREEN_ADDRESS = "UIPrefab_MapScreen";
-		private const string FIELD_MAP_SCREEN_ADDRESS = "UIPrefab_FieldMapScreen";
 		private const string COSTUME_SCREEN_ADDRESS = "UIPrefab_CostumeInfo";
 		private const string PET_SCREEN_ADDRESS = "UIPrefab_PetInfo";
 		private bool _menuScreenOpening;
@@ -2010,12 +2009,12 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 지도 화면 — 메뉴 지도 버튼·미니맵 확장 버튼이 연다. 필드에서는 층의 격자 지도(FieldMapScreen)다.
+		// 지도 화면 — 메뉴 지도 버튼·미니맵 확장 버튼이 연다. 필드에서는 모험 탭의 월드 지도다.
 		public UniTask OpenMapScreenAsync(CancellationToken ct)
 		{
 			if (ProjectOne.Field.FieldDirector.HasInstance == true)
 			{
-				return openMenuScreenAsync<FieldMapScreen>(FIELD_MAP_SCREEN_ADDRESS, ct);
+				return OpenTabAsync(UIScreenId.World, ct).AsUniTask();
 			}
 
 			return openMenuScreenAsync<MapScreen>(MAP_SCREEN_ADDRESS, ct);

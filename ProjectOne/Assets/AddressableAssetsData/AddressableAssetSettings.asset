@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 06568f916fc41f349b12d0ef338508e2
   m_currentHash:
     serializedVersion: 2
-    Hash: 6884332ecb49fc06997e08e90e939e9b
+    Hash: 00000000000000000000000000000000
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 1
   m_CatalogRequestsTimeout: 0
@@ -73,6 +73,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f865df41209329f4ba6adea334092785, type: 2}
   - {fileID: 11400000, guid: 65beecc3515c3ce4ea1d0c4df7f20428, type: 2}
   - {fileID: 11400000, guid: 0b1d62dbf8e6af848837577b233f2b73, type: 2}
+  - {fileID: 11400000, guid: 996461b6a0c904946bffc5623122cbfa, type: 2}
   - {fileID: 11400000, guid: 8b9f73a6ea6616843818dd9705144688, type: 2}
   - {fileID: 11400000, guid: 9b1489fcfd6372940928471b64e807b4, type: 2}
   - {fileID: 11400000, guid: 25720b46695a9da48a5f75087c66b23c, type: 2}
@@ -180,6 +181,7 @@ MonoBehaviour:
     - Atlas_Thumbnail
     - Atlas_Illust
     - Atlas_View
+    - Atlas_WorldMap
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 2cf1b467fa2bab644b622cca0613c0c4, type: 2}

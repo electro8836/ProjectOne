@@ -22,7 +22,7 @@ namespace ProjectOne.Field
 		private static UniTaskCompletionSource<WorldBossStartResponse> _startTcs;
 		private static UniTaskCompletionSource<bool> _leftoverTcs;
 
-		// 균열이 열렸는가 — 첫 월드(왕성)의 마지막 층 보스를 처치했다 (균열 설계 2.1).
+		// 균열이 열렸는가 — 첫 월드(왕성)의 마지막 지역 보스를 처치했다 (균열 설계 2.1).
 		public static bool IsRiftUnlocked()
 		{
 			int firstWorld = 0;

@@ -9,7 +9,7 @@ using ProjectOne.UI;
 
 namespace ProjectOne.Flow
 {
-	// 필드 상태 — 필드 씬에 층 하나를 띄우고 방을 오가며 사냥한다 (월드진행 설계 3장).
+	// 필드 상태 — 필드 씬에 지역 하나를 띄우고 방을 오가며 사냥한다 (월드진행 설계 3장).
 	//
 	// 접속 · 던전 씬 종료 뒤에도 이 상태로 들어온다 — 마을이 없다 (월드진행 설계 7.5).
 	// 필드 씬은 하나다. 다른 필드로 갈 때도 이 상태로 다시 들어와 씬째 새로 띄운다 — 이전 필드의 상태를 남기지 않는다.
@@ -20,7 +20,7 @@ namespace ProjectOne.Flow
 		// 진입할 필드 (Table_Field.ID)
 		private readonly int _fieldId;
 
-		// 시작할 방 (Table_FieldRoom.ID) — 0 이면 그 층에서 마지막으로 있던 방
+		// 시작할 방 (Table_FieldRoom.ID) — 0 이면 그 지역에서 마지막으로 있던 방
 		private readonly int _roomId;
 
 		public WorldState(int fieldId, int roomId)
@@ -65,7 +65,7 @@ namespace ProjectOne.Flow
 
 		public UniTask ExitAsync()
 		{
-			// 씬이 내려가기 전에 히어로 쿨타임을 보관한다 — 다른 층으로 가면 이어받고, 던전 입장이면 버린다.
+			// 씬이 내려가기 전에 히어로 쿨타임을 보관한다 — 다른 지역으로 가면 이어받고, 던전 입장이면 버린다.
 			HeroCooldownCarry.Capture();
 			return UniTask.CompletedTask;
 		}

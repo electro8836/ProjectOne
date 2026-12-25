@@ -461,7 +461,7 @@ namespace ProjectOne.Event
 				}
 		}
 
-		// 필드 방 입장 (히어로가 방에 선 뒤) — 층 입장·문 이동·순간이동·부활 때마다.
+		// 필드 방 입장 (히어로가 방에 선 뒤) — 지역 입장·문 이동·순간이동·부활 때마다.
 		public readonly struct FieldRoomEnteredEvent
 		{
 				public readonly int FieldId;

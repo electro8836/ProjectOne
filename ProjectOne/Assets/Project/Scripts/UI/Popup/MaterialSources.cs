@@ -14,7 +14,7 @@ namespace ProjectOne.UI
 		Decompose,	// 분해 환급 — 티어 올리기 비용에 그 재료가 있다
 	}
 
-	// 획득처 한 줄. 처치는 보스마다(문구 = 보스 이름), 방은 층마다 한 줄이다.
+	// 획득처 한 줄. 처치는 보스마다(문구 = 보스 이름), 방은 지역마다 한 줄이다.
 	public struct MaterialSourceData
 	{
 		public MaterialSourceKind kind;
@@ -167,7 +167,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// 방 — 바인딩 보상(방 그룹 · 층 공통 그룹)에 그 재료가 있는 방이 하나라도 있는 층마다 한 줄.
+		// 방 — 바인딩 보상(방 그룹 · 지역 공통 그룹)에 그 재료가 있는 방이 하나라도 있는 지역마다 한 줄.
 		private static void addRoomSource(List<MaterialSourceData> buffer)
 		{
 			_fieldIds.Clear();

@@ -15,38 +15,23 @@ using ProjectOne.Utils;
 
 namespace ProjectOne.UI
 {
-	// 모험 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.3). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
+	// 모험 탭 (UIPrefab_WorldScreen, 월드진행 설계 8.2). 레이아웃은 UIToolkit/Screens/World/WorldScreen.uxml.
 	//
-	// 네비게이션 바의 모험 탭이 연다 — 필드 어디서나.
-	//   위    : [필드 | 균열] 토글 + 월드 판(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
-	//           마지막으로 고른 토글은 기기에 저장해 다음에 열 때 그대로 연다.
-	//   필드  : 층 칩 · 고른 층의 지도 판(FieldMapPanel).
-	//           들어갈 수 있는 방을 누르면 그 방으로 간다.
-	//   균열  : 포탈 화면(균열 설계 2.2) — 그 월드 월드보스의 큰 그림 · 옵션 기록 · 설명 · 옵션 · 보상 · 소환석 · [열기].
-	//           월드를 완료(마지막 층 보스 처치)해야 열린다. 고른 옵션 · 소환석 사용은 기기에 저장해 다음에 그대로 보인다.
-	//           HUD 메뉴 [균열] · 마지막 층 출구는 OpenRiftAsync 로 이 화면을 균열 쪽으로 연다.
-	// 방 칸 → 방 정보 시트(월드진행 설계 8.4)의 [이동]으로 간다.
-	// 이동: 지금 층의 방이면 순간이동, 다른 층이면 그 층 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
+	// 네비게이션 바의 모험 탭 · 필드의 지도 버튼이 연다.
+	//   위    : 월드 줄(◀ 월드 ▶ · 진행도). 월드를 넘기면 아래 내용이 그 월드 것으로 바뀐다.
+	//   지도  : 월드 전체를 한 장으로 보인다(WorldMapView). 방을 누르면 아래 판에 정보가 나오고 [이동]으로 간다.
+	//   균열  : 포탈 화면(균열 설계 2.2) — 지도의 월드보스를 누르면 바뀐다. 보스의 큰 그림 · 옵션 기록 · 설명 · 옵션 · 보상 · 소환석 · [열기].
+	//           월드를 완료(마지막 지역 보스 처치)해야 열린다. 고른 옵션 · 소환석 사용은 기기에 저장해 다음에 그대로 보인다.
+	//           HUD 메뉴 [균열] · 마지막 지역 출구는 OpenRiftAsync 로 이 화면을 균열 쪽으로 연다.
+	// 이동: 지금 지역의 방이면 순간이동, 다른 지역이면 그 지역 씬을 다시 로드해 그 방에서 시작한다(설계 7.4).
 	// 수호자 조우 중에는 이동하지 않는다.
 	public sealed class WorldScreen : ToolkitScreen
 	{
-		private const Localization ComingSoon = Localization.Common_ComingSoon;
 		private const Localization BossLocked = Localization.World_BossLocked;
-		private const string ModePrefKey = "AdventureTab.Mode";	// 마지막 토글 — Mode* 값
 		private const Localization BossUnavailable = Localization.Rift_Unavailable;
 		private const string RiftWorldPrefKey = "Rift.World";		// 마지막으로 연 균열 월드
 		private const string RiftOptionsPrefKey = "Rift.Options";	// 켠 옵션 ID 를 쉼표로 이은 것
 		private const string RiftStonePrefKey = "Rift.UseStone";	// 소환석 사용 (1 = 켬)
-
-		private const int ModeField = 0;
-		private const int ModeBoss = 1;
-
-		private sealed class FloorChip
-		{
-			public Button root;
-			public Label name;
-			public Label state;
-		}
 
 		private sealed class OptionChip
 		{
@@ -54,20 +39,18 @@ namespace ProjectOne.UI
 			public VisualElement root;
 		}
 
+		[SerializeField] private CharacterPreview _characterPreview;	// 같은 오브젝트 — 지도의 현재 위치에 세울 내 캐릭터를 찍는다
 		[SerializeField] private EDT.Currency[] _headerCurrencies = { EDT.Currency.Gold, EDT.Currency.Dia };	// 제목 줄 재화 캡슐(최대 3)
 
 		private readonly ToolkitIconLoader _icons = new ToolkitIconLoader();
 		private readonly List<int> _worlds = new List<int>();
-		private readonly List<Table_Field.Row> _fields = new List<Table_Field.Row>();
-		private readonly List<FloorChip> _floorChips = new List<FloorChip>();
 		private readonly List<OptionChip> _optionChips = new List<OptionChip>();
 		private readonly List<int> _selectedOptions = new List<int>();
 
 		private HeaderCurrencyBar _currencyBar;
-		private FieldMapPanel _panel;
+		private WorldMapView _map;
 		private CancellationToken _ct;
 
-		private VisualElement _banner;
 		private Button _worldPrev;
 		private Button _worldNext;
 		private Label _worldNumber;
@@ -75,14 +58,10 @@ namespace ProjectOne.UI
 		private VisualElement _worldFill;
 		private Label _worldPercent;
 
-		private Button _modeField;
-		private Button _modeBoss;
 		private bool _bossPending;
-		private VisualElement _bossLock;
-		private VisualElement _fieldView;
+		private VisualElement _mapView;
 		private VisualElement _bossView;
-
-		private ScrollView _floors;
+		private Button _riftBack;
 
 		private VisualElement _bossPortrait;
 		private Label _bossRecord;
@@ -105,15 +84,13 @@ namespace ProjectOne.UI
 		private readonly System.Text.StringBuilder _rewardText = new System.Text.StringBuilder(64);
 
 		private int _worldId;
-		private int _fieldId;
 		private int _bossId;
-		private int _mode;
+		private bool _riftShown;
 
 		protected override void OnBind(VisualElement root)
 		{
 			_ct = this.GetCancellationTokenOnDestroy();
 
-			_banner = root.Q("world-banner");
 			_worldPrev = root.Q<Button>("world-prev");
 			_worldNext = root.Q<Button>("world-next");
 			_worldNumber = root.Q<Label>("world-number");
@@ -123,16 +100,10 @@ namespace ProjectOne.UI
 			_worldPrev.clicked += onWorldPrevClicked;
 			_worldNext.clicked += onWorldNextClicked;
 
-			_modeField = root.Q<Button>("mode-field");
-			_modeBoss = root.Q<Button>("mode-boss");
-			_bossLock = root.Q("boss-lock");
-			_fieldView = root.Q("field-view");
+			_mapView = root.Q("map-view");
 			_bossView = root.Q("boss-view");
-			_modeField.clicked += onModeFieldClicked;
-			_modeBoss.RegisterCallback<ClickEvent>(onModeBossClicked);
-
-			_floors = root.Q<ScrollView>("floors");
-			_floors.AddManipulator(new ScrollDragManipulator(_floors));
+			_riftBack = root.Q<Button>("rift-back");
+			_riftBack.clicked += onRiftBackClicked;
 
 			_bossPortrait = root.Q("boss-portrait");
 			_bossRecord = root.Q<Label>("boss-record");
@@ -155,8 +126,10 @@ namespace ProjectOne.UI
 			_bossChallenge = root.Q<Button>("boss-challenge");
 			_bossChallenge.clicked += onBossChallengeClicked;
 
-			_panel = new FieldMapPanel(root);
-			_panel.OnRoomClicked += onRoomClicked;
+			_map = new WorldMapView(root, _icons, _ct);
+			_map.OnMoveClicked += moveTo;
+			_map.OnBossClicked += onMapBossClicked;
+			_characterPreview.OnTextureReady += _map.SetHeroTexture;
 
 			_currencyBar = new HeaderCurrencyBar(root.Q("header-currencies"), _headerCurrencies, _icons, _ct);
 
@@ -172,11 +145,13 @@ namespace ProjectOne.UI
 				EventManager.Instance.Unsubscribe<ResourceChangeEvent>(onResourceChanged);
 				_worldPrev.clicked -= onWorldPrevClicked;
 				_worldNext.clicked -= onWorldNextClicked;
-				_modeField.clicked -= onModeFieldClicked;
+				_riftBack.clicked -= onRiftBackClicked;
 				_bossChallenge.clicked -= onBossChallengeClicked;
 				_stoneUse.clicked -= onStoneUseClicked;
-				_panel.OnRoomClicked -= onRoomClicked;
-				_panel.Dispose();
+				_characterPreview.OnTextureReady -= _map.SetHeroTexture;
+				_map.OnMoveClicked -= moveTo;
+				_map.OnBossClicked -= onMapBossClicked;
+				_map.Dispose();
 				_currencyBar.Dispose();
 			}
 
@@ -205,7 +180,7 @@ namespace ProjectOne.UI
 			await OpenRiftAsync(worldId, CancellationToken.None);
 		}
 
-		// 모험 탭을 균열 쪽으로 연다 — HUD 메뉴 [균열](worldId 0 = 마지막으로 연 월드) · 마지막 층 출구(그 월드).
+		// 모험 탭을 균열 쪽으로 연다 — HUD 메뉴 [균열](worldId 0 = 마지막으로 연 월드) · 마지막 지역 출구(그 월드).
 		public static async UniTask OpenRiftAsync(int worldId, CancellationToken ct)
 		{
 			WorldScreen screen = await UIManager.Instance.OpenTabAsync(UIScreenId.World, ct) as WorldScreen;
@@ -221,14 +196,7 @@ namespace ProjectOne.UI
 			collectWorlds();
 
 			setWorld(FieldProgress.GetCurrentWorldId());
-
-			int mode = PlayerPrefs.GetInt(ModePrefKey, ModeField);
-			if (mode != ModeBoss || isBossOpen() == false)
-			{
-				mode = ModeField;
-			}
-
-			setMode(mode);
+			setRiftShown(false);
 			refreshStone();
 			return UniTask.CompletedTask;
 		}
@@ -248,7 +216,7 @@ namespace ProjectOne.UI
 			_worlds.Sort();
 		}
 
-		// 월드를 바꾼다 — 층 칩 · 지도 · 보스 목록을 그 월드 것으로 다시 만든다.
+		// 월드를 바꾼다 — 지도 · 보스를 그 월드 것으로 다시 만든다.
 		private void setWorld(int worldId)
 		{
 			_worldId = worldId;
@@ -256,16 +224,14 @@ namespace ProjectOne.UI
 			Table_World.Row world = Table_World.Get(worldId);
 			_worldNumber.text = Loc.Format(Localization.World_Number, worldId);
 			_worldName.text = (world != null) ? Loc.Get(world.Name) : string.Empty;
-			_icons.SetAsync(_banner, (world != null) ? world.Icon : string.Empty, _ct).Forget();
 
-			buildFloors();
-			selectField(initialFieldId());
 			buildBosses();
+			_map.SetWorld(worldId, Table_WorldBoss.Get(_bossId));
 			refreshWorld();
 
-			if (_mode == ModeBoss && isBossOpen() == false)
+			if (_riftShown == true && isBossOpen() == false)
 			{
-				setMode(ModeField);
+				setRiftShown(false);
 			}
 		}
 
@@ -278,7 +244,6 @@ namespace ProjectOne.UI
 
 			_worldPrev.SetEnabled(neighborWorld(-1) != 0);
 			_worldNext.SetEnabled(neighborWorld(1) != 0);
-			setVisible(_bossLock, isBossOpen() == false);
 		}
 
 		// 앞뒤로 넘길 열린 월드. 없으면 0.
@@ -312,7 +277,7 @@ namespace ProjectOne.UI
 			}
 		}
 
-		// ── 필드 · 월드보스 전환 ───────────────────────────────
+		// ── 지도 · 균열 전환 ───────────────────────────────
 
 		// 균열은 월드를 완료하고, 그 월드에 월드보스가 있어야 열린다.
 		private bool isBossOpen()
@@ -345,8 +310,7 @@ namespace ProjectOne.UI
 
 			if (isBossOpen() == true)
 			{
-				setMode(ModeBoss);
-				saveMode();
+				setRiftShown(true);
 			}
 		}
 
@@ -364,131 +328,40 @@ namespace ProjectOne.UI
 			return 0;
 		}
 
-		private void setMode(int mode)
+		private void setRiftShown(bool shown)
 		{
-			_mode = mode;
-			_modeField.EnableInClassList("world-toggle__item--on", mode == ModeField);
-			_modeBoss.EnableInClassList("world-toggle__item--on", mode == ModeBoss);
-			_fieldView.EnableInClassList("world__view--hidden", mode != ModeField);
-			_bossView.EnableInClassList("world__view--hidden", mode != ModeBoss);
+			_riftShown = shown;
+			_mapView.EnableInClassList("world__view--hidden", shown);
+			_bossView.EnableInClassList("world__view--hidden", shown == false);
 		}
 
-		private void onModeFieldClicked()
+		private void onRiftBackClicked()
 		{
-			if (_mode != ModeField)
-			{
-				setMode(ModeField);
-				saveMode();
-			}
+			setRiftShown(false);
 		}
 
-		private void onModeBossClicked(ClickEvent e)
+		// 뒤로가기 — 균열을 보고 있으면 지도로 돌아간다.
+		public override bool OnBackPressed()
 		{
-			if (_mode == ModeBoss)
+			if (_riftShown == true)
 			{
-				return;
+				setRiftShown(false);
+				return true;
 			}
 
+			return base.OnBackPressed();
+		}
+
+		// 지도의 월드보스 — 월드를 완료했으면 균열 포탈로, 아니면 여는 조건을 알린다.
+		private void onMapBossClicked()
+		{
 			if (isBossOpen() == false)
 			{
-				string message = (_bossId <= 0) ? Loc.Get(ComingSoon) : Loc.Get(BossLocked);
-				UIManager.Instance.ShowTooltipAsync(message, string.Empty, (VisualElement)e.currentTarget, _ct).Forget();
+				UIManager.Instance.ShowTooltipAsync(Loc.Get(BossLocked), string.Empty, Root.Q("map-boss"), _ct).Forget();
 				return;
 			}
 
-			setMode(ModeBoss);
-			saveMode();
-		}
-
-		// 사용자가 고른 토글만 저장한다 — 잠긴 월드로 넘겨 필드로 돌아온 것은 저장하지 않는다.
-		private void saveMode()
-		{
-			PlayerPrefs.SetInt(ModePrefKey, _mode);
-			PlayerPrefs.Save();
-		}
-
-		// ── 층 선택 ───────────────────────────────────────────────────
-
-		// 처음 고를 층 — 지금 층, 아니면 열린 층 중 가장 앞선 층
-		private int initialFieldId()
-		{
-			int current = FieldProgress.GetCurrentFieldId();
-			int last = (_fields.Count > 0) ? _fields[0].ID : 0;
-			for (int i = 0; i < _fields.Count; i++)
-			{
-				if (_fields[i].ID == current)
-				{
-					return current;
-				}
-
-				if (FieldProgress.IsOpen(_fields[i]) == true)
-				{
-					last = _fields[i].ID;
-				}
-			}
-
-			return last;
-		}
-
-		private void buildFloors()
-		{
-			_floors.Clear();
-			_floorChips.Clear();
-			_floors.scrollOffset = Vector2.zero;
-			FieldProgress.CollectFields(_worldId, _fields);
-			for (int i = 0; i < _fields.Count; i++)
-			{
-				FloorChip chip = new FloorChip();
-				chip.root = new Button();
-				chip.root.AddToClassList("world-floor");
-				chip.root.userData = i;
-				chip.root.RegisterCallback<ClickEvent>(onFloorClicked);
-				addLabel(chip.root, "world-floor__order", Loc.Format(Localization.Common_Floor, _fields[i].Order));
-				VisualElement info = addElement(chip.root, "world-floor__info");
-				chip.name = addLabel(info, "world-floor__name", string.Empty);
-				chip.state = addLabel(info, "world-floor__state", string.Empty);
-				_floors.Add(chip.root);
-				_floorChips.Add(chip);
-			}
-		}
-
-		// 열린 층은 지역 이름 + 상태(완주 ✓ 또는 진행 %), 열리지 않은 층은 번호만 흐리게
-		private void refreshFloors()
-		{
-			for (int i = 0; i < _fields.Count; i++)
-			{
-				Table_Field.Row field = _fields[i];
-				FloorChip chip = _floorChips[i];
-				bool open = FieldProgress.IsOpen(field);
-				chip.root.SetEnabled(open);
-				chip.root.EnableInClassList("world-floor--selected", field.ID == _fieldId);
-				chip.name.text = (open == true) ? Loc.Get(field.Name) : string.Empty;
-
-				FieldProgress.GetFloorProgress(field.ID, out int cleared, out int total);
-				bool done = total > 0 && cleared >= total;
-				chip.state.text = (open == false) ? string.Empty : (done == true ? "✓" : Mathf.FloorToInt(total > 0 ? 100f * cleared / total : 0f).ToString() + "%");
-				chip.state.EnableInClassList("world-floor__state--done", done);
-			}
-		}
-
-		private void selectField(int fieldId)
-		{
-			_fieldId = fieldId;
-			_panel.SetField(fieldId);
-			refreshFloors();
-		}
-
-		private void onFloorClicked(ClickEvent e)
-		{
-			VisualElement target = e.currentTarget as VisualElement;
-			int index = (int)target.userData;
-			Table_Field.Row field = _fields[index];
-			if (field.ID == _fieldId || FieldProgress.IsOpen(field) == false)
-			{
-				return;
-			}
-
-			selectField(field.ID);
+			setRiftShown(true);
 		}
 
 		// ── 월드보스 ──────────────────────────────────────────────────
@@ -802,34 +675,11 @@ namespace ProjectOne.UI
 
 		// ── 이동 ──────────────────────────────────────────────────────
 
-		// 방 칸 → 방 정보 팝업. 이동은 팝업의 [이동]이 한다(월드진행 설계 8.4).
-		private void onRoomClicked(int roomId)
-		{
-			showRoomAsync(roomId).Forget();
-		}
-
-		// 팝업이 떠 있는 동안 그 칸을 선택 표시하고, [이동]으로 닫히면 그 방으로 간다.
-		private async UniTask showRoomAsync(int roomId)
-		{
-			_panel.SelectedRoomId = roomId;
-			int target = await UIManager.Instance.ShowPopupAsync<RoomInfoPopup, int, int>(UIPopupId.RoomInfo, roomId, _ct);
-			if (this == null)
-			{
-				return;
-			}
-
-			_panel.SelectedRoomId = 0;
-			if (target != 0)
-			{
-				moveTo(target);
-			}
-		}
-
-		// 지금 층이면 순간이동, 아니면 그 층 씬을 다시 띄워 그 방에서 시작한다. 갈 수 없으면 반응하지 않는다.
+		// 지금 지역이면 순간이동, 아니면 그 지역 씬을 다시 띄워 그 방에서 시작한다. 갈 수 없으면 반응하지 않는다.
 		private void moveTo(int roomId)
 		{
 			Table_FieldRoom.Row room = Table_FieldRoom.Get(roomId);
-			if (FieldMapPanel.IsEnterable(room) == false)
+			if (WorldMapView.IsEnterable(room) == false)
 			{
 				return;
 			}
@@ -863,8 +713,7 @@ namespace ProjectOne.UI
 
 		private void onProgressChanged(FieldProgressChangedEvent e)
 		{
-			_panel.Refresh();
-			refreshFloors();
+			_map.Refresh();
 			refreshWorld();
 		}
 
@@ -874,11 +723,6 @@ namespace ProjectOne.UI
 			{
 				refreshStone();
 			}
-		}
-
-		private static void setVisible(VisualElement element, bool visible)
-		{
-			element.style.display = (visible == true) ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 
 		private static VisualElement addElement(VisualElement parent, string className)

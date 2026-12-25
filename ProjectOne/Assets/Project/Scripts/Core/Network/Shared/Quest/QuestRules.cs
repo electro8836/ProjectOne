@@ -27,7 +27,7 @@ namespace ProjectOne.Shared
 	// QuestParam_1~2 는 자유 형식 문자열이고 QuestTargetType 마다 뜻이 다르다 (설계 5.2 표가 전부).
 	//
 	//   RoomClear        Param1=방 ID
-	//   FloorBossKill    Param1=층 ID              (층 최종 방 클리어)
+	//   FloorBossKill    Param1=지역 ID              (지역 최종 방 클리어)
 	//   ReachLevel       Param1=레벨
 	//   ReachBattlePower Param1=전투력             (최고 전투력 기준)
 	//   EquipWear        Param1=최소 등급(이름)    Param2=부위 수(비면 1)
@@ -135,7 +135,7 @@ namespace ProjectOne.Shared
 			return type == QuestTargetType.EquipCraft || type == QuestTargetType.WorldBossKill;
 		}
 
-		// 그 층의 층 보스(최종 방)를 클리어했는가.
+		// 그 지역의 지역 보스(최종 방)를 클리어했는가.
 		public static bool IsFloorBossCleared(FieldSessionDto field, int fieldId)
 		{
 			Table_FieldRoom.Row final = FieldRoomRules.FindFinalRoom(fieldId);

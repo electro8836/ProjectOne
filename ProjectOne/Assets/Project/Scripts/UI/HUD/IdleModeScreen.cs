@@ -224,11 +224,11 @@ namespace ProjectOne.UI
 			{
 				_shownRoom = data.ID;
 				Table_Field.Row field = Table_Field.Get(director.CurrentFieldId);
-				_room.text = Loc.Format(Localization.Common_FieldFloor, Loc.Get(field.Name), field.Order) + " · " + Loc.Get(data.Name);
+				_room.text = Loc.Get(field.Name) + " · " + Loc.Get(data.Name);
 				_shownStatus = NoStatus;
 			}
 
-			// 공략 중이면 HUD 와 같이 남은 몬스터 수(수호자 · 층 보스 단계)를, 클리어한 방이면 보상 게이지를 보인다.
+			// 공략 중이면 HUD 와 같이 남은 몬스터 수(수호자 · 지역 보스 단계)를, 클리어한 방이면 보상 게이지를 보인다.
 			int status = StatusHunting;
 			bool floorBoss = false;
 			int gauge;

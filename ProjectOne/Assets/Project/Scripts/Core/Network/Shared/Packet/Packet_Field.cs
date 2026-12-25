@@ -73,7 +73,7 @@ namespace ProjectOne.Shared
 		public FieldRoomDto[] rooms;			// 클리어한 방과 새로 열린 방
 	}
 
-	// 층 완주 보상 — 층의 모든 방을 클리어했으면 층마다 1회(Field.CompleteRewardGroupID).
+	// 지역 완주 보상 — 지역의 모든 방을 클리어했으면 지역마다 1회(Field.CompleteRewardGroupID).
 	[System.Serializable]
 	public class FieldFloorRewardRequest
 	{
@@ -106,7 +106,7 @@ namespace ProjectOne.Shared
 
 	// 처치 배치 정산 — 어떤 요청이든 본문의 FunctionName.FieldSettleKey 칸에 실려 간다. 서버 진입점이 그 요청보다 먼저 정산한다.
 	//   kills  : 드랍 정리가 끝난 처치(없을 수 있다)
-	//   visits : 지난 보고 뒤로 들어간 방, 들어간 순서대로 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터
+	//   visits : 지난 보고 뒤로 들어간 방, 들어간 순서대로 — 방문 기록 · 지역의 마지막 방 · 마지막 사냥터
 	//   deaths : 아직 반영되지 않은 사냥 중 사망
 	[System.Serializable]
 	public class FieldSettleRequest

@@ -10,7 +10,9 @@ namespace EDT {
             public int ID { get; set; } = 0;
             public Localization Name { get; set; } = Localization.None;
             public Localization Desc { get; set; } = Localization.None;
-            public string Icon { get; set; } = string.Empty;
+            public string MapImage { get; set; } = string.Empty;
+            public int BossX { get; set; } = 0;
+            public int BossY { get; set; } = 0;
         }
 
         public const string Filename = "edt_world.bytes";
@@ -36,7 +38,9 @@ namespace EDT {
                 row.ID = reader.ReadInt32();
                 row.Name = (Localization)reader.ReadInt32();
                 row.Desc = (Localization)reader.ReadInt32();
-                row.Icon = reader.ReadString();
+                row.MapImage = reader.ReadString();
+                row.BossX = reader.ReadInt32();
+                row.BossY = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

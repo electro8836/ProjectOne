@@ -37,7 +37,7 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Colosseum_Rush, () => new BossDashSlash() },
 			{ EDT.Skill.Skill_Colosseum_CurseRain, () => new BossCurseRain() },
 
-			// 월드 1 미니 보스 · 층 보스 (월드진행 설계 5.5)
+			// 월드 1 미니 보스 · 지역 보스 (월드진행 설계 5.5)
 			{ EDT.Skill.Skill_Monster_GoblinChief_Cleave, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_GoblinChief_Slam, () => new KnightSlash() },
 			{ EDT.Skill.Skill_Monster_PlainsPredator_Sweep, () => new KnightSlash() },

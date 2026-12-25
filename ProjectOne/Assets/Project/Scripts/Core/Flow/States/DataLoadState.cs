@@ -67,7 +67,7 @@ namespace ProjectOne.Flow
 			// 히어로패스 경험치 추적기는 이벤트 구독형이라 사냥이 시작되기 전에 깨워 둔다.
 			HeroPassTracker.Instance.Touch();
 
-			// 마지막 사냥터(없으면 1층 시작 방)로 바로 간다 (월드진행 설계 7.5).
+			// 마지막 사냥터(없으면 첫 지역 시작 방)로 바로 간다 (월드진행 설계 7.5).
 			// 씬 로드 상태로의 전이는 다음 프레임에 건다 — EnterAsync 안에서 바로 걸면 에디터가 멈춘다.
 			await UniTask.NextFrame(ct);
 			MapNavigator.EnterHuntFieldAsync().Forget();

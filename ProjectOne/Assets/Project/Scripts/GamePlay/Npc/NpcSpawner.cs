@@ -15,7 +15,7 @@ namespace ProjectOne.Npcs
 {
 	// 방에 서는 NPC 배치 (퀘스트 설계 7.3).
 	//
-	// 층을 깔 때 NpcSpawn 의 `(RoomID, SpawnPointID)` 로 방 프리펩 안의 마커를 찾고 그 자리에 프리팹을 띄운다.
+	// 지역을 깔 때 NpcSpawn 의 `(RoomID, SpawnPointID)` 로 방 프리펩 안의 마커를 찾고 그 자리에 프리팹을 띄운다.
 	// NPC 는 방의 자식으로 붙인다 — 방이 켜지고 꺼질 때 함께 켜지고 꺼진다.
 	// 등장 조건은 메인 퀘스트 진행도가 정하므로, 퀘스트 상태가 바뀌면 다시 평가한다.
 	//
@@ -45,7 +45,7 @@ namespace ProjectOne.Npcs
 			Clear();
 		}
 
-		// 층의 방을 다 깐 뒤에 호출한다 — 마커를 찾을 수 있어야 한다.
+		// 지역의 방을 다 깐 뒤에 호출한다 — 마커를 찾을 수 있어야 한다.
 		public void Begin(Dictionary<int, FieldRoom> rooms)
 		{
 			Clear();
@@ -132,7 +132,7 @@ namespace ProjectOne.Npcs
 				return;
 			}
 
-			// 로드 중에 조건이 바뀌었거나 층이 내려갔을 수 있다 — 자리 표시가 사라졌으면 즉시 회수한다.
+			// 로드 중에 조건이 바뀌었거나 지역이 내려갔을 수 있다 — 자리 표시가 사라졌으면 즉시 회수한다.
 			if (_spawned.ContainsKey(row.ID) == false)
 			{
 				destroyInstance(go);

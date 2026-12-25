@@ -7,7 +7,7 @@ using ProjectOne.Shared;
 
 namespace ProjectOne.Field
 {
-	// 층 · 방 진행과 방 게이지를 한곳에서 소유한다 (월드진행 설계 3·4장).
+	// 지역 · 방 진행과 방 게이지를 한곳에서 소유한다 (월드진행 설계 3·4장).
 	//
 	// 규칙은 공유 FieldRoomRules 가 정한다. 로그인 상태면 서버 USER_FIELD 의 진행을 받아 들고,
 	// 아니면 기기(PlayerPrefs)에 저장한다.
@@ -111,7 +111,7 @@ namespace ProjectOne.Field
 			return FieldRoomRules.GetHuntRoomId(getState());
 		}
 
-		// 층에 들어갈 방 — 마지막으로 있던 방. 잠겼으면 시작 방.
+		// 지역에 들어갈 방 — 마지막으로 있던 방. 잠겼으면 시작 방.
 		public static int GetCurrentRoomId(int fieldId)
 		{
 			FieldSessionDto state = getState();
@@ -125,7 +125,7 @@ namespace ProjectOne.Field
 			return roomId;
 		}
 
-		// 방 입장 — 방문 기록과 층의 마지막 방. 들어갈 수 없으면 false. 로그인 상태면 다음 정산에 실을 방문으로 남긴다.
+		// 방 입장 — 방문 기록과 지역의 마지막 방. 들어갈 수 없으면 false. 로그인 상태면 다음 정산에 실을 방문으로 남긴다.
 		public static bool Enter(Table_FieldRoom.Row room)
 		{
 			if (FieldRoomRules.TryEnter(getState(), room) == false)
@@ -235,7 +235,7 @@ namespace ProjectOne.Field
 			EventManager.Instance.Publish(new FieldProgressChangedEvent());
 		}
 
-		// 층 진행도 — 클리어한 방 수 / 층의 방 수.
+		// 지역 진행도 — 클리어한 방 수 / 지역의 방 수.
 		public static void GetFloorProgress(int fieldId, out int cleared, out int total)
 		{
 			FieldRoomRules.GetFloorProgress(getState(), fieldId, out cleared, out total);
@@ -246,7 +246,7 @@ namespace ProjectOne.Field
 			return FieldRoomRules.IsFloorRewarded(getState(), fieldId);
 		}
 
-		// 층 완주 보상 수령 기록. 로그인 상태에서는 서버 지급이 성공한 뒤에 부른다.
+		// 지역 완주 보상 수령 기록. 로그인 상태에서는 서버 지급이 성공한 뒤에 부른다.
 		public static bool TryClaimFloorReward(int fieldId)
 		{
 			if (FieldRoomRules.TryClaimFloorReward(getState(), fieldId) == false)
@@ -296,7 +296,7 @@ namespace ProjectOne.Field
 			buffer.Sort(compareOrder);
 		}
 
-		// 월드가 열렸는가 — 첫 층이 열렸으면 열린 월드다. 층이 없는 월드는 닫혀 있다.
+		// 월드가 열렸는가 — 첫 지역이 열렸으면 열린 월드다. 지역이 없는 월드는 닫혀 있다.
 		public static bool IsWorldOpen(int worldId)
 		{
 			List<Table_Field.Row> fields = new List<Table_Field.Row>();
@@ -304,7 +304,7 @@ namespace ProjectOne.Field
 			return fields.Count > 0 && IsOpen(fields[0]) == true;
 		}
 
-		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(설계 6장).
+		// 월드 완료 — 마지막 지역의 최종 방(지역 보스)을 클리어했다. 월드보스가 열리는 조건이다(설계 6장).
 		public static bool IsWorldCleared(int worldId)
 		{
 			return FieldRoomRules.IsWorldCleared(getState(), worldId);
@@ -362,7 +362,7 @@ namespace ProjectOne.Field
 			local.recordMs = boss.recordMs;
 		}
 
-		// 월드 진행도 — 월드 모든 층의 클리어한 방 / 전체 방.
+		// 월드 진행도 — 월드 모든 지역의 클리어한 방 / 전체 방.
 		public static void GetWorldProgress(int worldId, out int cleared, out int total)
 		{
 			cleared = 0;

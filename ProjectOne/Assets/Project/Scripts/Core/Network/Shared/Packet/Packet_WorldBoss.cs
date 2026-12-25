@@ -43,6 +43,6 @@ namespace ProjectOne.Shared
 		public bool cleared;				// 처치를 인정했다
 		public WorldBossDto boss;			// 보스 기록 — 인정되면 하루 첫 처치 사용 · 첫 처치 · 옵션 기록이 반영된 값, 거절됐으면 그대로의 값 (보스를 잡지 않은 판이면 null)
 		public CurrencyAmountDto[] spent;	// 쓴 소환석 (소환석 판이 아니면 비어 있다)
-		public FieldRoomDto[] rooms;		// 첫 처치로 새로 열린 방(다음 월드 첫 층 시작 방)
+		public FieldRoomDto[] rooms;		// 첫 처치로 새로 열린 방(다음 월드 첫 지역 시작 방)
 	}
 }

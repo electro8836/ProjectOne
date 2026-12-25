@@ -3,10 +3,10 @@ using EDT;
 
 namespace ProjectOne.Shared
 {
-	// 층 · 격자 방 · 방 게이지 · 최초 클리어 규칙 (월드진행 설계 3·4장). 클라 로컬 진행과 서버 정산이 같은 규칙을 쓴다.
+	// 지역 · 격자 방 · 방 게이지 · 최초 클리어 규칙 (월드진행 설계 3·4장). 클라 로컬 진행과 서버 정산이 같은 규칙을 쓴다.
 	//
 	//   연결   : 격자에서 이웃이고 서로 마주 보는 문 비트가 모두 켜져 있을 때만 이어진다.
-	//   상태   : 잠김 → 열림(연결된 방 하나가 클리어) → 클리어(수호자 조우 승리). 층에 처음 들어가면 시작 방만 열려 있다.
+	//   상태   : 잠김 → 열림(연결된 방 하나가 클리어) → 클리어(수호자 조우 승리). 지역에 처음 들어가면 시작 방만 열려 있다.
 	//   공략   : 클리어 전 방은 공략 처치 수(FieldRoom.ClearKillCount)를 채워야 클리어할 수 있다. 방에 다시 들어오거나 지면 0 부터다.
 	//   게이지 : 클리어한 방(사냥)에서만 쌓는다. 방마다 저장하고 한 바퀴마다 바인딩 보상.
 	//   입장   : 처음 가는 방은 지금 방과 문으로 이어진 방이어야 한다. 방문한 방은 어디서든 순간이동으로 간다.
@@ -93,7 +93,7 @@ namespace ProjectOne.Shared
 			return false;
 		}
 
-		// 사냥할 수 있는 방인가 — 최종 방(층 보스 전용 방)을 뺀 모든 방. 최종 방은 몬스터가 나오지 않는다.
+		// 사냥할 수 있는 방인가 — 최종 방(지역 보스 전용 방)을 뺀 모든 방. 최종 방은 몬스터가 나오지 않는다.
 		public static bool IsHuntRoom(Table_FieldRoom.Row room)
 		{
 			return room != null && room.RoomType != FieldRoomType.Final;
@@ -130,7 +130,7 @@ namespace ProjectOne.Shared
 			return 0;
 		}
 
-		// 같은 월드에서 Order 가 다음인 층. 없으면 null.
+		// 같은 월드에서 Order 가 다음인 지역. 없으면 null.
 		public static Table_Field.Row FindNextField(Table_Field.Row field)
 		{
 			if (field == null)
@@ -151,7 +151,7 @@ namespace ProjectOne.Shared
 			return null;
 		}
 
-		// 월드의 첫 층(Order 가 가장 작은 층) 또는 마지막 층(가장 큰 층). 층이 없는 월드면 null.
+		// 월드의 첫 지역(Order 가 가장 작은 지역) 또는 마지막 지역(가장 큰 지역). 지역이 없는 월드면 null.
 		public static Table_Field.Row FindEdgeField(int worldId, bool last)
 		{
 			Table_Field.Row found = null;
@@ -173,7 +173,7 @@ namespace ProjectOne.Shared
 			return found;
 		}
 
-		// 월드 완료 — 마지막 층의 최종 방(층 보스)을 클리어했다. 월드보스가 열리는 조건이다(월드진행 설계 6장).
+		// 월드 완료 — 마지막 지역의 최종 방(지역 보스)을 클리어했다. 월드보스가 열리는 조건이다(월드진행 설계 6장).
 		public static bool IsWorldCleared(FieldSessionDto dto, int worldId)
 		{
 			Table_Field.Row lastField = FindEdgeField(worldId, true);
@@ -181,7 +181,7 @@ namespace ProjectOne.Shared
 			return final != null && GetState(dto, final.ID) == FieldRoomState.Cleared;
 		}
 
-		// 월드를 연다 — 첫 층 시작 방을 연다. 새로 열었으면 그 방, 이미 열렸거나 층이 없으면 null.
+		// 월드를 연다 — 첫 지역 시작 방을 연다. 새로 열었으면 그 방, 이미 열렸거나 지역이 없으면 null.
 		public static FieldRoomDto OpenWorld(FieldSessionDto dto, int worldId)
 		{
 			Table_Field.Row first = FindEdgeField(worldId, false);
@@ -190,9 +190,9 @@ namespace ProjectOne.Shared
 
 		// ── 진행 상태 ─────────────────────────────────────────────────
 
-		// 월드 1의 첫 층은 처음부터 시작 방이 열려 있다.
-		// 앞 층의 최종 방을 이미 클리어했으면 다음 층 시작 방을 연다 — 그 층이 생기기 전에 앞 층을 깬 진행도 따라온다.
-		// 월드보스를 이미 첫 처치했으면 다음 월드를 연다 — 그 월드의 층이 생기기 전에 잡은 진행도 따라온다.
+		// 월드 1의 첫 지역은 처음부터 시작 방이 열려 있다.
+		// 앞 지역의 최종 방을 이미 클리어했으면 다음 지역 시작 방을 연다 — 그 지역이 생기기 전에 앞 지역을 깬 진행도 따라온다.
+		// 월드보스를 이미 첫 처치했으면 다음 월드를 연다 — 그 월드의 지역이 생기기 전에 잡은 진행도 따라온다.
 		public static void EnsureDefaults(FieldSessionDto dto)
 		{
 			Dictionary<int, Table_Field.Row>.Enumerator e = Table_Field.All().GetEnumerator();
@@ -209,6 +209,28 @@ namespace ProjectOne.Shared
 				if (final != null && next != null && GetState(dto, final.ID) == FieldRoomState.Cleared)
 				{
 					openRoom(dto, FindStartRoom(next.ID));
+				}
+			}
+
+			// 방 배치가 바뀌면 이미 클리어한 방 옆에 열리지 않은 방이 생길 수 있다 — 클리어한 방의 이웃은 항상 열려 있게 맞춘다.
+			// 방을 열면 목록 뒤에 붙으므로 처음 개수만큼만 돈다(새로 연 방은 클리어 전이다).
+			int count = dto.rooms.Count;
+			for (int i = 0; i < count; i++)
+			{
+				if (dto.rooms[i].state != FieldRoomState.Cleared)
+				{
+					continue;
+				}
+
+				Table_FieldRoom.Row cleared = Table_FieldRoom.Get(dto.rooms[i].roomId);
+				if (cleared == null)
+				{
+					continue;
+				}
+
+				for (int j = 0; j < _doors.Length; j++)
+				{
+					openRoom(dto, GetNeighbor(cleared, _doors[j]));
 				}
 			}
 
@@ -261,14 +283,14 @@ namespace ProjectOne.Shared
 			return (room != null) ? room.gauge : 0;
 		}
 
-		// 층이 열렸는가 — 시작 방이 열려 있으면 열린 층이다.
+		// 지역이 열렸는가 — 시작 방이 열려 있으면 열린 지역이다.
 		public static bool IsFloorOpen(FieldSessionDto dto, int fieldId)
 		{
 			Table_FieldRoom.Row start = FindStartRoom(fieldId);
 			return start != null && GetState(dto, start.ID) != FieldRoomState.Locked;
 		}
 
-		// 그 층에서 마지막으로 있던 방. 없거나 테이블에서 지워진 방이면 시작 방.
+		// 그 지역에서 마지막으로 있던 방. 없거나 테이블에서 지워진 방이면 시작 방.
 		public static int GetCurrentRoomId(FieldSessionDto dto, int fieldId)
 		{
 			for (int i = 0; i < dto.floors.Count; i++)
@@ -283,7 +305,7 @@ namespace ProjectOne.Shared
 			return (start != null) ? start.ID : 0;
 		}
 
-		// 층 공통 게이지 보상 그룹 — 사냥 방의 게이지 상자를 열 때 방 그룹(BoundRewardGroupID)에 이어 굴린다. 그 층 보스의 재료가 나온다 (월드진행 설계 5.4).
+		// 지역 공통 게이지 보상 그룹 — 사냥 방의 게이지 상자를 열 때 방 그룹(BoundRewardGroupID)에 이어 굴린다. 그 지역 보스의 재료가 나온다 (월드진행 설계 5.4).
 		public static int GetFloorBoundGroupId(Table_FieldRoom.Row room)
 		{
 			if (IsHuntRoom(room) == false || room.BoundRewardGroupID <= 0)
@@ -303,8 +325,14 @@ namespace ProjectOne.Shared
 				return 0;
 			}
 
+			// 저장된 뒤 테이블에서 빠진 방이면 사냥터가 없는 것으로 본다.
 			Table_FieldRoom.Row room = Table_FieldRoom.Get(dto.huntRoomId);
-			if (room == null || room.RoomType != FieldRoomType.Final)
+			if (room == null)
+			{
+				return 0;
+			}
+
+			if (room.RoomType != FieldRoomType.Final)
 			{
 				return dto.huntRoomId;
 			}
@@ -348,7 +376,7 @@ namespace ProjectOne.Shared
 			return ApplyVisit(dto, room);
 		}
 
-		// 방문 반영 — 방문 기록 · 층의 마지막 방 · 마지막 사냥터(클리어한 방). 잠긴 방이면 false.
+		// 방문 반영 — 방문 기록 · 지역의 마지막 방 · 마지막 사냥터(클리어한 방). 잠긴 방이면 false.
 		// 서버는 정산에 실려 온 방문을 들어간 순서대로 여기에 넣는다.
 		public static bool ApplyVisit(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{
@@ -455,7 +483,7 @@ namespace ProjectOne.Shared
 			return true;
 		}
 
-		// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방만. 연결된 잠긴 방을 열고, 최종 방이면 다음 층 시작 방을 연다.
+		// 수호자 조우 승리 — 공략 처치 수를 채운 열린 방만. 연결된 잠긴 방을 열고, 최종 방이면 다음 지역 시작 방을 연다.
 		// 그 방에서 사냥이 이어지므로 마지막 사냥터가 된다(최종 방 제외). changed 에 상태가 바뀐 방을 담는다.
 		public static bool TryClear(FieldSessionDto dto, Table_FieldRoom.Row room, List<FieldRoomDto> changed)
 		{
@@ -492,9 +520,9 @@ namespace ProjectOne.Shared
 			return true;
 		}
 
-		// ── 층 완주 ───────────────────────────────────────────────────
+		// ── 지역 완주 ───────────────────────────────────────────────────
 
-		// 층 진행도 — 클리어한 방 수 / 층의 방 수.
+		// 지역 진행도 — 클리어한 방 수 / 지역의 방 수.
 		public static void GetFloorProgress(FieldSessionDto dto, int fieldId, out int cleared, out int total)
 		{
 			cleared = 0;
@@ -540,7 +568,7 @@ namespace ProjectOne.Shared
 			return true;
 		}
 
-		// 실패 — 클리어 전 방(공략 · 수호자 · 층 보스 패배)이면 공략을 처음부터 하고, 클리어한 방(사냥 중 사망)이면 게이지 일부를 깎는다.
+		// 실패 — 클리어 전 방(공략 · 수호자 · 지역 보스 패배)이면 공략을 처음부터 하고, 클리어한 방(사냥 중 사망)이면 게이지 일부를 깎는다.
 		// 서버는 사냥 중 사망만 정산에 실려 받는다. 공략을 처음부터 하는 것은 클라만 한다.
 		public static FieldRoomDto ApplyFail(FieldSessionDto dto, Table_FieldRoom.Row room)
 		{

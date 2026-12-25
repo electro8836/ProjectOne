@@ -44,7 +44,7 @@ namespace ProjectOne.UI
 
 			_recipes.Sort(compareGearRecipe);
 
-			// 잠김은 티어마다 한 번만 구한다 — 월드 열림 판정이 층 테이블을 훑는다.
+			// 잠김은 티어마다 한 번만 구한다 — 월드 열림 판정이 지역 테이블을 훑는다.
 			for (int tier = 0; tier <= MAX_TIER; tier++)
 			{
 				_tierLocked[tier] = FieldProgress.IsWorldOpen(tier) == false;

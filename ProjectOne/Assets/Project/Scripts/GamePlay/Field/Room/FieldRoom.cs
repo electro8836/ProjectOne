@@ -10,7 +10,7 @@ namespace ProjectOne.Field
 	// 네 변 가운데에 문(FieldDoor)이 있고, 어느 문을 보일지는 방 데이터의 문 비트가 정한다.
 	// 몬스터는 스폰 지점에서 나온다(설계 9장).
 	//
-	// 방은 층에 들어갈 때 한 번 놓고 옮기지 않는다 — 트랜스폼을 움직이면 타일 셀 충돌 캐시가 어긋난다.
+	// 방은 지역에 들어갈 때 한 번 놓고 옮기지 않는다 — 트랜스폼을 움직이면 타일 셀 충돌 캐시가 어긋난다.
 	public sealed class FieldRoom : MonoBehaviour
 	{
 		public const float CellSize = 0.64f;

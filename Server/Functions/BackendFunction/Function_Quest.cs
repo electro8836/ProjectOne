@@ -271,7 +271,7 @@ namespace BackendFunction
 			return false;
 		}
 
-		// 방·층 보스 — USER_FIELD 의 방 상태.
+		// 방·지역 보스 — USER_FIELD 의 방 상태.
 		private static bool isFieldObjectiveMet(QuestTarget target, out string err)
 		{
 			if (MyData.Load("USER_FIELD", out FieldSessionDto field, out err) == false)

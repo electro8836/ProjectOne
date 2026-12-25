@@ -52,7 +52,7 @@
 	background-color: #A87A28;
 }
 
-/* 공략 중에만 보인다 — 남은 몬스터 · 수호자 · 층 보스 단계 */
+/* 공략 중에만 보인다 — 남은 몬스터 · 수호자 · 지역 보스 단계 */
 .idle__gauge-text {
 	display: none;
 	margin: 12px 0 0 0;

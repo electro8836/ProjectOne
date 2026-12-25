@@ -220,7 +220,7 @@ namespace ProjectOne.UI
 			}
 
 			Table_Field.Row field = Table_Field.Get(fieldId);
-			return (field != null) ? Loc.Format(Localization.Codex_Habitat, field.Order, Loc.Get(field.Name)) : Loc.Format(Localization.Common_Floor, fieldId);
+			return (field != null) ? Loc.Get(field.Name) : string.Empty;
 		}
 
 		private string formatBonus(Table_CodexCompletion.Row completion)
@@ -352,7 +352,7 @@ namespace ProjectOne.UI
 					_sb.Append(", ");
 				}
 
-				_sb.Append(Loc.Format(Localization.Codex_Habitat, _habitat[i].Order, Loc.Get(_habitat[i].Name)));
+				_sb.Append(Loc.Get(_habitat[i].Name));
 			}
 
 			return _sb.ToString();

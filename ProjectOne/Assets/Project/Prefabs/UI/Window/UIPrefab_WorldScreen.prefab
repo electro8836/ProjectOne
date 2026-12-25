@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8188337889265622722}
+  - component: {fileID: 2815388493820498880}
   - component: {fileID: 5771189205845934982}
   m_Layer: 0
   m_Name: UIPrefab_WorldScreen
@@ -32,6 +33,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2815388493820498880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5441948229998977759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d3e6bf0778a0034597631157cb4c933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.CharacterPreview
 --- !u!114 &5771189205845934982
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45,4 +58,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectOne.UI.WorldScreen
   _layout: {fileID: 9197481963319205126, guid: 6895b3aa8f0cbc24ba0f6c523d8372b3, type: 3}
+  _characterPreview: {fileID: 2815388493820498880}
   _headerCurrencies: 0100000002000000

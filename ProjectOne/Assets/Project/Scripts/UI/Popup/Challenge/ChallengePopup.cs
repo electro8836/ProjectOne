@@ -18,7 +18,7 @@ namespace ProjectOne.UI
 	// 증명의 전장 · 콜로세움 · 룬석 광산이 같은 틀을 쓰고, 인자(Challenge.ID)로 배경 · 색 · 내용을 바꾼다. 메뉴 팝업의 버튼 3개가 연다.
 	//
 	// 단계는 다섯 칸씩 보인다. 잠긴 단계도 골라 정보를 볼 수 있고 [입장] 만 막힌다.
-	// 필드 밖이거나 조우 · 층 보스 도전 중이면 들어가지 않는다.
+	// 필드 밖이거나 조우 · 지역 보스 도전 중이면 들어가지 않는다.
 	public sealed class ChallengePopup : UIPopup<int, NoResult>
 	{
 		private const int StagesPerPage = 5;
@@ -415,7 +415,7 @@ namespace ProjectOne.UI
 				return;
 			}
 
-			// 응답을 기다리는 사이 조우 · 층 보스 도전이 시작됐으면 들어가지 않는다.
+			// 응답을 기다리는 사이 조우 · 지역 보스 도전이 시작됐으면 들어가지 않는다.
 			if (canEnter() == false)
 			{
 				ChallengeEntry.SettleFailed(run);

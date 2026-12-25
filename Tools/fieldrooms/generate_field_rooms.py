@@ -1,0 +1,399 @@
+# 필드 방 생성기 — 지역의 타일 · 소품 그림 한 장과 방 배치(JSON)를 만든다.
+#
+# 실행: python Tools/fieldrooms/generate_field_rooms.py            (Pillow 필요)
+# 결과: Assets/Project/Art/Maps/Field/FieldTiles_<지역>.png + Tools/fieldrooms/FieldRooms_<지역>.json
+# 이어서 유니티 메뉴 Tools/Field/방 프리펩 만들기 를 누르면 타일 에셋과 방 프리펩이 다시 만들어진다.
+#
+# 방 규칙 (맵시스템 설계 6.3)
+#   · 방 안에는 막는 것이 없다. 바닥 무늬와 잔돌 · 풀은 밟고 지나간다. 막히는 곳은 방 테두리뿐이다.
+#   · 큰 나무 · 바위는 위쪽과 옆의 위쪽 절반에만 둔다. 아래쪽은 절벽 턱과 낮은 소품이라 캐릭터를 가리지 않는다.
+#
+# 좌표: 꼭짓점 (r, c) — r 은 위에서 아래로 0 ~ size. JSON 의 셀 y 는 유니티처럼 아래에서 위로 센다.
+import json
+import math
+import os
+import random
+
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')).replace('\\', '/')
+ART = ROOT + '/ProjectOne/Assets/ThirdParty/RafaelMatos/'
+OUT_ART = ROOT + '/ProjectOne/Assets/Project/Art/Maps/Field/'
+OUT_JSON = ROOT + '/Tools/fieldrooms/'
+
+T = 32			# 타일 한 칸(픽셀)
+PAD = 2			# 타일 사이 번짐 방지 — 가장자리 픽셀을 이만큼 늘려 둔다
+MARGIN = 10		# 방 바깥 땅을 깔 칸 수 — 카메라가 히어로를 따라가 방 밖도 보인다
+GROUND = 2		# 바닥(셀 캐시 범위)이 방 틀 밖으로 나가는 칸 수 — 통로 길이와 같다
+DOOR_N, DOOR_E, DOOR_S, DOOR_W = 1, 2, 4, 8
+
+
+def load(path):
+	return Image.open(ART + path).convert('RGBA')
+
+
+# ── 타일 이음 ─────────────────────────────────────────────────
+# 타일셋 왼쪽 위의 십자 모양 견본(5 × 5)에서, 네 꼭짓점이 안인지에 따라 어느 칸을 쓰는지 얻는다.
+
+def corners(verts, r, c):
+	return ((r, c) in verts, (r, c + 1) in verts, (r + 1, c) in verts, (r + 1, c + 1) in verts)
+
+
+CROSS = {(r, c) for r in range(1, 5) for c in range(1, 5)} - {(1, 1), (1, 4), (4, 1), (4, 4)}
+PIECES = {}
+for _r in range(5):
+	for _c in range(5):
+		PIECES.setdefault(corners(CROSS, _r, _c), (_r, _c))
+FULL = (True, True, True, True)
+NONE = (False, False, False, False)
+BOTTOM = (True, True, False, False)
+BOTTOM_LEFT = (False, True, False, False)
+BOTTOM_RIGHT = (True, False, False, False)
+DIAGONALS = ((True, False, False, True), (False, True, True, False))
+
+
+def piece_name(mask):
+	return ''.join('1' if m else '0' for m in mask)
+
+
+# 한 줄 돌기와 대각선 이음은 타일이 없다 — 없어질 때까지 다듬는다.
+def clean(verts, size):
+	for _ in range(20):
+		kept = {(r, c) for r, c in verts if ((r, c - 1) in verts or (r, c + 1) in verts) and ((r - 1, c) in verts or (r + 1, c) in verts)}
+		for r in range(-3, size + 4):
+			for c in range(-3, size + 4):
+				if corners(kept, r, c) in DIAGONALS:
+					kept |= {(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)}
+		if kept == verts:
+			break
+		verts = kept
+	return verts
+
+
+# ── 그림 한 장으로 모으기 ─────────────────────────────────────
+
+class Atlas:
+	def __init__(self):
+		self.items = []
+
+	def tile(self, name, image):
+		big = Image.new('RGBA', (T + PAD * 2, T + PAD * 2))
+		for dx in (-PAD, PAD, 0):
+			for dy in (-PAD, PAD, 0):
+				if dx == 0 or dy == 0:
+					big.paste(image, (PAD + dx, PAD + dy))
+		big.paste(image, (PAD, PAD))
+		self.items.append((name, big, PAD, 'tile'))
+
+	def prop(self, name, image):
+		image = image.crop(image.getbbox())
+		big = Image.new('RGBA', (image.width + 2, image.height + 2))
+		big.paste(image, (1, 1))
+		self.items.append((name, big, 1, 'prop'))
+
+	def save(self, path, width=512):
+		order = sorted(self.items, key=lambda i: (-i[1].height, -i[1].width))
+		x = y = row = 0
+		spots = []
+		for name, image, inset, kind in order:
+			if x + image.width > width:
+				x, y, row = 0, y + row, 0
+			spots.append((name, image, inset, kind, x, y))
+			x += image.width
+			row = max(row, image.height)
+		height = 1
+		while height < y + row:
+			height *= 2
+		sheet = Image.new('RGBA', (width, height))
+		rects = []
+		for name, image, inset, kind, sx, sy in spots:
+			sheet.paste(image, (sx, sy))
+			w, h = image.width - inset * 2, image.height - inset * 2
+			rects.append({'name': name, 'x': sx + inset, 'y': height - sy - inset - h, 'w': w, 'h': h, 'prop': kind == 'prop'})
+		sheet.save(path)
+		return sorted(rects, key=lambda q: q['name'])
+
+
+# ── 초원 ──────────────────────────────────────────────────────
+
+def ellipse(cx, cy, rx, ry, power=2.0):
+	return lambda x, y: abs((x - cx) / rx) ** power + abs((y - cy) / ry) ** power <= 1
+
+
+def grass_atlas():
+	atlas = Atlas()
+	cliff = load('ERW-Grassland 2.0/Tilesets/platform-3tiles.png')
+	dirt = load('ERW-Grassland 2.0/Tilesets/dirt1 to grass - transparency.png')
+	shade = load('ERW-Grassland 2.0/Tilesets/grass extra shade to transaprency.png')
+	sheet = load('ERW-Grassland 2.0/Props/Static props/Atlas-Props-sheet1.png')
+
+	def cell(image, r, c):
+		return image.crop((c * T, r * T, c * T + T, r * T + T))
+
+	for mask, (r, c) in PIECES.items():
+		if mask == NONE:
+			continue
+		atlas.tile('Top_' + piece_name(mask), cell(cliff, r, c))
+		atlas.tile('Path_' + piece_name(mask), cell(dirt, r, c))
+		atlas.tile('Shade_' + piece_name(mask), cell(shade, r, c))
+	for i in range(6):
+		atlas.tile('TopEdge_%d' % i, cell(cliff, 9, i))
+		for k in (1, 2):
+			atlas.tile('Face%d_%d' % (k, i), cell(cliff, 9 + k, i))
+	for k in (1, 2):
+		atlas.tile('FaceLeft%d' % k, cell(cliff, 4 + k, 1))
+		atlas.tile('FaceRight%d' % k, cell(cliff, 4 + k, 3))
+
+	rng = random.Random(3)
+	for i in range(6):
+		ground = Image.new('RGBA', (T, T), (34, 92, 48, 255))
+		for _ in range(i if i < 3 else 0):
+			x, y = rng.randrange(2, 18, 2), rng.randrange(4, 26, 2)
+			ground.paste((39, 103, 54, 255), (x, y, x + rng.choice((8, 12)), y + 4))
+		atlas.tile('Outer_%d' % i, ground)
+
+	boxes = {
+		'Tree_0': (520, 1850, 695, 2030), 'Tree_1': (712, 1845, 832, 2030), 'Tree_2': (845, 1845, 945, 2030),
+		'Bush_0': (304, 1610, 372, 1655), 'Bush_1': (395, 1610, 462, 1655), 'Bush_2': (232, 1610, 282, 1652),
+		'Stump_0': (200, 2060, 242, 2100), 'Stump_1': (292, 2060, 342, 2100), 'Log_0': (190, 2140, 256, 2174), 'Log_1': (256, 2140, 320, 2174),
+		'Rock_0': (862, 1155, 922, 1212), 'Rock_1': (900, 1095, 958, 1136), 'Rock_2': (1000, 1180, 1046, 1216),
+		'Pebble_0': (800, 1280, 866, 1312), 'Pebble_1': (864, 1218, 892, 1246), 'Pebble_2': (896, 1218, 926, 1246), 'Pebble_3': (862, 1318, 890, 1336),
+		'Flower_0': (232, 1610, 282, 1652), 'Flower_1': (296, 1930, 344, 1976),
+	}
+	for name, box in boxes.items():
+		atlas.prop(name, sheet.crop(box))
+	return atlas
+
+
+GRASS = dict(
+	name='Grass',
+	atlas=grass_atlas,
+	tall=['Tree_0', 'Tree_1', 'Tree_2'],
+	low=['Bush_0', 'Bush_1', 'Stump_0', 'Stump_1', 'Log_0', 'Log_1', 'Rock_1', 'Rock_2'],
+	top_low=['Bush_0', 'Bush_1', 'Rock_0', 'Rock_1'],
+	flat=['Pebble_0', 'Pebble_1', 'Pebble_2', 'Pebble_3', 'Flower_0'],
+	outer=['Bush_0', 'Bush_1'],
+	edge_count=6,
+	outer_count=6,
+	rooms=[
+		dict(id=10101, size=24, doors=DOOR_E, seed=11, shape=[ellipse(12, 12, 11.2, 10.8)], paths=[(12, 12, 4.4, 3.6), (7, 17, 2.8, 1.9)]),
+		dict(id=10102, size=24, doors=DOOR_E | DOOR_W, seed=12, shape=[ellipse(8.5, 10, 7.8, 8), ellipse(15.5, 14.5, 7.8, 8)], paths=[(8, 9.5, 3.6, 3), (16, 15, 3.8, 3)]),
+		dict(id=10103, size=24, doors=DOOR_E | DOOR_W, seed=13, shape=[ellipse(12, 10.5, 11.2, 8, 2.6), ellipse(12, 16.5, 8, 6.5)], paths=[(12, 12, 6.5, 2.6), (12, 18, 2.8, 2)]),
+		dict(id=10104, size=24, doors=DOOR_N | DOOR_E | DOOR_W, seed=14, shape=[ellipse(12, 12, 11.2, 11.2, 4)], paths=[(12, 12, 5.4, 4.6)]),
+		dict(id=10112, size=24, doors=DOOR_S, seed=15, shape=[ellipse(10.5, 9.5, 9.7, 7.8), ellipse(14, 15.5, 9, 7.7)], paths=[(11, 11.5, 5, 3.6)]),
+		dict(id=10108, size=28, doors=DOOR_N | DOOR_W, seed=16, shape=[ellipse(14, 14, 13.2, 13.2, 3)], paths=[(14, 14, 7, 5.6)]),
+	])
+
+REGIONS = [GRASS]
+
+
+# ── 방 ────────────────────────────────────────────────────────
+
+def corridor(side, size, half, start, end):
+	mid = size // 2
+	if side == DOOR_N:
+		return [(r, c) for r in range(-start, end + 1) for c in range(mid - half, mid + half + 1)]
+	if side == DOOR_S:
+		return [(size - r, c) for r in range(-start, end + 1) for c in range(mid - half, mid + half + 1)]
+	if side == DOOR_W:
+		return [(r, c) for c in range(-start, end + 1) for r in range(mid - half, mid + half + 1)]
+	return [(r, size - c) for c in range(-start, end + 1) for r in range(mid - half, mid + half + 1)]
+
+
+def build_room(region, room):
+	size = room['size']
+	rng = random.Random(room['seed'])
+	sides = [s for s in (DOOR_N, DOOR_E, DOOR_S, DOOR_W) if room['doors'] & s]
+
+	body = {(r, c) for r in range(1, size) for c in range(1, size) if any(f(c, r) for f in room['shape'])}
+	for side in sides:
+		body |= set(corridor(side, size, 2, -1, 5))		# 문 안쪽은 넓게 터서 걸리지 않게 한다
+	body = clean(body, size)
+	verts = set(body)
+	for side in sides:
+		verts |= set(corridor(side, size, 1, 1, 5))
+	verts = clean(verts, size)
+
+	layers = {'outer': [], 'floor': [], 'cliff': [], 'top': [], 'path': [], 'wall': [], 'gate': []}
+
+	def add(layer, r, c, name):
+		layers[layer].append({'x': c, 'y': size - 1 - r, 't': name})
+
+	cells = [(r, c) for r in range(-MARGIN, size + MARGIN) for c in range(-MARGIN, size + MARGIN)]
+	for r, c in cells:
+		inside = -GROUND <= r < size + GROUND and -GROUND <= c < size + GROUND
+		add('floor' if inside else 'outer', r, c, 'Outer_%d' % rng.randrange(region['outer_count']))
+
+	# 절벽 — 아래쪽 가장자리마다 벽면 두 칸이 내려간다
+	faces = {}
+	for r, c in cells:
+		mask = corners(verts, r, c)
+		if mask in (BOTTOM, BOTTOM_LEFT, BOTTOM_RIGHT):
+			pick = rng.randrange(region['edge_count'])
+			for k in (1, 2):
+				faces[(r + k, c)] = 'Face%d_%d' % (k, pick) if mask == BOTTOM else ('FaceLeft%d' if mask == BOTTOM_LEFT else 'FaceRight%d') % k
+			add('top', r, c, 'TopEdge_%d' % pick if mask == BOTTOM else 'Top_' + piece_name(mask))
+		elif mask != NONE:
+			add('top', r, c, 'Top_' + piece_name(mask))
+	# 계단처럼 이어진 벽면 — 옆에도 벽면이 있으면 모서리 대신 이어지는 면을 쓰고, 풀 자락은 맨 아래 칸에만 둔다
+	stairs = {}
+	for (r, c), name in faces.items():
+		corner = -1 if 'Left' in name else 1 if 'Right' in name else 0
+		low = (r + 1, c) not in faces
+		if corner != 0 and (r, c + corner) not in faces:
+			stairs[(r, c)] = name[:-1] + ('2' if low else '1')
+		else:
+			stairs[(r, c)] = 'Face%d_%d' % (2 if low else 1, rng.randrange(region['edge_count']))
+	for r, c in cells:
+		mask = corners(verts, r, c)
+		if (mask == BOTTOM_LEFT and (r, c - 1) in faces) or (mask == BOTTOM_RIGHT and (r, c + 1) in faces):
+			stairs[(r, c)] = 'Face1_%d' % rng.randrange(region['edge_count'])
+	for (r, c), name in stairs.items():
+		add('cliff', r, c, name)
+
+	# 흙길 — 문마다 방 안쪽까지 이어진다
+	path = {(r, c) for r in range(size + 1) for c in range(size + 1) for (x, y, rx, ry) in room['paths'] if ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 <= 1}
+	for side in sides:
+		path |= set(corridor(side, size, 1, 1, size // 2))
+	path = clean({v for v in path if v in verts}, size)
+	for r, c in cells:
+		mask = corners(path, r, c)
+		if mask != NONE:
+			add('path', r, c, 'Path_' + piece_name(mask))
+
+	# 짙은 풀 얼룩 — 흙길과 겹치지 않는 자리에만
+	shade, tries = set(), 0
+	while len(shade) < size * 4 and tries < 900:
+		tries += 1
+		x, y, lean = rng.uniform(3, size - 3), rng.uniform(4, size - 3), rng.choice((-1, 1))
+		lumps = [(x, y, rng.uniform(2, 2.8), 1.5), (x + rng.uniform(1.2, 2.2), y + lean * rng.uniform(1.2, 1.8), 1.8, 1.6)]
+		blob = {(r, c) for r in range(size + 1) for c in range(size + 1) if any(((c - u) / rx) ** 2 + ((r - v) / ry) ** 2 <= 1 for u, v, rx, ry in lumps)}
+		if all((r + dr, c + dc) in body and (r + dr, c + dc) not in path and (r + dr, c + dc) not in shade for r, c in blob for dr in (-1, 0, 1) for dc in (-1, 0, 1)):
+			shade |= clean(blob, size)
+	for r, c in cells:
+		mask = corners(shade, r, c)
+		if mask != NONE:
+			add('path', r, c, 'Shade_' + piece_name(mask))
+
+	top, bottom, left, right = {}, {}, {}, {}
+	for r, c in body:
+		top[c] = min(top.get(c, 99), r)
+		bottom[c] = max(bottom.get(c, -99), r)
+		left[r] = min(left.get(r, 99), c)
+		right[r] = max(right.get(r, -99), c)
+	mid = size / 2
+	props = []		# (이름, x, y 발밑, 막는가, 어둡게)
+
+	# 위쪽 — 큰 나무. 문이 있으면 그 앞은 낮은 것만 둔다.
+	for c in range(min(top), max(top) + 1):
+		if top[c] > mid - 3:
+			continue
+		if room['doors'] & DOOR_N and abs(c - mid) < 5:
+			if abs(c - mid) >= 2.5:
+				props.append((rng.choice(region['top_low']), c, top[c] + 0.5, False, False))
+			continue
+		props.append((rng.choice(region['tall']), c + rng.uniform(-0.3, 0.3), top[c] + 1.0 + rng.uniform(0, 0.4), True, False))
+	for r in range(4, int(mid) - 3, 2):
+		if r in left:
+			props.append((rng.choice(region['tall']), left[r] + 0.4, r + 0.8, True, False))
+			props.append((rng.choice(region['tall']), right[r] - 0.4, r + 0.8, True, False))
+
+	# 아래쪽 — 낮은 것만, 걸리지 않게 턱 위에 올린다
+	for r in range(int(mid) + 4, size - 2):
+		if r in left and rng.random() < 0.55:
+			props.append((rng.choice(region['low']), left[r] - 0.1, r + 0.4, False, False))
+		if r in right and rng.random() < 0.55:
+			props.append((rng.choice(region['low']), right[r] + 0.1, r + 0.4, False, False))
+	c = min(bottom) + 3
+	while c < max(bottom) - 2:
+		if bottom[c] > mid + 4 and not (room['doors'] & DOOR_S and abs(c - mid) < 3.5):
+			props.append((rng.choice(region['low']), c, bottom[c] + 0.45, False, False))
+		c += rng.choice((2, 3, 4))
+
+	# 막는 셀 — 방 안쪽 칸만 걷고, 큰 나무 줄기 자리는 뺀다
+	walk = {(r, c) for r, c in cells if corners(body, r, c) == FULL}
+	for name, x, y, solid, _ in props:
+		if solid:
+			walk -= {(r, c) for r, c in walk if abs(c + 0.5 - x) < 1.0 and y - 2.6 < r + 0.5 < y + 0.2}
+	for side in sides:
+		walk |= {(r, c) for r, c in cells if corners(set(corridor(side, size, 1, -1, 5)), r, c) == FULL}
+	walk = connected(walk, (int(mid), int(mid)))
+	gates = set()
+	for side in sides:
+		gates |= {(r, c) for r, c in cells if corners(set(corridor(side, size, 1, 1, 1)), r, c) == FULL}
+	for r, c in cells:
+		if -GROUND <= r < size + GROUND and -GROUND <= c < size + GROUND:
+			if (r, c) in gates:
+				add('gate', r, c, 'Outer_0')
+			elif (r, c) not in walk:
+				add('wall', r, c, 'Outer_0')
+
+	# 바닥 장식 — 밟고 지나간다
+	used = []
+	for _ in range(400):
+		if len(used) >= size // 2:
+			break
+		x, y = rng.uniform(2, size - 2), rng.uniform(3, size - 2)
+		near = [(int(y + dy), int(x + dx)) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+		if all(n in walk for n in near) and all(math.hypot(x - u, y - v) > 3 for u, v in used) and math.hypot(x - mid, y - mid) > 3:
+			used.append((x, y))
+			props.append((rng.choice(region['flat']), x, y, False, False))
+
+	# 방 바깥 — 어두운 덤불
+	solid_cells = {cell for cell in cells if corners(verts, *cell) != NONE} | set(faces)
+	outside = []
+	for _ in range(600):
+		if len(outside) >= 26:
+			break
+		x, y = rng.uniform(-MARGIN + 1, size + MARGIN - 1), rng.uniform(-MARGIN + 1, size + MARGIN - 1)
+		if any(abs(r + 0.5 - y) < 2.5 and abs(c + 0.5 - x) < 2.5 for r, c in solid_cells) or any(math.hypot(x - u, y - v) < 4 for u, v in outside):
+			continue
+		outside.append((x, y))
+		props.append((rng.choice(region['outer']), x, y, False, True))
+
+	props.sort(key=lambda p: p[2])
+	return {
+		'id': room['id'], 'size': size, 'doors': room['doors'],
+		'layers': [{'name': k, 'cells': v} for k, v in layers.items()],
+		'props': [{'t': n, 'x': round(x, 3), 'y': round(size - y, 3), 'dark': d} for n, x, y, _, d in props],
+		'spawns': spawns(walk, size),
+	}
+
+
+def connected(cells, start):
+	seen, todo = {start}, [start]
+	while todo:
+		r, c = todo.pop()
+		for n in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+			if n in cells and n not in seen:
+				seen.add(n)
+				todo.append(n)
+	return seen
+
+
+# 스폰 지점 5곳 — 가운데와 네 방향. 둘레 두 칸이 모두 걷는 칸인 자리까지 가운데로 당긴다.
+def spawns(walk, size):
+	mid = size / 2
+	found = [{'x': mid, 'y': mid}]
+	for dx, dy in ((-0.62, -0.5), (0.62, -0.5), (-0.62, 0.5), (0.62, 0.5)):
+		for step in range(20, 4, -1):
+			x, y = mid + dx * mid * step / 20, mid + dy * mid * step / 20
+			if all((int(y) + b, int(x) + a) in walk for a in range(-2, 3) for b in range(-2, 3)):
+				found.append({'x': round(x, 2), 'y': round(size - y, 2)})
+				break
+	return found
+
+
+def main():
+	os.makedirs(OUT_ART, exist_ok=True)
+	for region in REGIONS:
+		rects = region['atlas']().save(OUT_ART + 'FieldTiles_%s.png' % region['name'])
+		rooms = [build_room(region, room) for room in region['rooms']]
+		with open(OUT_JSON + 'FieldRooms_%s.json' % region['name'], 'w', encoding='utf-8', newline='\n') as f:
+			json.dump({'name': region['name'], 'sprites': rects, 'rooms': rooms}, f, ensure_ascii=False, separators=(',', ':'))
+		for room in rooms:
+			print(region['name'], room['id'], '소품', len(room['props']), '스폰', len(room['spawns']))
+
+
+if __name__ == '__main__':
+	main()

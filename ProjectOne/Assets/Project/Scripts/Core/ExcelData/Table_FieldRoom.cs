@@ -30,6 +30,8 @@ namespace EDT {
             public int BoundRewardGroupID { get; set; } = 0;
             public int RecommendedPower { get; set; } = 0;
             public int OfflineKillsPerHour { get; set; } = 0;
+            public int MapX { get; set; } = 0;
+            public int MapY { get; set; } = 0;
         }
 
         public const string Filename = "edt_fieldroom.bytes";
@@ -75,6 +77,8 @@ namespace EDT {
                 row.BoundRewardGroupID = reader.ReadInt32();
                 row.RecommendedPower = reader.ReadInt32();
                 row.OfflineKillsPerHour = reader.ReadInt32();
+                row.MapX = reader.ReadInt32();
+                row.MapY = reader.ReadInt32();
                 _all.Add( row.ID, row );
             } catch( Exception e ) {
                 error = string.Format( "EDT Binary parsing error - Message:{0}, File:{1}", e.Message, Filename );

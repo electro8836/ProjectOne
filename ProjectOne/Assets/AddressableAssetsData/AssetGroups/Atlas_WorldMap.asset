@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Atlas_WorldMap
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Atlas_WorldMap
+  m_GUID: 65f82cb226a0c834e906dc589a0e7ba4
+  m_SerializeEntries:
+  - m_GUID: ec0a7465f4a83374f8b877498a9cbf4d
+    m_Address: Atlas_WorldMap
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Atlas_WorldMap
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: b304c5b4045a26f47a611924867d846f, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 4d1cb0079bd2b7f41a5061d200d3986b, type: 2}
+    - {fileID: 11400000, guid: 898cfcff56faa76408f4443714a1691f, type: 2}

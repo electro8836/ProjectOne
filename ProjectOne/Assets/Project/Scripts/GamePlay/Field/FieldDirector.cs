@@ -21,19 +21,19 @@ using ProjectOne.Localizing;
 
 namespace ProjectOne.Field
 {
-	// 필드 씬의 오케스트레이터 — 층의 격자 방 (월드진행 설계 3~5·7·9장).
+	// 필드 씬의 오케스트레이터 — 지역의 격자 방 (월드진행 설계 3~5·7·9장).
 	//
-	//   층       : 들어갈 때 그 층의 방을 모두 격자 자리에 띄운다. 지금 방과 문으로 이어진 방만 켜 둔다.
+	//   지역     : 들어갈 때 그 지역의 방을 모두 격자 자리에 띄운다. 지금 방과 문으로 이어진 방만 켜 둔다.
 	//   공략     : 클리어 전 방은 공략 처치 수(ClearKillCount)만큼만 나오고, 다 잡으면 수호자 조우가 이어서 시작된다. 방을 나가면 공략은 처음부터다.
-	//   보스 방  : 최종 방은 층 보스 전용이라 몬스터가 나오지 않는다. 들어가면 [도전] 이 뜨고, 잡으면 출구가 나타나 통로 방이 된다.
-	//              층 보스는 한 번만 잡는다.
+	//   보스 방  : 최종 방은 지역 보스 전용이라 몬스터가 나오지 않는다. 들어가면 [도전] 이 뜨고, 잡으면 출구가 나타나 통로 방이 된다.
+	//              지역 보스는 한 번만 잡는다.
 	//   사냥     : 클리어한 방은 머무는 동안 몬스터가 계속 보충되고, 처치로 방 게이지가 차 한 바퀴마다 바인딩 보상.
 	//              클리어 직후에는 조용한 시간(ClearQuietSeconds) 뒤에 시작한다.
 	//   이동     : 유저만 한다. 문에 닿은 채 문 쪽으로 밀면 넘어간다(updateDoorPush), 통로 있는 문은 통로 끝까지 가면 넘어간다(updateCorridor),
 	//              화살표(HUD) → WalkToDoor, 지도 → TeleportTo(방문한 방만).
-	//   조우     : 공략 처치 수를 채우면 자동(층 보스는 [도전] → StartChallenge). 이기면 클리어 + 연결된 방 열림. 조우 중에는 문·순간이동이 잠긴다.
+	//   조우     : 공략 처치 수를 채우면 자동(지역 보스는 [도전] → StartChallenge). 이기면 클리어 + 연결된 방 열림. 조우 중에는 문·순간이동이 잠긴다.
 	//   사망     : 사냥 중이면 그 방 입구에서 부활, 방 게이지 -20%. 공략 · 수호자 조우 중이면 마지막 사냥터에서 부활하고 공략은 처음부터.
-	//              층 보스에게 지면 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (설계 4.5).
+	//              지역 보스에게 지면 보스 방 입구에서 부활하고 [도전] 을 다시 누를 수 있다 (설계 4.5).
 	//
 	// 로그인 상태면 입장·보상·클리어·실패는 서버가 정산한다(게이지는 서버가 정산된 처치로 센다). 아니면 기기에서 처리한다.
 	public sealed partial class FieldDirector : MonoBehaviour
@@ -64,11 +64,11 @@ namespace ProjectOne.Field
 		private Table_Field.Row _field;
 		private Hero _hero;
 
-		// 이 층의 방 — 방 ID 로
+		// 이 지역의 방 — 방 ID 로
 		private readonly Dictionary<int, FieldRoom> _rooms = new Dictionary<int, FieldRoom>(16);
 		private FieldRoom _current;
 
-		// 다음 층으로 가는 출구 문 — 최종 방에서 데이터에 없는 변 하나를 쓴다
+		// 다음 지역으로 가는 출구 문 — 최종 방에서 데이터에 없는 변 하나를 쓴다
 		private FieldDoor _exitDoor;
 
 		// 유저가 밀고 있는 문과 민 시간(초)
@@ -107,7 +107,7 @@ namespace ProjectOne.Field
 		private float _encounterSpawnAt;
 		private float _encounterEndAt;
 		private int _encounterWave;
-		private bool _worldBossPending;	// 마지막 층 출구로 균열 포탈 화면을 여는 중
+		private bool _worldBossPending;	// 마지막 지역 출구로 균열 포탈 화면을 여는 중
 
 		private bool _transitioning;
 		private bool _handlingDeath;
@@ -196,8 +196,8 @@ namespace ProjectOne.Field
 			}
 		}
 
-		// 필드 진입 — 씬은 WorldState 가 이미 로드했다. 층의 방을 깔고 히어로를 세운다.
-		// entryRoomId 가 이 층의 잠기지 않은 방이면 거기서(월드 탭), 아니면 마지막으로 있던 방에서 시작한다.
+		// 필드 진입 — 씬은 WorldState 가 이미 로드했다. 지역의 방을 깔고 히어로를 세운다.
+		// entryRoomId 가 이 지역의 잠기지 않은 방이면 거기서(모험 탭), 아니면 마지막으로 있던 방에서 시작한다.
 		public async UniTask Begin(int fieldId, int entryRoomId, CancellationToken ct)
 		{
 			_field = Table_Field.Get(fieldId);
@@ -207,7 +207,7 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			// 이전 씬(다른 층·던전)의 유닛을 먼저 걷어낸다 — 아래에서 히어로를 새로 스폰한다.
+			// 이전 씬(다른 지역·던전)의 유닛을 먼저 걷어낸다 — 아래에서 히어로를 새로 스폰한다.
 			GameplaySceneSetup.ClearGameplayUnits();
 
 			// 카메라 리그는 씬과 함께 파괴된다. 없으면 vcam 이 없어 화면이 히어로를 따라가지 않는다.
@@ -224,7 +224,7 @@ namespace ProjectOne.Field
 
 			if (room == null)
 			{
-				Debug.LogError($"[FieldDirector] 층 {fieldId} 에 들어갈 방이 없습니다.");
+				Debug.LogError($"[FieldDirector] 지역 {fieldId} 에 들어갈 방이 없습니다.");
 				return;
 			}
 
@@ -245,14 +245,14 @@ namespace ProjectOne.Field
 
 		// ── 외부 진입점 (HUD) ─────────────────────────────────────────
 
-		// [도전] 을 누를 수 있는가 — 아직 잡지 않은 층 보스 방에 있고 조우·이동·사망 처리 중이 아니다 (설계 5.1).
-		// 층 보스 방은 공략 처치 수가 0 이라 들어가자마자 누를 수 있다.
+		// [도전] 을 누를 수 있는가 — 아직 잡지 않은 지역 보스 방에 있고 조우·이동·사망 처리 중이 아니다 (설계 5.1).
+		// 지역 보스 방은 공략 처치 수가 0 이라 들어가자마자 누를 수 있다.
 		public bool CanChallenge
 		{
 			get { return canStartEncounter() == true && IsFloorBossRoom(_current.Data) == true; }
 		}
 
-		// [도전] — 층 보스 조우 시작 (설계 5.1). 층 보스는 한 번만 잡는다 — 지면 방이 처음 상태로 돌아가고 다시 누를 수 있다.
+		// [도전] — 지역 보스 조우 시작 (설계 5.1). 지역 보스는 한 번만 잡는다 — 지면 방이 처음 상태로 돌아가고 다시 누를 수 있다.
 		public void StartChallenge()
 		{
 			if (CanChallenge == false)
@@ -352,7 +352,7 @@ namespace ProjectOne.Field
 			changeRoomAsync(room, (arrival != null) ? arrival.ArrivalPosition : room.Center, _destroyCt).Forget();
 		}
 
-		// 출구 — 다음 층으로 간다. 마지막 층이면 그 월드를 고른 균열 포탈 화면을 연다(균열 설계 2.1).
+		// 출구 — 다음 지역으로 간다. 마지막 지역이면 그 월드를 고른 균열 포탈 화면을 연다(균열 설계 2.1).
 		private void passExit()
 		{
 			Table_Field.Row next = FieldRoomRules.FindNextField(_field);
@@ -387,7 +387,7 @@ namespace ProjectOne.Field
 			_pushTime = 0f;
 		}
 
-		// 출구가 열렸는가 — 다음 층이 열렸거나, 마지막 층이면 그 월드를 완료했다(월드보스가 열린다).
+		// 출구가 열렸는가 — 다음 지역이 열렸거나, 마지막 지역이면 그 월드를 완료했다(월드보스가 열린다).
 		private bool isExitOpen()
 		{
 			Table_Field.Row next = FieldRoomRules.FindNextField(_field);
@@ -400,7 +400,7 @@ namespace ProjectOne.Field
 			return boss != null && FieldProgress.IsWorldCleared(boss.WorldID) == true;
 		}
 
-		// 이 층이 속한 월드의 월드보스. 없으면 null.
+		// 이 지역이 속한 월드의 월드보스. 없으면 null.
 		private Table_WorldBoss.Row findWorldBoss()
 		{
 			Dictionary<int, Table_WorldBoss.Row>.Enumerator e = Table_WorldBoss.All().GetEnumerator();
@@ -420,7 +420,7 @@ namespace ProjectOne.Field
 			return _encounterRunning == true || _worldBossPending == true;
 		}
 
-		// 이 층을 떠날 수 있는가 — 조우 · 방 이동 · 사망 처리 중이면 불가 (월드 탭 이동, 설계 7.4)
+		// 이 지역을 떠날 수 있는가 — 조우 · 방 이동 · 사망 처리 중이면 불가 (모험 탭 이동, 설계 7.4)
 		public bool CanLeave
 		{
 			get { return _current != null && isLockedDown() == false && _transitioning == false && _handlingDeath == false; }
@@ -448,15 +448,15 @@ namespace ProjectOne.Field
 			changeRoomAsync(room, room.Center, _destroyCt).Forget();
 		}
 
-		// 다음 층으로 가는 출구 문인가 (미니맵 색)
+		// 다음 지역으로 가는 출구 문인가 (미니맵 색)
 		public bool IsExitDoor(FieldDoor door)
 		{
 			return door != null && door == _exitDoor;
 		}
 
-		// ── 층 · 방 배치 ──────────────────────────────────────────────
+		// ── 지역 · 방 배치 ──────────────────────────────────────────────
 
-		// 층의 방을 모두 띄워 격자 자리에 놓는다. 꺼 둔 채로 둔다.
+		// 지역의 방을 모두 띄워 격자 자리에 놓는다. 꺼 둔 채로 둔다.
 		private async UniTask buildFloorAsync(CancellationToken ct)
 		{
 			releaseRooms();
@@ -552,7 +552,7 @@ namespace ProjectOne.Field
 			refreshDoors();
 		}
 
-		// 최종 방에 다음 층(마지막 층이면 그 월드의 월드보스)이 있으면 데이터에 없는 변 하나를 출구로 쓴다 (설계 3.1).
+		// 최종 방에 다음 지역(마지막 지역이면 그 월드의 월드보스)이 있으면 데이터에 없는 변 하나를 출구로 쓴다 (설계 3.1).
 		private FieldDoor findExitDoor(FieldRoom room)
 		{
 			if (room.Data.RoomType != FieldRoomType.Final || (FieldRoomRules.FindNextField(_field) == null && findWorldBoss() == null))
@@ -576,7 +576,7 @@ namespace ProjectOne.Field
 			return null;
 		}
 
-		// 문 표시 — 이웃이 잠겼거나 조우 중이면 잠김. 출구는 층 보스를 잡아야 나타나고, 다음 층(마지막 층이면 월드보스)이 열려 있어야 열린다.
+		// 문 표시 — 이웃이 잠겼거나 조우 중이면 잠김. 출구는 지역 보스를 잡아야 나타나고, 다음 지역(마지막 지역이면 월드보스)이 열려 있어야 열린다.
 		private void refreshDoors()
 		{
 			if (_current == null)
@@ -704,7 +704,7 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			// 공략 처치 수를 채우면 수호자 조우가 이어서 시작된다. 층 보스는 [도전] 을 기다린다 (설계 4.2).
+			// 공략 처치 수를 채우면 수호자 조우가 이어서 시작된다. 지역 보스는 [도전] 을 기다린다 (설계 4.2).
 			if (canStartEncounter() == true && IsFloorBossRoom(_current.Data) == false)
 			{
 				beginEncounter();
@@ -861,7 +861,7 @@ namespace ProjectOne.Field
 		}
 
 		// 동시 수가 모자라면 보충 간격마다 하나씩 꺼낸다. 가끔 정예 무리가 통째로 나온다.
-		// 공략 중에는 남은 처치 수만큼만 나온다(보충 없음). 최종 방(층 보스 전용 방)은 몬스터가 나오지 않는다 (설계 9장).
+		// 공략 중에는 남은 처치 수만큼만 나온다(보충 없음). 최종 방(지역 보스 전용 방)은 몬스터가 나오지 않는다 (설계 9장).
 		private void updateSpawn(Vector2 heroPos)
 		{
 			Table_FieldRoom.Row data = _current.Data;
@@ -1389,7 +1389,7 @@ namespace ProjectOne.Field
 
 		// 사냥 중 사망은 게이지 -20% 후 같은 방 입구에서 부활한다.
 		// 공략 중 사망 · 수호자 패배는 그 방의 공략을 처음부터로 돌리고 마지막 사냥터에서 부활한다.
-		// 층 보스 패배는 보스 방 입구에서 부활하고 방이 처음 상태로 돌아가 [도전] 을 다시 누를 수 있다 (설계 4.5 · 5.1).
+		// 지역 보스 패배는 보스 방 입구에서 부활하고 방이 처음 상태로 돌아가 [도전] 을 다시 누를 수 있다 (설계 4.5 · 5.1).
 		private async UniTaskVoid handleDeathAsync(CancellationToken ct)
 		{
 			bool encounter = _encounterRunning;
@@ -1456,7 +1456,7 @@ namespace ProjectOne.Field
 			_handlingDeath = false;
 		}
 
-		// 마지막 사냥터 가운데로 간다. 사냥터가 없으면 이 층 시작 방이다. 다른 층이면 로딩을 거친다 (설계 4.5·7.5).
+		// 마지막 사냥터 가운데로 간다. 사냥터가 없으면 이 지역 시작 방이다. 다른 지역이면 로딩을 거친다 (설계 4.5·7.5).
 		private void returnToHuntRoom()
 		{
 			Table_FieldRoom.Row hunt = Table_FieldRoom.Get(FieldProgress.GetHuntRoomId());
@@ -1475,7 +1475,7 @@ namespace ProjectOne.Field
 			FieldRoom target;
 			if (hunt == null || _rooms.TryGetValue(hunt.ID, out target) == false)
 			{
-				Debug.LogError($"[FieldDirector] 층 {_field.ID} 에 돌아갈 방이 없습니다.");
+				Debug.LogError($"[FieldDirector] 지역 {_field.ID} 에 돌아갈 방이 없습니다.");
 				target = _current;
 			}
 

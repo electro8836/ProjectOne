@@ -1087,7 +1087,7 @@ namespace ProjectOne.Network
 			_caller.Invoke<FieldRoomClearRequest, FieldRoomClearResponse>(FunctionName.FieldRoomClear, request, callback, false, true, settle);
 		}
 
-		// 층 완주 보상 — 층의 모든 방을 클리어했으면 층마다 1회.
+		// 지역 완주 보상 — 지역의 모든 방을 클리어했으면 지역마다 1회.
 		public void RequestFieldFloorReward(int fieldId, ResponseCallback<FieldFloorRewardResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)

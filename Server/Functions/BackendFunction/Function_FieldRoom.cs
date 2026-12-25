@@ -8,7 +8,7 @@ using ProjectOne.Shared;
 
 namespace BackendFunction
 {
-	// 필드 방 진행 (월드진행 설계 4·5장) — 수호자 조우 승리(최초 클리어), 층 보스 재도전, 층 완주 보상.
+	// 필드 방 진행 (월드진행 설계 4·5장) — 수호자 조우 승리(최초 클리어), 지역 보스 재도전, 지역 완주 보상.
 	//
 	// 공략 처치 수 · 방 게이지 · 게이지 상자(바인딩 보상)는 배치 정산이 검증된 처치로만 쌓는다. 클리어 요청은
 	// 아직 정산되지 않은 처치 · 사냥 중 사망을 실어 그 몫만 먼저 반영한 뒤(FieldSettlement.CreditGaugeAhead) 판정한다.
@@ -64,7 +64,7 @@ namespace BackendFunction
 			}
 		}
 
-		// 층 완주 보상 — 층의 모든 방을 클리어했으면 층마다 1회.
+		// 지역 완주 보상 — 지역의 모든 방을 클리어했으면 지역마다 1회.
 		public Stream FieldFloorReward()
 		{
 			try

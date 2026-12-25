@@ -328,7 +328,7 @@ namespace ProjectOne.Quests
 					break;
 
 				case QuestTargetType.FloorBossKill:
-					issues += warnIf(FieldRoomRules.FindFinalRoom(target.fieldId) == null, row, $"층 {target.fieldId} 의 최종 방이 없습니다.");
+					issues += warnIf(FieldRoomRules.FindFinalRoom(target.fieldId) == null, row, $"지역 {target.fieldId} 의 최종 방이 없습니다.");
 					break;
 
 				case QuestTargetType.RankUp:

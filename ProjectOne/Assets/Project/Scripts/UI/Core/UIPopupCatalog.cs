@@ -9,7 +9,6 @@ namespace ProjectOne.UI
 		None = 0,
 
 		Common,
-		RoomInfo,
 		Settings,
 		OpenSource,
 		Continue,
@@ -28,7 +27,6 @@ namespace ProjectOne.UI
 		private static readonly Dictionary<UIPopupId, string> _addresses = new Dictionary<UIPopupId, string>
 		{
 			{ UIPopupId.Common,	"UIPrefab_CommonPopupToolkit" },
-			{ UIPopupId.RoomInfo,	"UIPrefab_RoomInfoPopup" },
 			{ UIPopupId.Settings,	"UIPrefab_SettingsPopup" },
 			{ UIPopupId.OpenSource,	"UIPrefab_OpenSourcePopup" },
 			{ UIPopupId.Continue,	"UIPrefab_ContinuePopup" },

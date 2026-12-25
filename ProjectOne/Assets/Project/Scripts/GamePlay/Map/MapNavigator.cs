@@ -13,14 +13,14 @@ namespace ProjectOne.Map
 	public static class MapNavigator
 	{
 		// 필드 입장. 이미 필드에 있어도 씬째 다시 띄운다 — 다른 필드의 상태를 남기지 않는다.
-		// roomId 를 주면 그 방에서 시작한다(월드 탭). 0 이면 그 층에서 마지막으로 있던 방.
+		// roomId 를 주면 그 방에서 시작한다(모험 탭). 0 이면 그 지역에서 마지막으로 있던 방.
 		public static void EnterField(int fieldId, int roomId = 0)
 		{
 			GameFlow.Instance.ChangeStateAsync(new WorldState(fieldId, roomId)).Forget();
 		}
 
 		// 마지막 사냥터 가운데로 간다 — 접속 · 승급 시험 · 월드보스 종료 뒤 (월드진행 설계 7.5).
-		// 아직 사냥터가 없으면 월드 1 · 1층 시작 방이다.
+		// 아직 사냥터가 없으면 월드 1 · 첫 지역 시작 방이다.
 		public static UniTask EnterHuntFieldAsync()
 		{
 			Table_FieldRoom.Row room = Table_FieldRoom.Get(FieldProgress.GetHuntRoomId());
@@ -32,7 +32,7 @@ namespace ProjectOne.Map
 
 			if (room == null)
 			{
-				UnityEngine.Debug.LogError("[MapNavigator] 월드 1 의 첫 층 시작 방이 없습니다.");
+				UnityEngine.Debug.LogError("[MapNavigator] 월드 1 의 첫 지역 시작 방이 없습니다.");
 				return UniTask.CompletedTask;
 			}
 

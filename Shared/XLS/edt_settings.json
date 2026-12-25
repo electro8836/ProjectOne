@@ -6035,6 +6035,34 @@
     "Knight.AuraVFX": {
       "IsArray": false,
       "IsAllowEmpty": true
+    },
+    "World.MapImage": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "World.BossX": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "World.BossY": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.SignX": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "Field.SignY": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.MapX": {
+      "IsArray": false,
+      "IsAllowEmpty": true
+    },
+    "FieldRoom.MapY": {
+      "IsArray": false,
+      "IsAllowEmpty": true
     }
   }
 }

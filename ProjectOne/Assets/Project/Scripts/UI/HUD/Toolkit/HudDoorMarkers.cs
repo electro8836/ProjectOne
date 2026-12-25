@@ -24,7 +24,7 @@ namespace ProjectOne.UI
 	//   퀘스트 목표 : 문 바로 너머가 메인 퀘스트 목표 방이면 느낌표를 달고, 크게 뜰 때 금빛 테를 두른다
 	//   짧게 누르기 : 그 문까지 걸어가서 넘어간다 (FieldDirector.WalkToDoor). 잠긴 문이면 안내만 띄운다.
 	//   누른 채 끌기 : 누르던 포인터를 조이스틱에 넘긴다 (JoystickController.TakeOver).
-	// 상태색: 열림 초록 · 잠김 빨강 · 다음 층 출구 금색 (미니맵 문 색과 같다).
+	// 상태색: 열림 초록 · 잠김 빨강 · 다음 지역 출구 금색 (미니맵 문 색과 같다).
 	//
 	// 위치는 카메라가 이번 프레임 위치로 옮겨진 뒤(CinemachineCore.CameraUpdatedEvent) 잡는다 — Update 에서 잡으면 한 프레임 늦어 떨린다.
 	public sealed class HudDoorMarkers
@@ -180,7 +180,7 @@ namespace ProjectOne.UI
 				Table_Field.Row next = FieldRoomRules.FindNextField(Table_Field.Get(room.FieldID));
 				if (next != null)
 				{
-					marker.name.text = Loc.Format(Localization.Common_FieldFloor, Loc.Get(next.Name), next.Order);
+					marker.name.text = Loc.Get(next.Name);
 				}
 			}
 			else
@@ -207,7 +207,7 @@ namespace ProjectOne.UI
 				return RewardPreview.GetIconAddress(_preview[0]);
 			}
 
-			// 아이템 풀만 있는 그룹은 미리보기가 비어 상자 아이콘으로 보인다 (방 정보 팝업과 같다).
+			// 아이템 풀만 있는 그룹은 미리보기가 비어 상자 아이콘으로 보인다.
 			marker.root.EnableInClassList("door-marker--chest", neighbor.BoundRewardGroupID > 0);
 			return string.Empty;
 		}

@@ -1,10 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
 	<Style src="../../Common/Theme.uss" />
 	<Style src="../../Common/Violet.uss" />
-	<Style src="../../Components/FieldMap.uss" />
 	<Style src="WorldScreen.uss" />
 
-	<!-- 모험 탭 (월드진행 설계 8.3) — [필드 | 균열] 토글 + 월드 판. 필드는 층 칩 · 층 지도, 균열은 포탈 화면(균열 설계 2.2). 네비게이션 바는 보인다 -->
+	<!-- 모험 탭 (월드진행 설계 8.2) — 월드 줄 + 월드 지도. 지도의 월드보스를 누르면 균열 포탈 화면(균열 설계 2.2)으로 바뀐다. 네비게이션 바는 보인다 -->
 	<ui:VisualElement name="screen" class="screen theme-violet world">
 
 		<!-- 제목 판: 장비·제작과 같은 보라 판 + 재화 (닫기는 네비게이션 바 탭을 다시 누른다) -->
@@ -23,66 +22,76 @@
 		<ui:VisualElement class="world__body">
 			<ui:VisualElement class="header-shadow" picking-mode="Ignore" />
 
-			<!-- 필드 · 균열 전환 — 균열은 월드를 완료하기 전엔 잠김 -->
-			<ui:VisualElement class="world-toggle">
-				<ui:Button name="mode-field" class="world-toggle__item">
-					<ui:Label text="#Common_Field" class="world-toggle__text" picking-mode="Ignore" />
-				</ui:Button>
-				<ui:Button name="mode-boss" class="world-toggle__item">
-					<ui:VisualElement class="world-toggle__crown" picking-mode="Ignore" />
-					<ui:Label text="#Common_Rift" class="world-toggle__text" picking-mode="Ignore" />
-					<ui:VisualElement name="boss-lock" class="world-toggle__lock" picking-mode="Ignore" />
-				</ui:Button>
+			<!-- 월드 줄 — 월드 번호 · 이름 · 진행도. ◀ ▶ 로 열린 월드를 넘긴다 -->
+			<ui:VisualElement class="world-bar">
+				<ui:Button name="world-prev" text="◀" class="world-bar__arrow" />
+				<ui:Label name="world-number" class="world-bar__number" picking-mode="Ignore" />
+				<ui:Label name="world-name" class="world-bar__name" picking-mode="Ignore" />
+				<ui:VisualElement class="world-bar__gauge" picking-mode="Ignore">
+					<ui:VisualElement name="world-fill" class="world-bar__gauge-fill" picking-mode="Ignore" />
+				</ui:VisualElement>
+				<ui:Label name="world-percent" class="world-bar__percent" picking-mode="Ignore" />
+				<ui:Button name="world-next" text="▶" class="world-bar__arrow" />
 			</ui:VisualElement>
 
-			<!-- 월드 판 — 월드 그림 위에 월드 번호 · 이름 · 진행도. ◀ ▶ 로 열린 월드를 넘긴다 -->
-			<ui:VisualElement name="world-banner" class="world-banner">
-				<ui:VisualElement class="world-banner__shade" picking-mode="Ignore" />
-				<ui:Button name="world-prev" text="◀" class="world-banner__arrow" />
-				<ui:VisualElement class="world-banner__center" picking-mode="Ignore">
-					<ui:Label name="world-number" class="world-banner__number" picking-mode="Ignore" />
-					<ui:Label name="world-name" class="world-banner__name" picking-mode="Ignore" />
-					<ui:VisualElement class="world-banner__progress" picking-mode="Ignore">
-						<ui:VisualElement class="world-banner__gauge" picking-mode="Ignore">
-							<ui:VisualElement name="world-fill" class="world-banner__gauge-fill" picking-mode="Ignore" />
+			<!-- ── 월드 지도 (설계 8.2) — 방 · 이름표는 WorldMapView 가 테이블 좌표에 만든다 ── -->
+			<ui:VisualElement name="map-view" class="world__view world-map">
+				<ui:VisualElement class="world-map__board">
+					<ui:VisualElement name="map-image" class="world-map__image" picking-mode="Ignore" />
+					<ui:VisualElement name="map-cover-2" class="world-map__cover world-map__cover--2" picking-mode="Ignore" />
+					<ui:VisualElement name="map-cover-3" class="world-map__cover world-map__cover--3" picking-mode="Ignore" />
+					<ui:VisualElement name="map-cover-4" class="world-map__cover world-map__cover--4" picking-mode="Ignore" />
+					<ui:VisualElement name="map-boss" class="world-map__boss sfx-click">
+						<ui:VisualElement name="map-boss-portrait" class="world-map__boss-portrait" picking-mode="Ignore" />
+						<ui:VisualElement class="world-map__boss-plate" picking-mode="Ignore">
+							<ui:Label text="#Common_WorldBoss" class="world-map__boss-kind" picking-mode="Ignore" />
+							<ui:Label name="map-boss-name" class="world-map__boss-name" picking-mode="Ignore" />
 						</ui:VisualElement>
-						<ui:Label name="world-percent" class="world-banner__percent" picking-mode="Ignore" />
+					</ui:VisualElement>
+					<ui:VisualElement name="map-marks" class="world-map__marks" picking-mode="Ignore" />
+					<ui:VisualElement name="map-hero" class="world-map__hero" picking-mode="Ignore" />
+				</ui:VisualElement>
+
+				<!-- 고른 방의 정보 (설계 8.3) -->
+				<ui:VisualElement class="world-info">
+					<ui:VisualElement class="world-info__left" picking-mode="Ignore">
+						<ui:VisualElement class="world-info__line" picking-mode="Ignore">
+							<ui:Label name="room-name" class="world-info__name" picking-mode="Ignore" />
+							<ui:Label name="room-info" class="world-info__sub" picking-mode="Ignore" />
+							<ui:Label name="room-type" class="world-info__chip" picking-mode="Ignore" />
+							<ui:Label name="room-here" text="#FieldMap_Here" class="world-info__chip world-info__chip--here" picking-mode="Ignore" />
+							<ui:Button name="room-mutation" class="world-info__chip world-info__chip--mutation" />
+						</ui:VisualElement>
+						<ui:VisualElement class="world-info__line" picking-mode="Ignore">
+							<ui:Label text="#World_RecommendPower" class="world-info__caption" picking-mode="Ignore" />
+							<ui:Label name="room-power" class="world-info__power" picking-mode="Ignore" />
+							<ui:Label name="room-state" class="world-info__sub" picking-mode="Ignore" />
+						</ui:VisualElement>
+						<ui:VisualElement class="world-info__line" picking-mode="Ignore">
+							<ui:Label text="#Region_MainReward" class="world-info__caption" picking-mode="Ignore" />
+							<ui:VisualElement name="room-reward-0" class="world-info__reward" picking-mode="Ignore" />
+							<ui:VisualElement name="room-reward-1" class="world-info__reward" picking-mode="Ignore" />
+							<ui:VisualElement name="room-reward-2" class="world-info__reward" picking-mode="Ignore" />
+							<ui:VisualElement name="room-reward-3" class="world-info__reward" picking-mode="Ignore" />
+						</ui:VisualElement>
+					</ui:VisualElement>
+					<ui:VisualElement class="world-info__right" picking-mode="Ignore">
+						<ui:Button name="room-move" text="#Common_Move" class="btn world-info__move" />
+						<ui:Label name="room-reason" class="world-info__reason" picking-mode="Ignore" />
 					</ui:VisualElement>
 				</ui:VisualElement>
-				<ui:Button name="world-next" text="▶" class="world-banner__arrow" />
-			</ui:VisualElement>
-
-			<!-- ── 필드 ── -->
-			<ui:VisualElement name="field-view" class="world__view">
-				<!-- 층 칩 — WorldScreen 이 월드의 층 수만큼 만든다. 넘치면 가로로 넘긴다 -->
-				<ui:ScrollView name="floors" class="world__floors" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
-
-				<!-- 층 진행도 — 클리어한 방 비율. 100% 면 완주 보상을 받는다 -->
-				<ui:VisualElement class="field-map__progress">
-					<ui:Label text="#FieldMap_FloorProgress" class="field-map__progress-label" picking-mode="Ignore" />
-					<ui:VisualElement class="field-map__gauge" picking-mode="Ignore">
-						<ui:VisualElement name="progress-fill" class="field-map__gauge-fill" picking-mode="Ignore" />
-						<ui:Label name="progress-text" class="field-map__gauge-text" picking-mode="Ignore" />
-					</ui:VisualElement>
-					<ui:Button name="floor-reward" text="" class="btn field-map__floor-reward">
-						<ui:VisualElement class="field-map__floor-reward-icon" picking-mode="Ignore" />
-						<ui:Label name="floor-reward-text" class="field-map__floor-reward-text" picking-mode="Ignore" />
-					</ui:Button>
-				</ui:VisualElement>
-
-				<!-- 층 지도 — 칸은 FieldMapPanel 이 만든다(위가 북쪽). 남은 자리에 맞춰 FieldMapPanel 이 배율을 정한다 -->
-				<ui:VisualElement name="grid-area" class="field-map__grid-area">
-					<ui:VisualElement name="grid" class="field-map__grid" />
-				</ui:VisualElement>
-				<ui:Label text="#FieldMap_RoomGuide" class="field-map__hint" picking-mode="Ignore" />
 			</ui:VisualElement>
 
 			<!-- ── 균열 포탈 (균열 설계 2.2) — 고른 월드의 월드보스 · 옵션 · 보상 · 소환석 · [열기] ── -->
-			<ui:VisualElement name="boss-view" class="world__view world__view--hidden">
+			<ui:VisualElement name="boss-view" class="world__view world__rift world__view--hidden">
 				<!-- 고른 월드의 보스 — 큰 그림 · 이름 · 권장 전투력 · 옵션 기록 -->
-				<ui:VisualElement class="boss-hero" picking-mode="Ignore">
+				<ui:VisualElement class="boss-hero">
 					<ui:VisualElement class="boss-hero__floor" picking-mode="Ignore" />
 					<ui:VisualElement name="boss-portrait" class="boss-hero__portrait" picking-mode="Ignore" />
+					<ui:Button name="rift-back" class="boss-hero__back">
+						<ui:Label text="◀" class="boss-hero__back-text" picking-mode="Ignore" />
+						<ui:Label text="#WorldMap_ToMap" class="boss-hero__back-text" picking-mode="Ignore" />
+					</ui:Button>
 					<ui:Label name="boss-record" class="boss-hero__record" picking-mode="Ignore" />
 					<ui:VisualElement class="boss-hero__plate" picking-mode="Ignore">
 						<ui:Label name="boss-name" class="boss-hero__name" picking-mode="Ignore" />

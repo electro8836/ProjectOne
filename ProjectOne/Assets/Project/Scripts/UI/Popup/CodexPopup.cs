@@ -141,7 +141,7 @@ namespace ProjectOne.UI
 			_grid = addElement(group, "codex-grid");
 		}
 
-		// 층 · 월드보스 소제목 — 다음 칸부터 새 격자에 들어간다.
+		// 지역 · 월드보스 소제목 — 다음 칸부터 새 격자에 들어간다.
 		public void AddSub(string text)
 		{
 			VisualElement group = (_grid != null) ? _grid.parent : _list.contentContainer;

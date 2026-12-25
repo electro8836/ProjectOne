@@ -108,11 +108,11 @@ public abstract class ToolkitScreen : UIScreen
 
 팝업은 두 경로로 연다.
 
-- **결과형 공용 팝업** — `ShowPopupAsync` 하나로 연다. 공용 확인 · 방 정보 · 설정 · 오픈소스 고지 팝업이 쓴다.
+- **결과형 공용 팝업** — `ShowPopupAsync` 하나로 연다. 공용 확인 · 설정 · 오픈소스 고지 팝업이 쓴다.
 - **화면별 팝업** — 인자·결과 모양이 팝업마다 달라 `UIManager.ShowXxxPopupAsync` 를 둔다. 프리펩 생성은 `spawnPopup` 이 하고 `ToolkitScreen` 이면 Popup 층에 붙인다. 같은 팝업이 겹쳐 열리지 않도록 팝업별 취소 토큰을 하나씩 둔다.
 
 ```csharp
-public enum UIPopupId { None, Common, RoomInfo, Settings, OpenSource, Continue }
+public enum UIPopupId { None, Common, Settings, OpenSource, Continue }
 
 // 결과를 await 로 받는다. 닫힘·취소 시 Release 까지 처리한다.
 UniTask<TResult> ShowPopupAsync<TPopup, TArgs, TResult>(UIPopupId id, TArgs args, CancellationToken ct, TResult loadCancelledResult = default)
@@ -160,7 +160,7 @@ public abstract class UIPopup<TArgs, TResult> : ToolkitScreen
 
 메뉴 팝업의 [방치 모드] 가 켠다(`UIManager.OpenIdleModeAsync` · `IdleModeScreen`). **필드에서만** 켤 수 있고, 저절로 켜지지 않는다.
 
-- 사냥은 그대로 돌고 화면만 검게 덮는다. 시계, 방치한 시간, 층 · 방 이름과 방 게이지, 방치를 시작한 뒤 얻은 골드 · 경험치 · 처치 · 장비 수, 가방 칸 수를 1초마다 바뀐 것만 고친다. 자동 분해된 장비도 센다.
+- 사냥은 그대로 돌고 화면만 검게 덮는다. 시계, 방치한 시간, 지역 · 방 이름과 방 게이지, 방치를 시작한 뒤 얻은 골드 · 경험치 · 처치 · 장비 수, 가방 칸 수를 1초마다 바뀐 것만 고친다. 자동 분해된 장비도 센다.
 - 대박 보상(`보상시스템_설계.md` 7.1)이 나오면 최근 3개를 금색 글자로 남긴다.
 - 부담 줄이기 — 카메라의 `cullingMask` 를 비우고 아래 층(HUD ~ Popup)을 숨긴다. 프레임은 30, 화면은 3프레임에 한 번만 그린다. 해제하면 모두 되돌린다.
 - 필드 정산을 5분이 아니라 30분마다 보낸다(서버 요금). 대박 보상은 바로 보낸다 (`뒤끝서버시스템_설계.md` 7장).
