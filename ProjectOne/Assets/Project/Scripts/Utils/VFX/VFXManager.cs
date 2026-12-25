@@ -186,6 +186,23 @@ namespace ProjectOne.Utils
 			// Item == null 이면 아직 로드 중 → attachAsync 완료 콜백이 Released 를 보고 즉시 반환
 		}
 
+		// 부착 대상의 OnDisable 에서 부른다 — 꺼지는 중인 부모에게서는 자식을 떼어 낼 수 없어 다음 프레임에 반환한다.
+		public void ReleaseNextFrame(VFXHandle handle)
+		{
+			releaseNextFrameAsync(handle).Forget();
+		}
+
+		private async UniTaskVoid releaseNextFrameAsync(VFXHandle handle)
+		{
+			await UniTask.NextFrame();
+			if (this == null)
+			{
+				return;
+			}
+
+			Release(handle);
+		}
+
 		// VFXItem 이 자동 반환(파티클 종료)하거나 내부에서 풀로 되돌릴 때 호출
 		public void ReturnToPool(VFXItem item)
 		{

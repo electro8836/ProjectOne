@@ -45,6 +45,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4fe4807fd761434db6e14d83ac1f39d6
+    m_Address: Prefab_Monster_PlainsPredator
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 536b5fce77d59a04f8c48f9d93d575bf
     m_Address: Prefab_Npc_Shop
     m_ReadOnly: 0
@@ -81,6 +87,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8790ea85fa074383a942f1d8c4a22770
+    m_Address: Prefab_Monster_GoblinChief
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 90a3d8bf5c7f3ff46825ae8028275752
     m_Address: Prefab_Npc_MercenaryCaptain
     m_ReadOnly: 0
@@ -105,6 +117,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Prefabs_Units
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: abccf3b9d15a42ef8348eea21f435a5d
+    m_Address: Prefab_Monster_Mushroom
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bcff613c9dab2f843b5cbba4b28177d7
     m_Address: Prefab_BossMonster_01
     m_ReadOnly: 0
@@ -125,6 +143,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca3dab9109a635341947159bf47c1821
     m_Address: Prefab_RuneOre_03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Prefabs_Units
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d26dea680a894c1995f2a9a968d6bf2c
+    m_Address: Prefab_Monster_Wolf
     m_ReadOnly: 0
     m_SerializedLabels:
     - Prefabs_Units

@@ -166,7 +166,12 @@ namespace ProjectOne.Unit
 		protected override void OnDisable()
 		{
 			base.OnDisable();
-			releaseAura();
+			if (_aura != null && VFXManager.HasInstance == true)
+			{
+				VFXManager.Instance.ReleaseNextFrame(_aura);
+			}
+
+			_aura = null;
 		}
 
 		// 오라 이펙트를 버프가 붙어 있는 동안만 유지한다.

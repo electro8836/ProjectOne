@@ -210,7 +210,14 @@ namespace ProjectOne.Shared
 			return row;
 		}
 
-		// 처치 수로 도달한 단계(0 ~ MaxStep).
+		// 그 몬스터의 마지막 처치 단계. 층 보스 · 미니 보스는 한 번만 잡을 수 있어 1단계뿐이다(도감 설계 3.2).
+		public static int GetMaxStep(int monsterId)
+		{
+			Table_Monster.Row monster = Table_Monster.Get(monsterId);
+			return (monster != null && monster.MonsterType == MonsterType.Boss && IsWorldBoss(monsterId) == false) ? 1 : MaxStep;
+		}
+
+		// 처치 수로 도달한 단계(0 ~ GetMaxStep).
 		public static int GetReachedStep(int monsterId, int count)
 		{
 			Table_Monster.Row monster = Table_Monster.Get(monsterId);
@@ -220,7 +227,8 @@ namespace ProjectOne.Shared
 			}
 
 			int reached = 0;
-			for (int step = 1; step <= MaxStep; step++)
+			int maxStep = GetMaxStep(monsterId);
+			for (int step = 1; step <= maxStep; step++)
 			{
 				Table_CodexKillMilestone.Row row = GetMilestone(monster.MonsterType, step);
 				if (row == null || count < row.KillCount)

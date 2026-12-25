@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 using EDT;
+using ProjectOne.Audio;
 using ProjectOne.Unit;
 
 namespace ProjectOne.Skill
@@ -10,7 +12,7 @@ namespace ProjectOne.Skill
 	//   CastingParam — 예고 시간(초). 페이즈마다 행을 따로 두어 1페이즈 1.0초 · 2페이즈 0.7초처럼 다르게 준다
 	//   ScanRange · ScanParam — 패턴별 크기(각 패턴 주석)
 	//   EffectID_01 · EffectID_02 — 장판이 터질 때 거는 효과
-	//   AnimName — 장판이 터지는 순간 내는 모션
+	//   AnimName · SkillSFX — 장판이 터지는 순간 내는 모션 · 소리
 	// 패턴 동안 보스는 제자리에서 다른 행동을 하지 않는다(이동 · 스킬 차단).
 	public abstract class BossPatternBehavior : ISkillBehavior
 	{
@@ -25,6 +27,7 @@ namespace ProjectOne.Skill
 		protected float _telegraph;
 		protected float _elapsed;
 
+		private readonly List<UnitBase> _selfBuffer = new List<UnitBase>(1);
 		private string _blockKey;
 		private bool _casting;
 
@@ -125,6 +128,20 @@ namespace ProjectOne.Skill
 			{
 				anim.PlayMotion(_row.AnimName);
 			}
+
+			if (string.IsNullOrEmpty(_row.SkillSFX) == false)
+			{
+				AudioManager.Instance.PlaySFX(_row.SkillSFX);
+			}
+		}
+
+		// 시전자 자신에게 효과를 건다.
+		protected void ApplyToSelf(SkillEffect effectId)
+		{
+			_selfBuffer.Clear();
+			_selfBuffer.Add(_caster);
+			SkillEffectApplier.Apply(effectId, _caster, _skillId, _selfBuffer, 0);
+			_selfBuffer.Clear();
 		}
 
 		private void setCasting(bool casting)

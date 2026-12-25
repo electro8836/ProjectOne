@@ -294,10 +294,11 @@ namespace ProjectOne.UI
 			int count = codex.GetKillCount(_selected);
 			int claimed = codex.GetClaimedStep(_selected);
 			int reached = CodexRules.GetReachedStep(_selected, count);
+			int maxStep = CodexRules.GetMaxStep(_selected);
 
 			_sb.Clear();
-			_sb.Append(Loc.Format(Localization.Codex_KillStatus, count, claimed, CodexRules.MaxStep));
-			if (reached < CodexRules.MaxStep)
+			_sb.Append(Loc.Format(Localization.Codex_KillStatus, count, claimed, maxStep));
+			if (reached < maxStep)
 			{
 				Table_CodexKillMilestone.Row next = CodexRules.GetMilestone(monster.MonsterType, reached + 1);
 				if (next != null)

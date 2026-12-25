@@ -9,6 +9,9 @@ namespace ProjectOne.Skill
 	// 등록 안 된 스킬은 null → SkillExecutor 가 데이터 스킬(테이블 효과) 경로로 처리한다.
 	public static class SkillBehaviorRegistry
 	{
+		// 들판의 포식자가 부르는 들늑대 (Monster.ID)
+		private const int WolfId = 10005;
+
 		// registry 표는 "콜백 등록"이 아니라 "데이터 선언"이며 액션 조합은 메서드 그룹화가 불가능 → 인라인 델리게이트 사용.
 		static readonly Dictionary<EDT.Skill, Func<ISkillBehavior>> _factories = new Dictionary<EDT.Skill, Func<ISkillBehavior>>
 		{
@@ -33,6 +36,13 @@ namespace ProjectOne.Skill
 			{ EDT.Skill.Skill_Colosseum_LeapSlam, () => new BossThroneSlam() },
 			{ EDT.Skill.Skill_Colosseum_Rush, () => new BossDashSlash() },
 			{ EDT.Skill.Skill_Colosseum_CurseRain, () => new BossCurseRain() },
+
+			// 월드 1 미니 보스 · 층 보스 (월드진행 설계 5.5)
+			{ EDT.Skill.Skill_Monster_GoblinChief_Cleave, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_GoblinChief_Slam, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_PlainsPredator_Sweep, () => new KnightSlash() },
+			{ EDT.Skill.Skill_Monster_PlainsPredator_Leap, () => new BossThroneSlam() },
+			{ EDT.Skill.Skill_Monster_PlainsPredator_Howl, () => new BossSummonPack(WolfId, EDT.Buff.BUFF_PlainsPredator_PackFury) },
 
 			// 승급 시험 기사 (작위 설계 3.3)
 			{ EDT.Skill.Skill_Knight_Cleave, () => new KnightSlash() },

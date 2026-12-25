@@ -561,6 +561,8 @@ namespace EDT {
         BUFF_Knight_RedAura,
         BUFF_Knight_BlueAura,
         BUFF_Knight_YellowAura,
+        BUFF_Poison,
+        BUFF_PlainsPredator_PackFury,
     }
 
     public enum CodexCategory {
@@ -2667,6 +2669,24 @@ namespace EDT {
         Monster_30307_Desc,
         Monster_30308_Name,
         Monster_30308_Desc,
+        Monster_10004_Name,
+        Monster_10004_Desc,
+        Monster_10005_Name,
+        Monster_10005_Desc,
+        Monster_31111_Name,
+        Monster_31111_Desc,
+        Monster_31112_Name,
+        Monster_31112_Desc,
+        Skill_Monster_Mushroom_Spore_Name,
+        Skill_Monster_GoblinChief_Cleave_Name,
+        Skill_Monster_GoblinChief_Slam_Name,
+        Skill_Monster_PlainsPredator_Sweep_Name,
+        Skill_Monster_PlainsPredator_Leap_Name,
+        Skill_Monster_PlainsPredator_Howl_Name,
+        BUFF_Poison_Name,
+        BUFF_Poison_Desc,
+        BUFF_PlainsPredator_PackFury_Name,
+        BUFF_PlainsPredator_PackFury_Desc,
     }
 
     public enum Dungeon {
@@ -2974,6 +2994,12 @@ namespace EDT {
         Skill_Knight_RedAura,
         Skill_Knight_BlueAura,
         Skill_Knight_YellowAura,
+        Skill_Monster_Mushroom_Spore,
+        Skill_Monster_GoblinChief_Cleave,
+        Skill_Monster_GoblinChief_Slam,
+        Skill_Monster_PlainsPredator_Sweep,
+        Skill_Monster_PlainsPredator_Leap,
+        Skill_Monster_PlainsPredator_Howl,
     }
 
     public enum SkillEffect {
@@ -3214,6 +3240,14 @@ namespace EDT {
         SE_Knight_RedAura_Buff,
         SE_Knight_BlueAura_Buff,
         SE_Knight_YellowAura_Buff,
+        SE_Mushroom_Spore_Poison,
+        SE_Poison_Damage,
+        SE_GoblinChief_Cleave_Damage,
+        SE_GoblinChief_Slam_Damage,
+        SE_PlainsPredator_Sweep_Damage,
+        SE_PlainsPredator_Leap_Damage,
+        SE_PlainsPredator_Howl_PackFury,
+        SE_PlainsPredator_PackFury_Atk,
     }
 
     public enum SkillModifier {
