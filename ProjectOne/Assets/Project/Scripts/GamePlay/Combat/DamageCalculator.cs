@@ -16,6 +16,9 @@ namespace ProjectOne.Combat
 		// 피해 감소 합계 상한 — 체력 조건 피해 감소까지 더해도 넘지 않는다
 		const float MAX_DAMAGE_REDUCTION = 0.5f;
 
+		// 맞은 공격의 최소 피해 — 방어력 · 감소로 0 이 되지 않게 한다 (회피 · 보호막 흡수는 0 그대로다)
+		public const int MIN_DAMAGE = 1;
+
 		// 공격의 종류 — 무기 공격(평타 · 특수기)인지 정한다.
 		// 특수공격 피해는 특수공격에만 붙는다 (지침 3.2).
 		public enum AttackKind
@@ -59,6 +62,10 @@ namespace ProjectOne.Combat
 			// [1] 기본 피해 — ScaleStat 의 기준 주체는 항상 시전자
 			float scaleValue = (scaleStat != Stat.None) ? a.GetStat(scaleStat) : 0f;
 			float damage = scaleValue * ratio + flatValue;
+			if (damage <= 0f)
+			{
+				return r;
+			}
 
 			// [2] 치명타
 			float critRate = a.GetStat(Stat.Stat_CritRate);
@@ -132,12 +139,7 @@ namespace ProjectOne.Combat
 			// [9] 피해 감소
 			damage *= 1f - getDamageReduction(target, t);
 
-			if (damage < 0f)
-			{
-				damage = 0f;
-			}
-
-			r.Damage = Mathf.RoundToInt(damage);
+			r.Damage = Mathf.Max(MIN_DAMAGE, Mathf.RoundToInt(damage));
 
 			return r;
 		}

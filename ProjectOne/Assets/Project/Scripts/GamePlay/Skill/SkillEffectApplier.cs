@@ -981,7 +981,7 @@ namespace ProjectOne.Skill
 
 			float guard = Mathf.Min(target.Stats.GetStat(Stat.Stat_SkillHitGuard), SkillConstants.MAX_SKILL_HIT_GUARD);
 			target.BuffContainer.Remove(SkillConstants.EQUIP_GUARD_BUFF);
-			return Mathf.RoundToInt(damage * (1f - guard));
+			return (damage > 0) ? Mathf.Max(DamageCalculator.MIN_DAMAGE, Mathf.RoundToInt(damage * (1f - guard))) : 0;
 		}
 
 		// 보호막 — 대상 히어로에게 최대 체력 비례 보호막을 두른다 (룬 수호 결계석). 히어로가 아니면 무시한다.

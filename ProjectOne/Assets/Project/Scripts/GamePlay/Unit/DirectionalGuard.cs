@@ -1,4 +1,5 @@
 using UnityEngine;
+using ProjectOne.Combat;
 
 namespace ProjectOne.Unit
 {
@@ -105,7 +106,7 @@ namespace ProjectOne.Unit
 				return damage;
 			}
 
-			return Mathf.Max(1, Mathf.RoundToInt(damage * (1f - _reduction)));
+			return Mathf.Max(DamageCalculator.MIN_DAMAGE, Mathf.RoundToInt(damage * (1f - _reduction)));
 		}
 
 		private void raise(bool locked)
