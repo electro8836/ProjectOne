@@ -340,6 +340,9 @@ namespace ProjectOne.Dungeon
 				_boss.BuffContainer.Remove(EDT.Buff.BUFF_FallenKing_Shield);
 			}
 
+			// 기믹에 성공했는데 이미 깔린 장판에 맞지 않게 먼저 걷는다.
+			BossTelegraphField.CancelAll(_boss);
+
 			_selfBuffer.Clear();
 			_selfBuffer.Add(_boss);
 			SkillEffectApplier.Apply(SkillEffect.SE_FallenKing_ShieldBreak_Stun, _boss, EDT.Skill.None, _selfBuffer, 0);

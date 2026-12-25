@@ -2601,6 +2601,20 @@ namespace EDT {
         Skill_Monster_GuardCaptain_Rush_Name,
         Skill_Monster_GuardCaptain_Shield_Name,
         Skill_Monster_GuardCaptain_Execution_Name,
+        Quest_17_Name,
+        Quest_17_Desc,
+        Quest_18_Name,
+        Quest_18_Desc,
+        Quest_19_Name,
+        Quest_19_Desc,
+        Quest_20_Name,
+        Quest_20_Desc,
+        Quest_21_Name,
+        Quest_21_Desc,
+        Quest_22_Name,
+        Quest_22_Desc,
+        Quest_23_Name,
+        Quest_23_Desc,
     }
 
     public enum Dungeon {

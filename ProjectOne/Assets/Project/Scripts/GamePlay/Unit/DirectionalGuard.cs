@@ -61,7 +61,7 @@ namespace ProjectOne.Unit
 			_arc.gameObject.SetActive(false);
 		}
 
-		// 풀에서 나올 때마다 처음 상태로 — 바라보는 방향은 첫 프레임에 맞춘다.
+		// 풀에서 나올 때마다 처음 상태로 — 방향은 타겟이 처음 잡힌 순간 타겟 쪽으로 바로 맞춘다.
 		private void OnEnable()
 		{
 			_raised = false;
@@ -135,18 +135,32 @@ namespace ProjectOne.Unit
 				return;
 			}
 
-			float target = getFacingAngle();
 			if (_snapFacing == true)
 			{
-				_snapFacing = false;
-				setAngle(target);
+				snapToTarget();
 				return;
 			}
+
+			float target = getFacingAngle();
 
 			if (Mathf.Approximately(Mathf.DeltaAngle(_angle, target), 0f) == false)
 			{
 				setAngle(Mathf.MoveTowardsAngle(_angle, target, _turnSpeed * Time.deltaTime));
 			}
+		}
+
+		// 스폰 직후에는 타겟이 없어 바라보는 쪽이 이전 생의 방향이다 — 타겟이 잡힐 때까지 기다렸다가 한 번에 맞춘다.
+		private void snapToTarget()
+		{
+			UnitBase target = (_owner.Brain != null) ? _owner.Brain.Blackboard.Target : null;
+			if (target == null)
+			{
+				return;
+			}
+
+			_snapFacing = false;
+			Vector2 delta = target.HitCenter - _owner.HitCenter;
+			setAngle(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
 		}
 
 		private float getFacingAngle()

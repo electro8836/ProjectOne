@@ -9,7 +9,7 @@ namespace ProjectOne.Skill
 	// 보스 패턴 공용 뼈대 (월드진행 설계 6.4 · 6.5) — 예고 장판(BossTelegraphField)을 깔고 시간에 맞춰 터뜨리는 코드 스킬.
 	//
 	// 스킬 행의 값 해석
-	//   CastingParam — 예고 시간(초). 페이즈마다 행을 따로 두어 1페이즈 1.0초 · 2페이즈 0.7초처럼 다르게 준다
+	//   CastingParam — 예고 시간(초). 페이즈마다 행을 따로 두어 다르게 준다
 	//   ScanRange · ScanParam — 패턴별 크기(각 패턴 주석)
 	//   EffectID_01 · EffectID_02 — 장판이 터질 때 거는 효과
 	//   AnimName · SkillSFX — 장판이 터지는 순간 내는 모션 · 소리
