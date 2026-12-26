@@ -55,6 +55,10 @@ namespace ProjectOne.Field
 		// 바로 정산할 처치(대박 드랍)의 번호. 없으면 -1.
 		private int _urgentKillIndex = -1;
 
+		// 정산에 실패한 뒤 대박 처치를 다시 보내기까지의 시간(초) — 막지 않으면 확인할 때마다 요청이 나간다.
+		private const float UrgentRetrySeconds = 30f;
+		private float _urgentRetryAt;
+
 		private long _seed;
 		private int _epoch;
 		private int _nextKillIndex;
@@ -102,6 +106,7 @@ namespace ProjectOne.Field
 			_userKey = userKey;
 			_dirty = false;
 			_urgentKillIndex = -1;
+			_urgentRetryAt = 0f;
 			FieldKillStore.Delete();
 
 			_active = session != null && session.seed != 0;
@@ -226,7 +231,7 @@ namespace ProjectOne.Field
 		// 바로 정산할 처치를 지금 보낼 수 있는가 — 그 앞의 드랍이 모두 정리돼야 순서대로 보낼 수 있다.
 		public bool IsUrgentReady()
 		{
-			if (_urgentKillIndex < 0 || _kills.Count == 0 || _kills[0].sending == true)
+			if (_urgentKillIndex < 0 || _kills.Count == 0 || _kills[0].sending == true || Time.realtimeSinceStartup < _urgentRetryAt)
 			{
 				return false;
 			}
@@ -393,6 +398,7 @@ namespace ProjectOne.Field
 		// 통신 실패 — 아무것도 반영되지 않았으므로 다음 기회에 같은 배치를 다시 보낸다.
 		public void OnSendFailed()
 		{
+			_urgentRetryAt = Time.realtimeSinceStartup + UrgentRetrySeconds;
 			clearSending();
 		}
 

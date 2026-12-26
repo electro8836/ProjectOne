@@ -53,8 +53,9 @@ namespace ProjectOne.Field
 		// 조우가 시작된 뒤 조우 몬스터가 나오기까지(초)
 		private const float EncounterSpawnDelay = 1f;
 
-		// 서버 요청이 실패하면 이만큼 뒤에 다시 시도한다
+		// 방 클리어 정산을 다시 시도하는 간격(실패마다 두 배)과 횟수 — 다 써도 안 되면 접속을 끊는다(요청마다 요금이 나간다).
 		private const float RetrySeconds = 3f;
+		private const int MaxClearRetries = 3;
 
 		// 방 이동 조작감 값 — 플레이 중 인스펙터에서 바꿔 볼 수 있다.
 		[SerializeField] private FieldMoveTuning _moveTuning = new FieldMoveTuning();
@@ -113,6 +114,8 @@ namespace ProjectOne.Field
 		private bool _handlingDeath;
 
 		private bool _clearRequesting;
+		private int _clearRoomId;	// 마지막으로 클리어를 요청한 방
+		private int _clearFailCount;	// 이어진 클리어 정산 실패 수
 
 		private readonly List<GrantedReward> _granted = new List<GrantedReward>(8);
 
@@ -1277,7 +1280,14 @@ namespace ProjectOne.Field
 				return;
 			}
 
-			NetworkManager.Instance.RequestFieldRoomClear(_current.Data.ID, onClearResponse);
+			// 실패 횟수는 방마다 센다 — 같은 방을 다시 공략하면 이어서 센다.
+			if (_clearRoomId != _current.Data.ID)
+			{
+				_clearRoomId = _current.Data.ID;
+				_clearFailCount = 0;
+			}
+
+			NetworkManager.Instance.RequestFieldRoomClear(_clearRoomId, onClearResponse);
 		}
 
 		private void onClearResponse(bool success, FieldRoomClearResponse data, string error)
@@ -1289,6 +1299,15 @@ namespace ProjectOne.Field
 
 			if (success == false || data == null)
 			{
+				_clearFailCount++;
+				if (_clearFailCount > MaxClearRetries)
+				{
+					Debug.LogError($"[FieldDirector] 최초 클리어 정산을 {_clearFailCount}번 실패 — 접속을 끊는다: {error}");
+					_clearFailCount = 0;
+					NetworkFailureHandler.OnRetryExhausted();
+					return;
+				}
+
 				// 서버에 처치가 쌓이지 않았다(세션 어긋남 등) — 다시 보내도 같으므로 세션을 맞추고 공략을 처음부터 한다.
 				if (error != null && error.StartsWith(FieldRoomClearRequest.NotClearableError, StringComparison.Ordinal) == true)
 				{
@@ -1297,10 +1316,13 @@ namespace ProjectOne.Field
 					return;
 				}
 
-				Debug.LogWarning($"[FieldDirector] 최초 클리어 정산 실패 — {RetrySeconds}초 뒤 재시도: {error}");
-				retryClearAsync(_destroyCt).Forget();
+				float delay = RetrySeconds * (1 << (_clearFailCount - 1));
+				Debug.LogWarning($"[FieldDirector] 최초 클리어 정산 실패 — {delay}초 뒤 재시도 {_clearFailCount}/{MaxClearRetries}: {error}");
+				retryClearAsync(_clearRoomId, delay, _destroyCt).Forget();
 				return;
 			}
+
+			_clearFailCount = 0;
 
 			_granted.Clear();
 			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
@@ -1321,12 +1343,14 @@ namespace ProjectOne.Field
 			endEncounter();
 		}
 
-		private async UniTaskVoid retryClearAsync(CancellationToken ct)
+		private async UniTaskVoid retryClearAsync(int roomId, float delay, CancellationToken ct)
 		{
-			await UniTask.Delay(TimeSpan.FromSeconds(RetrySeconds), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
-			if (_encounterRunning == true && _current != null)
+			await UniTask.Delay(TimeSpan.FromSeconds(delay), DelayType.DeltaTime, PlayerLoopTiming.Update, ct);
+
+			// 기다리는 사이 다른 방 공략을 시작했으면 보내지 않는다.
+			if (_encounterRunning == true && _clearRequesting == true && _current != null && _current.Data.ID == roomId)
 			{
-				NetworkManager.Instance.RequestFieldRoomClear(_current.Data.ID, onClearResponse);
+				NetworkManager.Instance.RequestFieldRoomClear(roomId, onClearResponse);
 			}
 		}
 
@@ -1342,6 +1366,7 @@ namespace ProjectOne.Field
 			// 클리어 요청이 서버에서는 처리되고 응답만 못 받았다 — 서버 진행(재동기화로 받음)대로 클리어로 끝낸다.
 			if (FieldProgress.GetState(_current.Data.ID) == FieldRoomState.Cleared)
 			{
+				_clearFailCount = 0;
 				if (FieldRoomRules.IsHuntRoom(_current.Data) == true)
 				{
 					FieldProgress.SetHuntRoom(_current.Data.ID);

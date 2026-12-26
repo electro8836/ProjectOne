@@ -506,6 +506,8 @@ namespace ProjectOne.Network
 		// 강화·승급·전이 — 서버가 공유 규칙으로 검증하고 재화 차감·장비 변경을 저장한다.
 		// 필드에서 주운 재화가 서버에 먼저 반영되도록 처치 배치를 앞에 보낸다(SendQueue 순서).
 		// 강화는 클라가 미리 적용하고 묶음으로 보낸다(EnhanceBatcher) — 딤을 띄우지 않는다.
+		// 장비를 바꾸는 다른 요청은 모아 둔 강화를 앞에 보낸다 — 서버가 강화 전 레벨로 판정하지 않게 한다(분해는 EquipmentDecompose 가 보낸다).
+		// 앞 강화 묶음이 응답 전이면 뒤 묶음은 그 응답까지 기다리므로 이 요청보다 늦게 나갈 수 있다.
 		public void RequestEquipmentEnhance(EquipmentEnhanceRequest request, ResponseCallback<EquipmentGrowthResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
@@ -523,6 +525,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
 			_caller.Invoke<EquipmentPromoteRequest, EquipmentGrowthResponse>(FunctionName.EquipmentPromote, request, callback, true, true, takeFieldSettle(true));
 		}
 
@@ -533,6 +536,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
 			_caller.Invoke<EquipmentTransferRequest, EquipmentGrowthResponse>(FunctionName.EquipmentTransfer, request, callback, true, true, takeFieldSettle(true));
 		}
 
@@ -544,6 +548,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
 			_caller.Invoke<ForgeCraftRequest, ForgeCraftResponse>(FunctionName.ForgeCraft, request, callback, true, true, takeFieldSettle(true));
 		}
 
@@ -555,6 +560,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
 			_caller.Invoke<ForgeReforgeRequest, ForgeReforgeResponse>(FunctionName.ForgeReforge, request, callback, true, true, takeFieldSettle(true));
 		}
 
@@ -624,7 +630,7 @@ namespace ProjectOne.Network
 			_caller.Invoke<PetEnhanceRequest, PetGrowthResponse>(FunctionName.PetEnhance, request, callback, false, true, takeFieldSettle(true));
 		}
 
-		// 펫 승급 — 서버가 검증·차감·변경을 저장하고, 클라는 응답을 받은 뒤 반영한다.
+		// 펫 승급 — 서버가 검증·차감·변경을 저장하고, 클라는 응답을 받은 뒤 반영한다. 모아 둔 강화를 앞에 보낸다.
 		public void RequestPetPromote(PetPromoteRequest request, ResponseCallback<PetGrowthResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
@@ -632,6 +638,7 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			ProjectOne.Pets.PetEnhanceBatcher.Instance.Flush();
 			_caller.Invoke<PetPromoteRequest, PetGrowthResponse>(FunctionName.PetPromote, request, callback, true, true, takeFieldSettle(true));
 		}
 

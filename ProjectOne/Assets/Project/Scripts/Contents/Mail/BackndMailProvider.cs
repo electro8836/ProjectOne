@@ -46,13 +46,16 @@ namespace ProjectOne.Mail
 				return UniTask.FromResult<IReadOnlyList<MailData>>(_mails);
 			}
 
-			if (_listTcs == null)
+			// 요청이 바로 실패하면 응답 처리가 _listTcs 를 비우므로 따로 들고 있는다.
+			UniTaskCompletionSource<IReadOnlyList<MailData>> tcs = _listTcs;
+			if (tcs == null)
 			{
-				_listTcs = new UniTaskCompletionSource<IReadOnlyList<MailData>>();
+				tcs = new UniTaskCompletionSource<IReadOnlyList<MailData>>();
+				_listTcs = tcs;
 				NetworkManager.Instance.RequestMailList(onListReceived);
 			}
 
-			return _listTcs.Task.AttachExternalCancellation(ct);
+			return tcs.Task.AttachExternalCancellation(ct);
 		}
 
 		public void MarkStale()

@@ -50,6 +50,12 @@ namespace ProjectOne.Flow
 			bool loaded = await loadUserDataAsync(ct);
 			if (loaded == false)
 			{
+				// 접속을 끊는 중이거나 로그인이 풀렸으면 과다 호출 차단이 타이틀로 보낸다.
+				if (NetworkFailureHandler.IsDisconnecting == true || NetworkManager.Instance.IsLoggedIn == false)
+				{
+					return;
+				}
+
 				await GoToTitleAsync(NetworkMessages.ConnectionFailed);
 				return;
 			}
@@ -89,6 +95,8 @@ namespace ProjectOne.Flow
 		// 미로그인(Dev·오프라인)은 요청 자체를 건너뛰므로 빈 계정으로 통과한다.
 		private async UniTask<bool> loadUserDataAsync(CancellationToken ct)
 		{
+			bool isOnline = NetworkManager.Instance.IsLoggedIn;
+
 			for (int attempt = 1; attempt <= MaxLoadAttempts; attempt++)
 			{
 				_loadSucceeded = false;
@@ -102,9 +110,15 @@ namespace ProjectOne.Flow
 					await requestGetUserDataAsync();
 				}
 
-				if (_loadSucceeded == true || NetworkManager.Instance.IsLoggedIn == false)
+				if (_loadSucceeded == true || isOnline == false)
 				{
 					return true;
+				}
+
+				// 받는 도중 접속이 끊겨 타이틀로 가는 중이다 — 빈 계정으로 진행하지 않는다.
+				if (NetworkManager.Instance.IsLoggedIn == false)
+				{
+					return false;
 				}
 
 				if (attempt < MaxLoadAttempts)

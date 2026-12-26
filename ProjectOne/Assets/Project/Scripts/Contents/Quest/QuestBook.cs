@@ -23,6 +23,14 @@ namespace ProjectOne.Quests
 	// 만족한 채로 퀘스트가 열려도 즉시 달성된다.
 	public sealed class QuestBook
 	{
+		// 자동 완료가 실패한 뒤 다시 요청하기까지의 시간(초) — 실패가 이어질 때마다 두 배, 최대 32배.
+		// 자동 완료는 장비를 줍거나 방 상태가 바뀔 때마다 시도하므로, 막지 않으면 거절될 요청이 계속 나간다.
+		private const float AutoRetrySeconds = 30f;
+		private const int MaxAutoRetryShift = 5;
+
+		private int _completeFailCount;
+		private float _autoRetryAt;
+
 		private int _clearedQuestId;
 
 		private readonly QuestProgress _current = new QuestProgress();
@@ -247,7 +255,7 @@ namespace ProjectOne.Quests
 		// ── 완료 ──────────────────────────────────────────────────────
 
 		// 완료는 서버 권위다 — 목표를 달성했으면 요청만 보내고, 보상 지급·체인 전진은 응답에서 한다.
-		// 요청을 보냈으면 true. 자동 완료(QuestTracker)와 수령 버튼(QuestInfo)이 모두 이 경로를 탄다.
+		// 요청을 보냈으면 true. 자동 완료(TryAutoComplete)와 수령 버튼(QuestInfo)이 모두 이 경로를 탄다.
 		public bool TryComplete(int questId)
 		{
 			if (_pendingCompleteId != 0 || NetworkManager.Instance.IsLoggedIn == false)
@@ -270,6 +278,17 @@ namespace ProjectOne.Quests
 			return true;
 		}
 
+		// 자동 완료(QuestTracker) — 방금 실패했으면 기다렸다가 다시 요청한다. 수령 버튼은 기다리지 않는다.
+		public void TryAutoComplete(int questId)
+		{
+			if (Time.realtimeSinceStartup < _autoRetryAt)
+			{
+				return;
+			}
+
+			TryComplete(questId);
+		}
+
 		// 퀘스트 보상은 고정값이다 — 서버가 굴려 지급한 결과를 그대로 반영한다.
 		// 실패하면 그대로 둔다 — 수령 버튼을 다시 누르면 다시 요청한다.
 		private void onCompleted(bool success, QuestCompleteResponse data, string error)
@@ -279,9 +298,14 @@ namespace ProjectOne.Quests
 
 			if (success == false || data == null)
 			{
+				_autoRetryAt = Time.realtimeSinceStartup + AutoRetrySeconds * (1 << Mathf.Min(_completeFailCount, MaxAutoRetryShift));
+				_completeFailCount++;
 				Debug.LogWarning($"[QuestBook] 퀘스트 완료 실패 — Quest:{questId}: {error}");
 				return;
 			}
+
+			_completeFailCount = 0;
+			_autoRetryAt = 0f;
 
 			_granted.Clear();
 			RewardGranter.FromServer(data.rewards, data.equipments, _granted);
@@ -337,6 +361,9 @@ namespace ProjectOne.Quests
 
 		public void LoadFrom(QuestDto dto)
 		{
+			_completeFailCount = 0;
+			_autoRetryAt = 0f;
+
 			if (dto == null)
 			{
 				_clearedQuestId = 0;

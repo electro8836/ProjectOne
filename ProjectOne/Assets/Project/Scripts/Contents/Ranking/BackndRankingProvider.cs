@@ -58,9 +58,12 @@ namespace ProjectOne.Ranking
 				return UniTask.FromResult(_cached);
 			}
 
-			if (_listTcs == null)
+			// 요청이 바로 실패하면 응답 처리가 _listTcs 를 비우므로 따로 들고 있는다.
+			UniTaskCompletionSource<RankingResult> tcs = _listTcs;
+			if (tcs == null)
 			{
-				_listTcs = new UniTaskCompletionSource<RankingResult>();
+				tcs = new UniTaskCompletionSource<RankingResult>();
+				_listTcs = tcs;
 
 				// 서버가 목록을 읽기 전에 내 점수를 다시 계산한다 — 미저장 장착·외형·강화를 먼저 보낸다(SendQueue 순서).
 				NetworkManager.Instance.FlushLoadoutIfDirty();
@@ -69,7 +72,7 @@ namespace ProjectOne.Ranking
 				NetworkManager.Instance.RequestRankList(0, onListReceived, true);
 			}
 
-			return _listTcs.Task.AttachExternalCancellation(ct);
+			return tcs.Task.AttachExternalCancellation(ct);
 		}
 
 		public UniTask<bool> LoadMoreAsync(CancellationToken ct)
@@ -79,13 +82,15 @@ namespace ProjectOne.Ranking
 				return UniTask.FromResult(false);
 			}
 
-			if (_moreTcs == null)
+			UniTaskCompletionSource<bool> tcs = _moreTcs;
+			if (tcs == null)
 			{
-				_moreTcs = new UniTaskCompletionSource<bool>();
+				tcs = new UniTaskCompletionSource<bool>();
+				_moreTcs = tcs;
 				NetworkManager.Instance.RequestRankList(_cached.top.Count, onMoreReceived, false);
 			}
 
-			return _moreTcs.Task.AttachExternalCancellation(ct);
+			return tcs.Task.AttachExternalCancellation(ct);
 		}
 
 		public UniTask<PlayerProfile> GetProfileAsync(string playerId, CancellationToken ct)

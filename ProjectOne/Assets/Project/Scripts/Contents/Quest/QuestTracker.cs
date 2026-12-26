@@ -96,7 +96,7 @@ namespace ProjectOne.Quests
 				return;
 			}
 
-			book.TryComplete(baked.row.ID);
+			book.TryAutoComplete(baked.row.ID);
 		}
 
 		// ── 이벤트 ────────────────────────────────────────────────────

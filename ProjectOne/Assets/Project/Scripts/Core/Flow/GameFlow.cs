@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using ProjectOne.Utils;
 using ProjectOne.Event;
+using ProjectOne.Network;
 
 namespace ProjectOne.Flow
 {
@@ -15,11 +16,20 @@ namespace ProjectOne.Flow
 		private IGameState _current;
 		private CancellationTokenSource _transitionCts;
 
+		// 진입 중인 상태 — 끝나면 null
+		private IGameState _entering;
+
 		// 플레이 · 앱 종료 중 — 매니저가 이미 내려가므로 새 전이를 시작하지 않는다.
 		private bool _isQuitting;
 
 		// 현재 활성 상태(전이 완료 전에는 진입 중인 상태를 가리킬 수 있음)
 		public IGameState CurrentState => _current;
+
+		// 필드·던전 씬에 들어가는 중인가. 이때 타이틀로 보내면 씬 로드와 맵 해제가 겹쳐 메인 스레드가 멈춘다.
+		public bool IsEnteringMap()
+		{
+			return _entering is WorldState || _entering is DungeonState;
+		}
 
 		protected GameFlow()
 		{
@@ -40,6 +50,13 @@ namespace ProjectOne.Flow
 				return;
 			}
 
+			// 접속을 끊고 타이틀로 가는 중이다 — 맵 이동이 끼어들지 않게 한다.
+			if (NetworkFailureHandler.IsDisconnecting == true && (next is TitleState) == false)
+			{
+				Debug.LogWarning($"[GameFlow] 접속을 끊는 중 — {next.GetType().Name} 전이를 무시한다");
+				return;
+			}
+
 			// 진행 중이던 전이가 있으면 취소하고 새 토큰 발급
 			if (_transitionCts != null)
 			{
@@ -57,7 +74,13 @@ namespace ProjectOne.Flow
 
 			_current = next;
 
+			_entering = next;
 			bool entered = await enterGuardedAsync(next, ct);
+			if (_entering == next)
+			{
+				_entering = null;
+			}
+
 			if (entered == false) { return; }
 
 			EventManager.Instance.Publish(new GameStateChangedEvent(next.GetType()));

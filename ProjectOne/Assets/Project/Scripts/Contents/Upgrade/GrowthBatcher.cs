@@ -21,8 +21,8 @@ namespace ProjectOne.Upgrade
 	// 하위 클래스는 대상의 레벨 설정과 요청 전송만 구현한다. 대상은 long 키 하나로 식별한다(장비 uid, 펫 ID).
 	public abstract class GrowthBatcher<T> : Singleton<T> where T : GrowthBatcher<T>
 	{
-		// 마지막 입력 후 이 시간(초) 동안 입력이 없으면 보낸다.
-		private const float IdleFlushSeconds = 0.5f;
+		// 마지막 입력 후 이 시간(초) 동안 입력이 없으면 보낸다. 짧으면 띄엄띄엄 누를 때마다 요청이 나가 서버 요금이 는다.
+		private const float IdleFlushSeconds = 3f;
 
 		private sealed class Batch
 		{

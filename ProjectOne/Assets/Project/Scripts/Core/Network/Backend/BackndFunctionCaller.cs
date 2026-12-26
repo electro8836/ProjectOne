@@ -21,6 +21,11 @@ namespace ProjectOne.Network
 	//    서버가 같은 번호를 두 번 반영하지 않게 한다(서버 RequestOps). 콜백은 최종 결과로 한 번만 부른다.
 	//  - 딤 없는 요청(백그라운드 저장)은 바로 실패 콜백을 부른다 — 각자 재전송·되돌림을 한다.
 	//
+	// 과다 호출 차단 — 요청마다 요금이 나가므로, 어디선가 같은 요청이 되풀이되면 여기서 접속을 끊고 타이틀로 보낸다.
+	//  - 서버 장애(통신 실패·서버 저장소 오류)가 MaxFaults 번 이어질 때
+	//  - 성공하더라도 딤 없는 요청을 SendWindowSeconds 동안 MaxSendsPerWindow 번 넘게 보낼 때.
+	//    딤 요청은 유저가 직접 눌러야 나가고 재전송 횟수가 정해져 있어 세지 않는다.
+	//
 	// 뒤끝 동기 InvokeFunction 은 내부적으로 Unity 메인스레드 API 를 쓰므로 스레드풀로 보낼 수 없다.
 	// SendQueue 를 쓰면 네트워크 호출은 워커 스레드에서, 콜백은 SendQueueMgr.Poll() 시점에 메인스레드에서 실행된다.
 	public sealed class BackndFunctionCaller
@@ -38,6 +43,18 @@ namespace ProjectOne.Network
 		private const int MaxRetries = 3;
 		private const float RetryDelaySeconds = 2f;
 
+		// 서버 장애가 이만큼 이어지면 접속을 끊는다. 앞 장애에서 오래 지났으면 처음부터 다시 센다(방치 모드의 뜸한 정산으로는 끊지 않는다).
+		private const int MaxFaults = 5;
+		private const float FaultResetSeconds = 300f;
+
+		// 서버가 저장소를 읽거나 쓰지 못한 오류와 처리 중 예외에 들어가는 말 — 재화 부족 같은 정상 거절과 가른다.
+		private const string ServerFaultMark = " failed";
+		private const string ServerExceptionMark = "Server Error";
+
+		// 이 시간 동안 보낼 수 있는 딤 없는 요청 수 — 3초에 한 번꼴로 계속 보내야 닿는다.
+		private const float SendWindowSeconds = 600f;
+		private const int MaxSendsPerWindow = 200;
+
 		// 재전송 대기 중 — 어떤 시도의 응답도 기다리지 않는 상태.
 		private const int NoAttempt = 0;
 
@@ -45,6 +62,11 @@ namespace ProjectOne.Network
 		// 시도 번호는 시간 초과로 넘긴 시도의 뒤늦은 응답을 가려내는 데 쓴다.
 		private readonly Dictionary<string, int> _inFlight = new Dictionary<string, int>();
 		private int _lastAttemptId;
+
+		private int _faultCount;
+		private float _lastFaultAt;
+		private float _sendWindowStart;
+		private int _sendWindowCount;
 
 		// 호출할 펑션 이름 — 항상 단일 진입점이다.
 		private string _functionName = FunctionName.Deployed;
@@ -102,6 +124,19 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			// 접속을 끊는 중이다 — 보내지 않고 실패로 돌려준다.
+			if (NetworkFailureHandler.IsDisconnecting == true)
+			{
+				Debug.LogWarning($"[NetworkManager] 접속을 끊는 중 — 요청을 보내지 않는다({action})");
+				if (fieldSettle != null && _fieldSettleHandler != null)
+				{
+					_fieldSettleHandler(null);
+				}
+
+				callback?.Invoke(false, null, "disconnecting");
+				return;
+			}
+
 			Pending<TResponse> pending = new Pending<TResponse>();
 			pending.action = action;
 			pending.reqJson = (request != null) ? JsonUtility.ToJson(request) : "{}";
@@ -125,6 +160,10 @@ namespace ProjectOne.Network
 		private void send<TResponse>(Pending<TResponse> pending) where TResponse : ServerResponse
 		{
 			pending.sendCount++;
+			if (pending.showOverlay == false)
+			{
+				countSend(pending.action);
+			}
 
 			int attemptId = ++_lastAttemptId;
 			_inFlight[pending.action] = attemptId;
@@ -198,7 +237,11 @@ namespace ProjectOne.Network
 				pending.settleResult = (envelope != null) ? envelope.fieldSettle : null;
 			}
 
-			complete(pending, resp.success, resp, resp.error);
+			// 함께 실은 정산은 요청이 성공해도 따로 실패할 수 있다 — 그 장애도 센다.
+			FieldSettleResult settle = pending.settleResult;
+			bool isFault = (resp.success == false && isServerFault(resp.error) == true)
+				|| (settle != null && settle.success == false && isServerFault(settle.error) == true);
+			complete(pending, resp.success, resp, resp.error, isFault);
 
 			// 서버가 사유를 달아 거절했다 — 서버 상태는 바뀌지 않았으므로 안내만 한다.
 			if (resp.success == false && pending.showOverlay == true && pending.notifyRejected == true)
@@ -228,14 +271,14 @@ namespace ProjectOne.Network
 		{
 			if (pending.showOverlay == false)
 			{
-				complete(pending, false, data, error);
+				complete(pending, false, data, error, true);
 				return;
 			}
 
 			// 첫 전송 1회 + 재전송 MaxRetries 회.
 			if (pending.sendCount > MaxRetries)
 			{
-				complete(pending, false, data, error);
+				complete(pending, false, data, error, true);
 				NetworkFailureHandler.OnRetryExhausted();
 				return;
 			}
@@ -256,12 +299,21 @@ namespace ProjectOne.Network
 		private async UniTaskVoid resendAfterDelayAsync<TResponse>(Pending<TResponse> pending) where TResponse : ServerResponse
 		{
 			await UniTask.Delay(TimeSpan.FromSeconds(RetryDelaySeconds), DelayType.Realtime);
+
+			// 기다리는 사이 접속을 끊었다 — 더 보내지 않고 실패로 끝낸다.
+			if (NetworkFailureHandler.IsDisconnecting == true || NetworkManager.Instance.IsLoggedIn == false)
+			{
+				complete(pending, false, null, "disconnecting", false);
+				return;
+			}
+
 			send(pending);
 		}
 
 		// 요청을 끝낸다 — 진행 중 목록에서 내리고 딤·재연결 표시를 걷은 뒤 콜백을 한 번 부른다.
 		// 콜백 내 재요청(재시도)을 막지 않도록 정리를 콜백보다 먼저 한다.
-		private void complete<TResponse>(Pending<TResponse> pending, bool success, TResponse data, string error)
+		// isFault: 서버 장애로 끝났는가(정상 거절은 false).
+		private void complete<TResponse>(Pending<TResponse> pending, bool success, TResponse data, string error, bool isFault)
 			where TResponse : ServerResponse
 		{
 			_inFlight.Remove(pending.action);
@@ -277,6 +329,9 @@ namespace ProjectOne.Network
 				NetworkFailureHandler.EndRetry();
 			}
 
+			// 접속을 끊으면 게임 속도를 되돌리므로 재연결 표시를 걷은 뒤에 센다.
+			countFault(pending.action, isFault, (success == true && pending.settleResult != null) ? pending.settleResult.error : error);
+
 			// 정산 결과를 먼저 넘긴다 — 콜백이 원장 상태를 보고 다음 요청을 보낼 수 있다.
 			if (pending.fieldSettle != null && _fieldSettleHandler != null)
 			{
@@ -284,6 +339,65 @@ namespace ProjectOne.Network
 			}
 
 			pending.callback?.Invoke(success, data, error);
+		}
+
+		// 딤 없이 보낸 횟수를 센다 — 정해진 시간 안에 너무 많이 보내면 접속을 끊는다.
+		private void countSend(string action)
+		{
+			float now = Time.realtimeSinceStartup;
+			if (now - _sendWindowStart >= SendWindowSeconds)
+			{
+				_sendWindowStart = now;
+				_sendWindowCount = 0;
+			}
+
+			_sendWindowCount++;
+			if (_sendWindowCount <= MaxSendsPerWindow)
+			{
+				return;
+			}
+
+			_sendWindowCount = 0;
+			_sendWindowStart = now;
+			Debug.LogError($"[NetworkManager] {SendWindowSeconds}초 안에 요청 {MaxSendsPerWindow}번 초과 — 접속을 끊는다(마지막 {action})");
+			NetworkFailureHandler.OnRetryExhausted();
+		}
+
+		// 이어진 서버 장애를 센다 — 성공이나 정상 거절이 오면 서버가 살아 있는 것이므로 다시 0 부터다.
+		private void countFault(string action, bool isFault, string error)
+		{
+			float now = Time.realtimeSinceStartup;
+			if (isFault == false || now - _lastFaultAt >= FaultResetSeconds)
+			{
+				_faultCount = 0;
+			}
+
+			if (isFault == false)
+			{
+				return;
+			}
+
+			_lastFaultAt = now;
+			_faultCount++;
+			if (_faultCount < MaxFaults)
+			{
+				return;
+			}
+
+			_faultCount = 0;
+			Debug.LogError($"[NetworkManager] 서버 장애 {MaxFaults}번 연속 — 접속을 끊는다(마지막 {action}): {error}");
+			NetworkFailureHandler.OnRetryExhausted();
+		}
+
+		private static bool isServerFault(string error)
+		{
+			if (error == null)
+			{
+				return false;
+			}
+
+			return error.IndexOf(ServerFaultMark, StringComparison.OrdinalIgnoreCase) >= 0
+				|| error.StartsWith(ServerExceptionMark, StringComparison.Ordinal) == true;
 		}
 
 		// 이 시도의 응답을 아직 기다리는 중인가.
