@@ -14,24 +14,13 @@ namespace ProjectOne.Shared
 	{
 	}
 
-	// 강화 묶음 — 펫 강화(PetEnhanceRequest)와 같은 규칙이다.
-	// 서버 강화도가 fromLevel 과 다르면 아무것도 하지 않고 현재 상태를 돌려준다.
-	// 같으면 최대 count 회 반복하고, 재화가 모자라거나 상한에 닿으면 그 자리에서 멈춘다(부분 적용).
-	[System.Serializable]
-	public class RuneLevelUpRequest
-	{
-		public int runeId;
-		public int fromLevel;
-		public int count;
-	}
-
 	[System.Serializable]
 	public class RunePromoteRequest
 	{
 		public int runeId;
 	}
 
-	// 강화·승급 공용 응답 — 룬은 서버 최종 상태, 재화는 차감량만 준다(PetGrowthResponse 와 같은 이유).
+	// 승급 응답 — 룬은 서버 최종 상태, 재화는 차감량만 준다(PetGrowthResponse 와 같은 이유).
 	[System.Serializable]
 	public class RuneGrowthResponse : ServerResponse
 	{

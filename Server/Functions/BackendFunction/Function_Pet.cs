@@ -14,56 +14,72 @@ namespace BackendFunction
 	// 외형 저장은 재화가 없고 PET·COSTUME 를 함께 저장한다.
 	public class PetFunctions
 	{
-		// 강화 묶음 1회 요청의 최대 횟수 — 서버 처리 시간을 묶어 둔다.
-		private const int MaxEnhanceCount = 100;
-
+		// 여러 펫의 강화 묶음을 요청 하나로 처리한다 — 한 번 읽고 한 번 저장한다.
 		public Stream PetEnhance()
 		{
 			try
 			{
-				if (begin(out PetEnhanceRequest req, out PetDto pet, out CurrencyDto currency, out string err) == false)
+				if (begin(out GrowthStepsRequest req, out PetDto pet, out CurrencyDto currency, out string err) == false)
 				{
 					return FuncResult.Error(err);
 				}
 
-				PetEntryDto target = findPet(pet, req.petId);
-				if (target == null)
+				// 정상 클라는 합계 MaxCount 번까지만 모으므로 대상도 그보다 많을 수 없다.
+				if (req.steps == null || req.steps.Length > GrowthStepsRequest.MaxCount)
 				{
-					return FuncResult.Error("pet not owned: " + req.petId);
+					return FuncResult.Error("invalid steps");
 				}
 
-				// 레벨이 어긋났으면(앞 묶음 부분 적용 등) 바꾸지 않고 현재 상태로 맞추게 한다.
-				List<CurrencyCost> spent = new List<CurrencyCost>(1);
-				if (target.level != req.fromLevel || req.count <= 0)
+				int[] levels = new int[req.steps.Length];
+				int remaining = GrowthStepsRequest.MaxCount;
+				List<CurrencyCost> spent = new List<CurrencyCost>(2);
+				List<CurrencyCost> costs = new List<CurrencyCost>(2);
+				for (int i = 0; i < req.steps.Length; i++)
 				{
-					return respond(spent, target);
-				}
-
-				int count = (req.count < MaxEnhanceCount) ? req.count : MaxEnhanceCount;
-				ItemGradeType grade = (ItemGradeType)target.grade;
-				List<CurrencyCost> costs = new List<CurrencyCost>(1);
-				for (int i = 0; i < count; i++)
-				{
-					if (PetRules.GetEnhanceBlock(target.level, grade) != PetEnhanceBlock.None)
+					GrowthStepDto step = req.steps[i];
+					PetEntryDto target = (step != null) ? findPet(pet, (int)step.key) : null;
+					if (target == null)
 					{
-						break;
+						levels[i] = -1;
+						continue;
 					}
 
-					if (fillEnhanceCost(target.level, costs) == false || CurrencyUtil.TrySpendAll(currency, costs) == false)
+					// 레벨이 어긋났으면(앞 묶음 부분 적용 등) 바꾸지 않고 현재 상태로 맞추게 한다.
+					int count = (target.level == step.fromLevel) ? Math.Min(step.count, remaining) : 0;
+					for (int j = 0; j < count; j++)
 					{
-						break;
+						if (PetRules.GetEnhanceBlock(target.level, (ItemGradeType)target.grade) != PetEnhanceBlock.None)
+						{
+							break;
+						}
+
+						if (fillEnhanceCost(target.level, costs) == false || CurrencyUtil.TrySpendAll(currency, costs) == false)
+						{
+							break;
+						}
+
+						target.level++;
+						remaining--;
+						CurrencyUtil.AddCosts(spent, costs);
 					}
 
-					target.level++;
-					CurrencyUtil.AddCosts(spent, costs);
+					levels[i] = target.level;
 				}
 
-				if (spent.Count == 0)
+				if (spent.Count > 0)
 				{
-					return respond(spent, target);
+					string saveErr = saveGrowth(pet, currency);
+					if (saveErr != null)
+					{
+						return FuncResult.Error(saveErr);
+					}
 				}
 
-				return commit(pet, currency, spent, target);
+				GrowthStepsResponse response = new GrowthStepsResponse();
+				response.success = true;
+				response.levels = levels;
+				response.spent = CurrencyUtil.ToSpentDto(spent);
+				return FuncResult.Json(response);
 			}
 			catch (Exception ex)
 			{
@@ -222,8 +238,8 @@ namespace BackendFunction
 			return MyData.Load("USER_CURRENCY", out currency, out err);
 		}
 
-		// 원자 저장 후 응답 — 펫 최종 상태와 차감량.
-		private static Stream commit(PetDto pet, CurrencyDto currency, List<CurrencyCost> costs, PetEntryDto changed)
+		// 펫·재화 원자 저장 + 랭킹 갱신. 실패하면 원인을, 성공하면 null 을 돌려준다.
+		private static string saveGrowth(PetDto pet, CurrencyDto currency)
 		{
 			List<TransactionValue> tx = new List<TransactionValue>();
 			tx.Add(TransactionValue.SetUpdate("USER_PET", new Where(), toParam(pet)));
@@ -232,10 +248,21 @@ namespace BackendFunction
 			var txResult = Backend.GameData.TransactionWriteV2(tx);
 			if (!txResult.IsSuccess())
 			{
-				return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
+				return "Transaction failed: " + txResult.GetErrorCode();
 			}
 
 			RankOps.Refresh(null, null, null, null, pet, null);
+			return null;
+		}
+
+		// 원자 저장 후 응답 — 펫 최종 상태와 차감량.
+		private static Stream commit(PetDto pet, CurrencyDto currency, List<CurrencyCost> costs, PetEntryDto changed)
+		{
+			string err = saveGrowth(pet, currency);
+			if (err != null)
+			{
+				return FuncResult.Error(err);
+			}
 
 			return respond(costs, changed);
 		}

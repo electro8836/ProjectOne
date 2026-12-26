@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 개발용 로컬 서버 — 뒤끝 펑션의 핸들러 코드를 그대로 컴파일해 내 PC 에서 돌린다. 뒤끝 SDK 자리는 BackEndStub.cs 가 대신한다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>LocalServer</AssemblyName>
+    <RootNamespace>LocalServer</RootNamespace>
+    <Nullable>disable</Nullable>
+    <DefineConstants>$(DefineConstants);LOCAL_SERVER</DefineConstants>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Newtonsoft.Json"><HintPath>..\Functions\BackendFunction\dll\Newtonsoft.Json.dll</HintPath></Reference>
+    <Reference Include="LitJson"><HintPath>..\Functions\BackendFunction\dll\LitJSON.dll</HintPath></Reference>
+    <Reference Include="Amazon.Lambda.Core"><HintPath>..\Functions\BackendFunction\dll\Amazon.Lambda.Core.dll</HintPath></Reference>
+    <Reference Include="Amazon.Lambda.Serialization.Json"><HintPath>..\Functions\BackendFunction\dll\Amazon.Lambda.Serialization.Json.dll</HintPath></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Functions\BackendFunction\Function_*.cs" Link="Functions\%(Filename)%(Extension)" />
+    <Compile Include="..\..\ProjectOne\Assets\Project\Scripts\Core\Network\Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\ProjectOne\Assets\Project\Scripts\Core\ExcelData\*.cs" Link="ExcelData\%(Filename)%(Extension)" />
+    <Content Include="..\..\ProjectOne\Assets\Project\Data\Tables\*.bytes" Link="Tables\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

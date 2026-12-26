@@ -93,10 +93,9 @@ namespace ProjectOne.UI
 			return UniTask.CompletedTask;
 		}
 
-		// 창을 닫을 때 바뀐 슬롯과 모아 둔 강화를 서버에 보낸다 — 조작마다 보내지 않고 여기서 한 번에 묶는다.
+		// 창을 닫을 때 바뀐 슬롯을 서버에 보낸다 — 조작마다 보내지 않고 여기서 한 번에 묶는다.
 		public override UniTask OnCloseAsync()
 		{
-			RuneLevelUpBatcher.Instance.Flush();
 			NetworkManager.Instance.FlushRuneSlotsIfDirty();
 			return UniTask.CompletedTask;
 		}

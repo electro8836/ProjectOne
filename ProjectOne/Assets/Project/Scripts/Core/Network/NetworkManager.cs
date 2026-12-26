@@ -75,7 +75,7 @@ namespace ProjectOne.Network
 		// 뒤끝 SDK 초기화(1회, 멱등) — TheBackendSettings 의 키로 로컬 초기화(네트워크 아님).
 		public bool Init()
 		{
-			if (_initialized == true)
+			if (_initialized == true || LocalBackend.IsActive == true)
 			{
 				return true;
 			}
@@ -132,6 +132,12 @@ namespace ProjectOne.Network
 				return;
 			}
 
+			if (LocalBackend.IsActive == true)
+			{
+				finishLogin(type, await LocalBackend.LoginAsync(), callback);
+				return;
+			}
+
 			applyContentLanguage();
 
 			ILoginHandler handler = createLoginHandler(type);
@@ -143,20 +149,24 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			(bool success, string error) = await handler.LoginAsync();
-			IsLoggedIn = success;
+			finishLogin(type, await handler.LoginAsync(), callback);
+		}
+
+		private void finishLogin(LoginType type, (bool success, string error) result, LoginCallback callback)
+		{
+			IsLoggedIn = result.success;
 			LoginAttempted = true;
 			IsLoggingIn = false;
-			if (success == true)
+			if (result.success == true)
 			{
-				Debug.Log($"[Backnd] 로그인 성공({type}) - user: {Backend.UserInDate}");
+				Debug.Log($"[Backnd] 로그인 성공({type}) - user: {UserKey}");
 			}
 			else
 			{
-				Debug.LogError($"[Backnd] 로그인 실패({type}): {error}");
+				Debug.LogError($"[Backnd] 로그인 실패({type}): {result.error}");
 			}
 
-			callback?.Invoke(success, error);
+			callback?.Invoke(result.success, result.error);
 		}
 
 		// 로그인 상태를 지운다 — 타이틀로 돌려보낼 때 쓴다.
@@ -175,6 +185,11 @@ namespace ProjectOne.Network
 			if (IsLoggedIn == false)
 			{
 				return string.Empty;
+			}
+
+			if (LocalBackend.IsActive == true)
+			{
+				return LocalBackend.GamerId;
 			}
 
 			if (string.IsNullOrEmpty(_gamerId) == false)
@@ -203,7 +218,15 @@ namespace ProjectOne.Network
 		// 기기 기록의 주인을 가리는 계정 키. SDK 가 로그인 때 받아 둔 값이라 조회가 없다.
 		public string UserKey
 		{
-			get { return (IsLoggedIn == true) ? Backend.UserInDate : string.Empty; }
+			get
+			{
+				if (IsLoggedIn == false)
+				{
+					return string.Empty;
+				}
+
+				return (LocalBackend.IsActive == true) ? LocalBackend.UserKey : Backend.UserInDate;
+			}
 		}
 
 		// 로그인 타입 → 핸들러. (Apple/Discord 는 핸들러 추가 시 case 만 늘린다.)
@@ -420,14 +443,14 @@ namespace ProjectOne.Network
 		}
 
 		// 룬 강화 묶음 — RuneLevelUpBatcher 가 보낸다.
-		public void RequestRuneLevelUp(RuneLevelUpRequest request, ResponseCallback<RuneGrowthResponse> callback)
+		public void RequestRuneLevelUp(GrowthStepsRequest request, ResponseCallback<GrowthStepsResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
 				return;
 			}
 
-			_caller.Invoke<RuneLevelUpRequest, RuneGrowthResponse>(FunctionName.RuneLevelUp, request, callback, false, true, takeFieldSettle(true));
+			_caller.Invoke<GrowthStepsRequest, GrowthStepsResponse>(FunctionName.RuneLevelUp, request, callback, false, true, takeFieldSettle(true));
 		}
 
 		// 룬 성급 승급 — 수량을 소모하므로 묶지 않고, 서버 응답을 받은 뒤 반영한다.
@@ -508,14 +531,14 @@ namespace ProjectOne.Network
 		// 강화는 클라가 미리 적용하고 묶음으로 보낸다(EnhanceBatcher) — 딤을 띄우지 않는다.
 		// 장비를 바꾸는 다른 요청은 모아 둔 강화를 앞에 보낸다 — 서버가 강화 전 레벨로 판정하지 않게 한다(분해는 EquipmentDecompose 가 보낸다).
 		// 앞 강화 묶음이 응답 전이면 뒤 묶음은 그 응답까지 기다리므로 이 요청보다 늦게 나갈 수 있다.
-		public void RequestEquipmentEnhance(EquipmentEnhanceRequest request, ResponseCallback<EquipmentGrowthResponse> callback)
+		public void RequestEquipmentEnhance(GrowthStepsRequest request, ResponseCallback<GrowthStepsResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
 				return;
 			}
 
-			_caller.Invoke<EquipmentEnhanceRequest, EquipmentGrowthResponse>(FunctionName.EquipmentEnhance, request, callback, false, true, takeFieldSettle(true));
+			_caller.Invoke<GrowthStepsRequest, GrowthStepsResponse>(FunctionName.EquipmentEnhance, request, callback, false, true, takeFieldSettle(true));
 		}
 
 		public void RequestEquipmentPromote(EquipmentPromoteRequest request, ResponseCallback<EquipmentGrowthResponse> callback)
@@ -620,14 +643,14 @@ namespace ProjectOne.Network
 		// ── 펫·외형 ───────────────────────────────────────────────────────
 
 		// 펫 강화는 클라가 미리 적용하고 묶음으로 보낸다(PetEnhanceBatcher) — 딤을 띄우지 않는다.
-		public void RequestPetEnhance(PetEnhanceRequest request, ResponseCallback<PetGrowthResponse> callback)
+		public void RequestPetEnhance(GrowthStepsRequest request, ResponseCallback<GrowthStepsResponse> callback)
 		{
 			if (ensureLoggedIn(callback) == false)
 			{
 				return;
 			}
 
-			_caller.Invoke<PetEnhanceRequest, PetGrowthResponse>(FunctionName.PetEnhance, request, callback, false, true, takeFieldSettle(true));
+			_caller.Invoke<GrowthStepsRequest, GrowthStepsResponse>(FunctionName.PetEnhance, request, callback, false, true, takeFieldSettle(true));
 		}
 
 		// 펫 승급 — 서버가 검증·차감·변경을 저장하고, 클라는 응답을 받은 뒤 반영한다. 모아 둔 강화를 앞에 보낸다.
@@ -702,7 +725,7 @@ namespace ProjectOne.Network
 			}
 
 			FlushLoadoutIfDirty();
-			ProjectOne.Upgrade.EnhanceBatcher.Instance.Flush();
+			LoadoutSyncFlusher.FlushGrowth();
 			_caller.Invoke<QuestCompleteRequest, QuestCompleteResponse>(FunctionName.QuestComplete, request, callback, false, true, takeFieldSettle(false));
 		}
 

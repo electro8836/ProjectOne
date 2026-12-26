@@ -7,6 +7,7 @@ using ProjectOne.Currency;
 using ProjectOne.Event;
 using ProjectOne.Items;
 using ProjectOne.Mail;
+using ProjectOne.Network;
 using ProjectOne.Quests;
 using ProjectOne.Shared;
 using ProjectOne.UserData;
@@ -16,6 +17,8 @@ namespace ProjectOne.Boot
 {
 	// 개발/테스트용 객체 (MonoSingleton, 부트씬 1개 배치).
 	// - 데이터 로드 완료 후 인스펙터 구성값으로 Account 를 덮어써 개발 데이터를 주입한다("사용안함" 체크 시 생략).
+	// - "로컬 서버 사용" 을 켜면 뒤끝 대신 내 PC 의 서버(Server/LocalServer)로 접속한다(에디터 전용). 계정 이름마다 파일로 저장된다.
+	//   개발 데이터 주입도 켜져 있으면 그 값을 서버에도 저장해, 주입한 장비를 그대로 강화·제작할 수 있다.
 	// - 게임 진행 중에는 Account 의 아이템/재화/캐릭터 레벨을 주기적으로 인스펙터에 표시한다(읽기 전용 뷰).
 	// 모든 Awake 는 Start 보다 먼저 실행되므로 GameBootstrapper.Start(흐름 시작) 이전에 구독이 끝난다.
 	public class DevTester : MonoSingleton<DevTester>
@@ -93,6 +96,12 @@ namespace ProjectOne.Boot
 			public int amount;
 		}
 
+		[Header("로컬 서버 — 뒤끝 없이 내 PC 의 서버로 접속 (에디터 전용)")]
+		[SerializeField] private bool _useLocalServer;
+		[SerializeField] private string _localAccount = "test";
+		[SerializeField] private bool _startNewAccount;	// 플레이할 때마다 계정을 비우고 처음부터 시작한다
+		[SerializeField] private float _skipHours = 1f;	// 컴포넌트 메뉴 "시간 건너뛰기" 의 시간
+
 		[Header("사용안함 — 체크 시 서버/로컬 데이터 사용")]
 		[SerializeField] private bool _disabled;
 
@@ -150,6 +159,7 @@ namespace ProjectOne.Boot
 
 		private EDT.Currency[] _currencyTypes;
 		private float _viewTimer;
+		private readonly Dictionary<string, string> _overrides = new Dictionary<string, string>();
 		private System.Action<DataLoadedEvent> _onDataLoaded;
 
 
@@ -160,6 +170,13 @@ namespace ProjectOne.Boot
 			{
 				return;
 			}
+
+#if UNITY_EDITOR
+			if (_useLocalServer == true)
+			{
+				LocalBackend.Enable(_localAccount, _startNewAccount);
+			}
+#endif
 
 			_currencyTypes = (EDT.Currency[])System.Enum.GetValues(typeof(EDT.Currency));
 
@@ -208,18 +225,34 @@ namespace ProjectOne.Boot
 				return;
 			}
 
-			Account.Instance.SetInventory(buildInventory());
-			Account.Instance.SetLoadout(buildLoadout());
+			_overrides.Clear();
+			InventoryDto inventory = buildInventory();
+			Account.Instance.SetInventory(inventory);
+			addOverride("USER_INVENTORY", inventory);
+			LoadoutDto loadout = buildLoadout();
+			Account.Instance.SetLoadout(loadout);
+			addOverride("USER_LOADOUT", loadout);
 			if (_characterLevel > 0)
 			{
-				Account.Instance.SetCharacter(buildCharacter());
+				CharacterDto character = buildCharacter();
+				Account.Instance.SetCharacter(character);
+				addOverride("USER_CHARACTER", character);
 			}
 
-			Account.Instance.SetRunes(buildRunes());
-			Account.Instance.SetCostume(buildCostume());
-			Account.Instance.SetPet(buildPet());
-			Account.Instance.SetCurrency(buildCurrency());
+			RuneDto runes = buildRunes();
+			Account.Instance.SetRunes(runes);
+			addOverride("USER_RUNE", runes);
+			CostumeDto costume = buildCostume();
+			Account.Instance.SetCostume(costume);
+			addOverride("USER_COSTUME", costume);
+			PetDto pet = buildPet();
+			Account.Instance.SetPet(pet);
+			addOverride("USER_PET", pet);
+			CurrencyDto currency = buildCurrency();
+			Account.Instance.SetCurrency(currency);
+			addOverride("USER_CURRENCY", currency);
 			applyQuest();
+			saveOverrides();
 			Debug.Log("[DevTester] 개발 데이터 오버라이드 — 장착:" + _equipSlots.Count + "칸, 보유장비:" + _ownedEquipments.Count + "개"
 				+ ", 보유아이템:" + _ownedItems.Count + "종, 코스튬:" + _ownedCostumes.Count + "종"
 				+ ", 재화:" + _currencies.Count + "종, 펫:" + _pets.Count + "종");
@@ -267,7 +300,93 @@ namespace ProjectOne.Boot
 			dto.current.questId = _questId;
 			dto.current.counter = (_questCounter > 0) ? _questCounter : 0;
 			Account.Instance.SetQuests(dto);
+			addOverride("USER_QUEST", dto);
 		}
+
+		// ── 로컬 서버 ─────────────────────────────────────────────────
+
+		// 주입한 테이블(테이블 이름 → DTO JSON). 게임이 값을 바꾸기 전에 바로 직렬화해 둔다.
+		private void addOverride(string table, object dto)
+		{
+			_overrides[table] = JsonUtility.ToJson(dto);
+		}
+
+		private void saveOverrides()
+		{
+#if UNITY_EDITOR
+			// 로그인에 실패했으면 저장할 계정이 없다.
+			if (string.IsNullOrEmpty(LocalBackend.UserKey) == true)
+			{
+				return;
+			}
+
+			LitJson.JsonData data = new LitJson.JsonData();
+			Dictionary<string, string>.Enumerator it = _overrides.GetEnumerator();
+			while (it.MoveNext())
+			{
+				data[it.Current.Key] = it.Current.Value;
+			}
+
+			LocalBackend.WriteAsync(data).Forget();
+#endif
+		}
+
+#if UNITY_EDITOR
+		// 방치 보상·일일 초기화 확인용 — 다음 로그인 때 게임과 로컬 서버의 시계를 앞으로 돌린다.
+		[ContextMenu("로컬 서버 — 시간 건너뛰기")]
+		private void skipTime()
+		{
+			if (isLoggedIn() == true)
+			{
+				skipTimeAsync().Forget();
+			}
+		}
+
+		private async UniTaskVoid skipTimeAsync()
+		{
+			(bool success, string text) = await LocalBackend.SkipTimeAsync(System.TimeSpan.FromHours(_skipHours));
+			if (success == false)
+			{
+				Debug.LogError("[DevTester] 시간 건너뛰기 실패: " + text);
+				return;
+			}
+
+			Debug.Log("[DevTester] 다음 로그인 때 " + _skipHours + "시간 건너뜁니다");
+		}
+
+		private static bool isLoggedIn()
+		{
+			if (string.IsNullOrEmpty(LocalBackend.UserKey) == false)
+			{
+				return true;
+			}
+
+			Debug.Log("[DevTester] 로컬 서버로 로그인한 뒤에 쓸 수 있습니다");
+			return false;
+		}
+
+		// 요청 종류별 횟수와 저장소 호출 수 — 뒤끝 요금을 가늠하는 데 쓴다.
+		[ContextMenu("로컬 서버 — 요청 통계 출력")]
+		private void logStats()
+		{
+			if (isLoggedIn() == true)
+			{
+				logStatsAsync().Forget();
+			}
+		}
+
+		private static async UniTaskVoid logStatsAsync()
+		{
+			(bool success, string text) = await LocalBackend.PostAsync("/stats", "{}");
+			if (success == false)
+			{
+				Debug.LogError("[DevTester] 요청 통계 실패: " + text);
+				return;
+			}
+
+			Debug.Log("[DevTester] 요청 통계 " + text);
+		}
+#endif
 
 		// 코스튬 개발 데이터 — 보유 목록과 착용 ID.
 		//

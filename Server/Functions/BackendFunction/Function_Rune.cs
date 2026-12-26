@@ -14,9 +14,6 @@ namespace BackendFunction
 	// 장착 룬의 강화도·성급은 전투력에 들어가므로 저장 뒤 랭킹을 갱신한다.
 	public class RuneFunctions
 	{
-		// 강화 묶음 1회 요청의 최대 횟수 — 서버 처리 시간을 묶어 둔다.
-		private const int MaxLevelUpCount = 100;
-
 		// SaveRuneSlots — 슬롯 최종 상태를 서버 보유 목록으로 검증하고 슬롯만 교체한다(설계 7.3).
 		// 하나라도 규칙을 어기면 아무것도 저장하지 않는다 — 클라가 dirty 를 되살려 다음에 재전송한다.
 		public Stream SaveRuneSlots()
@@ -71,59 +68,80 @@ namespace BackendFunction
 			}
 		}
 
+		// 여러 룬의 강화 묶음을 요청 하나로 처리한다 — 한 번 읽고 한 번 저장한다.
 		public Stream RuneLevelUp()
 		{
 			try
 			{
-				if (begin(out RuneLevelUpRequest req, out RuneDto rune, out CurrencyDto currency, out string err) == false)
+				if (begin(out GrowthStepsRequest req, out RuneDto rune, out CurrencyDto currency, out string err) == false)
 				{
 					return FuncResult.Error(err);
 				}
 
-				OwnedRuneDto target = RuneRules.Find(rune, req.runeId);
-				if (target == null)
+				// 정상 클라는 합계 MaxCount 번까지만 모으므로 대상도 그보다 많을 수 없다.
+				if (req.steps == null || req.steps.Length > GrowthStepsRequest.MaxCount)
 				{
-					return FuncResult.Error("rune not owned: " + req.runeId);
+					return FuncResult.Error("invalid steps");
 				}
 
-				// 강화도가 어긋났으면(앞 묶음 부분 적용 등) 바꾸지 않고 현재 상태로 맞추게 한다.
-				List<CurrencyCost> spent = new List<CurrencyCost>(1);
-				if (target.level != req.fromLevel || req.count <= 0)
+				int[] levels = new int[req.steps.Length];
+				int remaining = GrowthStepsRequest.MaxCount;
+				List<CurrencyCost> spent = new List<CurrencyCost>(2);
+				List<CurrencyCost> costs = new List<CurrencyCost>(2);
+				bool isEquippedChanged = false;
+				for (int i = 0; i < req.steps.Length; i++)
 				{
-					return respond(spent, target);
-				}
-
-				int count = (req.count < MaxLevelUpCount) ? req.count : MaxLevelUpCount;
-				List<CurrencyCost> costs = new List<CurrencyCost>(1);
-				for (int i = 0; i < count; i++)
-				{
-					int have = getAmount(currency, RuneRules.LevelUpCurrency);
-					if (RuneRules.GetLevelUpBlock(target, have) != RuneLevelUpBlock.None)
+					GrowthStepDto step = req.steps[i];
+					OwnedRuneDto target = (step != null) ? RuneRules.Find(rune, (int)step.key) : null;
+					if (target == null)
 					{
-						break;
+						levels[i] = -1;
+						continue;
 					}
 
-					costs.Clear();
-					CurrencyCost cost;
-					cost.currency = RuneRules.LevelUpCurrency;
-					cost.amount = RuneRules.ApplyLevelUp(target);
-					costs.Add(cost);
-
-					if (CurrencyUtil.TrySpendAll(currency, costs) == false)
+					// 레벨이 어긋났으면(앞 묶음 부분 적용 등) 바꾸지 않고 현재 상태로 맞추게 한다.
+					int count = (target.level == step.fromLevel) ? Math.Min(step.count, remaining) : 0;
+					for (int j = 0; j < count; j++)
 					{
-						target.level -= 1;
-						break;
+						if (RuneRules.GetLevelUpBlock(target, getAmount(currency, RuneRules.LevelUpCurrency)) != RuneLevelUpBlock.None)
+						{
+							break;
+						}
+
+						costs.Clear();
+						CurrencyCost cost;
+						cost.currency = RuneRules.LevelUpCurrency;
+						cost.amount = RuneRules.ApplyLevelUp(target);
+						costs.Add(cost);
+
+						if (CurrencyUtil.TrySpendAll(currency, costs) == false)
+						{
+							target.level -= 1;
+							break;
+						}
+
+						remaining--;
+						CurrencyUtil.AddCosts(spent, costs);
+						isEquippedChanged |= isEquipped(rune, target.runeId);
 					}
 
-					CurrencyUtil.AddCosts(spent, costs);
+					levels[i] = target.level;
 				}
 
-				if (spent.Count == 0)
+				if (spent.Count > 0)
 				{
-					return respond(spent, target);
+					string saveErr = saveGrowth(rune, currency, isEquippedChanged);
+					if (saveErr != null)
+					{
+						return FuncResult.Error(saveErr);
+					}
 				}
 
-				return commit(rune, currency, spent, target);
+				GrowthStepsResponse response = new GrowthStepsResponse();
+				response.success = true;
+				response.levels = levels;
+				response.spent = CurrencyUtil.ToSpentDto(spent);
+				return FuncResult.Json(response);
 			}
 			catch (Exception ex)
 			{
@@ -272,8 +290,13 @@ namespace BackendFunction
 			return MyData.Load("USER_CURRENCY", out currency, out err);
 		}
 
-		// 원자 저장 후 응답 — 룬 최종 상태와 차감량. 장착 중인 룬이면 전투력이 바뀐다.
-		private static Stream commit(RuneDto rune, CurrencyDto currency, List<CurrencyCost> costs, OwnedRuneDto changed)
+		private static bool isEquipped(RuneDto rune, int runeId)
+		{
+			return rune.slots != null && rune.slots.Contains(runeId) == true;
+		}
+
+		// 룬·재화 원자 저장. 장착 중인 룬이 바뀌었으면 전투력이 달라지므로 랭킹도 갱신한다. 실패하면 원인을, 성공하면 null 을 돌려준다.
+		private static string saveGrowth(RuneDto rune, CurrencyDto currency, bool isEquippedChanged)
 		{
 			List<TransactionValue> tx = new List<TransactionValue>();
 			tx.Add(TransactionValue.SetUpdate("USER_RUNE", new Where(), toParam(rune)));
@@ -282,12 +305,24 @@ namespace BackendFunction
 			var txResult = Backend.GameData.TransactionWriteV2(tx);
 			if (!txResult.IsSuccess())
 			{
-				return FuncResult.Error("Transaction failed: " + txResult.GetErrorCode());
+				return "Transaction failed: " + txResult.GetErrorCode();
 			}
 
-			if (rune.slots != null && rune.slots.Contains(changed.runeId) == true)
+			if (isEquippedChanged == true)
 			{
 				RankOps.Refresh(null, null, null, rune, null, null);
+			}
+
+			return null;
+		}
+
+		// 원자 저장 후 응답 — 룬 최종 상태와 차감량.
+		private static Stream commit(RuneDto rune, CurrencyDto currency, List<CurrencyCost> costs, OwnedRuneDto changed)
+		{
+			string err = saveGrowth(rune, currency, isEquipped(rune, changed.runeId));
+			if (err != null)
+			{
+				return FuncResult.Error(err);
 			}
 
 			return respond(costs, changed);

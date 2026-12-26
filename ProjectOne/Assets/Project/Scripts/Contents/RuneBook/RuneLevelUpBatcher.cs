@@ -50,19 +50,9 @@ namespace ProjectOne.RuneBooks
 			Account.Instance.Runes.SetLevel((int)key, level);
 		}
 
-		protected override void Send(long key, int fromLevel, int count)
+		protected override void Send(GrowthStepsRequest request)
 		{
-			RuneLevelUpRequest request = new RuneLevelUpRequest();
-			request.runeId = (int)key;
-			request.fromLevel = fromLevel;
-			request.count = count;
-			NetworkManager.Instance.RequestRuneLevelUp(request, onResponse);
-		}
-
-		private void onResponse(bool success, RuneGrowthResponse data, string error)
-		{
-			int serverLevel = (data != null && data.rune != null) ? data.rune.level : -1;
-			OnSendResult(success, serverLevel, (data != null) ? data.spent : null, error);
+			NetworkManager.Instance.RequestRuneLevelUp(request, OnSendResult);
 		}
 	}
 }

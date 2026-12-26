@@ -19,7 +19,7 @@ namespace ProjectOne.Utils
 		// 다음 갱신까지 남은 시간.
 		public static TimeSpan GetRemaining()
 		{
-			DateTime nowKst = DateTime.UtcNow + KstOffset;
+			DateTime nowKst = getUtcNow() + KstOffset;
 			DateTime todayReset = nowKst.Date.AddHours(RESET_HOUR);
 
 			// 오늘 경계를 이미 지났으면 다음 경계는 내일이다.
@@ -53,7 +53,13 @@ namespace ProjectOne.Utils
 		// 서버(던전 입장·필드보스 처치)와 같은 식을 쓴다 — 공유 ResetDay.
 		public static int GetResetDay()
 		{
-			return ProjectOne.Shared.ResetDay.FromUtc(DateTime.UtcNow);
+			return ProjectOne.Shared.ResetDay.FromUtc(getUtcNow());
+		}
+
+		// 로컬 서버로 배속 시험을 할 때는 게임 시간이 앞서간 만큼 날짜도 함께 앞서간다. 평소에는 0 이다.
+		private static DateTime getUtcNow()
+		{
+			return DateTime.UtcNow + ProjectOne.Network.LocalBackend.ClockOffset;
 		}
 	}
 }

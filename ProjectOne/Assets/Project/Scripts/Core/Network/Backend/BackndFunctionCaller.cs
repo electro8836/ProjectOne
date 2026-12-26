@@ -160,13 +160,20 @@ namespace ProjectOne.Network
 		private void send<TResponse>(Pending<TResponse> pending) where TResponse : ServerResponse
 		{
 			pending.sendCount++;
-			if (pending.showOverlay == false)
+			if (pending.showOverlay == false && LocalBackend.IsActive == false)
 			{
 				countSend(pending.action);
 			}
 
 			int attemptId = ++_lastAttemptId;
 			_inFlight[pending.action] = attemptId;
+
+			if (LocalBackend.IsActive == true)
+			{
+				sendLocalAsync(pending, attemptId).Forget();
+				watchTimeoutAsync(pending, attemptId).Forget();
+				return;
+			}
 
 			Param body = new Param();
 			body.Add(ActionKey, pending.action);
@@ -195,8 +202,41 @@ namespace ProjectOne.Network
 			watchTimeoutAsync(pending, attemptId).Forget();
 		}
 
-		// 응답 처리 — 성공/실패 분기 후 역직렬화하여 콜백 호출. (메인스레드에서 호출됨)
+		// 개발용 로컬 서버로 보낸다 — 본문은 뒤끝으로 보내는 것과 같다.
+		private async UniTaskVoid sendLocalAsync<TResponse>(Pending<TResponse> pending, int attemptId) where TResponse : ServerResponse
+		{
+			LitJson.JsonData body = new LitJson.JsonData();
+			body[ActionKey] = pending.action;
+			body[BodyKey] = pending.reqJson;
+			if (pending.fieldSettle != null)
+			{
+				body[FunctionName.FieldSettleKey] = pending.fieldSettle;
+			}
+
+			if (pending.rid != null)
+			{
+				body[RidKey] = pending.rid;
+				if (pending.sendCount > 1)
+				{
+					body[RetryKey] = 1;
+				}
+			}
+
+			(bool success, string text) = await LocalBackend.InvokeAsync(body);
+			handleResult(pending, attemptId, success, success == true ? text : null, text);
+		}
+
+		// 뒤끝 함수 반환은 {"result":"<직렬화된 TResponse>"} 형태로 감싸여 온다. result 를 꺼내 넘긴다.
 		private void handleResponse<TResponse>(Pending<TResponse> pending, int attemptId, BackendReturnObject bro)
+			where TResponse : ServerResponse
+		{
+			bool success = bro.IsSuccess();
+			string respJson = (success == true) ? bro.GetReturnValuetoJSON()["result"].ToString() : null;
+			handleResult(pending, attemptId, success, respJson, bro.GetMessage());
+		}
+
+		// 응답 처리 — 성공/실패 분기 후 역직렬화하여 콜백 호출. (메인스레드에서 호출됨)
+		private void handleResult<TResponse>(Pending<TResponse> pending, int attemptId, bool success, string respJson, string error)
 			where TResponse : ServerResponse
 		{
 			// 시간 초과로 이미 넘긴 시도의 뒤늦은 응답 — 다음 시도가 같은 번호(rid)로 결과를 받는다.
@@ -206,15 +246,13 @@ namespace ProjectOne.Network
 				return;
 			}
 
-			if (bro.IsSuccess() == false)
+			if (success == false)
 			{
-				Debug.LogError($"[NetworkManager] 함수 실패({pending.action}): {bro.GetMessage()}");
-				onTransportFailed(pending, null, bro.GetMessage());
+				Debug.LogError($"[NetworkManager] 함수 실패({pending.action}): {error}");
+				onTransportFailed(pending, null, error);
 				return;
 			}
 
-			// 뒤끝 함수 반환은 {"result":"<직렬화된 TResponse>"} 형태로 감싸여 온다. result 를 꺼내 역직렬화한다.
-			string respJson = bro.GetReturnValuetoJSON()["result"].ToString();
 			TResponse resp = JsonUtility.FromJson<TResponse>(respJson);
 			if (resp == null)
 			{

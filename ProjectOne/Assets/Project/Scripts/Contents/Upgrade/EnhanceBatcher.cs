@@ -51,30 +51,9 @@ namespace ProjectOne.Upgrade
 			Account.Instance.Loadout.ReapplyEquipped(instance.uid);
 		}
 
-		protected override void Send(long key, int fromLevel, int count)
+		protected override void Send(GrowthStepsRequest request)
 		{
-			EquipmentEnhanceRequest request = new EquipmentEnhanceRequest();
-			request.uid = key;
-			request.fromLevel = fromLevel;
-			request.count = count;
-			NetworkManager.Instance.RequestEquipmentEnhance(request, onResponse);
-		}
-
-		private void onResponse(bool success, EquipmentGrowthResponse data, string error)
-		{
-			EquipmentInstanceDto server = findDto(data);
-			OnSendResult(success, (server != null) ? server.level : -1, (data != null) ? data.spent : null, error);
-		}
-
-		// 묶음 응답은 대상 장비 1개만 싣는다.
-		private static EquipmentInstanceDto findDto(EquipmentGrowthResponse data)
-		{
-			if (data == null || data.equipments == null || data.equipments.Length == 0)
-			{
-				return null;
-			}
-
-			return data.equipments[0];
+			NetworkManager.Instance.RequestEquipmentEnhance(request, OnSendResult);
 		}
 	}
 }

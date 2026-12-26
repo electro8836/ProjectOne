@@ -129,9 +129,6 @@ namespace ProjectOne.UI
 		{
 			_isDisposed = true;
 
-			// 닫기 없이 파괴되는 경우(씬 전환)에도 모아 둔 강화를 보낸다.
-			EnhanceBatcher.Instance.Flush();
-
 			if (_rebuildCts != null)
 			{
 				_rebuildCts.Cancel();
@@ -169,13 +166,6 @@ namespace ProjectOne.UI
 			view.SetSortLabel(getSortLabel(_sortMode));
 
 			rebuild();
-			return UniTask.CompletedTask;
-		}
-
-		// 모아 둔 강화를 창이 닫힐 때 바로 보낸다.
-		public override UniTask OnCloseAsync()
-		{
-			EnhanceBatcher.Instance.Flush();
 			return UniTask.CompletedTask;
 		}
 

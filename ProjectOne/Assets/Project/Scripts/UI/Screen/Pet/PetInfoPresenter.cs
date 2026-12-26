@@ -69,9 +69,6 @@ namespace ProjectOne.UI
 
 		protected override void OnDispose()
 		{
-			// 모아 둔 강화를 창이 닫힐 때 바로 보낸다.
-			PetEnhanceBatcher.Instance.Flush();
-
 			if (_renderCts != null)
 			{
 				_renderCts.Cancel();

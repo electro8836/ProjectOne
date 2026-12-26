@@ -49,9 +49,23 @@ namespace ProjectOne.Network
 			NetworkManager.Instance.FlushTalentIfDirty();
 			NetworkManager.Instance.FlushAppearanceIfDirty();
 			NetworkManager.Instance.FlushQuestProgressIfDirty();
+			FlushGrowth();
+		}
+
+		// 모아 둔 강화(장비·펫·룬)를 보낸다. 서버가 전투력을 계산하는 요청(퀘스트 완료·랭킹) 직전에도 부른다.
+		public static void FlushGrowth()
+		{
 			EnhanceBatcher.Instance.Flush();
 			PetEnhanceBatcher.Instance.Flush();
 			RuneLevelUpBatcher.Instance.Flush();
+		}
+
+		// 로그인해 계정 데이터를 새로 받았을 때 — 지난 접속에서 보내지 못한 강화는 버린다.
+		public static void ResetGrowthForLogin()
+		{
+			EnhanceBatcher.Instance.ResetForLogin();
+			PetEnhanceBatcher.Instance.ResetForLogin();
+			RuneLevelUpBatcher.Instance.ResetForLogin();
 		}
 	}
 }

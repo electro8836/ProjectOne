@@ -51,19 +51,9 @@ namespace ProjectOne.Pets
 			Account.Instance.Pet.SetLevel((int)key, level);
 		}
 
-		protected override void Send(long key, int fromLevel, int count)
+		protected override void Send(GrowthStepsRequest request)
 		{
-			PetEnhanceRequest request = new PetEnhanceRequest();
-			request.petId = (int)key;
-			request.fromLevel = fromLevel;
-			request.count = count;
-			NetworkManager.Instance.RequestPetEnhance(request, onResponse);
-		}
-
-		private void onResponse(bool success, PetGrowthResponse data, string error)
-		{
-			int serverLevel = (data != null && data.pet != null) ? data.pet.level : -1;
-			OnSendResult(success, serverLevel, (data != null) ? data.spent : null, error);
+			NetworkManager.Instance.RequestPetEnhance(request, OnSendResult);
 		}
 	}
 }

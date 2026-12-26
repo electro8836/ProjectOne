@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
-using BackEnd;
+using ProjectOne.Network;
 using ProjectOne.Shared;
 
 namespace ProjectOne.Mail
@@ -119,7 +119,7 @@ namespace ProjectOne.Mail
 		// 같은 기기에서 계정이 바뀌면 그 계정의 파일을 다시 읽는다.
 		private static void ensureLoaded()
 		{
-			string user = Backend.UserInDate;
+			string user = NetworkManager.Instance.UserKey;
 			if (_data != null && _loadedUser == user)
 			{
 				return;

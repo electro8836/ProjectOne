@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BackEnd;
 using EDT;
 using ProjectOne.Costumes;
 using ProjectOne.Network;
@@ -32,7 +31,7 @@ namespace ProjectOne.Ranking
 					return LocalPlayerId;
 				}
 
-				return Backend.UserInDate;
+				return NetworkManager.Instance.UserKey;
 			}
 		}
 

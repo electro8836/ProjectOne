@@ -13,6 +13,8 @@ Server/**/bin/
 Server/**/obj/
 Shared/Backnd/**/bin/
 Shared/Backnd/**/obj/
+# 로컬 서버(Server/LocalServer)의 시험 계정
+Server/LocalServer/Accounts/
 Server/**/*.suo
 Server/**/*.user
 

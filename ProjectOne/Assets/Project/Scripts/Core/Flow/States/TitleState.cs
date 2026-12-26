@@ -61,8 +61,11 @@ namespace ProjectOne.Flow
 			await showPendingNoticeAsync(ct);
 
 			// 점검이 끝나거나 업데이트할 때까지 여기서 넘어가지 않는다.
-			await waitForServerOpenAsync(ct);
-			await checkAppVersionAsync(ct);
+			if (LocalBackend.IsActive == false)
+			{
+				await waitForServerOpenAsync(ct);
+				await checkAppVersionAsync(ct);
+			}
 
 			// 안내창이 닫혀 있던 틈에 누른 로그인은 점검 중이라 실패한다 — 끝나기를 기다렸다가 그 결과로 빈 계정 진행하지 않게 지운다.
 			await UniTask.WaitUntil(isLoginIdle, cancellationToken: ct);

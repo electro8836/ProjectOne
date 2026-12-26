@@ -89,6 +89,11 @@ namespace ProjectOne.Notice
 		// 공지 · 이벤트를 다시 읽는다. 둘 중 하나라도 실패하면 false — 실패한 쪽은 이전 목록을 그대로 둔다.
 		public static async UniTask<bool> RefreshAsync(CancellationToken ct)
 		{
+			if (LocalBackend.IsActive == true)
+			{
+				return true;
+			}
+
 			ensureRecordsLoaded();
 
 			BackendReturnObject noticeBro = await BackndQuery.RunAsync<int>(Backend.Notice.NoticeListV2, ListLimit, ct);

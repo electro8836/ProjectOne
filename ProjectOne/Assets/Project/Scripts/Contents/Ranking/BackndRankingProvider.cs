@@ -6,7 +6,6 @@ using EDT;
 using ProjectOne.Items;
 using ProjectOne.Network;
 using ProjectOne.Shared;
-using ProjectOne.Upgrade;
 
 namespace ProjectOne.Ranking
 {
@@ -68,7 +67,7 @@ namespace ProjectOne.Ranking
 				// 서버가 목록을 읽기 전에 내 점수를 다시 계산한다 — 미저장 장착·외형·강화를 먼저 보낸다(SendQueue 순서).
 				NetworkManager.Instance.FlushLoadoutIfDirty();
 				NetworkManager.Instance.FlushAppearanceIfDirty();
-				EnhanceBatcher.Instance.Flush();
+				LoadoutSyncFlusher.FlushGrowth();
 				NetworkManager.Instance.RequestRankList(0, onListReceived, true);
 			}
 

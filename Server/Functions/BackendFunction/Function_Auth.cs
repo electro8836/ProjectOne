@@ -249,7 +249,10 @@ namespace BackendFunction
 				if (isNewAccount == true)
 				{
 					// [임시] 테스트용 재화 충전 — 정식 전환 시 삭제. 저장은 grantStarter 트랜잭션에 함께 실린다.
+					// 로컬 서버(Server/LocalServer)는 처음부터 키우는 시험이라 채우지 않는다.
+#if !LOCAL_SERVER
 					devTopUpCurrency(response.currency);
+#endif
 
 					if (grantStarter(InfoTable, response, out string starterErr) == false)
 					{

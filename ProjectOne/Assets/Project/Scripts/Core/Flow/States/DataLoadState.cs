@@ -480,6 +480,7 @@ namespace ProjectOne.Flow
 				FieldProgress.ClearVisits();
 				FieldProgress.Load(data.field);
 				OfflineRewardFlow.ResetForLogin();
+				LoadoutSyncFlusher.ResetGrowthForLogin();
 			}
 			else
 			{

@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using BackEnd;
 using BackEnd.Socketio;
+using ProjectOne.Network;
 
 namespace ProjectOne.Mail
 {
@@ -17,7 +18,7 @@ namespace ProjectOne.Mail
 		// 로그인 후 1회. 끊기면 SDK 가 스스로 재연결한다.
 		public static void Connect()
 		{
-			if (_connected == true)
+			if (_connected == true || LocalBackend.IsActive == true)
 			{
 				return;
 			}
