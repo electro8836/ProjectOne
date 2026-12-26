@@ -205,12 +205,12 @@ namespace ProjectOne.Combat
 			return unit.Vitals.Hp / maxHp;
 		}
 
-		// 회복량 (설계 10.7) — 치명타·방어·감소를 적용하지 않는다.
-		public static int CalculateHeal(UnitBase caster, Stat scaleStat, float ratio, float flatValue)
+		// 회복량 (설계 10.7) — 치명타·방어·감소를 적용하지 않는다. 체력이 작아 % 회복이 1 미만일 수 있으므로 반올림하지 않는다.
+		public static float CalculateHeal(UnitBase caster, Stat scaleStat, float ratio, float flatValue)
 		{
 			if (caster == null || caster.Stats == null)
 			{
-				return 0;
+				return 0f;
 			}
 
 			float scaleValue = (scaleStat != Stat.None) ? caster.Stats.GetStat(scaleStat) : 0f;
@@ -220,7 +220,7 @@ namespace ProjectOne.Combat
 				amount = 0f;
 			}
 
-			return Mathf.RoundToInt(amount);
+			return amount;
 		}
 	}
 }

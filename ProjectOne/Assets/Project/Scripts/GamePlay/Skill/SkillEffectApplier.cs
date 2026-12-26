@@ -1097,8 +1097,8 @@ namespace ProjectOne.Skill
 
 		static bool healOnce(UnitBase caster, List<UnitBase> targets, in HealParams p)
 		{
-			int amount = DamageCalculator.CalculateHeal(caster, p.ScaleStat, p.Ratio, p.FlatValue);
-			if (amount <= 0)
+			float amount = DamageCalculator.CalculateHeal(caster, p.ScaleStat, p.Ratio, p.FlatValue);
+			if (amount <= 0f)
 			{
 				return false;
 			}

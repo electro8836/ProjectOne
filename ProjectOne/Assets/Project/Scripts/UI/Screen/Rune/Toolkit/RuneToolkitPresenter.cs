@@ -467,8 +467,10 @@ namespace ProjectOne.UI
 				case RuneEffectType.Rush:
 				case RuneEffectType.Blink:				return value.ToString("0.0#");
 				case RuneEffectType.Modifier:
-				case RuneEffectType.LifeSteal:
 				case RuneEffectType.Overflow:			return (value * 100f).ToString("0.##") + "%";
+
+				// 레벨당 0.001% 씩 오르므로 셋째 자리까지 보여야 성장이 보인다.
+				case RuneEffectType.LifeSteal:			return (value * 100f).ToString("0.###") + "%";
 			}
 
 			return (value * 100f).ToString("+0.##;-0.##;0") + "%";

@@ -29,7 +29,7 @@ namespace ProjectOne.Unit
 	public sealed class HeroMana
 	{
 		// 룬 넘쳐흐름 — 넘친 마나 1당 다음 특수공격 피해 증가
-		private const float OVERFLOW_PER_MANA = 0.01f;
+		private const float OVERFLOW_PER_MANA = 0.02f;
 
 		private readonly Hero _hero;
 		private readonly HashSet<EDT.Skill> _specialSkills = new HashSet<EDT.Skill>();

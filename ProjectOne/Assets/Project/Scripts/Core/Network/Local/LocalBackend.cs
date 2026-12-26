@@ -96,7 +96,8 @@ namespace ProjectOne.Network
 			stopServer();
 			string folder = getFolder();
 
-			(int exitCode, string output) = await runAsync("dotnet", "build -c Release -v q --nologo", folder);
+			// cmd 를 거친다 — 이 PC 에 dotnet 이 없어도 예외 대신 실패 코드와 사유로 돌아온다.
+			(int exitCode, string output) = await runAsync("cmd.exe", "/c \"chcp 65001 >nul & dotnet build -c Release -v q --nologo\"", folder);
 			if (exitCode != 0)
 			{
 				return (false, "로컬 서버 빌드 실패:\n" + output);	// 번역 제외
@@ -218,6 +219,7 @@ namespace ProjectOne.Network
 			info.RedirectStandardOutput = true;
 			info.RedirectStandardError = true;
 			info.StandardOutputEncoding = Encoding.UTF8;
+			info.StandardErrorEncoding = Encoding.UTF8;
 			return info;
 		}
 
